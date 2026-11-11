@@ -17,7 +17,7 @@ export default function AirportExpress({ locale }: { locale: Locale }) {
     </div>
     <label className="express-select">{d.citySite}<select value={site} onChange={(event) => setSite(event.target.value)}>{expressSites.map((place) => <option key={place.id} value={place.id}>{place[locale]}</option>)}</select></label>
     <div className="express-route" aria-live="polite"><div><span>01</span><h3>{route.from}</h3></div><span className="express-route__line" aria-hidden="true">↓</span><div><span>02</span><h3>{route.to}</h3></div></div>
-    <div className="express-summary"><div><strong>{d.duration}</strong><span>{d.durationLabel}</span></div><Link className="btn" href={`/${locale}/quote?${query}`}>{d.request}<span aria-hidden="true">↗</span></Link></div>
+    <div className="express-summary"><div><strong>{d.duration}</strong><span>{d.durationLabel}</span></div><Link className="btn" href={`/${locale}/quote?${query}`}>{d.request}</Link></div>
     <p className="note">{d.pickup}</p><p className="note">{d.flightNote}</p>
   </div>;
 }

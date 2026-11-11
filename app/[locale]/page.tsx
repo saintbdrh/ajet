@@ -35,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <h1 id="studio-title">{mn ? "Монголыг өөр өнцгөөс мэдрээрэй." : "Mongolia, from a different altitude."}</h1>
           <p className="studio-return__intro">{mn ? "Таны хэмнэлээр. Таны хүссэн зүгт. Аялал бүрийг танд зориулж төлөвлөнө." : "Your pace. Your destination. A private journey, considered around you."}</p>
           <div className="studio-return__actions">
-            <Link className="studio-return__primary" href={`/${locale}/estimate`}>{mn ? "Аяллаа төлөвлөх" : "Plan your journey"}<span aria-hidden="true">↗</span></Link>
+            <Link className="studio-return__primary" href={`/${locale}/estimate`}>{mn ? "Аяллаа төлөвлөх" : "Plan your journey"}</Link>
             <Link className="studio-return__secondary" href={`/${locale}/fleet`}>{mn ? "Нисэх парктай танилцах" : "Explore the fleet"}<span aria-hidden="true">→</span></Link>
           </div>
         </div>
@@ -47,16 +47,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p className="eyebrow">{mn ? "ТАНД ЗОРИУЛСАН ҮЙЛЧИЛГЭЭ" : "ARRANGED AROUND YOU"}</p>
           <h2 id="services-title">{mn ? "Аяллаа бүрэн төлөвлөе." : "Make the journey yours."}</h2>
           <div className="site-pathways__grid">{journeyCopy[locale].services.map(service => <Link href={`/${locale}/services/${service.id}`} key={service.id}>
-            <h3>{service.name}</h3><p>{service.body}</p><span className="site-pathways__link">{mn ? "Дэлгэрэнгүй" : "Explore service"} ↗</span>
+            <h3>{service.name}</h3><p>{service.body}</p><span className="site-pathways__link">{mn ? "Дэлгэрэнгүй" : "Explore service"}</span>
           </Link>)}</div>
         </div>
       </section>
       <section className="site-pathways site-pathways--routes section" aria-labelledby="routes-title">
         <div className="wrap"><p className="eyebrow">{mn ? "АЯЛЛЫН ЧИГЛЭЛ" : "CHOOSE YOUR JOURNEY"}</p><h2 id="routes-title">{mn ? "Хаашаа аялахыг хүсэж байна вэ?" : "Where would you like to go?"}</h2>
           <div className="site-pathways__grid">
-            <Link href={`/${locale}/destinations#khagiin-khar`}><h3>{mn ? "Хагийн Хар нуур" : "Khagiin Khar Lake"}</h3><p>{mn ? "Маршрут, багц үнэ болон захиалга баталгаажуулах мэдээлэлтэй танилцаарай." : "Explore the itinerary, published package price and booking notice."}</p><span className="site-pathways__link">{mn ? "Аяллын маршрут" : "View itinerary"} ↗</span></Link>
-            <Link href={`/${locale}/airport-express`}><h3>{mn ? "Нисэх буудлын экспресс" : "Airport express"}</h3><p>{mn ? "Нисэх буудал болон хотын буух цэгүүдийн хоорондох үйлчилгээний хүсэлт." : "Request a transfer between the airport and city landing locations."}</p><span className="site-pathways__link">{mn ? "Үйлчилгээтэй танилцах" : "Explore transfers"} ↗</span></Link>
-            <Link href={`/${locale}/estimate`}><h3>{mn ? "Өөрийн аяллыг төлөвлөх" : "Your own itinerary"}</h3><p>{mn ? "Чиглэл, огноо, зорчигчдын тоог сонгож, аяллын төлөвлөгөөгөө хүсэлт болгон илгээгээрэй." : "Choose a route, date and group size, then share your plan with our team."}</p><span className="site-pathways__link">{mn ? "Төлөвлөгч нээх" : "Open planner"} ↗</span></Link>
+            <Link href={`/${locale}/destinations#khagiin-khar`}><h3>{mn ? "Хагийн Хар нуур" : "Khagiin Khar Lake"}</h3><p>{mn ? "Маршрут, багц үнэ болон захиалга баталгаажуулах мэдээлэлтэй танилцаарай." : "Explore the itinerary, published package price and booking notice."}</p><span className="site-pathways__link">{mn ? "Аяллын маршрут" : "View itinerary"}</span></Link>
+            <Link href={`/${locale}/airport-express`}><h3>{mn ? "Нисэх буудлын экспресс" : "Airport express"}</h3><p>{mn ? "Нисэх буудал болон хотын буух цэгүүдийн хоорондох үйлчилгээний хүсэлт." : "Request a transfer between the airport and city landing locations."}</p><span className="site-pathways__link">{mn ? "Үйлчилгээтэй танилцах" : "Explore transfers"}</span></Link>
+            <Link href={`/${locale}/estimate`}><h3>{mn ? "Өөрийн аяллыг төлөвлөх" : "Your own itinerary"}</h3><p>{mn ? "Чиглэл, огноо, зорчигчдын тоог сонгож, аяллын төлөвлөгөөгөө хүсэлт болгон илгээгээрэй." : "Choose a route, date and group size, then share your plan with our team."}</p><span className="site-pathways__link">{mn ? "Төлөвлөгч нээх" : "Open planner"}</span></Link>
           </div>
         </div>
       </section>
@@ -75,7 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div><strong>{verifiedAircraft?.rangeKm ?? "—"}</strong><span>{mn ? "КМ" : "RANGE KM"}</span></div>
           </div>}
           <Link className="signature-link signature-link--dark" href={`/${locale}/fleet`}>
-            {mn ? "Нисэх парктай танилцах" : "Explore the fleet"} <span aria-hidden="true">↗</span>
+            {mn ? "Нисэх парктай танилцах" : "Explore the fleet"}
           </Link>
         </div>
         <div className="signature-aircraft__visual">
@@ -111,7 +111,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             ? "Чиглэл, хуваарь болон нэмэлт үйлчилгээний хүсэлтээ хуваалцаарай. Манай баг аяллын төлөвлөгөөг хамт боловсруулна."
             : "Share your route, schedule and any additional needs. Our team will shape a thoughtful plan around your journey."}</p>
           <Link className="signature-link signature-link--dark" href={`/${locale}/quote`}>
-            {d.hero.cta} <span aria-hidden="true">↗</span>
+            {d.hero.cta}
           </Link>
         </div>
       </section>

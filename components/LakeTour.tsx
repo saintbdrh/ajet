@@ -33,7 +33,7 @@ export default function LakeTour({ locale }: { locale: Locale }) {
           <p>{mn ? "8 хүнээр тооцвол нэг хүний" : "Per person in a group of 8"} <b>1,312.50 USD</b></p>
           <p className="lake-notice">{tour.notice}</p>
           <Link className="btn" href={`/${locale}/quote?service=charter&tour=khagiin-khar&via=${route}`}>
-            {mn ? "Энэ маршрутаар хүсэлт илгээх" : "Enquire about this route"} ↗
+            {mn ? "Энэ маршрутаар хүсэлт илгээх" : "Enquire about this route"}
           </Link>
         </aside>
       </div>

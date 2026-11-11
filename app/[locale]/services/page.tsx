@@ -18,7 +18,7 @@ export default async function Services({ params }: { params: Promise<{ locale: s
     <GroundCare locale={locale} />
     <div className="wrap"><Link className="link-arrow" href={`/${locale}/services/transfers`}>{locale === "mn" ? "Угтах, үдэх үйлчилгээг төлөвлөх" : "Explore ground transfer arrangements"}</Link></div>
     <section className="section journey-missions"><div className="wrap"><h2>{d.missionsTitle}</h2><div>{d.missions.map((mission) => <article key={mission.title}><h3>{mission.title}</h3><p>{mission.body}</p></article>)}</div></div></section>
-    <section className="cta cta--compact"><div className="wrap"><p className="eyebrow">{d.requestsTitle}</p><h2>{d.pricingTitle}</h2><p className="lede">{d.pricingBody}</p><Link className="btn" href={`/${locale}/quote`}>{locale === "mn" ? "Хүсэлт илгээх" : "Plan your journey"}<span aria-hidden="true">↗</span></Link><p className="note note--block">{d.requestsBody}</p></div></section>
+    <section className="cta cta--compact"><div className="wrap"><p className="eyebrow">{d.requestsTitle}</p><h2>{d.pricingTitle}</h2><p className="lede">{d.pricingBody}</p><Link className="btn" href={`/${locale}/quote`}>{locale === "mn" ? "Хүсэлт илгээх" : "Plan your journey"}</Link><p className="note note--block">{d.requestsBody}</p></div></section>
   </>;
 }
 

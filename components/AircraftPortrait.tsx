@@ -88,7 +88,7 @@ export default function AircraftPortrait({ locale }: { locale: Locale }) {
     </div>
     <div className="studio-caption">
       <p role="status">{failed ? (mn ? "3D ачаалагдсангүй. Студийн бичлэгийг үзээрэй эсвэл дахин оролдоорой." : "The 3D view could not load. Watch the studio film or retry.") : (mn ? "Чирж эргүүлнэ · Сумтай товчоор өнцөг солино · 30 секундийн удаан хөдөлгөөн" : "Drag to orbit · Arrow keys to explore · A slow 30-second studio sweep")}</p>
-      <div>{failed && <button type="button" onClick={() => { setFailed(false); setActive(true); }}>{mn ? "Дахин оролдох" : "Retry 3D"}</button>}<button type="button" aria-pressed={film} onClick={toggleFilm}>{film ? (mn ? "3D рүү буцах" : "Back to 3D") : (mn ? "Студийн бичлэг ↗" : "Watch the studio film ↗")}</button></div>
+      <div>{failed && <button type="button" onClick={() => { setFailed(false); setActive(true); }}>{mn ? "Дахин оролдох" : "Retry 3D"}</button>}<button type="button" aria-pressed={film} onClick={toggleFilm}>{film ? (mn ? "3D рүү буцах" : "Back to 3D") : (mn ? "Студийн бичлэг" : "Watch the studio film")}</button></div>
     </div>
   </div>;
 }

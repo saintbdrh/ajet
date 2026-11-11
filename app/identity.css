@@ -375,3 +375,110 @@
   background: var(--ajet-gold);
   color: var(--ajet-black);
 }
+
+/* ==========================================================================
+   9 Calm (11 Nov 2026): one link style, fewer labels, flat surfaces,
+   natural headline wrapping, more room.
+   ========================================================================== */
+
+/* Headlines wrap by width. Line breaks stored in copy no longer force short
+   lines. (<br> in markup still breaks.) */
+.site :is(h1, h2) {
+  white-space: normal;
+}
+
+/* Section labels repeat what the heading says, so they stay only on page
+   openers, the hero and form steps. */
+.site :is(
+  .site-pathways, .signature-aircraft, .signature-editorial, .signature-process,
+  .signature-experiences, .signature-intro, .signature-values, .journey-missions,
+  .cabin-experience, .brand-story, .lake-tour, .ground-care, .aircraft-gallery,
+  .passenger-guide, .cta, .section__head, .signature-stats, .home-faq-page__heading
+) .eyebrow {
+  display: none;
+}
+
+/* One link style: a semibold line of text with a hairline underneath, no
+   arrows. White on dark surfaces, space blue on light ones. */
+.site :is(.link-arrow, .signature-link, .site-pathways__link) {
+  min-height: 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--ajet-white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: opacity 0.25s;
+}
+
+.site :is(.link-arrow, .signature-link, .site-pathways__link):hover {
+  border-bottom-color: currentColor;
+  color: var(--ajet-white);
+  opacity: 0.7;
+}
+
+.site .link-arrow::after,
+.site .signature-link span {
+  content: none;
+  display: none;
+}
+
+.site .signature-link--dark,
+.site .signature-link--dark:hover {
+  border-bottom-color: currentColor;
+  color: var(--ajet-space);
+}
+
+/* Hero: the headline, one sentence and two actions. The strip beneath
+   repeated them. */
+.site .studio-return__footer {
+  display: none;
+}
+
+.site .studio-return__copy {
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+/* Surfaces: flat colour, no gradient washes. Black and space blue alternate;
+   grey carries the light sections. */
+.site:not(:has(.flight-scene)) :is(.section--alt, .section--fleet, .cabin-experience, .brand-story, .signature-intro, .signature-experiences) {
+  background: var(--ajet-space);
+}
+
+.site:not(:has(.flight-scene)) .signature-process.section {
+  background: var(--ajet-black);
+}
+
+.site:not(:has(.flight-scene)) .pagehead {
+  background: var(--ajet-black);
+}
+
+.site .site-pathways--routes {
+  background: var(--ajet-space);
+  padding-top: 0;
+}
+
+.site .site-pathways--routes .wrap {
+  padding-top: clamp(3rem, 5vw, 5rem);
+  border-top: 1px solid var(--ajet-line-dark);
+}
+
+.site .signature-editorial {
+  background: var(--ajet-grey);
+}
+
+/* Room */
+.site .section {
+  padding-block: clamp(5rem, 10vw, 10rem);
+}
+
+.site .section__head,
+.site .site-pathways h2 {
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Shortcut chips on the services page need no arrow. */
+.site .service-jumps a span {
+  display: none;
+}

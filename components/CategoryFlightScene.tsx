@@ -546,7 +546,7 @@ export default function CategoryFlightScene({
                     href={`/${locale}/quote?service=${encodeURIComponent(category.id)}`}
                     aria-label={`${mn ? "Үйлчилгээ хүсэх" : "Request"}: ${category.name}`}
                   >
-                    <span aria-hidden="true">↗</span>
+                   
                   </Link>
                 )}
               </article>

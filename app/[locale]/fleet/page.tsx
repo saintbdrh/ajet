@@ -80,10 +80,10 @@ export default async function Fleet({ params }: { params: Promise<{ locale: stri
                     {!aircraft.placeholder && !aircraft.specificationsVerified && <p className="note">{d.fleet.specificationsPending}</p>}
                     {aircraft.specificationsVerified && aircraft.specificationSource && (
                       <p className="note">
-                        <a href={aircraft.specificationSource} target="_blank" rel="noreferrer">{d.fleet.verified} ↗</a>
+                        <a href={aircraft.specificationSource} target="_blank" rel="noreferrer">{d.fleet.verified}</a>
                       </p>
                     )}
-                    <Link href={`/${locale}/quote`} className="btn">{d.fleet.book}<span aria-hidden="true">↗</span></Link>
+                    <Link href={`/${locale}/quote`} className="btn">{d.fleet.book}</Link>
                   </div>
                 </article>
               );
@@ -100,7 +100,7 @@ export default async function Fleet({ params }: { params: Promise<{ locale: stri
         <div className="wrap">
           <h2>{d.cta.title}</h2>
           <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}<span aria-hidden="true">↗</span></Link>
+          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
         </div>
       </section>
     </>

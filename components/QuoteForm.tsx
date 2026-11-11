@@ -250,7 +250,7 @@ export default function QuoteForm({
           {values.notes && <div><dt>{copy.notes}</dt><dd>{values.notes}</dd></div>}
         </dl>
         <div className="concierge-review-edit">{[0,1,2,3].map(index=><button key={index} type="button" onClick={()=>{setStep(index);requestAnimationFrame(()=>headingRef.current?.focus());}}>{locale === "mn" ? "Засах" : "Edit"}: {copy.eyebrow[index].split(" / ")[1]}</button>)}</div>
-        <p className="note note--block">{locale === "mn" ? "Таны мэдээллийг хүсэлтийг хянаж, тантай холбогдоход ашиглана." : "Your details are used to review this enquiry and contact you."} <Link href={`/${locale}/privacy`}>{locale === "mn" ? "Мэдээллийн нууцлал" : "About your information"} ↗</Link></p>
+        <p className="note note--block">{locale === "mn" ? "Таны мэдээллийг хүсэлтийг хянаж, тантай холбогдоход ашиглана." : "Your details are used to review this enquiry and contact you."} <Link href={`/${locale}/privacy`}>{locale === "mn" ? "Мэдээллийн нууцлал" : "About your information"}</Link></p>
       </div>
     </>,
   ];

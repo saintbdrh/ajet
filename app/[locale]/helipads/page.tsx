@@ -60,7 +60,7 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <h2>{d.cta.title}</h2>
           <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}<span aria-hidden="true">↗</span></Link>
+          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
         </div>
       </section>
     </>

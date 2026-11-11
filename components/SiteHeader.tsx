@@ -86,7 +86,7 @@ export default function SiteHeader({
           ))}
           <details className="hdr__explore" key={pathname} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
             <summary>{extra.company}<span aria-hidden="true">＋</span></summary>
-            <div>{links.filter(([href]) => !["estimate", "destinations", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => <Link key={href} href={href} onClick={(event) => { close(); const details = event.currentTarget.closest("details"); if (details) details.open = false; }} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}</div>
+            <div>{links.filter(([href]) => !["estimate", "destinations", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => <Link key={href} href={href} onClick={(event) => { close(); const details = event.currentTarget.closest("details"); if (details) details.open = false; }} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}</Link>)}</div>
           </details>
         </nav>
 

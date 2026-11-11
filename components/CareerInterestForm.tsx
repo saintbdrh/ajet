@@ -47,6 +47,6 @@ export default function CareerInterestForm({ locale, enabled }: { locale: Locale
     <label className="hp" aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
     {siteKey && <><Script id="careers-captcha" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={mountCaptcha} /><div ref={captchaHost} /></>}
     {state === "error" && <p className="form-error" role="alert">{d.error}</p>}
-    <button className="btn" type="submit" disabled={!enabled || state === "sending" || Boolean(siteKey && !token)}>{state === "sending" ? d.sending : d.submit}<span aria-hidden="true">↗</span></button>
+    <button className="btn" type="submit" disabled={!enabled || state === "sending" || Boolean(siteKey && !token)}>{state === "sending" ? d.sending : d.submit}</button>
   </form>;
 }

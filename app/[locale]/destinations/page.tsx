@@ -92,7 +92,7 @@ export default async function Destinations({ params }: { params: Promise<{ local
                   {place.placeholder && <p className="note">{d.sample}</p>}
                   {!place.placeholder && !place.coordinatesVerified && <p className="note">{d.dest.coordinatesPending}</p>}
                   {place.coordinatesVerified && place.coordinateSource && (
-                    <p className="note"><a href={place.coordinateSource} target="_blank" rel="noreferrer">Coordinate source ↗</a></p>
+                    <p className="note"><a href={place.coordinateSource} target="_blank" rel="noreferrer">Coordinate source</a></p>
                   )}
 
                   <Link href={`/${locale}/quote`} className="link-arrow">{d.cta.btn}</Link>
@@ -107,7 +107,7 @@ export default async function Destinations({ params }: { params: Promise<{ local
         <div className="wrap">
           <h2>{d.cta.title}</h2>
           <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}<span aria-hidden="true">↗</span></Link>
+          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
         </div>
       </section>
     </>
