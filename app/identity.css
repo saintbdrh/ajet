@@ -443,7 +443,7 @@
 /* Surfaces: flat colour, no gradient washes. Black and space blue alternate;
    grey carries the light sections. */
 .site:not(:has(.flight-scene)) :is(.section--alt, .section--fleet, .cabin-experience, .brand-story, .signature-intro, .signature-experiences) {
-  background: var(--ajet-space);
+  background: var(--ajet-black);
 }
 
 .site:not(:has(.flight-scene)) .signature-process.section {
@@ -455,7 +455,6 @@
 }
 
 .site .site-pathways--routes {
-  background: var(--ajet-space);
   padding-top: 0;
 }
 
@@ -464,9 +463,6 @@
   border-top: 1px solid var(--ajet-line-dark);
 }
 
-.site .signature-editorial {
-  background: var(--ajet-grey);
-}
 
 /* Room */
 .site .section {
@@ -712,4 +708,109 @@
 @media (prefers-reduced-motion: reduce) {
   .site .site-pathways__media img { transition: none; }
   .site .site-pathways__grid a:hover .site-pathways__media img { transform: none; }
+}
+
+/* ==========================================================================
+   12 One dark surface, hero capitals (11 Nov 2026)
+   Every page is black. Sections are told apart by hairlines and space, not by
+   colour; space blue appears only inside panels. Only the home hero keeps the
+   brand's wide capitals (VI p.12, p.25); every other headline is sentence
+   case in Manrope (section 10).
+   ========================================================================== */
+.site .studio-return h1 {
+  max-width: 18ch;
+  font-family: var(--ajet-font-display);
+  font-stretch: 151%;
+  font-size: clamp(1.9rem, 1rem + 3.4vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .site .studio-return h1 {
+    max-width: none;
+    font-size: clamp(1.4rem, 6vw, 2.2rem);
+  }
+}
+
+.site .signature-home,
+.site :is(.signature-aircraft, .signature-editorial, .site-pathways, .site-pathways--routes) {
+  background: var(--ajet-black);
+  color: var(--ajet-white);
+}
+
+.site:not(:has(.flight-scene)) main > section + section,
+.site .signature-home > * + * {
+  border-top: 1px solid var(--ajet-line-dark);
+}
+
+/* Home: aircraft and closing image sections, formerly grey */
+.site :is(.signature-aircraft, .signature-editorial) h2 {
+  color: var(--ajet-white);
+}
+
+.site :is(.signature-aircraft__copy, .signature-editorial__copy) > p:not(.eyebrow) {
+  color: var(--ajet-paper-72);
+}
+
+.site .signature-aircraft__specs {
+  border-block-color: var(--ajet-line-dark);
+}
+
+.site .signature-aircraft__specs strong {
+  color: var(--ajet-white);
+}
+
+.site .signature-aircraft__specs span {
+  color: var(--ajet-paper-72);
+}
+
+.site .signature-aircraft__visual {
+  border: 1px solid var(--ajet-line-dark);
+  background: none;
+}
+
+.site :is(.signature-aircraft, .signature-editorial) .signature-link--dark,
+.site :is(.signature-aircraft, .signature-editorial) .signature-link--dark:hover {
+  border-bottom-color: currentColor;
+  color: var(--ajet-white);
+}
+
+.site .signature-link--dark span {
+  color: inherit;
+}
+
+/* Lake tour (destinations and planner pages), formerly white */
+.site .lake-tour {
+  --ajet-ink-70: rgb(255 255 255 / 70%);
+  background: var(--ajet-black);
+  color: var(--ajet-white);
+  color-scheme: dark;
+}
+
+.site .lake-tour .lake-options label {
+  border-color: var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-control);
+  color: var(--ajet-white);
+}
+
+.site .lake-tour .lake-options label:has(:checked) {
+  border-color: var(--ajet-gold);
+  background: var(--ajet-gold);
+  color: var(--ajet-black);
+}
+
+.site .lake-tour .lake-fare {
+  border: 1px solid var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-panel);
+  background: rgb(2 38 54 / 70%);
+}
+
+/* Link cards without a photograph (routes block): the link sits under its
+   text, at the left edge. */
+.site .site-pathways__grid a:not(:has(.site-pathways__media)) .site-pathways__link {
+  align-self: flex-start;
+  margin-top: 1rem;
 }

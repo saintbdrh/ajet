@@ -18,23 +18,24 @@ The public site follows the A-JET Visual Identity (October 2026). "VI p.N" below
 
 Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, dark grey `#272727`, sky blue `#2E7DAC`, gold sand `#DDBA9E`.
 
-- Pages are dark-led: black and space blue. Grey and white are the light surfaces, used for one or two sections per page.
+- Every page is one dark surface: black. Sections are told apart by hairlines and space, not by colour. Space blue appears only inside panels and cards (service cards, the fare card, planner panels). There are no light sections.
 - Gold sand is a rare accent: labels on dark, the primary hero button, hairlines, the selected state in the planner.
-- On light surfaces, text is space blue and secondary text is space blue at 70% (`--ajet-ink-70`). Sky blue is not used for small text on grey because the contrast is too low.
+- Text on black is white; secondary text is white at about 72% (`--ajet-paper-72`). Beware of dark text on a dark surface: the legacy layer redefines some brand tokens inside `.atlas-page` and `.lake-tour`, which is how unreadable text appeared before.
 
 ## Type (VI p.12, p.13)
 
 | Role | Face | Setting |
 |---|---|---|
-| Headlines (`h1`, `h2`) | Manrope | Bold, sentence case, `--ajet-type-display-xl/l/m/s` |
+| Home hero headline (`.studio-return h1`) | Display | Extra bold, wide capitals (`font-stretch: 151%`). The only headline in capitals (VI p.25) |
+| Page titles and section headings (`h1`, `h2`) | Manrope | Bold, sentence case, tight tracking: `--ajet-type-display-l` for page titles, `-m` for sections, `-s` inside forms, dialogs and lists |
 | Labels (`.eyebrow`) | Display | Bold, capitals, 10px, slight tracking, no rule line |
 | Sub-headings (`h3`) | Manrope | Semibold, sentence case |
 | Lead paragraph (`.lede`) | Manrope | Light |
 | Body, buttons, navigation | Manrope | Regular and semibold, sentence case |
 
-Display sizes are deliberately compact because the display face is wide. `h2` inside a form, dialog, list item, card or `.subhead` uses the small display size.
+The hero has its own, smaller size because capitals in the wide display face take much more room than sentence case. `h2` inside a form, dialog, list item, card or `.subhead` uses the small display size.
 
-**The display face is a stand-in.** The identity specifies Benzin, a licensed font, and no web files have been supplied. Display labels use Roboto Flex at its widest setting (`font-stretch: 151%`), chosen because it contains the Mongolian letters Ө and Ү. Unbounded looks closer to Benzin but lacks those letters. To install Benzin, follow the commented block in `lib/fonts.ts`; `--ajet-font-display` already prefers `--font-benzin`, so no CSS changes are needed.
+**The display face is a stand-in.** The identity specifies Benzin, a licensed font, and no web files have been supplied. Labels and the hero headline use Roboto Flex at its widest setting (`font-stretch: 151%`), chosen because it contains the Mongolian letters Ө and Ү. Unbounded looks closer to Benzin but lacks those letters. To install Benzin, follow the commented block in `lib/fonts.ts`; `--ajet-font-display` already prefers `--font-benzin`, so no CSS changes are needed.
 
 ## Shape
 
@@ -42,12 +43,14 @@ Three radii: `--ajet-radius-control` (4px, inputs), `--ajet-radius-panel` (20px,
 
 ## Checks made on 11 November 2026
 
-Run against the dev server on all 16 public page types, English at 1440px and Mongolian at 390px:
+Run against the dev server on all 18 public page types, English at 1440px and 800px, Mongolian at 390px (and 360px on five pages):
 
 - Moving the legacy files into a layer changed no computed style (fingerprints of every element on six pages matched).
-- No heading is larger than before inside a card, form or side panel, and no heading overflows its box.
-- No text has a contrast ratio under 3:1 against its background, including text on gradients. This fixed older faults: the white "What helps us plan" box, the lake-tour route list, the cabin view switch, the planner's departure and destination switch, and the process step numbers and link.
-- Mongolian headlines render in one face (Ө and Ү present).
+- No light surface is left: a scan for wide elements with a light background finds only a photograph.
+- No text has a contrast ratio under 3:1 against its background, including text on gradients (0 groups at every width).
+- No heading, paragraph, link or button overflows its box, and no page scrolls sideways (0 problems at every width).
+- Mongolian headlines render in one face (Ө and Ү present), and the Mongolian capitals hero fits on a 390px phone.
+- `npm run check:site` passes on 36 routes, with `CHECK_SEO=1` as well.
 
 These checks used Playwright from outside the repository; they are not part of `npm test`.
 
@@ -59,6 +62,11 @@ These checks used Playwright from outside the repository; they are not part of `
 4. The 3D viewer and the planner map were not restyled beyond type and contrast.
 5. A few form controls still fall back to Arial or a monospace face instead of Manrope.
 
-## Editorial refinement — 11 November 2026
+## Home page (11 November 2026)
 
-The latest homepage uses sentence-case Manrope headlines, image-led services, a flat header, and restrained gold actions. Orange Air informed spacing and hierarchy; all assets and copy remain A-JET’s. The slow studio film remains full-bleed on desktop. On phones the complete video frame sits above the copy in normal flow, so long text and buttons cannot overlap or clip. New visual rules belong in `identity.css`.
+- The hero film fills the screen with the words bottom-left over a gradient; on phones the whole film frame sits above the copy in normal flow, so long Mongolian text and large text sizes cannot overlap or clip.
+- Service cards lead with a photograph, then a title and two lines. Routes below are text columns with the link under its text.
+- The header is flat and full width, and the page uses one 1200px container.
+- The feel (restrained dark pages, big headlines, large photography, one repeated section pattern) was informed by another operator's site. Layout, copy, colours and photography are all A-JET's own.
+
+New visual rules belong in `identity.css`.
