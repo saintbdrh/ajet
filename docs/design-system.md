@@ -26,7 +26,7 @@ Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, da
 
 | Role | Face | Setting |
 |---|---|---|
-| Headlines (`h1`, `h2`) | Display | Extra bold, capitals, `--ajet-type-display-xl/l/m/s` |
+| Headlines (`h1`, `h2`) | Manrope | Bold, sentence case, `--ajet-type-display-xl/l/m/s` |
 | Labels (`.eyebrow`) | Display | Bold, capitals, 10px, slight tracking, no rule line |
 | Sub-headings (`h3`) | Manrope | Semibold, sentence case |
 | Lead paragraph (`.lede`) | Manrope | Light |
@@ -34,7 +34,7 @@ Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, da
 
 Display sizes are deliberately compact because the display face is wide. `h2` inside a form, dialog, list item, card or `.subhead` uses the small display size.
 
-**The display face is a stand-in.** The identity specifies Benzin, a licensed font, and no web files have been supplied. Headlines use Roboto Flex at its widest setting (`font-stretch: 151%`), chosen because it contains the Mongolian letters Ө and Ү. Unbounded looks closer to Benzin but lacks those letters. To install Benzin, follow the commented block in `lib/fonts.ts`; `--ajet-font-display` already prefers `--font-benzin`, so no CSS changes are needed.
+**The display face is a stand-in.** The identity specifies Benzin, a licensed font, and no web files have been supplied. Display labels use Roboto Flex at its widest setting (`font-stretch: 151%`), chosen because it contains the Mongolian letters Ө and Ү. Unbounded looks closer to Benzin but lacks those letters. To install Benzin, follow the commented block in `lib/fonts.ts`; `--ajet-font-display` already prefers `--font-benzin`, so no CSS changes are needed.
 
 ## Shape
 
@@ -58,3 +58,7 @@ These checks used Playwright from outside the repository; they are not part of `
 3. The legacy layer still contains off-brand colour values that `identity.css` now overrides (a cream, a champagne gold, blue-blacks, and token redefinitions under `.atlas-page`). Deleting them at the source would shrink the CSS; do it with before and after screenshots.
 4. The 3D viewer and the planner map were not restyled beyond type and contrast.
 5. A few form controls still fall back to Arial or a monospace face instead of Manrope.
+
+## Editorial refinement — 11 November 2026
+
+The latest homepage uses sentence-case Manrope headlines, image-led services, a flat header, and restrained gold actions. Orange Air informed spacing and hierarchy; all assets and copy remain A-JET’s. The slow studio film remains full-bleed on desktop. On phones the complete video frame sits above the copy in normal flow, so long text and buttons cannot overlap or clip. New visual rules belong in `identity.css`.

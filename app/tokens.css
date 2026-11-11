@@ -38,12 +38,12 @@
   --ajet-tracking-wide: 0.18em;
 
   /* Scale, added November 2026 and used by identity.css.
-     Display sizes are compact because the display face is wide (VI p.12, p.25). */
-  --ajet-type-display-xl: clamp(1.5rem, 1rem + 2.6vw, 3.5rem);
-  --ajet-type-display-l: clamp(1.4rem, 0.95rem + 2.1vw, 2.9rem);
-  --ajet-type-display-m: clamp(1.2rem, 0.9rem + 1.3vw, 2.1rem);
-  --ajet-type-display-s: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
-  --ajet-type-lede: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+     Headlines are sentence case in Manrope (see identity.css), sized like an editorial page. */
+  --ajet-type-display-xl: clamp(2.5rem, 1.2rem + 4.6vw, 5.1rem); /* hero */
+  --ajet-type-display-l: clamp(2.25rem, 1.2rem + 3.2vw, 4.1rem); /* page titles */
+  --ajet-type-display-m: clamp(1.9rem, 1.2rem + 2.1vw, 3.1rem); /* section headings */
+  --ajet-type-display-s: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); /* small headings */
+  --ajet-type-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --ajet-type-label: 0.625rem;
   --ajet-type-action: 0.875rem;
 

@@ -55,11 +55,11 @@
 }
 
 .site :is(h1, h2) {
-  font-family: var(--ajet-font-display);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  font-family: var(--ajet-font-body);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-transform: none;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
@@ -170,11 +170,11 @@
 
 /* 7 Home */
 .site .studio-return h1 {
-  max-width: 20ch;
+  max-width: 16ch;
   font-size: var(--ajet-type-display-xl);
-  line-height: 1.14;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-transform: none;
 }
 
 /* Hero copy shares the left edge of the sections below it. */
@@ -206,8 +206,7 @@
 }
 
 .site .signature-aircraft h2 {
-  font-size: var(--ajet-type-display-xl);
-  line-height: 1.1;
+  font-size: var(--ajet-type-display-l);
 }
 
 .site .signature-aircraft__copy > p:not(.eyebrow),
@@ -225,9 +224,10 @@
 }
 
 .site .signature-aircraft__specs strong {
-  font-family: var(--ajet-font-display);
+  font-family: var(--ajet-font-body);
   font-size: var(--ajet-type-display-m);
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .site .signature-aircraft__specs span {
@@ -260,7 +260,7 @@
 
 .site .signature-editorial__copy h2 {
   max-width: 14ch;
-  font-size: var(--ajet-type-display-l);
+  font-size: var(--ajet-type-display-m);
 }
 
 .site .signature-process .link-arrow {
@@ -481,4 +481,235 @@
 /* Shortcut chips on the services page need no arrow. */
 .site .service-jumps a span {
   display: none;
+}
+
+/* ==========================================================================
+   10 Editorial (11 Nov 2026): sentence-case headlines, full-bleed hero,
+   image-led service cards, one container width. Reference for the feel:
+   restrained dark pages, big confident headlines, large photography, one
+   repeated section pattern. Brand colours and fonts stay A-JET's.
+   Headlines use Manrope (VI p.13) in sentence case, not the guide's wide
+   capitals; revert by setting text-transform: uppercase on h1, h2 above.
+   ========================================================================== */
+
+/* Hero: the film fills the screen, the words sit bottom-left over a
+   gradient, and the play control sits bottom-right. */
+.site .studio-return {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  min-height: max(100svh, 620px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--ajet-black);
+}
+
+.site .studio-return__film {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: auto;
+}
+
+.site .studio-return__film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 38%;
+}
+
+/* Subject to the right, words to the left. The film is nudged right; its
+   left edge is feathered into the black behind it. */
+@media (min-width: 761px) {
+  .site .studio-return__film video {
+    transform: translateX(10%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 30%);
+  }
+}
+
+.site .studio-return::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 60%) 0%, rgb(0 0 0 / 0%) 22%, rgb(0 0 0 / 0%) 28%, rgb(0 0 0 / 28%) 62%, rgb(0 0 0 / 80%) 100%),
+    linear-gradient(90deg, rgb(0 0 0 / 68%) 0%, rgb(0 0 0 / 30%) 38%, rgb(0 0 0 / 0%) 72%);
+  pointer-events: none;
+}
+
+.site .studio-return__copy {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--gutter), calc((100% - 1200px) / 2));
+  right: var(--gutter);
+  bottom: clamp(3rem, 8vh, 6rem);
+  display: block;
+  width: auto;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0;
+}
+
+.site .studio-return h1,
+.site .studio-return__intro {
+  text-shadow: 0 2px 28px rgb(0 0 0 / 45%);
+}
+
+.site .studio-return__intro {
+  max-width: 36rem;
+  margin: 1.4rem 0 0;
+  font-size: var(--ajet-type-lede);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.site .studio-return__actions {
+  margin-top: 2rem;
+}
+
+.site .studio-return .hero-film-control {
+  z-index: 3;
+  top: auto;
+  bottom: clamp(3rem, 8vh, 6rem);
+  right: var(--gutter);
+  border-color: rgb(255 255 255 / 28%);
+  background: rgb(0 0 0 / 35%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.site .studio-return__secondary {
+  padding: 14px 24px;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: var(--ajet-radius-pill);
+  background: rgb(255 255 255 / 6%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ajet-white);
+}
+
+.site .studio-return__secondary:hover {
+  border-color: var(--ajet-white);
+  opacity: 1;
+}
+
+/* On phones the film keeps its whole frame above the copy. Flow layout
+   allows long Mongolian text and enlarged text to grow without overlap. */
+@media (max-width: 760px) {
+  .site .studio-return { min-height: 100svh; padding-top: 76px; }
+  .site .studio-return__film { inset: 76px 0 auto; height: clamp(230px, 38svh, 380px); }
+  .site .studio-return__film video { object-fit: contain; object-position: center; }
+  .site .studio-return::after { background: none; }
+  .site .studio-return__copy {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: clamp(230px, 38svh, 380px) 0 0;
+    padding: 1.25rem var(--gutter) 2.5rem;
+  }
+  .site .studio-return h1 { max-width: 19ch; font-size: clamp(2rem, 8.7vw, 3.2rem); }
+  .site .studio-return__intro { margin-top: 1rem; font-size: 1rem; }
+  .site .studio-return__actions { margin-top: 1.5rem; }
+  .site .studio-return__actions a { justify-content: center; width: 100%; }
+  .site .studio-return .hero-film-control { top: auto; bottom: 0; right: var(--gutter); min-height: 44px; }
+}
+
+/* One container width for the home page sections. */
+.site .signature-home .wrap {
+  max-width: calc(1200px + 2 * var(--gutter));
+}
+
+.site .signature-aircraft {
+  padding-inline: max(var(--gutter), calc((100% - 1200px) / 2));
+}
+
+/* Service cards on the home page: a photograph, a title, two lines. */
+.site .site-pathways__grid a:has(.site-pathways__media) {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  padding: 0;
+  border: 0;
+}
+
+.site .site-pathways__media {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.6rem;
+  border-radius: var(--ajet-radius-panel);
+  background: var(--ajet-black);
+}
+
+.site .site-pathways__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.site .site-pathways__grid a:hover .site-pathways__media img {
+  transform: scale(1.03);
+}
+
+.site .site-pathways__grid a:has(.site-pathways__media) h3 {
+  font-size: 1.375rem;
+}
+
+/* 11 Quiet navigation and editorial rhythm. Shared header stays compact;
+   the content and photography supply the visual hierarchy. */
+.site:not(:has(.flight-scene)) .hdr {
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: none;
+  border: 0;
+  border-bottom: 1px solid var(--ajet-line-dark);
+  border-radius: 0;
+  box-shadow: none;
+  background: rgb(0 0 0 / 82%);
+}
+.site:not(:has(.flight-scene)) .hdr--over:not(.is-scrolled):not(.is-open) {
+  background: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+.site:not(:has(.flight-scene)) .hdr:is(.is-scrolled, .is-open) {
+  background: rgb(0 0 0 / 94%);
+}
+.site:not(:has(.flight-scene)) .hdr__bar {
+  max-width: calc(1200px + 2 * var(--gutter));
+  min-height: 80px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.site .signature-home .section { padding-block: clamp(4rem, 7vw, 7.5rem); }
+.site .signature-home .site-pathways--routes { padding-top: 0; }
+.site .site-pathways__grid { gap: clamp(1.5rem, 3vw, 2.5rem); }
+.site .site-pathways__grid a:has(.site-pathways__media) {
+  grid-template-rows: auto auto 1fr auto;
+  height: 100%;
+}
+.site .site-pathways__grid p { margin: .25rem 0 1rem; line-height: 1.75; }
+.site .site-pathways__link { justify-self: start; align-self: end; width: fit-content; }
+.site .site-pathways__grid a:focus-visible {
+  outline: 2px solid var(--ajet-gold);
+  outline-offset: 8px;
+}
+@media (max-width: 760px) {
+  .site:not(:has(.flight-scene)) .hdr__bar { min-height: 72px; }
+  .site:not(:has(.flight-scene)) .hdr__drawer { border-radius: 0; max-height: calc(100svh - 72px); overflow-y: auto; }
+  .site .site-pathways__grid { gap: 2.5rem; }
+  .site .site-pathways__media { aspect-ratio: 3 / 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .site-pathways__media img { transition: none; }
+  .site .site-pathways__grid a:hover .site-pathways__media img { transform: none; }
 }
