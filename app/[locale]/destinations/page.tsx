@@ -1,3 +1,4 @@
+import { withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { getDestinations, getMediaSlots, getSiteCopy, mediaUrl, slotStill, varie
 import { isLocale, t } from "@/lib/i18n";
 import { getWeather } from "@/lib/weather";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return { title: isLocale(locale) ? t(locale).dest.title : "" };
 }
@@ -111,4 +112,9 @@ export default async function Destinations({ params }: { params: Promise<{ local
       </section>
     </>
   );
+}
+
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]) {
+  const { locale } = await props.params;
+  return withSeo(locale, "/destinations", await baseMetadata(props));
 }

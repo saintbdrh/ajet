@@ -1,3 +1,4 @@
+import { withSeo } from "@/lib/seo";
 import LakeTour from "@/components/LakeTour";
 import { notFound } from "next/navigation";
 import FlightPlanner from "@/components/FlightPlanner";
@@ -5,7 +6,7 @@ import { getDestinations, getFleet } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import { plannerCopy, referencePlaces, plannerEnquiry, type PlannerPoint } from "@/lib/planner";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return { title: locale === "mn" ? "Аяллаа төлөвлөх" : "Plan your journey", description: isLocale(locale) ? plannerCopy[locale].intro : "" };
 }
@@ -37,4 +38,9 @@ export default async function Estimate({ params, searchParams }: { params: Promi
     <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} />
     <LakeTour locale={locale} />
   </>;
+}
+
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]) {
+  const { locale } = await props.params;
+  return withSeo(locale, "/estimate", await baseMetadata(props));
 }

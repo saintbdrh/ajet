@@ -1,9 +1,11 @@
+import JsonLd from "@/components/JsonLd";
+import { faqJsonLd, withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSiteCopy } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return { title: isLocale(locale) ? t(locale).faq.title : "" };
 }
@@ -17,6 +19,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
 
   return (
     <section className="home-faq-page" aria-labelledby="faq-title">
+      <JsonLd data={faqJsonLd(faq.items)} />
       <header className="home-faq-page__heading">
         <p className="eyebrow">{faq.kicker}</p>
         <h1 id="faq-title">{faq.title}</h1>
@@ -31,4 +34,9 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
       </div>
     </section>
   );
+}
+
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]) {
+  const { locale } = await props.params;
+  return withSeo(locale, "/faq", await baseMetadata(props));
 }

@@ -25,8 +25,8 @@ export default function HelicopterHero({ locale }: { locale: Locale }) {
 
   return <>
     <div className="helicopter-film" aria-hidden="true">
-      <img src="/img/ajet-hero-poster.png" alt="" fetchPriority="high" />
-      {!reduced && <video ref={video} src="/films/ajet-hero.mp4#t=2.3" poster="/img/ajet-hero-poster.png" muted loop playsInline preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}
+      <img src="/img/ajet-hero-poster.webp" alt="" fetchPriority="high" />
+      {!reduced && <video ref={video} src="/films/ajet-hero.mp4#t=2.3" poster="/img/ajet-hero-poster.webp" muted loop playsInline preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}
     </div>
     <div className="hero-film-label"><span className="live-dot" /> AJET <span>—</span> {locale === "mn" ? "ШИНЭ ӨНЦӨГ" : "A DIFFERENT PERSPECTIVE"}</div>
     {!reduced && <button className="film-control" type="button" aria-label={playing ? (locale === "mn" ? "Дүрсийг түр зогсоох" : "Pause film") : (locale === "mn" ? "Дүрс тоглуулах" : "Play film")} onClick={() => {

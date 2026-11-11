@@ -1385,7 +1385,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .site .hero__film { display: none; }
-  .site .hero__media { background: url("/img/ajet-hero-poster.png") center 45% / cover no-repeat; }
+  .site .hero__media { background: url("/img/ajet-hero-poster.webp") center 45% / cover no-repeat; }
   .site .hero h1, .site .hero .eyebrow, .site .hero__sub, .site .hero__actions,
   .site .hero__media img, .site .hero__film { animation: none; }
   .site * { scroll-behavior: auto; }

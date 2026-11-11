@@ -1,0 +1,39 @@
+# SEO, media and performance notes
+
+## SEO
+
+Everything below is controlled by `PUBLIC_SITE_URL` (Worker var in `wrangler.jsonc`, or `.dev.vars` locally). It must be an https URL and not localhost.
+When it is empty the site deliberately stays out of search: the layout emits `noindex`, `robots.txt` disallows everything, the sitemap is empty, and the helpers below do nothing. Set it before launch.
+
+| Piece | Where | What it does |
+|---|---|---|
+| `withSeo(locale, path, base)` | `lib/seo.ts` | Adds canonical, hreflang (`mn`, `en`, `x-default` = `mn`) and Open Graph (title, description, url, locale, image) to a page's metadata |
+| JSON-LD | `components/JsonLd.tsx`, `lib/seo.ts` | Organization + WebSite in the layout, FAQPage on `/faq`, Service on `/services/[service]` |
+| Sitemap / robots | `app/sitemap.ts`, `app/robots.ts` | Every public path in both locales with language alternates; `/admin`, `/api/` and the quote pages are disallowed |
+
+Structured data is built only from text already shown on the page. It contains no prices, ratings or safety claims (see `client-brief-2026-11-03.md`).
+
+**Adding a public page**
+1. In the page, rename `generateMetadata` to `baseMetadata` and add a wrapper that calls `withSeo(locale, "/your-path", await baseMetadata(props))` (copy any existing page; the home page uses an empty path).
+2. Add the path to `app/sitemap.ts`.
+3. Keep `/quote` and its response page out of search.
+
+**Checking it.** Production mode refuses to start without `DATABASE_URL`, so check in dev mode:
+`PUBLIC_SITE_URL=https://example.test npx next dev -p 3100`, then in another terminal `CHECK_SEO=1 npm run check:site`. Without `CHECK_SEO` the script only checks that all 36 routes return 200 with a heading.
+
+## Media
+
+- Hero films live in `public/films`. `ajet-hero.mp4` is 1080p (the original was 2560x1440, 8.5 MB, now about 1.3 MB) and `ajet-hero-production.mp4` was re-encoded (5.7 MB to about 1.5 MB). Both scored about 0.995 SSIM against the originals. Command used:
+  `ffmpeg -i in.mp4 -an -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4`
+- The hero poster is `public/img/ajet-hero-poster.webp` (36 KB; the PNG it replaced was 2.3 MB). Use WebP, quality about 82, at most 2560 px wide, for new images.
+- `HeroFilm` already waits until after first paint and skips video on slow connections, data saver and reduced motion. Keep that behaviour.
+
+## Open items (not done, with the reason)
+
+1. **`force-dynamic` in `app/[locale]/layout.tsx`.** Every public page renders per request. Removing it is not safe yet: during `next build`, `getDatabase()` returns null (`NEXT_PHASE=phase-production-build`), so pages would be prerendered with placeholder fallback content. A proper fix needs a `revalidate` plan and a test with a real database through `npm run cf:preview`.
+2. **CSS loading.** The public layout imports 13 stylesheets (about 223 KB raw). `planner.css` and `flight-scene.css` are only needed on some pages. Moving imports changes the cascade order, so do it with before/after screenshots.
+3. **Unreferenced assets.** `ajet-aircraft-front.png`, `ajet-aircraft-rear.png`, `ajet-aircraft-side.png` (about 3.7 MB), `hero.jpg`, `mountains.jpg` and `lake.jpg` are not referenced in code. Media keys starting with `/img/` can also come from the database, so check the admin content before deleting.
+4. **Old names.** Worker `tenger-air`, bucket `tenger-opennext-cache` and package `heli-site`. Renaming the Worker changes the deployment identity, so plan it with the Cloudflare setup.
+5. **Brand font.** Benzin is not installed (see `lib/fonts.ts`).
+6. **Meta descriptions.** Most pages inherit the site-wide description. Per-page descriptions in both languages would help search results.
+7. **`package.json` has no `"type": "module"`.** `npm test` prints a harmless module-type warning.

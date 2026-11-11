@@ -1,3 +1,4 @@
+import { withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import Value from "@/components/Value";
 import { getSiteCopy } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return { title: isLocale(locale) ? t(locale).safety.title : "" };
 }
@@ -72,4 +73,9 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
       </section>
     </>
   );
+}
+
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]) {
+  const { locale } = await props.params;
+  return withSeo(locale, "/safety", await baseMetadata(props));
 }

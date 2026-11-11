@@ -14,7 +14,9 @@ Ajet: bilingual (Mongolian default, English) helicopter charter site with a staf
 
 ```bash
 npm run dev          # next dev; initOpenNextCloudflareForDev() exposes local wrangler bindings
-npm run typecheck    # tsc --noEmit — the only automated check (no test suite, no linter configured)
+npm run typecheck    # tsc --noEmit
+npm test             # node --test tests/workflow.test.mjs (planner, distance, notification behaviour)
+npm run check:site   # read-only check of 36 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
 npm run build        # next build
 npm run cf:preview   # build + run in local Workers runtime (closest to production)
 npm run cf:deploy    # deploy to Cloudflare
@@ -48,3 +50,5 @@ Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.examp
 **Data conventions.** Money is stored as integer minor units with a currency (`lib/money.ts`). Localized fields are `{ mn, en }`. Aircraft specs and destination coordinates have a source URL + "verified" flag and stay hidden publicly until verified; seed records are flagged `placeholder`.
 
 **Migrations.** Sequential Postgres SQL files in `migrations/` (`NNNN_description.sql`), each applied in its own transaction by `scripts/migrate.mjs`. Add new numbered files; never edit applied ones.
+
+**SEO and media.** `lib/seo.ts` (`withSeo`, JSON-LD helpers) adds canonical, hreflang, Open Graph and structured data to public pages, and stays inactive until `PUBLIC_SITE_URL` is set. Page pattern, media guidelines and open performance items: `docs/seo-and-performance.md`.

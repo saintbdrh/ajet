@@ -1,3 +1,4 @@
+import { withSeo } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -116,4 +117,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
     </div>
   );
+}
+
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const { locale } = await props.params;
+  return withSeo(locale, "");
 }

@@ -1,4 +1,6 @@
 import { publicSiteUrl } from "@/lib/site-url";
+import JsonLd from "@/components/JsonLd";
+import { OG_IMAGE, ogLocale, organizationJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `${BRAND} — Private Helicopter Charter in Mongolia`, template: `%s | ${BRAND}` },
     description: d.desc,
     ...(publicSiteUrl() ? { metadataBase: publicSiteUrl()! } : { robots: { index: false, follow: false } }),
-    openGraph: { type: "website", siteName: "A-JET Aviation", locale: locale === "mn" ? "mn_MN" : "en_US", images: [{ url: "/img/ajet-hero-production.webp", width: 1920, height: 1080, alt: "A-JET EC145 studio portrait" }] },
+    openGraph: { type: "website", siteName: "A-JET Aviation", locale: ogLocale(locale), images: [OG_IMAGE] },
   };
 }
 
@@ -59,6 +61,7 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={locale} data-scroll-behavior="smooth" className={manrope.variable}>
       <body className="site">
         <div id="top" />
+        <JsonLd data={organizationJsonLd(locale, { phone, email })} />
         <a className="skip-link" href="#main-content">{locale === "mn" ? "Үндсэн агуулга руу" : "Skip to content"}</a>
         <ScrollMotion />
         <SiteHeader
