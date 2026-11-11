@@ -31,9 +31,9 @@ Structured data is built only from text already shown on the page. It contains n
 ## Open items (not done, with the reason)
 
 1. **`force-dynamic` in `app/[locale]/layout.tsx`.** Every public page renders per request. Removing it is not safe yet: during `next build`, `getDatabase()` returns null (`NEXT_PHASE=phase-production-build`), so pages would be prerendered with placeholder fallback content. A proper fix needs a `revalidate` plan and a test with a real database through `npm run cf:preview`.
-2. **CSS loading.** The public layout imports 13 stylesheets (about 223 KB raw). `planner.css` and `flight-scene.css` are only needed on some pages. Moving imports changes the cascade order, so do it with before/after screenshots.
+2. **CSS loading.** The public layout now imports one entry file, `app/public.css` (see `design-system.md`), but it still bundles all 13 legacy stylesheets (about 223 KB raw). `planner.css` and `flight-scene.css` are only needed on some pages. Moving imports changes the cascade order, so do it with before/after screenshots.
 3. **Unreferenced assets.** `ajet-aircraft-front.png`, `ajet-aircraft-rear.png`, `ajet-aircraft-side.png` (about 3.7 MB), `hero.jpg`, `mountains.jpg` and `lake.jpg` are not referenced in code. Media keys starting with `/img/` can also come from the database, so check the admin content before deleting.
 4. **Old names.** Worker `tenger-air`, bucket `tenger-opennext-cache` and package `heli-site`. Renaming the Worker changes the deployment identity, so plan it with the Cloudflare setup.
-5. **Brand font.** Benzin is not installed (see `lib/fonts.ts`).
+5. **Brand font.** Benzin is not installed; a stand-in is used (see `design-system.md`).
 6. **Meta descriptions.** Most pages inherit the site-wide description. Per-page descriptions in both languages would help search results.
 7. **`package.json` has no `"type": "module"`.** `npm test` prints a harmless module-type warning.

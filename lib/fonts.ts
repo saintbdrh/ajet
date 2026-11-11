@@ -1,4 +1,4 @@
-import { Manrope } from "next/font/google";
+import { Manrope, Roboto_Flex } from "next/font/google";
 
 /**
  * Manrope — secondary typeface (VI p.16).
@@ -15,6 +15,24 @@ export const manrope = Manrope({
   variable: "--font-manrope",
   display: "swap",
   adjustFontFallback: true,
+});
+
+/**
+ * Display stand-in for Benzin (VI p.12): a wide, bold display face.
+ *
+ * Benzin is a licensed font and no web files have been supplied, so headlines
+ * use Roboto Flex (SIL Open Font License) at its widest setting until they
+ * are. It was chosen because it has the Mongolian letters Ө and Ү; Unbounded,
+ * the closer-looking option, does not, and borrowed them from another font.
+ * The width comes from `font-stretch: 151%` in identity.css. tokens.css
+ * prefers --font-benzin when it exists, so installing Benzin below replaces
+ * this without any CSS change.
+ */
+export const displayStandIn = Roboto_Flex({
+  subsets: ["latin", "cyrillic-ext"],
+  axes: ["wdth"],
+  variable: "--font-display-standin",
+  display: "swap",
 });
 
 /*

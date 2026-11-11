@@ -52,3 +52,5 @@ Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.examp
 **Migrations.** Sequential Postgres SQL files in `migrations/` (`NNNN_description.sql`), each applied in its own transaction by `scripts/migrate.mjs`. Add new numbered files; never edit applied ones.
 
 **SEO and media.** `lib/seo.ts` (`withSeo`, JSON-LD helpers) adds canonical, hreflang, Open Graph and structured data to public pages, and stays inactive until `PUBLIC_SITE_URL` is set. Page pattern, media guidelines and open performance items: `docs/seo-and-performance.md`.
+
+**Styles.** The public layout imports only `app/public.css`, which loads Leaflet and the 13 older stylesheets into cascade layers and then `app/identity.css` unlayered, so identity rules always win. Change the public look in `identity.css` using tokens from `tokens.css`; do not add new stylesheets or new colour values. Rules, type roles and the display-font stand-in are in `docs/design-system.md`. Admin styles are separate.

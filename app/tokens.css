@@ -29,12 +29,26 @@
   --ajet-line-dark: rgb(224 224 224 / 18%);
   --ajet-line-light: rgb(2 38 54 / 14%);
 
-  /* Type — Benzin (display) + Manrope (body), loaded in lib/fonts.ts */
+  /* Type: Benzin (display) + Manrope (body), loaded in lib/fonts.ts */
   --ajet-font-body: var(--font-manrope), "Noto Sans", Arial, sans-serif;
-  /* TODO(assets): replace --font-benzin with the licensed Benzin family.
-     Until the WOFF2 files are supplied the display face falls back to Manrope,
-     styled wide + uppercase to stay inside the identity's voice. */
-  --ajet-font-display: var(--font-benzin, var(--font-manrope)), "Noto Sans", Arial, sans-serif;
+  /* TODO(assets): supply the licensed Benzin family as --font-benzin.
+     Until then headlines use the stand-in from lib/fonts.ts (Roboto Flex, wide). */
+  --ajet-font-display: var(--font-benzin, var(--font-display-standin, var(--font-manrope))), "Noto Sans", Arial, sans-serif;
   --ajet-tracking-display: 0.015em;
   --ajet-tracking-wide: 0.18em;
+
+  /* Scale, added November 2026 and used by identity.css.
+     Display sizes are compact because the display face is wide (VI p.12, p.25). */
+  --ajet-type-display-xl: clamp(1.5rem, 1rem + 2.6vw, 3.5rem);
+  --ajet-type-display-l: clamp(1.4rem, 0.95rem + 2.1vw, 2.9rem);
+  --ajet-type-display-m: clamp(1.2rem, 0.9rem + 1.3vw, 2.1rem);
+  --ajet-type-display-s: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  --ajet-type-lede: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+  --ajet-type-label: 0.625rem;
+  --ajet-type-action: 0.875rem;
+
+  /* Three corner radii only: controls and inputs, panels and images, pills. */
+  --ajet-radius-control: 4px;
+  --ajet-radius-panel: 20px;
+  --ajet-radius-pill: 999px;
 }

@@ -47,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p className="eyebrow">{mn ? "ТАНД ЗОРИУЛСАН ҮЙЛЧИЛГЭЭ" : "ARRANGED AROUND YOU"}</p>
           <h2 id="services-title">{mn ? "Аяллаа бүрэн төлөвлөе." : "Make the journey yours."}</h2>
           <div className="site-pathways__grid">{journeyCopy[locale].services.map(service => <Link href={`/${locale}/services/${service.id}`} key={service.id}>
-            <span className="eyebrow">{service.index}</span><h3>{service.name}</h3><p>{service.body}</p><span className="site-pathways__link">{mn ? "Дэлгэрэнгүй" : "Explore service"} ↗</span>
+            <h3>{service.name}</h3><p>{service.body}</p><span className="site-pathways__link">{mn ? "Дэлгэрэнгүй" : "Explore service"} ↗</span>
           </Link>)}</div>
         </div>
       </section>

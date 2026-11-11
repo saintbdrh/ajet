@@ -4,8 +4,7 @@ import { OG_IMAGE, ogLocale, organizationJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { manrope } from "@/lib/fonts";
-import "@fontsource/noto-serif/500.css";
+import { displayStandIn, manrope } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -46,7 +45,7 @@ export default async function RootLayout({ children, params }: { children: React
   const email = isReal(rawEmail) ? rawEmail : undefined;
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={manrope.variable}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable}`}>
       <body className="site">
         <div id="top" />
         <JsonLd data={organizationJsonLd(locale, { phone, email })} />

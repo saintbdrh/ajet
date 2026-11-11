@@ -1,1 +1,377 @@
-/* A-JET brand identity layer. Filled in below. */
+/* ==========================================================================
+   A-JET brand identity layer
+   Source: Visual Identity, October 2026. "VI p.N" refers to its pages.
+   This file is unlayered, so every rule here outranks the legacy layer
+   whatever the selector (see public.css). Colour, type size and radius
+   come only from tokens.css.
+
+   1 Surfaces   2 Type   3 Labels   4 Actions   5 Panels
+   6 Header     7 Home   8 Inner pages
+   ========================================================================== */
+
+/* 1 Surfaces: black and space blue lead, with white and grey as the light
+   surfaces (VI p.7). Gold sand and sky blue appear as hairlines (VI p.8). */
+.site:not(:has(.flight-scene)) {
+  --glass-ink: var(--ajet-black);
+  --glass-panel: rgb(2 38 54 / 82%);
+  --glass-panel-strong: rgb(2 38 54 / 96%);
+  --glass-edge: rgb(221 186 158 / 24%);
+  --glass-highlight: rgb(255 255 255 / 8%);
+  background: var(--ajet-black);
+  color: var(--ajet-white);
+}
+
+.site:has(.signature-home) {
+  --home-ink: var(--ajet-space);
+  --home-paper: var(--ajet-grey);
+  --home-muted: var(--ajet-ink-70);
+  --home-gold: var(--ajet-gold);
+  --champ-bright: var(--ajet-gold);
+  --champ-deep: var(--ajet-gold);
+  --home-display: var(--ajet-font-display);
+}
+
+.site:not(:has(.flight-scene)) :is(.section--alt, .section--fleet, .cabin-experience, .brand-story, .signature-intro, .signature-process, .signature-experiences) {
+  background: linear-gradient(150deg, var(--ajet-space), var(--ajet-black) 78%);
+  color: var(--ajet-white);
+}
+
+.site:not(:has(.flight-scene)) :is(.brand-story, .cabin-experience, .signature-intro, .signature-process, .signature-experiences) :is(.lede, .note, p, dd) {
+  color: var(--ajet-paper-72);
+}
+
+.site:not(:has(.flight-scene)) :is(.brand-story, .cabin-experience, .signature-intro, .signature-process, .signature-experiences) :is(h2, h3) {
+  color: var(--ajet-white);
+}
+
+/* 2 Type: display face for headlines in bold capitals at compact sizes
+   (VI p.12, p.25); Manrope in light and regular weights for reading (VI p.13). */
+.site {
+  font-family: var(--ajet-font-body);
+  /* Widest setting of the display stand-in (lib/fonts.ts). Manrope has a
+     single width, so body text is unaffected. Benzin, once installed, is
+     wide by design and ignores this too. */
+  font-stretch: 151%;
+}
+
+.site :is(h1, h2) {
+  font-family: var(--ajet-font-display);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.site h1 { font-size: var(--ajet-type-display-l); }
+.site h2 { font-size: var(--ajet-type-display-m); }
+
+/* Headings that title a small unit, not a page section. */
+.site :is(dialog, form, details, li, aside, .place__body, .pad, .privacy-copy, .career-intro, .career-form) h2,
+.site h2.subhead {
+  font-size: var(--ajet-type-display-s);
+}
+
+.site h3 {
+  font-family: var(--ajet-font-body);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site .lede {
+  font-size: var(--ajet-type-lede);
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+/* 3 Labels: small display capitals, as on the VI specimen pages. No rule line. */
+.site .eyebrow {
+  font-family: var(--ajet-font-display);
+  font-size: var(--ajet-type-label);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.site .eyebrow::before {
+  content: none;
+}
+
+/* 4 Actions: pill buttons in sentence case (VI p.22, p.25). */
+.site .btn {
+  min-height: 50px;
+  padding: 0 1.6rem;
+  border-radius: var(--ajet-radius-pill);
+  font-family: var(--ajet-font-body);
+  font-size: var(--ajet-type-action);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.site .btn--sm {
+  min-height: 44px;
+  padding: 0 1.2rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+
+.site :is(.link-arrow, .signature-link, .site-pathways__link) {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* A back link already carries its own arrow. */
+.site .link-arrow--back::after {
+  content: none;
+}
+
+/* A link that stands alone between two sections needs room around it. */
+.site .wrap:has(> .link-arrow:only-child) {
+  padding-block: 2.5rem;
+}
+
+/* 5 Panels: one panel radius; open columns under a hairline where a row of
+   equal items does not need boxes. */
+.site :is(.journey-service, .acft) {
+  border-radius: var(--ajet-radius-panel);
+}
+
+.site .site-pathways__grid a {
+  padding: 1.6rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--ajet-line-dark);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: border-color 0.3s;
+}
+
+.site .site-pathways__grid a:hover {
+  border-top-color: var(--ajet-gold);
+  background: none;
+  transform: none;
+}
+
+/* 6 Header: sentence-case navigation at a readable size (VI p.25). */
+.site .hdr__nav a,
+.site .hdr__explore > :is(summary, button) {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* 7 Home */
+.site .studio-return h1 {
+  max-width: 20ch;
+  font-size: var(--ajet-type-display-xl);
+  line-height: 1.14;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Hero copy shares the left edge of the sections below it. */
+.site .studio-return__copy {
+  max-width: none;
+}
+
+.site :is(.studio-return__intro, .studio-return__footer) {
+  color: var(--ajet-paper-72);
+}
+
+.site .studio-return__primary {
+  border-radius: var(--ajet-radius-pill);
+  color: var(--ajet-space);
+}
+
+.site .studio-return__actions a {
+  font-size: var(--ajet-type-action);
+}
+
+@media (min-width: 761px) {
+  .site .studio-return__film {
+    height: clamp(340px, 56svh, 720px);
+  }
+}
+
+.site .site-pathways--routes {
+  background: var(--ajet-black);
+}
+
+.site .signature-aircraft h2 {
+  font-size: var(--ajet-type-display-xl);
+  line-height: 1.1;
+}
+
+.site .signature-aircraft__copy > p:not(.eyebrow),
+.site .signature-editorial__copy > p:not(.eyebrow) {
+  color: var(--ajet-ink-70);
+  font-size: 1rem;
+}
+
+.site :is(.signature-aircraft, .signature-editorial) .eyebrow {
+  color: var(--ajet-ink-70);
+}
+
+.site .signature-aircraft__specs {
+  border-block-color: var(--ajet-line-light);
+}
+
+.site .signature-aircraft__specs strong {
+  font-family: var(--ajet-font-display);
+  font-size: var(--ajet-type-display-m);
+  font-weight: 700;
+}
+
+.site .signature-aircraft__specs span {
+  color: var(--ajet-ink-70);
+  font-size: var(--ajet-type-label);
+}
+
+.site .signature-aircraft__visual {
+  border-radius: var(--ajet-radius-panel);
+  background: linear-gradient(145deg, var(--ajet-white), var(--ajet-grey));
+}
+
+.site .signature-link--dark {
+  border-color: var(--ajet-space);
+  color: var(--ajet-space);
+}
+
+.site .signature-link--dark span {
+  color: var(--ajet-sky);
+}
+
+.site .signature-link--dark:hover {
+  border-color: var(--ajet-sky);
+  color: var(--ajet-sky);
+}
+
+.site .signature-editorial {
+  background: var(--ajet-white);
+}
+
+.site .signature-editorial__copy h2 {
+  max-width: 14ch;
+  font-size: var(--ajet-type-display-l);
+}
+
+.site .signature-process .link-arrow {
+  color: var(--ajet-white);
+}
+
+/* The process really is a sequence, so its step numbers stay, and stay legible. */
+.site .signature-process li > span {
+  color: var(--ajet-gold);
+}
+
+@media (max-width: 760px) {
+  .site .signature-process .section__head .link-arrow {
+    margin-top: 1.5rem;
+  }
+}
+
+/* 8 Inner pages */
+.site:not(:has(.flight-scene)) .pagehead {
+  border-bottom-color: var(--ajet-line-dark);
+  background:
+    radial-gradient(ellipse 60% 100% at 88% 0%, rgb(46 125 172 / 16%), transparent 70%),
+    var(--ajet-black);
+}
+
+.site:not(:has(.flight-scene)) .pagehead::after {
+  content: none;
+}
+
+.site:not(:has(.flight-scene)) .pagehead h1 {
+  max-width: 22ch;
+  font-size: var(--ajet-type-display-l);
+}
+
+.site:not(:has(.flight-scene)) .pagehead .lede {
+  color: var(--ajet-paper-72);
+}
+
+.site .flight-scene__heading h1 {
+  font-family: var(--ajet-font-display);
+  font-size: var(--ajet-type-display-l);
+  font-weight: 700;
+}
+/* A light section inside the planner page. The legacy layer redefines the
+   brand tokens for the planner's dark panels (.atlas-page), which left this
+   section with pale text on white. Restore the real token values here. */
+.site .lake-tour {
+  --ajet-white: #ffffff;
+  --ajet-space: #022636;
+  --ajet-grey: #e0e0e0;
+  --ajet-ink-70: rgb(2 38 54 / 70%);
+  color: var(--ajet-space);
+}
+
+.site .lake-tour :is(.eyebrow, .lake-stops li) {
+  color: var(--ajet-ink-70);
+}
+
+/* The planner title sits in a narrow side panel. */
+.site .atlas-heading h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+/* "What helps us plan" on a service page: a quiet outlined panel on the dark
+   section, where it used to be a white box with pale text. */
+.site .signature-preparation {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--ajet-radius-panel);
+  background: rgb(255 255 255 / 4%);
+  color: var(--ajet-white);
+}
+
+.site .signature-preparation h3 {
+  color: var(--ajet-white);
+}
+
+.site .signature-preparation :is(li, p) {
+  color: var(--ajet-paper-72);
+}
+
+/* Cabin and exterior view switch on the fleet page: readable on the dark
+   section (the labels were dark blue on a dark background). */
+.site .cabin-experience__views :is(button, a) {
+  border-color: var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-pill);
+  color: var(--ajet-white);
+  font-size: 0.8125rem;
+}
+
+.site .cabin-experience__views button[aria-pressed="true"] {
+  border-color: var(--ajet-white);
+  background: var(--ajet-white);
+  color: var(--ajet-space);
+}
+
+/* Departure and destination switch in the planner's coordinate entry. The
+   planner redefines the brand tokens for its dark panels, which left the
+   unselected option dark on dark. Gold sand marks the selected one. */
+.site .atlas-coordinate-target button {
+  min-height: 44px;
+  border: 1px solid var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-control);
+  background: transparent;
+  color: var(--ajet-paper-72);
+  font-size: 0.75rem;
+}
+
+.site .atlas-coordinate-target button[aria-pressed="true"] {
+  border-color: var(--ajet-gold);
+  background: var(--ajet-gold);
+  color: var(--ajet-black);
+}
