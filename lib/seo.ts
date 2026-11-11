@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { BRAND, isLocale, t, type Locale } from "@/lib/i18n";
+import { getSiteText } from "@/lib/content";
+import { BRAND, isLocale, type Locale } from "@/lib/i18n";
 import { publicSiteUrl } from "@/lib/site-url";
 
 /** Default social-share image, shared by the layout and every page. */
@@ -20,7 +21,7 @@ const localePath = (locale: Locale, path: string) => `/${locale}${path}`;
  * robots), so no domain is ever invented. `path` is the page path without the
  * locale prefix, e.g. "/fleet" or "" for the home page.
  */
-export function withSeo(localeParam: string, path: string, base: Metadata = {}): Metadata {
+export async function withSeo(localeParam: string, path: string, base: Metadata = {}): Promise<Metadata> {
   if (!isLocale(localeParam) || !publicSiteUrl()) return base;
   const locale = localeParam;
   const title = typeof base.title === "string" && base.title
@@ -28,7 +29,7 @@ export function withSeo(localeParam: string, path: string, base: Metadata = {}):
     : `${BRAND} \u2014 Private Helicopter Charter in Mongolia`;
   const description = typeof base.description === "string" && base.description
     ? base.description
-    : t(locale).desc;
+    : (await getSiteText(locale)).siteDescription;
   return {
     ...base,
     alternates: {
