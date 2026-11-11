@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/workflow.test.mjs",
+    "test": "node --test tests/workflow.test.mjs tests/cms-fields-used.test.mjs",
     "postinstall": "node scripts/patch-open-next-preview-manifest.mjs",
     "dev": "next dev",
     "build": "next build",

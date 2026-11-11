@@ -1,0 +1,96 @@
+// Guard: every field on the admin Text screen must change the public site.
+//
+// A field counts as used when a file reachable from a public page under
+// app/[locale] reads it as `cms.<key>` (the value from getSiteText()). Reading
+// the built-in dictionaries directly does not count, because that would ignore
+// what the client saved.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Resolve the "@/..." alias from tsconfig so the field registry can be imported as-is.
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith('@/')) {
+      const base = join(root, specifier.slice(2));
+      const file = ['.ts', '.tsx', '/index.ts'].map((ext) => base + ext).find(existsSync);
+      if (file) return next(pathToFileURL(file).href, context);
+    }
+    return next(specifier, context);
+  },
+});
+const { cmsFields, siteText, isCmsCopyKey } = await import(pathToFileURL(join(root, 'lib/cms-fields.ts')).href);
+const keys = cmsFields.map((field) => field.key);
+
+// Keys of the retired homepage layout. Old rows may still exist in site_copy, so
+// reusing one of these names would resurrect stale text on a different element.
+const retiredKeys = [
+  'heroKicker', 'heroTitle', 'heroSub', 'heroCta2', 'credential1', 'credential2', 'credential3', 'credential4',
+  'stat1Value', 'stat1Label', 'stat2Value', 'stat2Label', 'stat3Value', 'stat3Label', 'stat4Value', 'stat4Label',
+  'servicesKicker', 'servicesTitle', 'servicesIntro', 'galleryKicker', 'galleryTitle', 'galleryHandle',
+  'priceDisclaimer', 'footerNote', 'pendingNote',
+];
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
+}
+
+/** Files reachable from the public pages through "@/..." and relative imports. */
+function publicSources() {
+  const pending = walk(join(root, 'app', '[locale]'));
+  const seen = new Set();
+  while (pending.length) {
+    const file = pending.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(file, 'utf8');
+    for (const [, specifier] of source.matchAll(/from\s+["']([^"']+)["']/g)) {
+      const base = specifier.startsWith('@/') ? join(root, specifier.slice(2))
+        : specifier.startsWith('.') ? resolve(dirname(file), specifier) : null;
+      if (!base) continue;
+      const target = ['', '.ts', '.tsx'].map((ext) => base + ext).find((path) => existsSync(path) && statSync(path).isFile());
+      if (target) pending.push(target);
+    }
+  }
+  // The registry and admin files define or label keys; they never display them.
+  return [...seen].filter((file) => !/lib[\\/](cms-fields|admin-[\w-]+)\.ts$/.test(file));
+}
+
+test('Text screen keys are unique, restorable and never reuse retired names', () => {
+  assert.ok(keys.length > 100, `expected the full field list, found ${keys.length}`);
+  assert.equal(new Set(keys).size, keys.length, 'duplicate key in lib/cms-fields.ts');
+  for (const key of keys) assert.match(key, /^[A-Za-z0-9]+$/, `${key}: history restore only accepts letters and digits`);
+  for (const key of retiredKeys) assert.ok(!keys.includes(key), `${key} is retired; choose a new name`);
+});
+
+test('Every field has a Mongolian and English default, except contact details', () => {
+  for (const field of cmsFields) {
+    if (field.key === 'contactPhone' || field.key === 'contactEmail') continue;
+    assert.ok(field.defaults.mn.trim(), `${field.key}: missing Mongolian default`);
+    assert.ok(field.defaults.en.trim(), `${field.key}: missing English default`);
+  }
+});
+
+test('Overrides replace defaults; blank and retired values fall back safely', () => {
+  const text = siteText('en', { homeTitle: 'Edited title', homeIntro: '   ', heroTitle: 'Stale row' });
+  assert.equal(text.homeTitle, 'Edited title');
+  assert.equal(text.homeIntro, cmsFields.find((field) => field.key === 'homeIntro').defaults.en);
+  assert.equal('heroTitle' in text, false);
+  assert.equal(isCmsCopyKey('heroTitle'), false);
+  assert.deepEqual(Object.keys(siteText('mn')).sort(), [...keys].sort());
+});
+
+test('Every field in lib/cms-fields.ts is read by a public page or component', () => {
+  const files = publicSources();
+  const sources = files.map((file) => readFileSync(file, 'utf8')).join('\n');
+  const unused = keys.filter((key) => !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
+  assert.deepEqual(unused, [], `Not shown on the public site (read it as cms.<key> or remove the field): ${unused.join(', ')}\nScanned ${files.length} files, e.g. ${files.slice(0, 3).map((file) => relative(root, file)).join(', ')}`);
+});
