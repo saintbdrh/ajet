@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDatabase, type Statement } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
+import { isCmsCopyKey } from "@/lib/cms-fields";
 import { defaultMediaSlots } from "@/lib/media";
 
 export const runtime = "nodejs";
@@ -47,6 +48,10 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
 }
 
 function revalidateEntity(type: string) {
+  if (type === "copy") {
+    revalidatePath("/[locale]", "layout");
+    return;
+  }
   revalidatePath("/[locale]", "page");
   if (type === "price" || type === "destination") revalidatePath("/[locale]/destinations", "page");
   if (type === "aircraft") revalidatePath("/[locale]/fleet", "page");
@@ -96,7 +101,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Choose a valid previous version." }, { status: 400 });
   const { entityType: type, entityId: id, revisionId } = parsed.data;
   if (
-    (type === "copy" && !/^(mn|en):[A-Za-z0-9]+$/.test(id)) ||
+    (type === "copy" && (!/^(mn|en):[A-Za-z0-9]+$/.test(id) || !isCmsCopyKey(id.slice(3)))) ||
     (type === "photo" && !/^(hero|membership|corporate|journey-0[1-7])$/.test(id)) ||
     (type !== "copy" && type !== "photo" && !/^[a-z0-9-]{2,80}$/.test(id))
   ) return NextResponse.json({ ok: false, error: "Choose a valid item." }, { status: 400 });
