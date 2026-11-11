@@ -69,4 +69,8 @@ These checks used Playwright from outside the repository; they are not part of `
 - The header is flat and full width, and the page uses one 1200px container.
 - The feel (restrained dark pages, big headlines, large photography, one repeated section pattern) was informed by another operator's site. Layout, copy, colours and photography are all A-JET's own.
 
+## Editable text
+
+Most headings, introductions, buttons and links can be changed by staff on the admin Text screen ([cms-text-inventory.md](cms-text-inventory.md)), so layouts must tolerate longer text than the defaults, especially in Mongolian. Check new sections at 390px with a long Mongolian headline. Text edits never change styles; visual rules stay in `identity.css`.
+
 New visual rules belong in `identity.css`.

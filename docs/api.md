@@ -159,8 +159,9 @@ Content changes write a `content_revisions` row in the same transaction and reva
 
 ### `/api/admin/content`
 
-- `GET` → `{ ok, values: { mn: {key: value}, en: {key: value} } }` (only keys in `CMS_COPY_KEYS`).
-- `PUT` body `{ locale: "mn" | "en", values: { [key]: string (≤2000) | null } }`. `null` resets the key to the built-in default (deletes the row). → `{ ok, changed, page }`. 400 if a key is not in `CMS_COPY_KEYS`.
+- `GET` → `{ ok, values: { mn: {key: value}, en: {key: value} } }` (only keys in `CMS_COPY_KEYS` from `lib/cms-fields.ts`; rows for retired keys stay in `site_copy` but are not returned).
+- `PUT` body `{ locale: "mn" | "en", values: { [key]: string (≤2000) | null } }`. `null` resets the key to the built-in default (deletes the row); the Text screen sends `null` for blank fields, and public pages also treat a blank saved value as "use the default". → `{ ok, changed, page }`. 400 if a key is not in `CMS_COPY_KEYS`. Revalidates the whole `/[locale]` layout, since copy appears on every page.
+- Field list, defaults and where each one appears: [cms-text-inventory.md](cms-text-inventory.md).
 
 ### `/api/admin/photos`
 
@@ -201,8 +202,8 @@ Aircraft and destination `imageKey` must be `/img/<file>` or a finished **image*
 
 ### `/api/admin/history`
 
-- `GET ?type=copy|photo|price|aircraft|destination&id=<entityId>&locale=mn|en` → `{ ok, items }` (last 20 revisions, with a short summary in `locale`). For `copy`, `id` is `locale:key` (e.g. `en:heroTitle`).
-- `POST { action: "restore", entityType, entityId, revisionId }` restores that revision's `before` snapshot and records the restore as a new revision. → `{ ok }`. 404 if the revision no longer matches the item.
+- `GET ?type=copy|photo|price|aircraft|destination&id=<entityId>&locale=mn|en` → `{ ok, items }` (last 20 revisions, with a short summary in `locale`). For `copy`, `id` is `locale:key` (e.g. `en:homeTitle`).
+- `POST { action: "restore", entityType, entityId, revisionId }` restores that revision's `before` snapshot and records the restore as a new revision. → `{ ok }`. 404 if the revision no longer matches the item. 400 for a `copy` id whose key is no longer on the Text screen. Copy restores revalidate every public page.
 
 ### `/api/admin/quotes`
 

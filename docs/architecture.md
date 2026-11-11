@@ -94,8 +94,9 @@ flowchart LR
 | `components/MediaView.tsx` | Renders a slot as `<img>` or muted looping `<video>` (paused for reduced motion) |
 | `lib/content.ts` | Public data loaders with sample-data fallbacks |
 | `lib/admin.ts`, `lib/admin-api.ts` | Access JWT verification, role checks, same-origin checks |
-| `lib/i18n.ts` | Public dictionary + `CMS_COPY_KEYS` (editable text keys) |
-| `lib/cms-fields.ts` | Groups editable text keys into admin form sections |
+| `lib/i18n.ts` | Public dictionary (built-in Mongolian/English text) |
+| `lib/cms-fields.ts` | Editable text fields: keys, page groups, defaults, `CMS_COPY_KEYS`, `siteText()`, `pickText()` |
+| `lib/service-text.ts` | The three services with their edited names and descriptions applied |
 | `lib/admin-dictionary.ts` | Admin UI text (mn/en) |
 | `lib/notifications.ts` | Telegram + Resend delivery and delivery logging |
 | `lib/content-revisions.ts` | Writes `content_revisions` rows |

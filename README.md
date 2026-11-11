@@ -79,8 +79,8 @@ The Cloudflare account, production database, buckets, Access policy, domain, and
 
 ## Admin features
 
-- Manage the website in Mongolian by default, with an English switch. The text editor groups fields by page section, shows Mongolian and English together, and supports resetting a field to its original default.
-- Edit the homepage journey scene labels, titles, and descriptions as bilingual website copy.
+- Manage the website in Mongolian by default, with an English switch.
+- Edit the public website text on the **Text** screen: 210 fields grouped by page (home, three steps, services, individual service pages, fleet, about, safety, FAQ, helipads, tour itineraries, Airport Express, lounges, careers, journey planner, request page, shared call to action, menu, footer and contact, search description). Each field shows Mongolian and English side by side with the original text under each box, marks edited values, and can be reset to the original. A blank field shows the original text. Every field changes the live site; `npm test` fails if one does not. Legal text, form labels, prices and specifications, safety claims and credentials are deliberately not editable there; see [docs/cms-text-inventory.md](docs/cms-text-inventory.md) for the full list and reasons.
 - Replace the named homepage and journey photos in the Photos screen. Existing `/img/` files remain the fallback until a photo is saved. Images are resized in the browser, focal position and bilingual alternative text can be edited, and previous versions remain available to restore.
 - Add, edit, reorder, publish, hide, and remove aircraft and destinations, including their photos, focal position, and bilingual alternative text.
 - Add prices in integer minor units with currency and unit, then choose whether to publish them. No prices are pre-filled. Published starting prices appear on the public site with a bilingual disclaimer; the dispatcher quote form may suggest a matching price, but staff must review it and public pricing never creates or replaces a written quote.
@@ -90,6 +90,17 @@ The Cloudflare account, production database, buckets, Access policy, domain, and
 - A dispatcher can confirm an approved request only after selecting a published, non-placeholder aircraft whose specifications were marked source-checked and have sufficient seats, then recording an operational approval note. This is a human attestation; the application does not verify crew, maintenance, airspace, weather clearance, or aircraft availability.
 - Fleet specifications and destination coordinates stay hidden from the public map/specification view until an editor adds an HTTPS reference and explicitly marks the data checked. The checkbox records a human attestation; it does not independently validate the source or the aircraft's operational status.
 - Quote lifecycle transitions and quote-related dispatcher actions are recorded separately from the website content revision history.
+
+### How to make new text editable
+
+1. Put the default wording in a dictionary, not in JSX: `lib/i18n.ts` (or the existing `lib/journey.ts`, `lib/experiences.ts`), in both `mn` and `en`.
+2. Add a field to `lib/cms-fields.ts` with a new key (letters and digits only; never reuse a retired key), its page group, label parts and a getter for the default.
+3. If the label needs a new area or part, add its Mongolian and English names to `lib/admin-dictionary.ts`.
+4. In the page or component, read the value as `cms.<key>` from `await getSiteText(locale)`. Client components get only their keys: `pickText(cms, ["key"])`.
+5. Run `npm test` (fails if the key is never read as `cms.<key>` on a public page) and regenerate the table in `docs/cms-text-inventory.md`.
+
+No migration is needed: overrides are rows in `site_copy (locale, key, value)`.
+
 - Request submissions use an idempotency key, persist before delivery, and record email/Telegram delivery attempts. If every configured channel fails, the client receives an error and can retry with the same key; there is no scheduled notification retry worker.
 - Dispatcher queues show the most recent 250 requests, with text search and status filters across those loaded records. A calendar, aircraft scheduling/conflict checks, and a full audit-log viewer are not implemented.
 - The Flights admin tab records actual distance, block time, and passengers for confirmed charter legs; a second review step is required before completion. Owners can edit the historical totals baseline and as-of date. Public totals count completed legs only, not client approval or booking confirmation. The values and all later corrections are audit logged.
