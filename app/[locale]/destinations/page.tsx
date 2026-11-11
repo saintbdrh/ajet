@@ -7,20 +7,21 @@ import ExperienceCollection from "@/components/ExperienceCollection";
 import LakeTour from "@/components/LakeTour";
 import RouteMap from "@/components/RouteMap";
 import Value from "@/components/Value";
-import { getDestinations, getMediaSlots, getSiteCopy, mediaUrl, slotStill, variedSlots } from "@/lib/content";
+import { pickText } from "@/lib/cms-fields";
+import { getDestinations, getMediaSlots, getSiteText, mediaUrl, slotStill, variedSlots } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 import { getWeather } from "@/lib/weather";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return { title: isLocale(locale) ? t(locale).dest.title : "" };
+  return { title: isLocale(locale) ? (await getSiteText(locale)).destTitle : "" };
 }
 
 export default async function Destinations({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [copy, dest, slots] = await Promise.all([getSiteCopy(locale), getDestinations(), getMediaSlots()]);
-  const d = t(locale, copy);
+  const [cms, dest, slots] = await Promise.all([getSiteText(locale), getDestinations(), getMediaSlots()]);
+  const d = t(locale);
   const fallbackPhotos = variedSlots(slots, Math.max(dest.length, 1));
   const wx = await Promise.all(dest.map((p) => getWeather(p.lat, p.lng)));
   const points = dest
@@ -31,14 +32,14 @@ export default async function Destinations({ params }: { params: Promise<{ local
     <>
       <header className="pagehead">
         <div className="wrap">
-          <p className="eyebrow">{d.dest.kicker}</p>
-          <h1>{locale === "mn" ? "Аялал маршрут" : "Tour itineraries"}</h1>
-          <p className="lede">{d.dest.intro}</p>
+          <p className="eyebrow">{cms.destKicker}</p>
+          <h1>{cms.toursTitle}</h1>
+          <p className="lede">{cms.destIntro}</p>
         </div>
       </header>
 
-      <LakeTour locale={locale} />
-      <ExperienceCollection locale={locale} />
+      <LakeTour locale={locale} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
+      <ExperienceCollection locale={locale} cms={cms} />
       <section className="section section--tight">
         <div className="wrap">
           <Reveal direction="image"><RouteMap points={points} label={d.dest.map} /></Reveal>
@@ -95,7 +96,7 @@ export default async function Destinations({ params }: { params: Promise<{ local
                     <p className="note"><a href={place.coordinateSource} target="_blank" rel="noreferrer">Coordinate source</a></p>
                   )}
 
-                  <Link href={`/${locale}/quote`} className="link-arrow">{d.cta.btn}</Link>
+                  <Link href={`/${locale}/quote`} className="link-arrow">{cms.ctaButton}</Link>
                 </div>
               </article>
             ))}
@@ -105,9 +106,9 @@ export default async function Destinations({ params }: { params: Promise<{ local
 
       <section className="cta cta--compact">
         <div className="wrap">
-          <h2>{d.cta.title}</h2>
-          <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
+          <h2>{cms.ctaTitle}</h2>
+          <p className="lede">{cms.ctaSub}</p>
+          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>
     </>

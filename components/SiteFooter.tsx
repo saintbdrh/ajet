@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { experienceCopy } from "@/lib/experiences";
+import type { SiteText } from "@/lib/cms-fields";
 import type { Dict, Locale } from "@/lib/i18n";
 
 export default function SiteFooter({
   locale,
   brand,
   d,
+  cms,
   phone,
   email,
   credits = [],
@@ -13,6 +14,7 @@ export default function SiteFooter({
   locale: Locale;
   brand: string;
   d: Dict;
+  cms: SiteText;
   phone?: string;
   email?: string;
   credits?: [string, string][];
@@ -25,46 +27,46 @@ export default function SiteFooter({
             <Link href={`/${locale}`} className="foot__wordmark">
               <img className="brand-logo" src="/img/brand/ajet-logo.svg" width="170" height="51" alt={brand} />
             </Link>
-            <p>{d.foot.tagline}</p>
+            <p>{cms.footerTagline}</p>
             <ul className="foot__creds">
               {d.credentials.items.filter((item) => !item.includes("[")).map((item) => <li key={item}>{item}</li>)}
             </ul>
           </div>
 
-          <nav className="foot__col" aria-label={d.foot.explore}>
-            <h4>{d.foot.explore}</h4>
+          <nav className="foot__col" aria-label={cms.footerExplore}>
+            <h4>{cms.footerExplore}</h4>
             <ul>
-              <li><Link href={`/${locale}/estimate`}>{d.nav.estimate}</Link></li>
-              <li><Link href={`/${locale}/fleet`}>{d.nav.fleet}</Link></li>
-              <li><Link href={`/${locale}/services`}>{d.nav.services}</Link></li>
-              <li><Link href={`/${locale}/safety`}>{d.nav.safety}</Link></li>
-              <li><Link href={`/${locale}/about`}>{d.nav.about}</Link></li>
-              <li><Link href={`/${locale}/helipads`}>{d.nav.helipads}</Link></li>
-              <li><Link href={`/${locale}/destinations`}>{locale === "mn" ? "Аялал маршрут" : "Tour itineraries"}</Link></li>
-              <li><Link href={`/${locale}/faq`}>{locale === "mn" ? "Асуулт, хариулт" : "Frequently asked questions"}</Link></li>
+              <li><Link href={`/${locale}/estimate`}>{cms.navEstimate}</Link></li>
+              <li><Link href={`/${locale}/fleet`}>{cms.navFleet}</Link></li>
+              <li><Link href={`/${locale}/services`}>{cms.navServices}</Link></li>
+              <li><Link href={`/${locale}/safety`}>{cms.navSafety}</Link></li>
+              <li><Link href={`/${locale}/about`}>{cms.navAbout}</Link></li>
+              <li><Link href={`/${locale}/helipads`}>{cms.navHelipads}</Link></li>
+              <li><Link href={`/${locale}/destinations`}>{cms.navTours}</Link></li>
+              <li><Link href={`/${locale}/faq`}>{cms.footerFaqLink}</Link></li>
             </ul>
           </nav>
 
-          <nav className="foot__col" aria-label={d.foot.company}>
-            <h4>{d.foot.company}</h4>
+          <nav className="foot__col" aria-label={cms.footerCompany}>
+            <h4>{cms.footerCompany}</h4>
             <ul>
-              <li><Link href={`/${locale}/airport-express`}>{experienceCopy[locale].express}</Link></li>
-              <li><Link href={`/${locale}/lounges`}>{experienceCopy[locale].lounges}</Link></li>
-              <li><Link href={`/${locale}/privacy`}>{locale === "mn" ? "Мэдээллийн нууцлал" : "Your information"}</Link></li>
-              <li><Link href={`/${locale}/careers`}>{experienceCopy[locale].careers}</Link></li>
-              <li><Link href={`/${locale}/quote`}>{d.nav.quote}</Link></li>
+              <li><Link href={`/${locale}/airport-express`}>{cms.navAirportExpress}</Link></li>
+              <li><Link href={`/${locale}/lounges`}>{cms.navLounges}</Link></li>
+              <li><Link href={`/${locale}/privacy`}>{cms.footerPrivacyLink}</Link></li>
+              <li><Link href={`/${locale}/careers`}>{cms.navCareers}</Link></li>
+              <li><Link href={`/${locale}/quote`}>{cms.navQuote}</Link></li>
 
 
-              <li><a href={`/${locale}#contact`}>{d.nav.contact}</a></li>
+              <li><a href={`/${locale}#contact`}>{cms.footerContactLink}</a></li>
             </ul>
           </nav>
 
           <div className="foot__col" id="contact">
-            <h4>{d.foot.contact}</h4>
+            <h4>{cms.footerContactHeading}</h4>
             <ul>
               {phone && <li><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></li>}
               {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
-              <li className="foot__address">{d.foot.address}</li>
+              <li className="foot__address">{cms.footerAddress}</li>
             </ul>
           </div>
         </div>

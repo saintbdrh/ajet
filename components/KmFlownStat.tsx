@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FlightStats } from "@/lib/flight-stats";
 
-export default function KmFlownStat({ stats, locale }: { stats: FlightStats; locale: "mn" | "en" }) {
+export default function KmFlownStat({ stats, locale, kicker }: { stats: FlightStats; locale: "mn" | "en"; kicker: string }) {
   const [value, setValue] = useState(stats.total_km);
   const element = useRef<HTMLDivElement>(null);
 
@@ -33,7 +33,7 @@ export default function KmFlownStat({ stats, locale }: { stats: FlightStats; loc
   return (
     <section className="signature-stats" aria-label={locale === "mn" ? "Ниссэн зай" : "Flight distance statistics"}>
       <div className="signature-stats__inner" ref={element}>
-        <p className="eyebrow">{locale === "mn" ? "НИЙТ НИСЭЛТ" : "OUR FLIGHT LOG"}</p>
+        <p className="eyebrow">{kicker}</p>
         <strong className="signature-stats__number" aria-label={`${number} km`}>{number}</strong>
         <p className="signature-stats__label">{locale === "mn" ? `${year} оноос хойш ниссэн км` : `km flown since ${year}`}</p>
       </div>

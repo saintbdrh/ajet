@@ -5,32 +5,25 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import LangSwitch from "@/components/LangSwitch";
-import { experienceCopy } from "@/lib/experiences";
+import type { SiteText } from "@/lib/cms-fields";
 
-type NavLabels = {
-  fleet: string;
-  services: string;
-  safety: string;
-  about: string;
-  helipads: string;
-  destinations: string;
-  quote: string;
-};
+type HeaderText = Pick<SiteText,
+  | "navEstimate" | "navFleet" | "navServices" | "navAirportExpress" | "navLounges" | "navCareers"
+  | "navSafety" | "navAbout" | "navHelipads" | "navTours" | "navExplore" | "navQuote">;
 
 export default function SiteHeader({
   locale,
   brand,
   brandTag,
-  labels,
+  cms,
   phone,
 }: {
   locale: Locale;
   brand: string;
   brandTag: string;
-  labels: NavLabels;
+  cms: HeaderText;
   phone?: string;
 }) {
-  const extra = experienceCopy[locale];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -61,16 +54,16 @@ export default function SiteHeader({
   }, [open]);
 
   const links: [string, string][] = [
-    [`/${locale}/estimate`, locale === "mn" ? "Аяллаа төлөвлөх" : "Plan your journey"],
-    [`/${locale}/fleet`, labels.fleet],
-    [`/${locale}/services`, labels.services],
-    [`/${locale}/airport-express`, extra.express],
-    [`/${locale}/lounges`, extra.lounges],
-    [`/${locale}/careers`, extra.careers],
-    [`/${locale}/safety`, labels.safety],
-    [`/${locale}/about`, labels.about],
-    [`/${locale}/helipads`, labels.helipads],
-    [`/${locale}/destinations`, locale === "mn" ? "Аялал маршрут" : "Tour itineraries"],
+    [`/${locale}/estimate`, cms.navEstimate],
+    [`/${locale}/fleet`, cms.navFleet],
+    [`/${locale}/services`, cms.navServices],
+    [`/${locale}/airport-express`, cms.navAirportExpress],
+    [`/${locale}/lounges`, cms.navLounges],
+    [`/${locale}/careers`, cms.navCareers],
+    [`/${locale}/safety`, cms.navSafety],
+    [`/${locale}/about`, cms.navAbout],
+    [`/${locale}/helipads`, cms.navHelipads],
+    [`/${locale}/destinations`, cms.navTours],
   ];
 
   return (
@@ -85,7 +78,7 @@ export default function SiteHeader({
             <Link key={href} href={href} onClick={close} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}</Link>
           ))}
           <details className="hdr__explore" key={pathname} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-            <summary>{extra.company}<span aria-hidden="true">＋</span></summary>
+            <summary>{cms.navExplore}<span aria-hidden="true">＋</span></summary>
             <div>{links.filter(([href]) => !["estimate", "destinations", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => <Link key={href} href={href} onClick={(event) => { close(); const details = event.currentTarget.closest("details"); if (details) details.open = false; }} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}</Link>)}</div>
           </details>
         </nav>
@@ -94,7 +87,7 @@ export default function SiteHeader({
           {phone && <a className="hdr__phone" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
           <LangSwitch locale={locale} />
           <Link href={`/${locale}/quote`} className="btn btn--sm hdr__cta" onClick={close}>
-            {labels.quote}
+            {cms.navQuote}
           </Link>
           <button
             className="hdr__burger"
@@ -117,7 +110,7 @@ export default function SiteHeader({
             {label}
           </Link>
         ))}
-        <Link href={`/${locale}/quote`} className="btn" onClick={close}>{labels.quote}</Link>
+        <Link href={`/${locale}/quote`} className="btn" onClick={close}>{cms.navQuote}</Link>
       </nav>
     </header>
   );

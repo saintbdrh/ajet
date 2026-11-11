@@ -81,6 +81,7 @@ export default function QuoteForm({
   initialRoute,
   initialService = "charter",
   initialExtras = [],
+  serviceNames,
 }: {
   d: Dict["form"];
   locale: Locale;
@@ -89,6 +90,8 @@ export default function QuoteForm({
   initialRoute?: { from: string; to: string; notes?: string; pax?: string; roundTrip?: boolean; date?: string; aircraft?: string };
   initialService?: ServiceId;
   initialExtras?: ExtraId[];
+  /** Edited service names from the Text screen; built-in names when absent. */
+  serviceNames?: Record<ServiceId, string>;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [step, setStep] = useState(0);
@@ -101,6 +104,7 @@ export default function QuoteForm({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const copy = stepCopy[locale];
   const journey = journeyCopy[locale];
+  const services = journey.services.map((service) => ({ ...service, name: serviceNames?.[service.id] ?? service.name }));
   const flight = values.service === "charter";
   const fromLabel = flight ? copy.from : (locale === "mn" ? "Үйлчилгээний байршил" : "Service location");
   const toLabel = flight ? copy.to : (locale === "mn" ? "Арга хэмжээ / төслийн товч" : "Occasion / project");
@@ -204,7 +208,7 @@ export default function QuoteForm({
 
   const stepControls = [
     <>
-      <label className="concierge-full">{journey.serviceLabel}<select name="service" value={values.service} onChange={(event) => { const service = event.target.value as ServiceId; idempotencyKey.current = null; setValues((current) => ({ ...current, service, extras: current.extras.filter((id) => id !== service) })); }}>{journey.services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
+      <label className="concierge-full">{journey.serviceLabel}<select name="service" value={values.service} onChange={(event) => { const service = event.target.value as ServiceId; idempotencyKey.current = null; setValues((current) => ({ ...current, service, extras: current.extras.filter((id) => id !== service) })); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
       <datalist id="places">{places.map((place) => <option key={place} value={place} />)}</datalist>
       <label>{fromLabel}<input name="from" list="places" value={values.from} onChange={(event) => updateValue("from", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
       <label>{toLabel}<input name="to" list="places" value={values.to} onChange={(event) => updateValue("to", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
@@ -240,7 +244,7 @@ export default function QuoteForm({
         <dl>
           <div><dt>{fromLabel} / {toLabel}</dt><dd>{values.from} → {values.to}</dd></div>
           <div><dt>{dateLabel} / {timeLabel}</dt><dd>{values.date}{values.time ? ` · ${values.time}` : ""}</dd></div>
-          <div><dt>{journey.serviceLabel}</dt><dd>{journey.services.find((service) => service.id === values.service)?.name}</dd></div>
+          <div><dt>{journey.serviceLabel}</dt><dd>{services.find((service) => service.id === values.service)?.name}</dd></div>
           {values.extras.length > 0 && <div><dt>{journey.extrasLabel}</dt><dd>{values.extras.map((id) => journey[id]).join(" · ")}</dd></div>}
           {flight && <div><dt>{copy.reviewAircraft}</dt><dd>{values.aircraft || copy.noPreference}</dd></div>}
           <div><dt>{partyLabel}</dt><dd>{values.pax}{flight && ` · ${copy.reviewRound}: ${values.roundTrip ? copy.yes : copy.no}`}</dd></div>

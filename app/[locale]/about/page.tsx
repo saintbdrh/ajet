@@ -4,28 +4,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
-import { getMediaSlots, getSiteCopy, mediaUrl } from "@/lib/content";
+import { getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return { title: isLocale(locale) ? t(locale).about.title : "" };
+  return { title: isLocale(locale) ? (await getSiteText(locale)).aboutTitle : "" };
 }
 
 export default async function About({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [copy, slots] = await Promise.all([getSiteCopy(locale), getMediaSlots()]);
-  const d = t(locale, copy);
+  const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
+  const d = t(locale);
   const slot = (key: string) => slots.find((item) => item.key === key)!;
 
   return (
     <>
       <header className="pagehead">
         <div className="wrap">
-          <p className="eyebrow">{d.about.kicker}</p>
-          <h1>{d.about.title}</h1>
-          <p className="lede">{d.about.intro}</p>
+          <p className="eyebrow">{cms.aboutKicker}</p>
+          <h1>{cms.aboutTitle}</h1>
+          <p className="lede">{cms.aboutIntro}</p>
         </div>
       </header>
 
@@ -43,16 +43,16 @@ export default async function About({ params }: { params: Promise<{ locale: stri
           </Reveal>
           <Reveal direction="right">
             <div className="about__copy">
-              <p>{d.about.body}</p>
+              <p>{cms.aboutBody}</p>
               <dl className="about__facts">
                 {d.about.facts.filter(([value]) => !value.includes("[")).map(([value, label]) => (
                   <div key={label}><dt><Value>{value}</Value></dt><dd>{label}</dd></div>
                 ))}
               </dl>
               <div className="about__links">
-                <Link href={`/${locale}/fleet`} className="link-arrow">{d.nav.fleet}</Link>
-                <Link href={`/${locale}/helipads`} className="link-arrow">{d.nav.helipads}</Link>
-                <Link href={`/${locale}/safety`} className="link-arrow">{d.nav.safety}</Link>
+                <Link href={`/${locale}/fleet`} className="link-arrow">{cms.navFleet}</Link>
+                <Link href={`/${locale}/helipads`} className="link-arrow">{cms.navHelipads}</Link>
+                <Link href={`/${locale}/safety`} className="link-arrow">{cms.navSafety}</Link>
               </div>
             </div>
           </Reveal>
@@ -63,10 +63,10 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         <div className="wrap">
           <div className="section__head">
             <Reveal direction="left">
-              <p className="eyebrow">{d.pads.kicker}</p>
-              <h2>{d.pads.title}</h2>
+              <p className="eyebrow">{cms.padsKicker}</p>
+              <h2>{cms.padsTitle}</h2>
             </Reveal>
-            <Reveal direction="right"><p className="lede">{d.pads.intro}</p></Reveal>
+            <Reveal direction="right"><p className="lede">{cms.padsIntro}</p></Reveal>
           </div>
           <div className="padlist">
             {d.pads.items.filter((pad) => !pad.name.includes("[")).slice(0, 3).map((pad, index) => (
@@ -79,16 +79,16 @@ export default async function About({ params }: { params: Promise<{ locale: stri
               </article>
             ))}
           </div>
-          <Link href={`/${locale}/helipads`} className="link-arrow">{d.more}</Link>
+          <Link href={`/${locale}/helipads`} className="link-arrow">{cms.moreLink}</Link>
         </div>
       </section>
 
       }
       <section className="cta cta--compact">
         <div className="wrap">
-          <h2>{d.cta.title}</h2>
-          <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
+          <h2>{cms.ctaTitle}</h2>
+          <p className="lede">{cms.ctaSub}</p>
+          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>
     </>

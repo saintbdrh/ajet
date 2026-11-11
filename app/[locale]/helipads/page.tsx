@@ -4,27 +4,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
-import { getSiteCopy } from "@/lib/content";
+import { getSiteText } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return { title: isLocale(locale) ? t(locale).pads.title : "" };
+  return { title: isLocale(locale) ? (await getSiteText(locale)).padsTitle : "" };
 }
 
 export default async function Helipads({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const copy = await getSiteCopy(locale);
-  const d = t(locale, copy);
+  const cms = await getSiteText(locale);
+  const d = t(locale);
 
   return (
     <>
       <header className="pagehead">
         <div className="wrap">
-          <p className="eyebrow">{d.pads.kicker}</p>
-          <h1>{d.pads.title}</h1>
-          <p className="lede">{d.pads.intro}</p>
+          <p className="eyebrow">{cms.padsKicker}</p>
+          <h1>{cms.padsTitle}</h1>
+          <p className="lede">{cms.padsIntro}</p>
         </div>
       </header>
 
@@ -41,26 +41,26 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
               </article>
             ))}
           </div>
-          <p className="note note--block">{d.pads.note}</p>
+          <p className="note note--block">{cms.padsNote}</p>
         </div>
       </section>
 
       <section className="section section--alt">
         <div className="wrap narrow">
           <Reveal>
-            <p className="eyebrow">{d.dest.kicker}</p>
-            <h2>{d.dest.title}</h2>
-            <p className="lede">{d.dest.intro}</p>
-            <Link href={`/${locale}/destinations`} className="link-arrow">{d.more}</Link>
+            <p className="eyebrow">{cms.destKicker}</p>
+            <h2>{cms.destTitle}</h2>
+            <p className="lede">{cms.destIntro}</p>
+            <Link href={`/${locale}/destinations`} className="link-arrow">{cms.moreLink}</Link>
           </Reveal>
         </div>
       </section>
 
       <section className="cta cta--compact">
         <div className="wrap">
-          <h2>{d.cta.title}</h2>
-          <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
+          <h2>{cms.ctaTitle}</h2>
+          <p className="lede">{cms.ctaSub}</p>
+          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>
     </>

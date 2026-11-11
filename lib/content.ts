@@ -1,5 +1,7 @@
+import { cache } from "react";
+import { isCmsCopyKey, siteText, type CmsCopy, type SiteText } from "@/lib/cms-fields";
 import { getDatabase } from "@/lib/db";
-import { isCmsCopyKey, type CmsCopy, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
 
 export { defaultMediaSlots, mediaUrl, slotStill, type Localized, type MediaSlot } from "@/lib/media";
@@ -188,7 +190,8 @@ export async function getPricing(): Promise<PricingItem[]> {
   }));
 }
 
-export async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
+/** Saved overrides only (rows with retired or unknown keys are skipped). Deduplicated per request. */
+export const getSiteCopy = cache(async (locale: Locale): Promise<CmsCopy> => {
   const db = await getDatabase();
   if (!db) return {};
   const result = await db.prepare(
@@ -201,4 +204,7 @@ export async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
     if (isCmsCopyKey(row.key)) copy[row.key] = row.value;
   }
   return copy;
-}
+});
+
+/** Every editable string for a locale: saved override, otherwise the built-in default. */
+export const getSiteText = cache(async (locale: Locale): Promise<SiteText> => siteText(locale, await getSiteCopy(locale)));

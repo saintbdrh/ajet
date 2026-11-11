@@ -2,7 +2,8 @@ import { withSeo } from "@/lib/seo";
 import LakeTour from "@/components/LakeTour";
 import { notFound } from "next/navigation";
 import FlightPlanner from "@/components/FlightPlanner";
-import { getDestinations, getFleet } from "@/lib/content";
+import { pickText } from "@/lib/cms-fields";
+import { getDestinations, getFleet, getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import { plannerCopy, referencePlaces, plannerEnquiry, type PlannerPoint } from "@/lib/planner";
 
@@ -13,7 +14,7 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function Estimate({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [destinations, fleet, query] = await Promise.all([getDestinations(), getFleet(), searchParams]);
+  const [destinations, fleet, query, cms] = await Promise.all([getDestinations(), getFleet(), searchParams, getSiteText(locale)]);
   const places: PlannerPoint[] = referencePlaces.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
   for (const p of destinations.filter((p) => !p.placeholder && p.coordinatesVerified)) {
     const point = { id: p.id, name: p.name[locale], lat: p.lat, lng: p.lng };
@@ -35,8 +36,8 @@ export default async function Estimate({ params, searchParams }: { params: Promi
     }
   }
   return <>
-    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} />
-    <LakeTour locale={locale} />
+    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} cms={pickText(cms, ["plannerTitle", "plannerTourLink"])} />
+    <LakeTour locale={locale} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
   </>;
 }
 

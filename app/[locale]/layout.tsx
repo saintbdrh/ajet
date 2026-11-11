@@ -10,7 +10,13 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollMotion from "@/components/ScrollMotion";
 import { BRAND, isLocale, locales, t } from "@/lib/i18n";
-import { getMediaSlots, getSiteCopy } from "@/lib/content";
+import { pickText } from "@/lib/cms-fields";
+import { getMediaSlots, getSiteText } from "@/lib/content";
+
+const headerTextKeys = [
+  "navEstimate", "navFleet", "navServices", "navAirportExpress", "navLounges", "navCareers",
+  "navSafety", "navAbout", "navHelipads", "navTours", "navExplore", "navQuote",
+] as const;
 
 export const dynamicParams = false;
 export const dynamic = "force-dynamic";
@@ -19,10 +25,10 @@ export const generateStaticParams = () => locales.map((locale) => ({ locale }));
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const d = t(locale);
+  const cms = await getSiteText(locale);
   return {
     title: { default: `${BRAND} — Private Helicopter Charter in Mongolia`, template: `%s | ${BRAND}` },
-    description: d.desc,
+    description: cms.siteDescription,
     ...(publicSiteUrl() ? { metadataBase: publicSiteUrl()! } : { robots: { index: false, follow: false } }),
     openGraph: { type: "website", siteName: "A-JET Aviation", locale: ogLocale(locale), images: [OG_IMAGE] },
   };
@@ -31,14 +37,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [copy, slots] = await Promise.all([getSiteCopy(locale), getMediaSlots()]);
-  const d = t(locale, copy);
+  const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
+  const d = t(locale);
   const credits: [string, string][] = Array.from(new Map(
     slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl]),
   ));
 
-  const rawPhone = copy.contactPhone?.trim();
-  const rawEmail = copy.contactEmail?.trim();
+  const rawPhone = cms.contactPhone.trim();
+  const rawEmail = cms.contactEmail.trim();
   const isReal = (value?: string) =>
     !!value && !value.includes("[") && value !== "+976 7000 0000" && !value.toLowerCase().endsWith("@example.com");
   const phone = isReal(rawPhone) ? rawPhone : undefined;
@@ -56,18 +62,10 @@ export default async function RootLayout({ children, params }: { children: React
           brand={BRAND}
           brandTag={d.brandTag}
           phone={phone}
-          labels={{
-            fleet: d.nav.fleet,
-            services: d.nav.services,
-            safety: d.nav.safety,
-            about: d.nav.about,
-            helipads: d.nav.helipads,
-            destinations: d.nav.destinations,
-            quote: d.nav.quote,
-          }}
+          cms={pickText(cms, headerTextKeys)}
         />
         <main id="main-content">{children}</main>
-        <SiteFooter locale={locale} brand={BRAND} d={d} phone={phone} email={email} credits={credits} />
+        <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
       </body>
     </html>
   );

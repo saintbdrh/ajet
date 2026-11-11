@@ -3,10 +3,10 @@ import RequestWorkspace from "@/components/RequestWorkspace";
 import { serviceName } from "@/lib/journey";
 
 import { Fragment, useEffect, useState, type FormEvent } from "react";
-import { previewQuotes } from "@/lib/admin-preview";
-import { cmsFields, defaultCopyValue } from "@/lib/cms-fields";
-import { t, type Locale } from "@/lib/i18n";
-import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionText } from "@/lib/admin-dictionary";
+import { previewCopy, previewQuotes } from "@/lib/admin-preview";
+import { cmsFields } from "@/lib/cms-fields";
+import type { Locale } from "@/lib/i18n";
+import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionHelp, cmsSectionText } from "@/lib/admin-dictionary";
 import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
 import { FlightBaselineEditor, FlightCompletionScreen } from "@/components/FlightOperationsAdmin";
@@ -100,7 +100,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
     if (!preview) return request<T>(url, init);
     if (init?.method && init.method !== "GET") throw new Error("Design preview: changes are disabled. Open the authenticated admin to save.");
     const section = url.split("?")[0].split("/").pop();
-    const response = section === "content" ? { ok: true, values: { mn: {}, en: {} } }
+    const response = section === "content" ? { ok: true, values: previewCopy }
       : section === "quotes" ? { ok: true, items: previewQuotes, revisions: [], history: [], aircraft: [], publishedPrices: [] }
       : section === "photos" ? { ok: true, items: defaultMediaSlots }
       : { ok: true, items: [] };
@@ -216,7 +216,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
         await adminRequest("/api/admin/content", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ locale: language, values: copy[language] }),
+          body: JSON.stringify({ locale: language, values: Object.fromEntries(Object.entries(copy[language]).map(([key, value]) => [key, value?.trim() ? value : null])) }),
         });
       }
       setSavedCopy({ mn: { ...copy.mn }, en: { ...copy.en } });
@@ -587,7 +587,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
 
   const matchesQuery = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
-  const visibleFields = cmsFields.filter((field) => matchesQuery([field.label, field.key, cmsFieldText(locale, field.key, field.label), cmsSectionText(locale, field.group)].join(" ")));
+  const visibleFields = cmsFields.filter((field) => matchesQuery([field.key, cmsFieldText(locale, field), cmsSectionText(locale, field.group), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" ")));
   const tabDescriptions: Record<Tab, string> = locale === "mn" ? {
     quotes: "Нислэгийн хүсэлт, үнийн санал, баталгаажуулалт.", content: "Вэбсайтын Монгол, Англи текстийг нэг дор засах.",
     photos: "Вэбсайтын зураг болон харагдах хэсгийг удирдах.", prices: "Дотоод үнийн мэдээлэл. Нийтийн вэбсайтад үнэ харуулахгүй.", aircraft: "Нисдэг тэрэгний мэдээлэл, зураг, нийтлэлт.", destinations: "Чиглэл, зураг, байршлын мэдээлэл.",
@@ -637,16 +637,24 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
                 <div><h2>{adminText(locale, "content")}</h2><p>{adminText(locale, "contentIntro")}</p></div>
               </div>
               <form className="admin-form" onSubmit={saveContent}>
-                {[...new Set(visibleFields.map((field) => field.group))].map((group) => <details className="admin-copy-group" key={group} open={query.length > 0 || group === "Hero"}>
+                {[...new Set(visibleFields.map((field) => field.group))].map((group, groupIndex) => <details className="admin-copy-group" key={group} open={query.length > 0 || groupIndex === 0}>
                   <summary>{cmsSectionText(locale, group)}<span>{visibleFields.filter((field) => field.group === group).length}</span></summary>
-                  <div className="cms-field-list">{visibleFields.filter((field) => field.group === group).map((field) => <fieldset className="cms-field-pair" key={field.key}>
-                    <legend>{cmsFieldText(locale, field.key, field.label)}</legend>
-                    {(["mn", "en"] as const).map((language) => <label key={language}>{adminText(locale, language === "mn" ? "mongolian" : "english")}
+                  <div className="cms-field-list"><small>{cmsSectionHelp(locale, group)}</small>{visibleFields.filter((field) => field.group === group).map((field) => <fieldset className="cms-field-pair" key={field.key}>
+                    <legend>{cmsFieldText(locale, field)}</legend>
+                    {(["mn", "en"] as const).map((language) => {
+                      const value = copy[language][field.key];
+                      const saved = savedCopy[language][field.key];
+                      const original = field.defaults[language];
+                      const update = (next: string) => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: next } }));
+                      return <label key={language}>{adminText(locale, language === "mn" ? "mongolian" : "english")}{saved ? ` · ${adminText(locale, "contentCustom")}` : ""}
                       {field.multiline
-                        ? <textarea rows={3} value={copy[language][field.key] ?? ""} placeholder={defaultCopyValue(t(language), field.key)} onChange={(event) => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: event.target.value } }))} />
-                        : <input type={field.key === "contactEmail" ? "email" : "text"} value={copy[language][field.key] ?? ""} placeholder={defaultCopyValue(t(language), field.key)} onChange={(event) => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: event.target.value } }))} />}
-                      <button type="button" className="admin-link cms-reset" onClick={() => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: null } }))}>{adminText(locale, "contentReset")}</button>
-                    </label>)}
+                        ? <textarea rows={3} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />
+                        : <input type={"input" in field ? field.input : "text"} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />}
+                      <small>{original ? <>{adminText(locale, "contentDefault")}: <span lang={language}>{original}</span></> : adminText(locale, "contentEmptyDefault")}</small>
+                      {saved && !value?.trim() && <small role="status">{adminText(locale, "contentResetPending")}</small>}
+                      <button type="button" className="admin-link cms-reset" disabled={!value && !saved} onClick={() => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: null } }))}>{adminText(locale, "contentReset")}</button>
+                    </label>;
+                    })}
                     <AdminHistory entityType="copy" entityId={`mn:${field.key}`} locale={locale} onRestored={() => setRevisionRefresh((value) => value + 1)} />
                     <AdminHistory entityType="copy" entityId={`en:${field.key}`} locale={locale} onRestored={() => setRevisionRefresh((value) => value + 1)} />
                   </fieldset>)}</div>

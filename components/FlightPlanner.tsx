@@ -3,12 +3,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PlannerMap from "@/components/PlannerMap";
 import { distanceKm, plannerCopy, plannerEnquiry, validCoordinates, type PlannerPoint } from "@/lib/planner";
+import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 
 type AircraftOption = { name: string; seats: number; image?: string };
 export type PlannerJourney = { from: PlannerPoint; to: PlannerPoint; roundTrip: boolean; pax: string; waiting: string; date: string; aircraft: string };
 
-export default function FlightPlanner({ locale, places, aircraft, initialJourney }: { locale: Locale; places: PlannerPoint[]; aircraft: AircraftOption[]; initialJourney?: PlannerJourney }) {
+export type PlannerText = Pick<SiteText, "plannerTitle" | "plannerTourLink">;
+
+export default function FlightPlanner({ locale, places, aircraft, initialJourney, cms }: { locale: Locale; places: PlannerPoint[]; aircraft: AircraftOption[]; initialJourney?: PlannerJourney; cms: PlannerText }) {
   const d = plannerCopy[locale], mn = locale === "mn";
   const text = (en: string, mongolian: string) => mn ? mongolian : en;
   const [from, setFrom] = useState(initialJourney?.from ?? places[0]);
@@ -109,7 +112,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     <div className="atlas-workspace">
       <aside className="atlas-panel" ref={panel} aria-label={d.details}>
         <div className="atlas-panel-scroll">
-          <header className="atlas-heading"><div className="atlas-kicker"><span>A-JET / {text("JOURNEY PLANNER", "АЯЛАЛ ТӨЛӨВЛӨЛТ")}</span><button type="button" onClick={reset} aria-label={d.reset} title={d.reset}>↺</button></div><h1>{text("Where will we\ntake you?", "Хаашаа\nнисэх вэ?")}</h1><p><a href="#khagiin-khar" className="atlas-tour-shortcut">{text("Explore the Khagiin Khar Lake tour", "Хагийн Хар нуурын аяллыг үзэх")} <span aria-hidden="true">↓</span></a></p></header>
+          <header className="atlas-heading"><div className="atlas-kicker"><span>A-JET / {text("JOURNEY PLANNER", "АЯЛАЛ ТӨЛӨВЛӨЛТ")}</span><button type="button" onClick={reset} aria-label={d.reset} title={d.reset}>↺</button></div><h1>{cms.plannerTitle}</h1><p><a href="#khagiin-khar" className="atlas-tour-shortcut">{cms.plannerTourLink} <span aria-hidden="true">↓</span></a></p></header>
           <ol className="atlas-progress" aria-label={text("Journey steps", "Аяллын алхмууд")}><li aria-current={!to?"step":undefined}>01 {text("Route", "Чиглэл")}</li><li aria-current={to?"step":undefined}>02 {text("Details", "Мэдээлэл")}</li><li>03 {text("Review", "Хянах")}</li></ol>
           <div className="atlas-trip-type" role="group" aria-label={text("Journey type", "Аяллын төрөл")}><button type="button" aria-pressed={!roundTrip} onClick={() => setRoundTrip(false)}>{d.oneWay}</button><button type="button" aria-pressed={roundTrip} onClick={() => setRoundTrip(true)}>{d.return}<span aria-hidden="true">⇄</span></button></div>
           <div className="atlas-route">

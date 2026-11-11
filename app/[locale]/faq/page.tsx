@@ -2,20 +2,29 @@ import JsonLd from "@/components/JsonLd";
 import { faqJsonLd, withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSiteCopy } from "@/lib/content";
-import { isLocale, t } from "@/lib/i18n";
+import { getSiteText } from "@/lib/content";
+import { isLocale } from "@/lib/i18n";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return { title: isLocale(locale) ? t(locale).faq.title : "" };
+  return { title: isLocale(locale) ? (await getSiteText(locale)).faqTitle : "" };
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const copy = await getSiteCopy(locale);
-  const faq = t(locale, copy).faq;
+  const cms = await getSiteText(locale);
+  const faq = {
+    kicker: cms.faqKicker,
+    title: cms.faqTitle,
+    items: [
+      [cms.faq1Question, cms.faq1Answer],
+      [cms.faq2Question, cms.faq2Answer],
+      [cms.faq3Question, cms.faq3Answer],
+      [cms.faq4Question, cms.faq4Answer],
+    ] as [string, string][],
+  };
 
   return (
     <section className="home-faq-page" aria-labelledby="faq-title">

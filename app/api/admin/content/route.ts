@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { isCmsCopyKey, isLocale } from "@/lib/i18n";
+import { isCmsCopyKey } from "@/lib/cms-fields";
+import { isLocale } from "@/lib/i18n";
 import { getDatabase } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { revalidatePath } from "next/cache";
@@ -80,8 +81,7 @@ export async function PUT(request: Request) {
     console.error("[admin] Could not save site copy.", results);
     return NextResponse.json({ ok: false, error: "Could not save site copy." }, { status: 500 });
   }
+  // Copy appears on every public page (header, footer, body text), so refresh them all.
   revalidatePath("/[locale]", "layout");
-  revalidatePath("/[locale]/destinations", "page");
-  revalidatePath("/[locale]/fleet", "page");
   return NextResponse.json({ ok: true, changed: changes.length, page: "/mn" });
 }

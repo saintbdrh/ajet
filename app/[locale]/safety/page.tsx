@@ -4,19 +4,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
-import { getSiteCopy } from "@/lib/content";
+import { getSiteText } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  return { title: isLocale(locale) ? t(locale).safety.title : "" };
+  return { title: isLocale(locale) ? (await getSiteText(locale)).safetyTitle : "" };
 }
 
 export default async function Safety({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const copy = await getSiteCopy(locale);
-  const d = t(locale, copy);
+  const cms = await getSiteText(locale);
+  const d = t(locale);
   const publicCerts = d.safety.certs.filter((cert) => !cert.title.includes("["));
   const credentials = d.credentials.items.filter((item) => !item.includes("["));
 
@@ -24,16 +24,16 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
     <>
       <header className="pagehead pagehead--statement">
         <div className="wrap">
-          <p className="eyebrow">{d.safety.kicker}</p>
-          <h1>{d.safety.title}</h1>
-          <p className="lede">{d.safety.intro}</p>
+          <p className="eyebrow">{cms.safetyKicker}</p>
+          <h1>{cms.safetyTitle}</h1>
+          <p className="lede">{cms.safetyIntro}</p>
         </div>
       </header>
 
       <section className="section">
         <div className="wrap safety__body">
           <div>
-            <h2 className="subhead">{locale === "mn" ? "Нислэг бүрийн өмнө" : "Before every flight"}</h2>
+            <h2 className="subhead">{cms.safetySubhead}</h2>
             <ul className="checks checks--large">
               {d.safety.points.map((point) => <li key={point}><span aria-hidden="true">✓</span>{point}</li>)}
             </ul>
@@ -66,9 +66,9 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
       }
       <section className="cta cta--compact">
         <div className="wrap">
-          <h2>{d.cta.title}</h2>
-          <p className="lede">{d.cta.sub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{d.cta.btn}</Link>
+          <h2>{cms.ctaTitle}</h2>
+          <p className="lede">{cms.ctaSub}</p>
+          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>
     </>

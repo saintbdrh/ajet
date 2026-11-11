@@ -1,3 +1,4 @@
+import type { CmsArea, CmsField, CmsGroup, CmsPart } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 
 export const adminDictionary = {
@@ -54,6 +55,10 @@ export const adminDictionary = {
     languageReview: "МОНГОЛ ХЭЛНИЙ ЗАРИМ НЭРШЛИЙГ ХЯНАХ ШААРДЛАГАТАЙ",
     contentUnsaved: "Хадгалаагүй өөрчлөлт байна.",
     contentReset: "Анхны бичвэрийг сэргээх",
+    contentDefault: "Анхны бичвэр",
+    contentCustom: "Өөрчилсөн",
+    contentResetPending: "Хадгалсны дараа анхны бичвэр сэргэнэ.",
+    contentEmptyDefault: "Анхны утга байхгүй. Хоосон бол сайт дээр харагдахгүй.",
     priceDisclaimer: "Эхлэх үнийн тайлбар",
     route: "Чиглэлийн үнэ",
     hourly: "Цагийн үнэ",
@@ -156,7 +161,7 @@ export const adminDictionary = {
     moveDown: "Доош зөөх",
     editPrice: "Үнийг засах",
     newPrice: "Шинэ үнэ",
-    contentIntro: "Монгол, англи бичвэрийг зэрэгцүүлэн засна уу.",
+    contentIntro: "Монгол, англи бичвэрийг зэрэгцүүлэн засна уу. Талбарыг хоосон үлдээвэл анхны бичвэр харагдана.",
     priceIntro: "Үнэ байхгүй бол энд нэмээд, сайт дээр харуулахыг сонгоно уу.",
     addPrice: "Үнэ нэмэх",
     noPrices: "Одоогоор нийтлэх үнэ алга.",
@@ -235,6 +240,10 @@ export const adminDictionary = {
     languageReview: "Some Mongolian labels need review by a native speaker.",
     contentUnsaved: "You have unsaved changes.",
     contentReset: "Reset to original text",
+    contentDefault: "Original text",
+    contentCustom: "Edited",
+    contentResetPending: "The original text returns when you save.",
+    contentEmptyDefault: "No original value. Left empty, nothing is shown on the site.",
     priceDisclaimer: "Starting-price disclaimer",
     route: "Route price",
     hourly: "Hourly price",
@@ -337,7 +346,7 @@ export const adminDictionary = {
     moveDown: "Move down",
     editPrice: "Edit price",
     newPrice: "New price",
-    contentIntro: "Edit Mongolian and English side by side.",
+    contentIntro: "Edit Mongolian and English side by side. Leave a field empty to keep the original text.",
     priceIntro: "Add prices here, then choose which ones visitors can see.",
     addPrice: "Add a price",
     noPrices: "There are no prices yet.",
@@ -385,63 +394,130 @@ export function adminConfirm(locale: Locale, key: "hideConfirm" | "permanentConf
   return adminText(locale, key).replace("{name}", name);
 }
 
-const cmsSections = {
+// Labels for the Text screen. Field definitions live in lib/cms-fields.ts.
+const cmsGroupNames: Record<Locale, Record<CmsGroup, string>> = {
   mn: {
-    Hero: "Нүүр хуудасны эхлэл",
-    Journey: "Аяллын хэсэг",
-    Fleet: "Нисдэг тэрэг",
-    Membership: "Гишүүнчлэл",
-    Corporate: "Байгууллагын нислэг",
-    Highlights: "Онцлох мэдээлэл",
-    Testimonial: "Танилцуулга",
-    FAQ: "Түгээмэл асуулт",
-    "Final call to action": "Үйлдэлд уриалах хэсэг",
-    Prices: "Үнэ",
-    "Footer & contact": "Холбоо барих",
+    home: "Нүүр хуудас", process: "Гурван алхам", services: "Үйлчилгээ", servicePages: "Үйлчилгээ тус бүрийн хуудас",
+    fleet: "Нисэх парк", about: "Бидний тухай", safety: "Аюулгүй байдал", faq: "Түгээмэл асуулт",
+    helipads: "Буух талбай", destinations: "Аялал маршрут", airportExpress: "Нисэх буудлын экспресс",
+    lounges: "Лаунж", careers: "Ажлын байр", planner: "Аяллын төлөвлөгч", request: "Үнийн санал хүсэх хуудас",
+    callToAction: "Уриалах хэсэг", navigation: "Цэс", footer: "Хөл ба холбоо барих", search: "Хайлтын систем",
   },
   en: {
-    Hero: "Homepage introduction", Journey: "Journey", Fleet: "Aircraft", Membership: "Membership",
-    Corporate: "Corporate charter", Highlights: "Highlights", Testimonial: "Introduction",
-    FAQ: "Frequently asked questions", "Final call to action": "Call to action",
-    Prices: "Prices", "Footer & contact": "Contact",
+    home: "Home page", process: "Three steps", services: "Services", servicePages: "Individual service pages",
+    fleet: "Fleet", about: "About", safety: "Safety", faq: "Frequently asked questions",
+    helipads: "Helipads", destinations: "Tour itineraries", airportExpress: "Airport Express",
+    lounges: "Lounges", careers: "Careers", planner: "Journey planner", request: "Request page",
+    callToAction: "Call to action", navigation: "Menu", footer: "Footer & contact", search: "Search engines",
   },
-} as const;
+};
 
-const cmsLabels = {
+const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
   mn: {
-    heroKicker: "Жижиг гарчиг", heroTitle: "Гол гарчиг", heroSub: "Тайлбар",
-    heroCta: "Үндсэн товч", heroCta2: "Хоёр дахь товч", journeyKicker: "Хэсгийн гарчиг",
-    journeyIntro: "Танилцуулга", fleetTitle: "Гарчиг", fleetIntro: "Тайлбар",
-    memberTitle: "Гарчиг", memberIntro: "Тайлбар", corporateTitle: "Гарчиг", corporateIntro: "Тайлбар",
-    testimonialKicker: "Жижиг гарчиг", testimonialText: "Текст", testimonialCite: "Эх сурвалж",
-    faqKicker: "Жижиг гарчиг", faqTitle: "Гарчиг", ctaKicker: "Жижиг гарчиг",
-    ctaTitle: "Гарчиг", ctaSub: "Тайлбар", ctaButton: "Товчны текст",
-    footerTagline: "Товч танилцуулга", footerNote: "Нислэгийн тухай тайлбар",
-    contactPhone: "Утас", contactEmail: "И-мэйл", priceDisclaimer: "Эхлэх үнийн тайлбар",
+    home: "Нүүр хуудас. Үйлчилгээний нэр, товч тайлбарыг «Үйлчилгээ» хэсэгт засна.",
+    process: "Нүүр хуудас болон үйлчилгээ бүрийн хуудсанд харагдана.",
+    services: "Үйлчилгээний хуудас. Үйлчилгээний нэр, товч тайлбар нүүр хуудас болон хүсэлтийн маягтад мөн харагдана.",
+    servicePages: "Нислэг, кейтеринг, гэрэл зураг, угтах үдэх тээврийн хуудсууд.",
+    fleet: "Нисэх паркийн хуудас. Нисдэг тэрэгний нэр, тайлбар, үзүүлэлтийг «Нисдэг тэрэг» хэсэгт засна.",
+    about: "Бидний тухай хуудас.",
+    safety: "Хуудасны эхлэл. Шалгах жагсаалт, гэрчилгээ нь баталгаажсан мэдээлэл шаарддаг тул энд засахгүй.",
+    faq: "Асуулт, хариултын хуудас. Хайлтын системд мөн харагдана.",
+    helipads: "Буух талбайн хуудас. Талбай тус бүрийн мэдээллийг энд засахгүй.",
+    destinations: "Аялал маршрутын хуудас. Чиглэлийн хэсэг буух талбайн хуудсанд мөн харагдана. Чиглэлийн жагсаалтыг «Чиглэл» хэсэгт засна.",
+    airportExpress: "Нисэх буудлын экспресс хуудас. Нислэгийн хугацаа, буух талбайн нэрийг энд засахгүй.",
+    lounges: "Лаунжийн хуудас.",
+    careers: "Ажлын байрны хуудас. Сонирхол бүртгүүлэх маягтыг энд засахгүй.",
+    planner: "Аяллын төлөвлөгч (/estimate). Газрын зураг болон сонголтын бичвэрийг энд засахгүй.",
+    request: "Үнийн санал хүсэх хуудас (/quote). Маягтын талбаруудыг энд засахгүй.",
+    callToAction: "Нисэх парк, бидний тухай, аюулгүй байдал, буух талбай, аялал маршрутын хуудасны төгсгөлд. Жижиг гарчиг, текст нь хүсэлтийн хуудсыг мөн эхлүүлнэ.",
+    navigation: "Дээд цэс болон хөлийн холбоосууд.",
+    footer: "Бүх хуудасны хөл. Утас, и-мэйлийг оруулбал сайт дээр харагдана.",
+    search: "Google болон холбоос хуваалцахад харагдах тайлбар.",
   },
   en: {
-    heroKicker: "Eyebrow", heroTitle: "Headline", heroSub: "Introduction",
-    heroCta: "Primary button", heroCta2: "Secondary button", journeyKicker: "Section label",
-    journeyIntro: "Introduction", fleetTitle: "Title", fleetIntro: "Introduction",
-    memberTitle: "Title", memberIntro: "Introduction", corporateTitle: "Title", corporateIntro: "Introduction",
-    testimonialKicker: "Eyebrow", testimonialText: "Text", testimonialCite: "Attribution",
-    faqKicker: "Eyebrow", faqTitle: "Title", ctaKicker: "Eyebrow", ctaTitle: "Title",
-    ctaSub: "Introduction", ctaButton: "Button label", footerTagline: "Short introduction",
-    footerNote: "Operational note", contactPhone: "Phone", contactEmail: "Email",
-    priceDisclaimer: "Starting-price disclaimer",
+    home: "The home page. Service names and summaries are edited under Services.",
+    process: "Shown on the home page and on every service page.",
+    services: "The services page. Service names and summaries also appear on the home page and in the request form.",
+    servicePages: "The charter, catering, photography and ground transfer pages.",
+    fleet: "The fleet page. Aircraft names, descriptions and specifications are edited on the Aircraft screen.",
+    about: "The about page.",
+    safety: "The page introduction. The checklist and certificates are not editable here because they must stay verified.",
+    faq: "The FAQ page. Also shown to search engines.",
+    helipads: "The helipads page. Individual landing sites are not edited here.",
+    destinations: "The tour itineraries page. The destination block also appears on the helipads page. Destinations themselves are edited on the Destinations screen.",
+    airportExpress: "The Airport Express page. Flight time and landing site names are not edited here.",
+    lounges: "The lounges page.",
+    careers: "The careers page. The interest form is not edited here.",
+    planner: "The journey planner (/estimate). Map and planner controls are not edited here.",
+    request: "The request page (/quote). Form fields are not edited here.",
+    callToAction: "Closes the fleet, about, safety, helipads and tour pages. The eyebrow and text also open the request page.",
+    navigation: "Header menu and footer links.",
+    footer: "The footer on every page. Phone and email appear once you enter them.",
+    search: "Description shown by search engines and link previews.",
   },
-} as const;
+};
 
-export function cmsSectionText(locale: Locale, section: string): string {
-  return cmsSections[locale][section as keyof typeof cmsSections.mn] ?? section;
+const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
+  mn: {
+    opening: "Эхлэл", services: "Үйлчилгээ", routes: "Аяллын чиглэл", routeCard: "Чиглэлийн карт",
+    stats: "Нислэгийн статистик", aircraft: "Нисдэг тэрэг", closing: "Төгсгөл", step: "Алхам",
+    intro: "Хуудасны эхлэл", charter: "Нисдэг тэрэгний үйлчилгээ", catering: "VIP кейтеринг",
+    photography: "Гэрэл зураг, видео", transfers: "Угтах, үдэх тээвэр", missions: "Зориулалт", mission: "Зориулалт",
+    requests: "Хүсэлт ба үнийн санал", page: "Бүх үйлчилгээний хуудас",
+    preparationCharter: "Төлөвлөх мэдээлэл · Нислэг", preparationCatering: "Төлөвлөх мэдээлэл · Кейтеринг",
+    preparationPhotography: "Төлөвлөх мэдээлэл · Зураг авалт", preparationTransfers: "Төлөвлөх мэдээлэл · Тээвэр",
+    cabin: "Бүхээг", care: "Анхаарал", gallery: "Зургийн цомог", guide: "Аяллын өмнө", guideItem: "Зөвлөгөө",
+    question: "Асуулт", experiences: "Аяллын санаа", experience: "Аяллын санаа",
+    lakeTour: "Хагийн Хар нуурын аялал", image: "Зураг", links: "Холбоосууд", contact: "Холбоо барих", shared: "Нийтлэг",
+  },
+  en: {
+    opening: "Opening", services: "Services", routes: "Journeys", routeCard: "Journey card",
+    stats: "Flight statistics", aircraft: "Aircraft", closing: "Closing", step: "Step",
+    intro: "Page introduction", charter: "Helicopter charter", catering: "VIP catering",
+    photography: "Photography & video", transfers: "Ground transfers", missions: "Purposes", mission: "Purpose",
+    requests: "Requests & quotation", page: "All service pages",
+    preparationCharter: "Planning list · Charter", preparationCatering: "Planning list · Catering",
+    preparationPhotography: "Planning list · Photography", preparationTransfers: "Planning list · Transfers",
+    cabin: "Cabin", care: "Care point", gallery: "Photo gallery", guide: "Before you fly", guideItem: "Tip",
+    question: "Question", experiences: "Experiences", experience: "Experience",
+    lakeTour: "Khagiin Khar Lake tour", image: "Image", links: "Links", contact: "Contact", shared: "Shared",
+  },
+};
+/** Areas whose number names the item ("Step 2 · Heading"); elsewhere it numbers the part ("Cabin · Button 2"). */
+const numberedAreas: ReadonlySet<CmsArea> = new Set<CmsArea>([
+  "routeCard", "step", "mission", "care", "guideItem", "question", "experience", "image",
+  "preparationCharter", "preparationCatering", "preparationPhotography", "preparationTransfers",
+]);
+
+const cmsPartNames: Record<Locale, Record<CmsPart, string>> = {
+  mn: {
+    kicker: "Жижиг гарчиг", title: "Гарчиг", intro: "Танилцуулга", text: "Текст", button: "Товч", link: "Холбоос",
+    name: "Нэр", detail: "Дэлгэрэнгүй тайлбар", question: "Асуулт", answer: "Хариулт", note: "Тайлбар",
+    caption: "Зургийн тайлбар", status: "Төлөв", tagline: "Уриа үг", item: "Жагсаалтын мөр", phone: "Утас",
+    phoneLabel: "Утасны дугаарын шошго", email: "И-мэйл", address: "Хаяг", description: "Товч тайлбар",
+    tabTitle: "Хөтчийн табын гарчиг", heading: "Дэд гарчиг",
+  },
+  en: {
+    kicker: "Eyebrow", title: "Heading", intro: "Introduction", text: "Text", button: "Button", link: "Link",
+    name: "Name", detail: "Detailed description", question: "Question", answer: "Answer", note: "Note",
+    caption: "Caption", status: "Status label", tagline: "Tagline", item: "List item", phone: "Phone",
+    phoneLabel: "Phone number label", email: "Email", address: "Address", description: "Description",
+    tabTitle: "Browser tab title", heading: "Subheading",
+  },
+};
+
+export function cmsSectionText(locale: Locale, group: CmsGroup): string {
+  return cmsGroupNames[locale][group];
 }
 
-export function cmsFieldText(locale: Locale, key: string, fallback: string): string {
-  const field = cmsLabels[locale] as Record<string, string>;
-  if (field[key]) return field[key];
-  const scene = /^journey(\d+)(Label|Title|Body)$/.exec(key);
-  if (!scene) return fallback;
-  const sceneNumber = scene[1];
-  const part = scene[2] === "Label" ? "Хэсгийн нэр" : scene[2] === "Title" ? "Гарчиг" : "Тайлбар";
-  return locale === "mn" ? `Аяллын ${sceneNumber} · ${part}` : `Journey ${sceneNumber} · ${scene[2]}`;
+export function cmsSectionHelp(locale: Locale, group: CmsGroup): string {
+  return cmsGroupHelp[locale][group];
+}
+
+export function cmsFieldText(locale: Locale, field: Pick<CmsField, "area" | "n" | "part">): string {
+  const part = cmsPartNames[locale][field.part];
+  const number = field.n ? ` ${field.n}` : "";
+  if (!field.area) return `${part}${number}`;
+  const area = cmsAreaNames[locale][field.area];
+  return numberedAreas.has(field.area) ? `${area}${number} · ${part}` : `${area} · ${part}${number}`;
 }
