@@ -1,0 +1,31 @@
+/* ==========================================================================
+   A-JET public stylesheet: the single entry point for every public page.
+   Imported once, from app/[locale]/layout.tsx.
+
+   Order of authority (later wins, whatever the selector specificity):
+     1. vendor    third-party CSS (Leaflet maps)
+     2. legacy    the page and component styles written before November 2026
+     3. identity  identity.css, unlayered: the brand rules from the
+                  October 2026 Visual Identity. Change the look here.
+
+   New work goes in identity.css. Do not add new files to the legacy layer.
+   ========================================================================== */
+@layer vendor, legacy;
+
+@import "leaflet/dist/leaflet.css" layer(vendor);
+
+@import "./tokens.css" layer(legacy);
+@import "./globals.css" layer(legacy);
+@import "./site.css" layer(legacy);
+@import "./brand.css" layer(legacy);
+@import "./experience.css" layer(legacy);
+@import "./journey.css" layer(legacy);
+@import "./immersive-hero.css" layer(legacy);
+@import "./planner.css" layer(legacy);
+@import "./signature.css" layer(legacy);
+@import "./homepage.css" layer(legacy);
+@import "./flight-scene.css" layer(legacy);
+@import "./public-glass.css" layer(legacy);
+@import "./studio-return.css" layer(legacy);
+
+@import "./identity.css";

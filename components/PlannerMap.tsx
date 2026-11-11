@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import "leaflet/dist/leaflet.css";
 import type { PlannerPoint } from "@/lib/planner";
 import type { Locale } from "@/lib/i18n";
 import { OUTLINE, PROJ } from "@/lib/mongolia-map-data";
