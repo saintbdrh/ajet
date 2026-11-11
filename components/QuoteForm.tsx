@@ -2,7 +2,8 @@
 import { requestId as createRequestId } from "@/lib/request-id";
 
 import { useRef, useState, type FormEvent } from "react";
-import Script from "next/script";
+import RequestChallenge from "@/components/RequestChallenge";
+import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
 import { journeyCopy, extraIds, type ExtraId, type ServiceId } from "@/lib/journey";
 import type { Dict, Locale } from "@/lib/i18n";
@@ -93,6 +94,8 @@ export default function QuoteForm({
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<QuoteValues>({ ...initialValues, ...initialRoute, service: initialService, extras: initialExtras });
   const [ref, setRef] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const idempotencyKey = useRef<string | null>(null);
   const stepRefs = useRef<Array<HTMLFieldSetElement | null>>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -173,14 +176,18 @@ export default function QuoteForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const result = (await response.json()) as { ok: boolean; id?: string };
+      const result = (await response.json()) as { ok: boolean; id?: string; error?: string };
       if (response.ok && result.ok) {
         setRef(result.id ?? "");
         setState("ok");
       } else {
+        setErrorMessage(requestFeedback(result.error, result.id, locale));
+        setChallengeAttempt((attempt) => attempt + 1);
         setState("error");
       }
     } catch {
+      setErrorMessage(requestFeedback(undefined, undefined, locale));
+      setChallengeAttempt((attempt) => attempt + 1);
       setState("error");
     }
   }
@@ -250,7 +257,6 @@ export default function QuoteForm({
 
   return (
     <form onSubmit={onSubmit} className="form concierge-form">
-      {SITE_KEY && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />}
       <div className="concierge-progress" aria-label={copy.progress}>
         {copy.eyebrow.map((label, index) => (
           <span className={`concierge-progress-step${index === step ? " active" : ""}${index < step ? " complete" : ""}`} aria-current={index === step ? "step" : undefined} key={label}>
@@ -271,9 +277,9 @@ export default function QuoteForm({
           <div className="concierge-fields">{controls}</div>
         </fieldset>
       ))}
-      {SITE_KEY && step === copy.title.length - 1 && <div className="cf-turnstile concierge-full" data-sitekey={SITE_KEY} />}
+      {SITE_KEY && step === copy.title.length - 1 && <RequestChallenge key={challengeAttempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      {state === "error" && <p className="notice err concierge-full" role="alert">{d.err}</p>}
+      {state === "error" && <p className="notice err concierge-full" role="alert">{errorMessage || d.err}</p>}
       <div className="concierge-actions concierge-full">
         {step > 0 && <button className="concierge-back" type="button" onClick={previousStep} disabled={state === "sending"}>← {copy.back}</button>}
         <span className="concierge-step-count">{step + 1} {copy.stepOf} {copy.title.length}</span>

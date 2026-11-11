@@ -2,68 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import StudioHero from "@/components/StudioHero";
+import JourneyProcess from "@/components/JourneyProcess";
+import { journeyCopy } from "@/lib/journey";
 import KmFlownStat from "@/components/KmFlownStat";
-import { formatMinorAmount } from "@/lib/money";
-import { getDestinations, getFleet, getPricing, getSiteCopy, mediaUrl } from "@/lib/content";
+import { getFleet, getSiteCopy, mediaUrl } from "@/lib/content";
 import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale, t } from "@/lib/i18n";
-
-type Waypoint = {
-  id: string;
-  en: { headline: string; sentence: string };
-  mn: { headline: string; sentence: string };
-};
-
-const waypoints: Waypoint[] = [
-  {
-    id: "ub",
-    en: { headline: "Mongolia, from a different altitude.", sentence: "A private departure from Ulaanbaatar, shaped around the journey ahead." },
-    mn: { headline: "Монгол орныг өндрөөс тольдоорой.", sentence: "Улаанбаатараас эхлэх хувийн нислэгийг таны аялалд нийцүүлэн төлөвлөнө." },
-  },
-  {
-    id: "gobi",
-    en: { headline: "A horizon without end.", sentence: "Find a quieter perspective across the vast landscapes of the Gobi." },
-    mn: { headline: "Хязгааргүй алсын бараа.", sentence: "Говийн уудам нутгийг тэнгэрээс харах аяллаа өөрөөр төлөвлөөрэй." },
-  },
-  {
-    id: "khuvsgul",
-    en: { headline: "Still water. Open sky.", sentence: "A considered journey towards the deep blue of Khuvsgul." },
-    mn: { headline: "Цэнхэр мандал, уудам тэнгэр.", sentence: "Хөвсгөлийн цэнхэр нуурыг зорих аяллыг тань хамт төлөвлөе." },
-  },
-  {
-    id: "altai",
-    en: { headline: "Where the mountains meet the sky.", sentence: "Explore Mongolia's western ranges with a route planned for you." },
-    mn: { headline: "Уулс тэнгэртэй нийлэх Алтай.", sentence: "Монгол орны баруун хязгаарын аяллыг таны хүсэлтээр төлөвлөнө." },
-  },
-];
-
-function priceFor(destinationId: string, prices: Awaited<ReturnType<typeof getPricing>>, locale: "mn" | "en") {
-  const price = prices.find((item) =>
-    item.kind === "route" &&
-    item.destinationId === destinationId &&
-    Number.isFinite(item.amountMinor) &&
-    item.amountMinor > 0,
-  );
-  return price ? formatMinorAmount(price.amountMinor, price.currency, locale) : null;
-}
-
-function firstSentence(value: string | undefined, fallback: string) {
-  const sentence = value?.trim().split(/(?<=[.!?])\s+/u, 1)[0]?.trim();
-  return sentence || fallback;
-}
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
   const db = await getDatabase();
-  const [copy, destinations, prices, fleet, stats] = await Promise.all([
+  const [copy, fleet, stats] = await Promise.all([
     getSiteCopy(locale),
-    getDestinations(),
-    getPricing(),
     getFleet(),
-    getPublicStats(db),
+    db ? getPublicStats(db).catch((error) => { console.error("[home] Flight statistics unavailable", error); return null; }) : Promise.resolve(null),
   ]);
   const mn = locale === "mn";
   const d = t(locale, copy);
@@ -86,65 +41,25 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="studio-return__footer"><span>AIRBUS EC145</span><span>{mn ? "ХУВИЙН НИСЛЭГ · ОНЦГОЙ ҮЙЛЧИЛГЭЭ" : "PRIVATE FLIGHTS · PERSONAL SERVICE"}</span></div>
       </section>
 
-      <section className="signature-journey" aria-label={mn ? "Улаанбаатар, Говь, Хөвсгөл, Алтай чиглэлийн аялал" : "A journey through Ulaanbaatar, the Gobi, Khuvsgul and the Altai"}>
-        <svg className="signature-route" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
-          <path className="signature-route__line" pathLength="1" d="M50 0 C50 42 39 61 48 94 S70 186 51 254 S26 390 49 500 S73 649 51 750 S28 874 50 1000" />
-          <circle cx="50" cy="63" r="7" />
-          <circle cx="51" cy="254" r="7" />
-          <circle cx="49" cy="500" r="7" />
-          <circle cx="50" cy="750" r="7" />
-        </svg>
-
-        <div className="signature-destinations">
-          {waypoints.slice(1).map((waypoint, index) => {
-            const destination = destinations.find((item) => item.id === waypoint.id);
-            const copyForWaypoint = mn ? waypoint.mn : waypoint.en;
-            const name = destination?.name[locale] ?? (mn
-              ? waypoint.id === "gobi" ? "Говь" : waypoint.id === "khuvsgul" ? "Хөвсгөл" : "Алтай"
-              : waypoint.id === "gobi" ? "Gobi" : waypoint.id === "khuvsgul" ? "Khuvsgul" : "Altai");
-            const description = firstSentence(destination?.desc?.[locale], copyForWaypoint.sentence);
-            const price = priceFor(waypoint.id, prices, locale);
-            const destinationPhoto = destination && !destination.placeholder ? destination.imageKey : undefined;
-            return (
-              <article className={`signature-destination signature-destination--${waypoint.id}`} key={waypoint.id} aria-labelledby={`destination-${waypoint.id}`}>
-                {destinationPhoto ? (
-                  <Image
-                    className="signature-destination__image"
-                    src={mediaUrl(destinationPhoto)}
-                    alt={destination?.alt[locale] ?? ""}
-                    width={1920}
-                    height={1200}
-                    sizes="100vw"
-                    loading="lazy"
-                    unoptimized
-                    style={{ objectPosition: `${destination?.focalX ?? 50}% ${destination?.focalY ?? 50}%` }}
-                  />
-                ) : (
-                  <div className="signature-destination__image signature-destination__image--slot" aria-hidden="true" />
-                )}
-                <div className="signature-destination__shade" />
-                {!destinationPhoto && <span className="signature-destination__placeholder">{mn ? `${name} · БОДИТ ЗУРГИЙН ОРОН ЗАЙ` : `${name.toUpperCase()} · PHOTOGRAPHY SLOT`}</span>}
-                <div className="signature-destination__content">
-                  <p className="signature-waypoint"><span>0{index + 2}</span>{name}</p>
-                  <h2 id={`destination-${waypoint.id}`}>{copyForWaypoint.headline}</h2>
-                  <p className="signature-destination__sentence">{description}</p>
-                  <div className="signature-destination__actions">
-                    <span className="signature-price">
-                      <span>{mn ? "ЭХЛЭХ ҮНЭ" : "FROM"}</span>
-                      <strong>{price ?? (mn ? "Хүсэлтээр" : "Price on request")}</strong>
-                    </span>
-                    <Link className="signature-link" href={`/${locale}/quote?destination=${encodeURIComponent(name)}`}>
-                      {mn ? "Чиглэл хүсэх" : "Request this route"} <span aria-hidden="true">↗</span>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+      <section className="site-pathways section" aria-labelledby="services-title">
+        <div className="wrap">
+          <p className="eyebrow">{mn ? "ТАНД ЗОРИУЛСАН ҮЙЛЧИЛГЭЭ" : "ARRANGED AROUND YOU"}</p>
+          <h2 id="services-title">{mn ? "Аяллаа бүрэн төлөвлөе." : "Make the journey yours."}</h2>
+          <div className="site-pathways__grid">{journeyCopy[locale].services.map(service => <Link href={`/${locale}/services/${service.id}`} key={service.id}>
+            <span className="eyebrow">{service.index}</span><h3>{service.name}</h3><p>{service.body}</p><span className="site-pathways__link">{mn ? "Дэлгэрэнгүй" : "Explore service"} ↗</span>
+          </Link>)}</div>
         </div>
       </section>
-
-      <KmFlownStat stats={stats} locale={locale} />
+      <section className="site-pathways site-pathways--routes section" aria-labelledby="routes-title">
+        <div className="wrap"><p className="eyebrow">{mn ? "АЯЛЛЫН ЧИГЛЭЛ" : "CHOOSE YOUR JOURNEY"}</p><h2 id="routes-title">{mn ? "Хаашаа аялахыг хүсэж байна вэ?" : "Where would you like to go?"}</h2>
+          <div className="site-pathways__grid">
+            <Link href={`/${locale}/destinations#khagiin-khar`}><h3>{mn ? "Хагийн Хар нуур" : "Khagiin Khar Lake"}</h3><p>{mn ? "Маршрут, багц үнэ болон захиалга баталгаажуулах мэдээлэлтэй танилцаарай." : "Explore the itinerary, published package price and booking notice."}</p><span className="site-pathways__link">{mn ? "Аяллын маршрут" : "View itinerary"} ↗</span></Link>
+            <Link href={`/${locale}/airport-express`}><h3>{mn ? "Нисэх буудлын экспресс" : "Airport express"}</h3><p>{mn ? "Нисэх буудал болон хотын буух цэгүүдийн хоорондох үйлчилгээний хүсэлт." : "Request a transfer between the airport and city landing locations."}</p><span className="site-pathways__link">{mn ? "Үйлчилгээтэй танилцах" : "Explore transfers"} ↗</span></Link>
+            <Link href={`/${locale}/estimate`}><h3>{mn ? "Өөрийн аяллыг төлөвлөх" : "Your own itinerary"}</h3><p>{mn ? "Чиглэл, огноо, зорчигчдын тоог сонгож, аяллын төлөвлөгөөгөө хүсэлт болгон илгээгээрэй." : "Choose a route, date and group size, then share your plan with our team."}</p><span className="site-pathways__link">{mn ? "Төлөвлөгч нээх" : "Open planner"} ↗</span></Link>
+          </div>
+        </div>
+      </section>
+      {stats && <KmFlownStat stats={stats} locale={locale} />}
 
       <section className="signature-aircraft" id="fleet">
         <div className="signature-aircraft__copy">
@@ -153,11 +68,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p>{aircraft?.desc?.[locale] ?? (mn
             ? "EC145 нисдэг тэрэгний тохиргоо болон боломжийг хүсэлт бүрээр баталгаажуулна."
             : "The EC145 cabin and aircraft availability are confirmed for every request.")}</p>
-          <div className="signature-aircraft__specs" aria-label={mn ? "Баталгаажсан техникийн үзүүлэлт" : "Verified aircraft specifications"}>
+          {verifiedAircraft && <div className="signature-aircraft__specs" aria-label={mn ? "Баталгаажсан техникийн үзүүлэлт" : "Verified aircraft specifications"}>
             <div><strong>{verifiedAircraft?.seats ?? "—"}</strong><span>{mn ? "СУУДАЛ" : "SEATS"}</span></div>
             <div><strong>{verifiedAircraft?.cruiseKmh ?? "—"}</strong><span>{mn ? "КМ/ЦАГ" : "CRUISE KM/H"}</span></div>
             <div><strong>{verifiedAircraft?.rangeKm ?? "—"}</strong><span>{mn ? "КМ" : "RANGE KM"}</span></div>
-          </div>
+          </div>}
           <Link className="signature-link signature-link--dark" href={`/${locale}/fleet`}>
             {mn ? "Нисэх парктай танилцах" : "Explore the fleet"} <span aria-hidden="true">↗</span>
           </Link>
@@ -174,6 +89,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           />
         </div>
       </section>
+
+      <JourneyProcess locale={locale} />
 
       <section className="signature-editorial">
         <Image

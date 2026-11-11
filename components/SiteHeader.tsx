@@ -81,12 +81,12 @@ export default function SiteHeader({
         </Link>
 
         <nav className="hdr__nav" aria-label={locale === "mn" ? "Үндсэн цэс" : "Main navigation"}>
-          {links.filter(([href]) => ["estimate", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => (
-            <Link key={href} href={href} onClick={close} className={pathname.startsWith(href) ? "is-active" : undefined}>{label}</Link>
+          {links.filter(([href]) => ["estimate", "destinations", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => (
+            <Link key={href} href={href} onClick={close} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}</Link>
           ))}
           <details className="hdr__explore" key={pathname} onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
             <summary>{extra.company}<span aria-hidden="true">＋</span></summary>
-            <div>{links.filter(([href]) => !["estimate", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => <Link key={href} href={href} onClick={(event) => { close(); const details = event.currentTarget.closest("details"); if (details) details.open = false; }} className={pathname.startsWith(href) ? "is-active" : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}</div>
+            <div>{links.filter(([href]) => !["estimate", "destinations", "fleet", "services"].some((slug) => href.endsWith(`/${slug}`))).map(([href, label]) => <Link key={href} href={href} onClick={(event) => { close(); const details = event.currentTarget.closest("details"); if (details) details.open = false; }} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined} className={pathname === href || pathname.startsWith(`${href}/`) ? "is-active" : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}</div>
           </details>
         </nav>
 
@@ -112,7 +112,7 @@ export default function SiteHeader({
 
       <nav aria-label={locale === "mn" ? "Гар утасны цэс" : "Mobile navigation"} id="mobile-navigation" className="hdr__drawer" hidden={!open}>
         {links.map(([href, label], index) => (
-          <Link key={href} href={href} onClick={close}>
+          <Link key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
             <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             {label}
           </Link>
