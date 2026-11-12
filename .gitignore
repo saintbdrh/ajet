@@ -8,3 +8,7 @@ next-env.d.ts
 BS2610_Ajet_BrandStrategy.pdf
 BS2610_AJET_Visual_Identity.pdf
 *.tsbuildinfo
+
+# Production settings for Docker / VPS (docker-compose.vps.yml)
+.env
+.env.production

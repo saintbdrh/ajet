@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-initOpenNextCloudflareForDev();
+// NEXT_OUTPUT=standalone builds a self-contained Node server for Docker / VPS (see Dockerfile).
+// The default build stays as it was for Cloudflare Workers (OpenNext) and local development.
+const standalone = process.env.NEXT_OUTPUT === "standalone";
+if (!standalone) initOpenNextCloudflareForDev();
 
 const config: NextConfig = {
+  ...(standalone ? { output: "standalone" as const } : {}),
   allowedDevOrigins: (process.env.AJET_LAN_HOSTS ?? "").split(",").filter(Boolean),
   async redirects() {
     return [
