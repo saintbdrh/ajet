@@ -1016,10 +1016,9 @@
   pointer-events: none;
 }
 
-/* Home aircraft: the side view fills its frame, no empty bands. */
+/* Home aircraft: the live 3D studio with its controls, no rendered stills. */
 .site .signature-home .signature-aircraft { padding-block: clamp(3.25rem, 5.5vw, 5.75rem); align-items: center; }
-.site .signature-aircraft__visual { align-self: center; height: auto; min-height: 0; overflow: hidden; }
-.site .signature-aircraft__visual img { display: block; width: 100%; height: auto; }
+.site .signature-aircraft__visual { align-self: center; height: auto; min-height: 0; aspect-ratio: auto; overflow: visible; border: 0; }
 
 /* Part-of-day tabs are a filter, not a choice: underline the open one. */
 .site .time-field__periods button.is-active { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -1052,3 +1051,14 @@
   .site .time-field__periods { grid-template-columns: 1fr 1fr; }
 }
 .site .quote__form > .note { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }
+
+/* Journey planner page: the tours heading leads straight into the lake tour. */
+.site main > .tours-intro.section { padding-bottom: 0; }
+.site main > .tours-intro .section__head { margin-bottom: 0; }
+.site:not(:has(.flight-scene)) main > .tours-intro + section { padding-top: clamp(1.5rem, 3vw, 2.5rem); border-top: 0; }
+
+/* Fleet gallery: two real photographs, equal halves (the studio still was removed). */
+@media (min-width: 761px) {
+  .site .aircraft-gallery-grid { grid-template-columns: 1fr 1fr; }
+  .site .aircraft-gallery-grid img { height: clamp(260px, 30vw, 420px); }
+}

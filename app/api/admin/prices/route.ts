@@ -106,7 +106,7 @@ export async function PUT(request: Request) {
       }
     }
     revalidatePath("/[locale]", "page");
-    revalidatePath("/[locale]/destinations", "page");
+    revalidatePath("/[locale]/estimate", "page");
     return NextResponse.json({ ok: true });
   }
   const parsed = priceSchema.safeParse(raw);
@@ -161,6 +161,6 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, error: "Could not save this price." }, { status: 500 });
   }
   revalidatePath("/[locale]", "page");
-  revalidatePath("/[locale]/destinations", "page");
+  revalidatePath("/[locale]/estimate", "page");
   return NextResponse.json({ ok: true, id: item.id, page: "/mn" });
 }

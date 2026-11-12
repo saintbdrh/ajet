@@ -341,7 +341,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       setPrices(response.items);
       setPriceForm(null);
       setNotice(adminText(locale, "saved"));
-      setViewPath(priceForm.destinationId ? `/${locale}/destinations` : `/${locale}`);
+      setViewPath(priceForm.destinationId ? `/${locale}/estimate` : `/${locale}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : adminText(locale, "failed"));
     } finally {
@@ -438,7 +438,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       setDestinations(response.items);
       setDestinationForm(null);
       setNotice(adminText(locale, "saved"));
-      setViewPath(`/${locale}/destinations`);
+      setViewPath(`/${locale}/estimate`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : adminText(locale, "failed"));
     } finally {
@@ -464,7 +464,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
         setDestinations(response.items);
       }
       setNotice(adminText(locale, permanent ? "permanentDelete" : "hide"));
-      setViewPath(`/${locale}${kind === "aircraft" ? "/fleet" : "/destinations"}`);
+      setViewPath(`/${locale}${kind === "aircraft" ? "/fleet" : "/estimate"}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not delete this item.");
     } finally {

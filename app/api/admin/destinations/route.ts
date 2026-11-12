@@ -152,7 +152,7 @@ async function saveDestination(request: Request) {
     console.error("[admin] Could not save destination and its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not save destination." }, { status: 500 });
   }
-  revalidatePath("/[locale]/destinations", "page");
+  revalidatePath("/[locale]/estimate", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true, id: item.id });
 }
@@ -191,7 +191,7 @@ export async function DELETE(request: Request) {
     console.error("[admin] Could not delete destination and record its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not delete destination." }, { status: 500 });
   }
-  revalidatePath("/[locale]/destinations", "page");
+  revalidatePath("/[locale]/estimate", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true });
 }

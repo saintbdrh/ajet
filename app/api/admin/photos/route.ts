@@ -126,6 +126,6 @@ export async function PUT(request: Request) {
   }
   revalidatePath("/[locale]", "page");
   revalidatePath("/[locale]/fleet", "page");
-  revalidatePath("/[locale]/destinations", "page");
+  revalidatePath("/[locale]/estimate", "page");
   return NextResponse.json({ ok: true, page: "/mn" });
 }

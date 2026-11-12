@@ -63,7 +63,6 @@ export default function SiteHeader({
     [`/${locale}/safety`, cms.navSafety],
     [`/${locale}/about`, cms.navAbout],
     [`/${locale}/helipads`, cms.navHelipads],
-    [`/${locale}/destinations`, cms.navTours],
   ];
 
   return (

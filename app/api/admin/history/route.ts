@@ -53,7 +53,7 @@ function revalidateEntity(type: string) {
     return;
   }
   revalidatePath("/[locale]", "page");
-  if (type === "price" || type === "destination") revalidatePath("/[locale]/destinations", "page");
+  if (type === "price" || type === "destination") revalidatePath("/[locale]/estimate", "page");
   if (type === "aircraft") revalidatePath("/[locale]/fleet", "page");
 }
 

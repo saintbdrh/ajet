@@ -42,7 +42,7 @@ export default function SiteFooter({
               <li><Link href={`/${locale}/safety`}>{cms.navSafety}</Link></li>
               <li><Link href={`/${locale}/about`}>{cms.navAbout}</Link></li>
               <li><Link href={`/${locale}/helipads`}>{cms.navHelipads}</Link></li>
-              <li><Link href={`/${locale}/destinations`}>{cms.navTours}</Link></li>
+              <li><Link href={`/${locale}/estimate#tours`}>{cms.navTours}</Link></li>
               <li><Link href={`/${locale}/faq`}>{cms.footerFaqLink}</Link></li>
             </ul>
           </nav>

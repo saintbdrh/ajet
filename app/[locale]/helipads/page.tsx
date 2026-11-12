@@ -51,7 +51,7 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
             <p className="eyebrow">{cms.destKicker}</p>
             <h2>{cms.destTitle}</h2>
             <p className="lede">{cms.destIntro}</p>
-            <Link href={`/${locale}/destinations`} className="link-arrow">{cms.moreLink}</Link>
+            <Link href={`/${locale}/estimate#tours`} className="link-arrow">{cms.moreLink}</Link>
           </Reveal>
         </div>
       </section>

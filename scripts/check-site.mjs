@@ -1,7 +1,7 @@
 // Read-only route checks. Never submit an enquiry or send notifications.
 import assert from 'node:assert/strict';
 const origin = process.env.CHECK_SITE_URL || 'http://localhost:3100';
-const paths = ['', '/fleet', '/services', '/services/charter', '/services/catering', '/services/photography', '/services/transfers', '/estimate', '/destinations', '/airport-express', '/lounges', '/careers', '/safety', '/about', '/helipads', '/faq', '/privacy', '/quote'];
+const paths = ['', '/fleet', '/services', '/services/charter', '/services/catering', '/services/photography', '/services/transfers', '/estimate', '/airport-express', '/lounges', '/careers', '/safety', '/about', '/helipads', '/faq', '/privacy', '/quote'];
 for (const locale of ['mn', 'en']) {
   for (const path of paths) {
     const url = `${origin}/${locale}${path}`;
@@ -20,4 +20,4 @@ for (const locale of ['mn', 'en']) {
     console.log(`PASS /${locale}${path}`);
   }
 }
-console.log('36 public routes passed. This does not verify live database or email delivery.');
+console.log(`${paths.length * 2} public routes passed. This does not verify live database or email delivery.`);

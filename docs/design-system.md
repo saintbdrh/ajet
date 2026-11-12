@@ -50,7 +50,7 @@ Run against the dev server on all 18 public page types, English at 1440px and 80
 - No text has a contrast ratio under 3:1 against its background, including text on gradients (0 groups at every width).
 - No heading, paragraph, link or button overflows its box, and no page scrolls sideways (0 problems at every width).
 - Mongolian headlines render in one face (Ө and Ү present), and the Mongolian capitals hero fits on a 390px phone.
-- `npm run check:site` passes on 36 routes, with `CHECK_SEO=1` as well.
+- `npm run check:site` passes on 34 routes, with `CHECK_SEO=1` as well.
 
 These checks used Playwright from outside the repository; they are not part of `npm test`.
 

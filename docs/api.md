@@ -9,7 +9,7 @@ flowchart LR
     subgraph public[Public — no login]
         P1["GET /, /mn, /en"]
         P2["GET /{locale}/fleet"]
-        P3["GET /{locale}/destinations"]
+        P3["GET /{locale}/estimate"]
         P4["GET /{locale}/quote"]
         P5["GET /{locale}/quote/response#token"]
         A1["POST /api/quote"]
@@ -50,7 +50,7 @@ flowchart LR
 | GET | `/` | public | Redirect to `/mn` |
 | GET | `/{locale}` | public | Home page (`locale` = `mn` or `en`) |
 | GET | `/{locale}/fleet` | public | Published aircraft |
-| GET | `/{locale}/destinations` | public | Map, published destinations and prices |
+| GET | `/{locale}/estimate` | public | Journey planner map, tour itineraries, published destinations. `/{locale}/destinations` permanently redirects to `/{locale}/estimate#tours` |
 | GET | `/{locale}/quote` | public | Flight request form |
 | GET | `/{locale}/quote/response#{token}` | client with link | Review and approve/decline a quote |
 | POST | `/api/quote` | public | Submit a flight request |

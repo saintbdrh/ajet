@@ -16,7 +16,7 @@ Ajet: bilingual (Mongolian default, English) helicopter charter site with a staf
 npm run dev          # next dev; initOpenNextCloudflareForDev() exposes local wrangler bindings
 npm run typecheck    # tsc --noEmit
 npm test             # node --test: workflow.test.mjs (planner, distance, notifications) + cms-fields-used.test.mjs (every Text field is live)
-npm run check:site   # read-only check of 36 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
+npm run check:site   # read-only check of 34 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
 npm run build        # next build
 npm run cf:preview   # build + run in local Workers runtime (closest to production)
 npm run cf:deploy    # deploy to Cloudflare
@@ -31,7 +31,7 @@ Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.examp
 
 ## Architecture
 
-**Routing.** `/` redirects to `/mn` (`next.config.ts`). Public pages live under `app/[locale]/` (home, fleet, destinations, quote, quote/response); `dynamicParams = false` restricts locales to `mn`/`en`. Admin is a single client app (`app/admin` → `components/AdminDashboard.tsx`) backed by `app/api/admin/*` routes. `app/media/[...key]` serves R2 objects under `uploads/`.
+**Routing.** `/` redirects to `/mn` and `/{locale}/destinations` to `/{locale}/estimate#tours` (`next.config.ts`). Public pages live under `app/[locale]/` (home, fleet, estimate = journey planner + tours + destinations, quote, quote/response); `dynamicParams = false` restricts locales to `mn`/`en`. Admin is a single client app (`app/admin` → `components/AdminDashboard.tsx`) backed by `app/api/admin/*` routes. `app/media/[...key]` serves R2 objects under `uploads/`.
 
 **Database.** `lib/db.ts` wraps a `pg` Pool behind a D1-shaped API: `db.prepare(sql).bind(...).all/first/run()` with `?` placeholders (rewritten to `$n`), `db.batch([...])` (one transaction), and `db.transaction(async (tx) => ...)` for conditional multi-step writes (throw to roll back). Queries throw on error; the `success`/`error` result fields exist only for compatibility. `getDatabase()` returns `null` without `DATABASE_URL` in dev/build and throws in production. INT8 parses to number and TIMESTAMPTZ to ISO strings; boolean-ish columns are `INTEGER` 0/1. Don't use SQLite-isms (`changes()`, `datetime()`, `INSERT OR`).
 

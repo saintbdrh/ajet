@@ -19,7 +19,7 @@ Structured data is built only from text already shown on the page. It contains n
 3. Keep `/quote` and its response page out of search.
 
 **Checking it.** Production mode refuses to start without `DATABASE_URL`, so check in dev mode:
-`PUBLIC_SITE_URL=https://example.test npx next dev -p 3100`, then in another terminal `CHECK_SEO=1 npm run check:site`. Without `CHECK_SEO` the script only checks that all 36 routes return 200 with a heading.
+`PUBLIC_SITE_URL=https://example.test npx next dev -p 3100`, then in another terminal `CHECK_SEO=1 npm run check:site`. Without `CHECK_SEO` the script only checks that all 34 routes return 200 with a heading.
 
 ## Media
 

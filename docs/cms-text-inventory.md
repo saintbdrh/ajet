@@ -244,7 +244,7 @@ Shown on: `/helipads`
 
 ### Tour itineraries (17)
 
-Shown on: `/destinations`, `/helipads`, `/estimate` — `LakeTour`, `ExperienceCollection`
+Shown on: `/estimate` (planner, tours and destinations; `/destinations` redirects there), `/helipads` — `LakeTour`, `ExperienceCollection`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -328,7 +328,7 @@ Shown on: `/quote`
 
 ### Call to action (5)
 
-Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/destinations`, `/quote`
+Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/estimate`, `/quote`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
