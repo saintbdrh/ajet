@@ -12,7 +12,7 @@ These notes cover everything this push adds on top of `67be01f` (Initial commit)
 | 4 | **Admin settings are now optional** once owners exist in `admin_users`. `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are still required. | Keep at least one owner in `ADMIN_ALLOWED_EMAILS` / `ADMIN_ROLE_MAPPINGS` as a way back in. |
 | 5 | **`/{locale}/destinations` now permanently redirects** (308) to `/{locale}/estimate#khagiin-khar`. Tours and destinations live on the journey page. | None. Old links keep working. |
 | 6 | **46 Text-screen fields were retired** with the sections they fed. Their saved rows stay in `site_copy` but are no longer shown. Two older live keys, `credential1–4` and `footerNote`, were removed as safety and credential claims. | Re-enter text only if a removed section is brought back. |
-| 7 | **The Cloudflare Workers build fails:** `npm run cf:build` stops with `Could not resolve "pg-cloudflare"`. It failed the same way on the commit before the backend work, tested in a clean Linux container, so this branch didn't cause it. | Fix before the next `cf:deploy` (likely: make `pg-cloudflare` a direct dependency). The Docker / VPS build works. |
+| 7 | **The Cloudflare Workers build is fixed** (`4d69d36`). It had failed since before this branch with `Could not resolve "pg-cloudflare"`; database requests on Workers also hung after the first request. Both are verified in `wrangler dev`. | For speed on Workers, point `DATABASE_URL` at a pooled connection (Neon pooler, Supabase or Hyperdrive), since each database call opens a fresh connection there. |
 
 ## 1. Public website
 
@@ -109,6 +109,14 @@ These notes cover everything this push adds on top of `67be01f` (Initial commit)
 
 ## 6. Tests and checks
 
+- **GitLab CI (`.gitlab-ci.yml`)** runs on every push and merge request. Nothing in it deploys.
+  - **check:** typecheck and `npm test`.
+  - **build** (three jobs):
+    - Production build, then the health check and site check (plain and SEO) against a fresh Postgres, with every migration applied to an empty database.
+    - The Cloudflare Workers build.
+    - The Docker image.
+  - The check and site-check steps were run locally under Node 22 in Linux, as CI will run them. The Workers and Docker builds were run with the same commands.
+
 - **`npm test`: 12 tests.** It now covers workflow, the CMS field guard, the dev sign-in limits, the staff access rules and client-address selection.
 - **`npm run check:site`:** 34 public routes, plain and with `CHECK_SEO=1`, now printing the real route count.
 - **Typecheck and `next build`:** pass.
@@ -121,7 +129,6 @@ These notes cover everything this push adds on top of `67be01f` (Initial commit)
 
 ## 7. Known issues and not verified
 
-- **The Cloudflare Workers build fails** on `pg-cloudflare` (see deploy note 7). It predates this branch.
 - **Cloudflare Access itself was not exercised.** Auth was tested with a local stand-in that signs tokens the same way.
 - **Production database contents were not checked**, for example whether old `credential1–4` or `footerNote` values exist there.
 - **Destination photos:** the cards show whatever images the destinations have in the database. Local sample data uses non-Mongolian stock photos.
@@ -161,4 +168,6 @@ These notes cover everything this push adds on top of `67be01f` (Initial commit)
 | `922dc36` | docs(deploy): VPS cron backup inside the Postgres container |
 | `844757b` | feat(admin): staff accounts managed from the admin |
 | `e1c79b4` | feat(security): shared form rate limits, configurable client-address header |
-| (this commit) | docs: these change notes |
+| `2a98412` | docs: these change notes |
+| `4d69d36` | fix(workers): Workers build (pg-cloudflare tracing) and per-request database connections on Workers |
+| (next) | ci: GitLab pipeline |
