@@ -11,6 +11,7 @@ type Executor = pg.Pool | pg.PoolClient;
 export type QueryResult<T> = { success: true; error?: string; results: T[]; meta: { changes: number } };
 
 const isBuild = process.env.NEXT_PHASE === "phase-production-build";
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 const globalForDb = globalThis as typeof globalThis & { ajetDb?: { url: string; pool: pg.Pool } };
 
 function toPositional(sql: string): string {
@@ -93,7 +94,12 @@ export async function getDatabase(): Promise<Database | null> {
     if (process.env.NODE_ENV !== "production" || isBuild) return null;
     throw new Error("DATABASE_URL is not configured.");
   }
-  // Cached on globalThis so dev hot reloads reuse one pool; rebuilt if DATABASE_URL changes.
+  // Cloudflare Workers can't reuse a socket opened during another request (the request hangs),
+  // so there each call gets its own pool and every connection is closed after one use.
+  // For speed on Workers, point DATABASE_URL at a pooler (Neon pooler, Supabase, or Hyperdrive).
+  if (onWorkers) return new Database(new pg.Pool({ connectionString: url, max: 5, maxUses: 1 }));
+  // Elsewhere (Node, Docker, next dev) one pool is cached on globalThis so dev hot reloads reuse it;
+  // it is rebuilt if DATABASE_URL changes.
   let cached = globalForDb.ajetDb;
   if (!cached || cached.url !== url) {
     void cached?.pool.end();

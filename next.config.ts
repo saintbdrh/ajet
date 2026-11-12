@@ -9,6 +9,9 @@ if (!standalone) initOpenNextCloudflareForDev();
 const config: NextConfig = {
   ...(standalone ? { output: "standalone" as const } : {}),
   allowedDevOrigins: (process.env.AJET_LAN_HOSTS ?? "").split(",").filter(Boolean),
+  // pg loads pg-cloudflare only on Workers, so file tracing misses it and the OpenNext bundle
+  // fails with "Could not resolve pg-cloudflare". Include it explicitly (harmless on Node).
+  outputFileTracingIncludes: { "/**": ["./node_modules/pg-cloudflare/**/*"] },
   async redirects() {
     return [
       { source: "/", destination: "/mn", permanent: false },
