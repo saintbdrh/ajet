@@ -11,7 +11,8 @@ type HeaderText = Pick<SiteText,
   | "navEstimate" | "navFleet" | "navServices" | "navQuote" | "navAirportExpress" | "navLounges"
   | "navCareers" | "navSafety" | "navAbout" | "navHelipads" | "footerFaqLink">;
 
-// Figma header: the logo, and one box holding the language switch and "Menu".
+// Desktop: the earlier header (logo, three main links, language, request button).
+// Phones and tablets (960px and below): the Figma header, one box with the language switch and "Menu".
 // Menu opens a full panel with every page; the main three are large, the rest small.
 export default function SiteHeader({
   locale,
@@ -82,6 +83,19 @@ export default function SiteHeader({
           <img className="brand-logo" src="/img/brand/ajet-logo.svg" width="160" height="48" alt={brand} />
         </Link>
 
+        {/* Desktop (over 960px): the earlier header with the three main links and the request button. */}
+        <nav className="hdr__nav fig-hdr__desktop" aria-label={mn ? "Үндсэн цэс" : "Main navigation"}>
+          {primary.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={current(href)} className={current(href) ? "is-active" : undefined}>{label}</Link>
+          ))}
+        </nav>
+        <div className="hdr__actions fig-hdr__desktop">
+          {phone && <a className="hdr__phone" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+          <LangSwitch locale={locale} />
+          <Link href={`/${locale}/quote`} className="btn btn--sm hdr__cta">{cms.navQuote}</Link>
+        </div>
+
+        {/* Phones and tablets: the designer's box with the language switch and "Menu". */}
         <div className="fig-hdr__box">
           <LangSwitch locale={locale} />
           <button

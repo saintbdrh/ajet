@@ -110,7 +110,7 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
   - Photo cards with bottom gradients.
   - Navy cards with blue 1px borders.
   - Pin links.
-  - Header: the logo plus one "language | Menu" box. The menu opens a full panel listing every page.
+  - Header: on desktop (over 960px) the earlier header with the logo, three main links, the language switch and the request button. At 960px and below, the Figma header: the logo plus one "language | Menu" box, whose menu opens a full panel listing every page.
   - Footer with four link columns.
 - **Other pages** use the same background, headline face, column, cards and buttons through the shared rules after "Other pages in the Figma style".
 - **Photos:** the six photos embedded in the Figma file are in `public/img/design`, as supplied by the designer.

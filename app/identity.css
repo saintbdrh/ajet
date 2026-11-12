@@ -2090,3 +2090,18 @@
 
 /* Hero subtitle is Manrope ExtraLight (200) in the Figma file. */
 .site .fig-hero__intro { font-weight: 200; color: rgb(224 224 224 / 85%); }
+
+/* Header: the earlier desktop header above 960px; the Figma box and menu panel at 960px and below. */
+@media (min-width: 961px) {
+  .site .fig-hdr__box, .site .fig-hdr__panel { display: none !important; }
+  .site .fig-hdr .fig-hdr__bar { width: auto; margin: 0; padding: 1.05rem var(--gutter); gap: clamp(1rem, 2.5vw, 2.5rem); justify-content: flex-start; }
+  .site .fig-hdr .hdr__brand { margin-right: auto; }
+  .site .fig-hdr .hdr__brand img { width: 138px; }
+  .site .fig-hdr .hdr__nav { display: flex; }
+  .site .fig-hdr .hdr__cta.btn { display: inline-flex; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; background: #fff; color: var(--ajet-space); font-size: 0.875rem; font-weight: 600; }
+  .site .fig-hdr .hdr__cta.btn:hover { background: var(--fig-text); }
+  .site .fig-hdr:not(.is-scrolled).hdr--over { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 960px) {
+  .site .fig-hdr__desktop { display: none !important; }
+}
