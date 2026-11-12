@@ -1183,3 +1183,160 @@
 .site .atlas-heading { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1rem; }
 .site .atlas-heading h1 { margin: 0; }
 .site .atlas-panel .atlas-heading { margin-bottom: 1.25rem; }
+
+/* Khagiin Khar lake tour: an illustrated route map (components/LakeTour.tsx).
+   A schematic of the stop order on a landscape photo; not a geographic route. */
+.site .lake-tour .lake-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.site .lake-tour .lake-head h2 { max-width: 18ch; margin: 0; }
+
+.site .lake-switch {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-pill);
+  background: rgb(255 255 255 / 4%);
+}
+.site .lake-switch button {
+  min-height: 40px;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: var(--ajet-radius-pill);
+  background: transparent;
+  color: var(--ajet-white);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.site .lake-switch button[aria-checked="true"] { background: var(--ajet-gold); color: var(--ajet-black); font-weight: 600; }
+.site .lake-switch button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+
+.site .lake-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 8;
+  min-height: 420px;
+  border: 1px solid var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-panel);
+  background: var(--ajet-space);
+  isolation: isolate;
+}
+.site .lake-stage__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.8) brightness(0.8);
+}
+.site .lake-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(0 0 0 / 35%), rgb(2 38 54 / 55%) 70%, rgb(0 0 0 / 70%));
+}
+.site .lake-stage__path { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.site .lake-path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.site .lake-path--out { stroke: var(--ajet-gold); stroke-width: 3; stroke-dasharray: 10 8; animation: lake-dash 1.6s linear infinite; }
+.site .lake-path--back { stroke: rgb(255 255 255 / 55%); stroke-width: 2; stroke-dasharray: 2 8; }
+.site .lake-heli circle { fill: var(--ajet-white); stroke: var(--ajet-gold); stroke-width: 4; }
+@keyframes lake-dash { to { stroke-dashoffset: -36; } }
+
+.site .lake-pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* The dot sits on the point; the label opens towards the middle of the map. */
+  transform: translate(-15px, -50%);
+  pointer-events: none;
+}
+.site .lake-pin__dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ajet-white);
+  border-radius: 50%;
+  background: var(--ajet-space);
+  color: var(--ajet-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+}
+.site .lake-pin__label {
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--ajet-radius-pill);
+  background: rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ajet-white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.site .lake-pin--goal .lake-pin__dot { width: 40px; height: 40px; border-color: var(--ajet-gold); background: var(--ajet-gold); color: var(--ajet-black); font-size: 1rem; }
+.site .lake-pin--goal .lake-pin__label { background: var(--ajet-gold); color: var(--ajet-black); font-size: 0.9375rem; }
+.site .lake-pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + 15px), -50%); }
+.site .lake-pin--goal { transform: translate(calc(-100% + 20px), -50%); }
+
+.site .lake-stage__note {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--ajet-radius-pill);
+  background: rgb(0 0 0 / 45%);
+  color: var(--ajet-paper-72);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.site .lake-board { position: relative; }
+.site .lake-tour .lake-board .lake-fare {
+  position: absolute;
+  right: clamp(1rem, 2vw, 1.5rem);
+  bottom: clamp(1rem, 2vw, 1.5rem);
+  width: min(330px, 40%);
+  padding: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--ajet-radius-panel);
+  background: rgb(2 38 54 / 82%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.site .lake-tour .lake-fare p { margin: 0; font-size: 0.8125rem; color: var(--ajet-paper-72); }
+.site .lake-tour .lake-fare strong { display: block; margin: 0.25rem 0 0.35rem; font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1; }
+.site .lake-tour .lake-fare strong small { font-size: 0.875rem; }
+.site .lake-tour .lake-fare b { color: var(--ajet-white); }
+.site .lake-tour .lake-fare .btn { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; white-space: nowrap; font-size: 0.875rem; }
+.site .lake-tour .lake-notice { margin: 0.9rem 0 0; font-size: 0.8125rem; color: var(--ajet-paper-72); }
+
+@media (prefers-reduced-motion: reduce) { .site .lake-path--out { animation: none; } }
+
+/* Phones: the map keeps its proportions, labels shrink, the price card sits below. */
+@media (max-width: 760px) {
+  .site .lake-stage { aspect-ratio: 4 / 5; min-height: 0; }
+  .site .lake-tour .lake-board .lake-fare { position: static; width: auto; margin-top: 1rem; }
+  .site .lake-pin__label { font-size: 0.6875rem; padding: 0.2rem 0.5rem; }
+  .site .lake-pin__dot { width: 24px; height: 24px; font-size: 0.6875rem; }
+  .site .lake-pin { transform: translate(-12px, -50%); }
+  .site .lake-pin--left { transform: translate(calc(-100% + 12px), -50%); }
+  .site .lake-pin--goal { transform: translate(calc(-100% + 16px), -50%); }
+  .site .lake-pin--goal .lake-pin__dot { width: 32px; height: 32px; }
+}
+
+/* Tablets: the price card sits below the map so it never covers a stop. */
+@media (max-width: 1024px) {
+  .site .lake-tour .lake-board .lake-fare { position: static; width: auto; margin-top: 1rem; }
+}
