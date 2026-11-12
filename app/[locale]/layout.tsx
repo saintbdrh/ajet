@@ -11,6 +11,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ScrollMotion from "@/components/ScrollMotion";
 import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
+import { placePhotoCredits } from "@/lib/place-photos";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 
 const headerTextKeys = [
@@ -40,7 +41,7 @@ export default async function RootLayout({ children, params }: { children: React
   const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
   const d = t(locale);
   const credits: [string, string][] = Array.from(new Map(
-    slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl]),
+    [...slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl] as [string, string]), ...placePhotoCredits],
   ));
 
   const rawPhone = cms.contactPhone.trim();

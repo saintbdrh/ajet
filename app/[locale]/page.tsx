@@ -2,7 +2,8 @@ import { withSeo } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import StudioHero from "@/components/StudioHero";
+import HeroPhotos from "@/components/HeroPhotos";
+import { placePhotos } from "@/lib/place-photos";
 import JourneyProcess from "@/components/JourneyProcess";
 import KmFlownStat from "@/components/KmFlownStat";
 import { serviceCards } from "@/lib/service-text";
@@ -28,7 +29,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <div className="signature-home">
       <section className="studio-return" aria-labelledby="studio-title">
-        <div className="studio-return__film"><StudioHero locale={locale} /></div>
+        <div className="studio-return__film"><HeroPhotos locale={locale} /></div>
         <div className="studio-return__copy">
           <p className="eyebrow">{cms.homeKicker}</p>
           <h1 id="studio-title">{cms.homeTitle}</h1>
@@ -53,9 +54,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="site-pathways site-pathways--routes section" aria-labelledby="routes-title">
         <div className="wrap"><p className="eyebrow">{cms.homeRoutesKicker}</p><h2 id="routes-title">{cms.homeRoutesTitle}</h2>
           <div className="site-pathways__grid">
-            <Link href={`/${locale}/destinations#khagiin-khar`}><h3>{cms.homeRoute1Title}</h3><p>{cms.homeRoute1Body}</p><span className="site-pathways__link">{cms.homeRoute1Link}</span></Link>
-            <Link href={`/${locale}/airport-express`}><h3>{cms.homeRoute2Title}</h3><p>{cms.homeRoute2Body}</p><span className="site-pathways__link">{cms.homeRoute2Link}</span></Link>
-            <Link href={`/${locale}/estimate`}><h3>{cms.homeRoute3Title}</h3><p>{cms.homeRoute3Body}</p><span className="site-pathways__link">{cms.homeRoute3Link}</span></Link>
+            <Link href={`/${locale}/destinations#khagiin-khar`}><span className="site-pathways__media"><img src={placePhotos.tereljRocks.src} alt={placePhotos.tereljRocks.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute1Title}</h3><p>{cms.homeRoute1Body}</p><span className="site-pathways__link">{cms.homeRoute1Link}</span></Link>
+            <Link href={`/${locale}/airport-express`}><span className="site-pathways__media"><img src={placePhotos.airport.src} alt={placePhotos.airport.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute2Title}</h3><p>{cms.homeRoute2Body}</p><span className="site-pathways__link">{cms.homeRoute2Link}</span></Link>
+            <Link href={`/${locale}/estimate`}><span className="site-pathways__media"><img src={placePhotos.steppeNorth.src} alt={placePhotos.steppeNorth.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute3Title}</h3><p>{cms.homeRoute3Body}</p><span className="site-pathways__link">{cms.homeRoute3Link}</span></Link>
           </div>
         </div>
       </section>

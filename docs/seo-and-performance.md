@@ -23,7 +23,7 @@ Structured data is built only from text already shown on the page. It contains n
 
 ## Media
 
-- Hero films live in `public/films`. `ajet-hero.mp4` is 1080p (the original was 2560x1440, 8.5 MB, now about 1.3 MB) and `ajet-hero-production.mp4` was re-encoded (5.7 MB to about 1.5 MB). Both scored about 0.995 SSIM against the originals. Command used:
+- The home hero is a CSS crossfade of four landscape photos (`components/HeroPhotos.tsx`, `public/img/places`, about 0.2–0.5 MB each as WebP); only the first loads with high priority. The older hero films still live in `public/films` but the home page no longer uses them. `ajet-hero.mp4` is 1080p (the original was 2560x1440, 8.5 MB, now about 1.3 MB) and `ajet-hero-production.mp4` was re-encoded (5.7 MB to about 1.5 MB). Both scored about 0.995 SSIM against the originals. Command used:
   `ffmpeg -i in.mp4 -an -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4`
 - The hero poster is `public/img/ajet-hero-poster.webp` (36 KB; the PNG it replaced was 2.3 MB). Use WebP, quality about 82, at most 2560 px wide, for new images.
 - `HeroFilm` already waits until after first paint and skips video on slow connections, data saver and reduced motion. Keep that behaviour.

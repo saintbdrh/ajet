@@ -31,7 +31,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 | Flight statistics number and "km flown since {year}" | `components/KmFlownStat.tsx` | Number computed from the database. |
 | Labels that mark imagery as studio renders or concepts: gallery captions, "A-JET studio visualisation", "Brand design concept · not an operational facility", experiences imagery note | `AircraftGallery`, `ServiceCollection`, `lib/experiences.ts` `concept`, `ExperienceCollection` | The brief requires these to stay clearly labelled. |
 | Image alt text | pages and components | Belongs with the image (Photos/Aircraft/Destinations screens or code). |
-| 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `StudioHero`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
+| 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
 | Quote response page, error page | `components/QuoteResponse.tsx`, `app/[locale]/error.tsx` | Transactional and system messages. |
 | Brand name and logo text ("A-JET AVIATION" eyebrow on the lake tour, "A-JET / JOURNEY PLANNER") | various | Brand marks. |
 
