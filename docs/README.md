@@ -10,6 +10,7 @@ Diagrams use [Mermaid](https://mermaid.js.org/) and render on GitHub and in VS C
 | [auth.md](auth.md) | Staff auth (Cloudflare Access + roles), client quote links, quote form protection |
 | [flows.md](flows.md) | Quote lifecycle state machine and sequence diagrams for the main flows |
 | [cms-text-inventory.md](cms-text-inventory.md) | Every public string: which 164 are editable on the Text screen, where defaults live, what is excluded and why |
+| [releases/2026-11-feat-ec145-hero-animation.md](releases/2026-11-feat-ec145-hero-animation.md) | Change notes for the November 2026 push: deploy steps, every change by area, verification, known issues |
 | [deploy-vps.md](deploy-vps.md) | Running the site on a VPS with Docker: settings, first deploy, updates, HTTPS and staff login |
 | [design-system.md](design-system.md) | Brand colours, type, shapes, how the stylesheets are layered, where to change the look |
 | [seo-and-performance.md](seo-and-performance.md) | SEO setup (`PUBLIC_SITE_URL`, canonical, JSON-LD), media guidelines, open performance items |
