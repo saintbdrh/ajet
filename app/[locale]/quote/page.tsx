@@ -49,9 +49,6 @@ export default async function Quote({ params, searchParams }: { params: Promise<
             <img className="quote-portrait" src="/img/ajet/ec145-cabin.webp" alt={locale === "mn" ? "A-JET EC145-ийн бүхээг" : "Inside the A-JET EC145"} width="1333" height="1030" />
             <p className="eyebrow">{cms.requestsTitle}</p>
             <p className="lede">{cms.requestsBody}</p>
-            <ul className="quote__points">
-              {d.safety.points.slice(0, 4).map((point) => <li key={point}><span aria-hidden="true">✓</span>{point}</li>)}
-            </ul>
             {showPhone && phone && (
               <p className="quote__phone">
                 <span>{cms.heroPhone}</span>

@@ -87,7 +87,6 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       <section className="cta cta--compact">
         <div className="wrap">
           <h2>{cms.ctaTitle}</h2>
-          <p className="lede">{cms.ctaSub}</p>
           <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>

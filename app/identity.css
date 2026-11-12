@@ -1172,3 +1172,8 @@
   text-decoration: none;
 }
 .site .atlas-tour-shortcut:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* Simplicity: on the home page the 3D model is shown on its own (drag to turn);
+   the full studio controls are on the fleet page. */
+.site .signature-aircraft :is(.studio-controls, .portrait-meta) { display: none; }
+.site .signature-aircraft .studio-caption { border-top: 0; }

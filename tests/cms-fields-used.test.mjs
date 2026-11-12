@@ -34,6 +34,13 @@ const retiredKeys = [
   'stat1Value', 'stat1Label', 'stat2Value', 'stat2Label', 'stat3Value', 'stat3Label', 'stat4Value', 'stat4Label',
   'servicesKicker', 'servicesTitle', 'servicesIntro', 'galleryKicker', 'galleryTitle', 'galleryHandle',
   'priceDisclaimer', 'footerNote', 'pendingNote',
+  // Removed in the November 2026 simplification (sections no longer on the site).
+  'homeRoutesKicker', 'homeRoutesTitle', 'homeRoute1Title', 'homeRoute1Body', 'homeRoute1Link', 'homeRoute2Title', 'homeRoute2Body', 'homeRoute2Link',
+  'homeRoute3Title', 'homeRoute3Body', 'homeRoute3Link', 'servicesTransfersLink', 'missionsTitle', 'mission1Title', 'mission1Body', 'mission2Title',
+  'mission2Body', 'mission3Title', 'mission3Body', 'pricingBody', 'cabinKicker', 'cabinTitle', 'cabinIntro', 'cabinNote',
+  'cabinViewButton', 'cabinExteriorButton', 'cabinStudioLink', 'cabinCare1Title', 'cabinCare1Body', 'cabinCare2Title', 'cabinCare2Body', 'cabinCare3Title',
+  'cabinCare3Body', 'toursTitle', 'experiencesKicker', 'experiencesTitle', 'experiencesIntro', 'experience1Title', 'experience1Body', 'experience2Title',
+  'experience2Body', 'experience3Title', 'experience3Body', 'navExplore', 'navTours',
 ];
 
 function walk(dir) {

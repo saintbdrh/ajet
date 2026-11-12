@@ -9,7 +9,7 @@ const config: NextConfig = {
     return [
       { source: "/", destination: "/mn", permanent: false },
       // Tour itineraries and destinations now live on the journey planner page.
-      { source: "/:locale(mn|en)/destinations", destination: "/:locale/estimate#tours", permanent: true },
+      { source: "/:locale(mn|en)/destinations", destination: "/:locale/estimate#khagiin-khar", permanent: true },
     ];
   },
 };

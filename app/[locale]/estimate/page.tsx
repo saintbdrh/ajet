@@ -1,7 +1,5 @@
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
-import ExperienceCollection from "@/components/ExperienceCollection";
-import Value from "@/components/Value";
 import LakeTour from "@/components/LakeTour";
 import { notFound } from "next/navigation";
 import FlightPlanner from "@/components/FlightPlanner";
@@ -45,11 +43,7 @@ export default async function Estimate({ params, searchParams }: { params: Promi
   }
   return <>
     <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} cms={pickText(cms, ["plannerTitle", "plannerTourLink"])} />
-    <section className="section tours-intro" id="tours" aria-labelledby="tours-title">
-      <div className="wrap section__head"><h2 id="tours-title">{cms.toursTitle}</h2></div>
-    </section>
     <LakeTour locale={locale} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
-    <ExperienceCollection locale={locale} cms={cms} />
       <section className="section section--alt" id="places" aria-labelledby="places-title">
         <div className="wrap">
           <div className="section__head"><div><p className="eyebrow">{cms.destKicker}</p><h2 id="places-title">{cms.destTitle}</h2></div><p>{cms.destIntro}</p></div>
@@ -72,15 +66,11 @@ export default async function Estimate({ params, searchParams }: { params: Promi
                   <h2>{place.name[locale]}</h2>
                   {place.desc?.[locale] && <p>{place.desc[locale]}</p>}
 
-                  <dl className="place__meta">
-                    <div><dt>{d.dest.time}</dt><dd><Value>{d.dest.pending}</Value></dd></div>
-                    {wx[index]?.status === "available" && (
-                      <div>
-                        <dt>{d.dest.wx}</dt>
-                        <dd>{wx[index].tempC} °C · {wx[index].windMs} {d.dest.ms}</dd>
-                      </div>
-                    )}
-                  </dl>
+                  {wx[index]?.status === "available" && (
+                    <dl className="place__meta">
+                      <div><dt>{d.dest.wx}</dt><dd>{wx[index].tempC} °C · {wx[index].windMs} {d.dest.ms}</dd></div>
+                    </dl>
+                  )}
 
                   {wx[index]?.status === "available" && (
                     <p className="note">
@@ -108,13 +98,6 @@ export default async function Estimate({ params, searchParams }: { params: Promi
         </div>
       </section>
 
-      <section className="cta cta--compact">
-        <div className="wrap">
-          <h2>{cms.ctaTitle}</h2>
-          <p className="lede">{cms.ctaSub}</p>
-          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
-        </div>
-      </section>
   </>;
 }
 

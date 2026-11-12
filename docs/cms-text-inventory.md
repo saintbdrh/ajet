@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 210 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 165 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) and `lib/lake-tour.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.
@@ -33,13 +33,14 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 | Image alt text | pages and components | Belongs with the image (Photos/Aircraft/Destinations screens or code). |
 | 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
 | Quote response page, error page | `components/QuoteResponse.tsx`, `app/[locale]/error.tsx` | Transactional and system messages. |
+| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu and duplicate footer tours link | — | Removed for a simpler site; their 45 Text fields are retired (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
 | Brand name and logo text ("A-JET AVIATION" eyebrow on the lake tour, "A-JET / JOURNEY PLANNER") | various | Brand marks. |
 
 ## Editable fields by page
 
 Generated from `lib/cms-fields.ts`. "Default lives in" is the file under `lib/` holding the built-in text; ⏎ marks a line break.
 
-### Home page (27)
+### Home page (16)
 
 Shown on: `/` — `app/[locale]/page.tsx`, `KmFlownStat`
 
@@ -54,17 +55,6 @@ Shown on: `/` — `app/[locale]/page.tsx`, `KmFlownStat`
 | `homeServicesKicker` | Services · Eyebrow | ARRANGED AROUND YOU | i18n.ts |
 | `homeServicesTitle` | Services · Heading | Make the journey yours. | i18n.ts |
 | `homeServiceLink` | Services · Link | Explore service | i18n.ts |
-| `homeRoutesKicker` | Journeys · Eyebrow | CHOOSE YOUR JOURNEY | i18n.ts |
-| `homeRoutesTitle` | Journeys · Heading | Where would you like to go? | i18n.ts |
-| `homeRoute1Title` | Journey card 1 · Heading | Khagiin Khar Lake | i18n.ts |
-| `homeRoute1Body` | Journey card 1 · Text | Explore the itinerary, published package price and booking notice. | i18n.ts |
-| `homeRoute1Link` | Journey card 1 · Link | View itinerary | i18n.ts |
-| `homeRoute2Title` | Journey card 2 · Heading | Airport express | i18n.ts |
-| `homeRoute2Body` | Journey card 2 · Text | Request a transfer between the airport and city landing locations. | i18n.ts |
-| `homeRoute2Link` | Journey card 2 · Link | Explore transfers | i18n.ts |
-| `homeRoute3Title` | Journey card 3 · Heading | Your own itinerary | i18n.ts |
-| `homeRoute3Body` | Journey card 3 · Text | Choose a route, date and group size, then share your plan with our team. | i18n.ts |
-| `homeRoute3Link` | Journey card 3 · Link | Open planner | i18n.ts |
 | `homeStatsKicker` | Flight statistics · Eyebrow | OUR FLIGHT LOG | i18n.ts |
 | `homeAircraftKicker` | Aircraft · Eyebrow | THE AIRCRAFT | i18n.ts |
 | `homeAircraftLink` | Aircraft · Link | Explore the fleet | i18n.ts |
@@ -75,7 +65,7 @@ Shown on: `/` — `app/[locale]/page.tsx`, `KmFlownStat`
 
 ### Three steps (9)
 
-Shown on: `/`, `/services/*` — `components/JourneyProcess.tsx`
+Shown on: `/services/*` — `components/JourneyProcess.tsx`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -89,7 +79,7 @@ Shown on: `/`, `/services/*` — `components/JourneyProcess.tsx`
 | `processStep3Title` | Step 3 · Heading | Make it your journey. | i18n.ts |
 | `processStep3Body` | Step 3 · Text | Once the plan and terms are agreed, receive your meeting arrangements and final itinerary. | i18n.ts |
 
-### Services (31)
+### Services (22)
 
 Shown on: `/services`, cards on `/`, request form — `services/page.tsx`, `ServiceCollection`, `GroundCare`, `lib/service-text.ts`
 
@@ -113,17 +103,8 @@ Shown on: `/services`, cards on `/`, request form — `services/page.tsx`, `Serv
 | `transfersStatus` | Ground transfers · Status label | Ground transfers · on request | journey.ts |
 | `transfersBody` | Ground transfers · Text | Ask A-JET to coordinate the ground legs of your itinerary, including airport arrivals and onward transfers. A dedicated service with two A-JET branded vehicles is being developed; availability is confirmed with your request. | journey.ts |
 | `transfersAction` | Ground transfers · Link 1 | Discuss ground arrangements | journey.ts |
-| `servicesTransfersLink` | Ground transfers · Link 2 | Explore ground transfer arrangements | i18n.ts |
-| `missionsTitle` | Purposes · Heading | For a visit, an occasion or an important mission. | journey.ts |
-| `mission1Title` | Purpose 1 · Heading | Discover Mongolia | journey.ts |
-| `mission1Body` | Purpose 1 · Text | Private travel for international visitors, with the flight and supporting services coordinated around the itinerary. | journey.ts |
-| `mission2Title` | Purpose 2 · Heading | Business & private travel | journey.ts |
-| `mission2Body` | Purpose 2 · Text | A schedule built around meetings, remote destinations and time with the people who matter. | journey.ts |
-| `mission3Title` | Purpose 3 · Heading | Search & rescue support | journey.ts |
-| `mission3Body` | Purpose 3 · Text | A-JET participates in search and rescue work. Specialist requests are reviewed with the appropriate operational teams; this website is not an emergency dispatch service. | journey.ts |
 | `requestsTitle` | Requests & quotation · Eyebrow | Tell us when you would like to travel. | journey.ts |
 | `pricingTitle` | Requests & quotation · Heading | A personal plan. A written quote. | journey.ts |
-| `pricingBody` | Requests & quotation · Text | Share your route, dates and service preferences. Our team will confirm availability, the charging basis and a written quotation for your journey. | journey.ts |
 | `servicesCtaButton` | Requests & quotation · Button | Plan your journey | i18n.ts |
 | `requestsBody` | Requests & quotation · Note | You can send a request online at any time. Actual flight availability depends on the operating schedule, crew, maintenance and weather; a request is not a confirmed booking. | journey.ts |
 
@@ -154,9 +135,9 @@ Shown on: `/services/[service]` — `app/[locale]/services/[service]/page.tsx`
 | `transfersName` | Ground transfers · Heading | Arrival / departure transfers | journey.ts |
 | `transfersMetaTitle` | Ground transfers · Browser tab title | Ground transfers | i18n.ts |
 
-### Fleet (31)
+### Fleet (18)
 
-Shown on: `/fleet` — `fleet/page.tsx`, `CabinExperience`, `AircraftGallery`, `PassengerGuide`
+Shown on: `/fleet` — `fleet/page.tsx`, `AircraftGallery`, `PassengerGuide`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -166,19 +147,6 @@ Shown on: `/fleet` — `fleet/page.tsx`, `CabinExperience`, `AircraftGallery`, `
 | `fleetBookButton` | Aircraft · Button | Fly this aircraft | i18n.ts |
 | `fleetNoPhoto` | Aircraft · Caption | Photography to be supplied | i18n.ts |
 | `fleetEmpty` | Aircraft · Note | Fleet details are coming soon. | i18n.ts |
-| `cabinKicker` | Cabin · Eyebrow | Inside the EC145 | journey.ts |
-| `cabinTitle` | Cabin · Heading | Space for your people. Care in every detail. | journey.ts |
-| `cabinIntro` | Cabin · Introduction | An Airbus EC145 cabin for up to eight passengers. Room to share the journey, with arrangements shaped around your group. | journey.ts |
-| `cabinNote` | Cabin · Note | Passenger capacity and baggage allowance are confirmed for the aircraft configuration, route and conditions of your flight. | journey.ts |
-| `cabinViewButton` | Cabin · Button 1 | Cabin | journey.ts |
-| `cabinExteriorButton` | Cabin · Button 2 | Exterior | journey.ts |
-| `cabinStudioLink` | Cabin · Link | Explore in 3D | journey.ts |
-| `cabinCare1Title` | Care point 1 · Heading | A considered welcome | journey.ts |
-| `cabinCare1Body` | Care point 1 · Text | A clear meeting plan and a personal briefing before you board. | journey.ts |
-| `cabinCare2Title` | Care point 2 · Heading | Comfort, considered | journey.ts |
-| `cabinCare2Body` | Care point 2 · Text | Share your seating, headset, luggage and accessibility needs before the journey. | journey.ts |
-| `cabinCare3Title` | Care point 3 · Heading | Privacy, respected | journey.ts |
-| `cabinCare3Body` | Care point 3 · Text | Your itinerary and any photography arrangements are agreed around your preferences. | journey.ts |
 | `fleetGalleryKicker` | Photo gallery · Eyebrow | A CLOSER LOOK | i18n.ts |
 | `fleetGalleryTitle` | Photo gallery · Heading | Every detail, considered. | i18n.ts |
 | `fleetGalleryHint` | Photo gallery · Note | Select a photograph to explore. | i18n.ts |
@@ -242,29 +210,19 @@ Shown on: `/helipads`
 | `padsIntro` | Introduction | Landing sites across the city and its approaches. Tell us which is closest to where you need to be and we will build the flight around it. | i18n.ts |
 | `padsNote` | Note | This is not the whole map. Outside the city we can land almost anywhere with a safe approach — if a site does not exist yet, we will survey one. | i18n.ts |
 
-### Tour itineraries (17)
+### Tour itineraries (7)
 
-Shown on: `/estimate` (planner, tours and destinations; `/destinations` redirects there), `/helipads` — `LakeTour`, `ExperienceCollection`
+Shown on: `/estimate`, `/helipads` — `LakeTour`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `destKicker` | Page introduction · Eyebrow | Destinations | i18n.ts |
-| `toursTitle` | Page introduction · Heading | Tour itineraries | i18n.ts |
 | `destIntro` | Page introduction · Introduction | We are not limited to a route map. If it has a safe landing site, we can reach it — and if it doesn't, we will survey one. | i18n.ts |
 | `destTitle` | Page introduction · Subheading | Everywhere in Mongolia. | i18n.ts |
 | `lakeTitle` | Khagiin Khar Lake tour · Heading | Khagiin Khar Lake helicopter tour | lake-tour.ts |
 | `lakeLegend` | Khagiin Khar Lake tour · Subheading | Choose your route | i18n.ts |
 | `lakeNotice` | Khagiin Khar Lake tour · Note | Please confirm your booking 2–3 days before the tour begins. | lake-tour.ts |
 | `lakeCta` | Khagiin Khar Lake tour · Button | Enquire about this route | i18n.ts |
-| `experiencesKicker` | Experiences · Eyebrow | MONGOLIA, FROM ANOTHER PERSPECTIVE | i18n.ts |
-| `experiencesTitle` | Experiences · Heading | More than a destination. | i18n.ts |
-| `experiencesIntro` | Experiences · Introduction | What brings you here? Start with an idea. We will explore what is possible together. | i18n.ts |
-| `experience1Title` | Experience 1 · Heading | A different pace | i18n.ts |
-| `experience1Body` | Experience 1 · Text | Time in nature, meaningful stops and an itinerary shaped around you. | i18n.ts |
-| `experience2Title` | Experience 2 · Heading | Time, well spent | i18n.ts |
-| `experience2Body` | Experience 2 · Text | Connect meetings, remote locations and onward travel in one considered plan. | i18n.ts |
-| `experience3Title` | Experience 3 · Heading | Moments to keep | i18n.ts |
-| `experience3Body` | Experience 3 · Text | Plan an occasion with photography, catering and thoughtful details. | i18n.ts |
 
 ### Airport Express (7)
 
@@ -328,7 +286,7 @@ Shown on: `/quote`
 
 ### Call to action (5)
 
-Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/estimate`, `/quote`
+Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/quote`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -338,7 +296,7 @@ Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/estimate`, `/quote`
 | `ctaButton` | Button | Request a quote | i18n.ts |
 | `moreLink` | Shared · Link | View all | i18n.ts |
 
-### Menu (12)
+### Menu (10)
 
 Shown on: every page — `SiteHeader`, `SiteFooter`
 
@@ -347,14 +305,12 @@ Shown on: every page — `SiteHeader`, `SiteFooter`
 | `navEstimate` | Link 1 | Plan your journey | i18n.ts |
 | `navFleet` | Link 2 | Fleet | i18n.ts |
 | `navServices` | Link 3 | Services | i18n.ts |
-| `navTours` | Link 4 | Tour itineraries | i18n.ts |
 | `navAirportExpress` | Link 5 | Airport Express | experiences.ts |
 | `navLounges` | Link 6 | Lounges | experiences.ts |
 | `navCareers` | Link 7 | Careers | experiences.ts |
 | `navSafety` | Link 8 | Safety | i18n.ts |
 | `navAbout` | Link 9 | About | i18n.ts |
 | `navHelipads` | Link 10 | Helipads | i18n.ts |
-| `navExplore` | Subheading | Explore A-JET | experiences.ts |
 | `navQuote` | Button | Request a quote | i18n.ts |
 
 ### Footer & contact (10)

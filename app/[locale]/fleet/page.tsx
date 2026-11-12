@@ -4,18 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AircraftGallery from "@/components/AircraftGallery";
 import PassengerGuide from "@/components/PassengerGuide";
-import CabinExperience from "@/components/CabinExperience";
 import AircraftPortrait from "@/components/AircraftPortrait";
 import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
 import { pickText } from "@/lib/cms-fields";
 import { getFleet, getSiteText, mediaUrl } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
-
-const cabinTextKeys = [
-  "cabinKicker", "cabinTitle", "cabinIntro", "cabinNote", "cabinViewButton", "cabinExteriorButton", "cabinStudioLink",
-  "cabinCare1Title", "cabinCare1Body", "cabinCare2Title", "cabinCare2Body", "cabinCare3Title", "cabinCare3Body",
-] as const;
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,8 +31,6 @@ export default async function Fleet({ params }: { params: Promise<{ locale: stri
           <p className="lede">{cms.fleetIntro}</p>
         </div>
       </header>
-
-      <CabinExperience locale={locale} cms={pickText(cms, cabinTextKeys)} />
 
       <section className="section section--tight">
         <div className="wrap">
@@ -105,7 +97,6 @@ export default async function Fleet({ params }: { params: Promise<{ locale: stri
       <section className="cta cta--compact">
         <div className="wrap">
           <h2>{cms.ctaTitle}</h2>
-          <p className="lede">{cms.ctaSub}</p>
           <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
         </div>
       </section>

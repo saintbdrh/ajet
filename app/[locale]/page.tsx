@@ -4,8 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AircraftPortrait from "@/components/AircraftPortrait";
 import HeroPhotos from "@/components/HeroPhotos";
-import { placePhotos } from "@/lib/place-photos";
-import JourneyProcess from "@/components/JourneyProcess";
 import KmFlownStat from "@/components/KmFlownStat";
 import { serviceCards } from "@/lib/service-text";
 import { getFleet, getSiteText } from "@/lib/content";
@@ -52,15 +50,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </Link>)}</div>
         </div>
       </section>
-      <section className="site-pathways site-pathways--routes section" aria-labelledby="routes-title">
-        <div className="wrap"><p className="eyebrow">{cms.homeRoutesKicker}</p><h2 id="routes-title">{cms.homeRoutesTitle}</h2>
-          <div className="site-pathways__grid">
-            <Link href={`/${locale}/estimate#khagiin-khar`}><span className="site-pathways__media"><img src={placePhotos.tereljRocks.src} alt={placePhotos.tereljRocks.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute1Title}</h3><p>{cms.homeRoute1Body}</p><span className="site-pathways__link">{cms.homeRoute1Link}</span></Link>
-            <Link href={`/${locale}/airport-express`}><span className="site-pathways__media"><img src={placePhotos.airport.src} alt={placePhotos.airport.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute2Title}</h3><p>{cms.homeRoute2Body}</p><span className="site-pathways__link">{cms.homeRoute2Link}</span></Link>
-            <Link href={`/${locale}/estimate`}><span className="site-pathways__media"><img src={placePhotos.steppeNorth.src} alt={placePhotos.steppeNorth.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute3Title}</h3><p>{cms.homeRoute3Body}</p><span className="site-pathways__link">{cms.homeRoute3Link}</span></Link>
-          </div>
-        </div>
-      </section>
       {stats && <KmFlownStat stats={stats} locale={locale} kicker={cms.homeStatsKicker} />}
 
       <section className="signature-aircraft" id="fleet">
@@ -84,7 +73,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <JourneyProcess locale={locale} cms={cms} />
 
       <section className="signature-editorial">
         <Image
