@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PlannerMap from "@/components/PlannerMap";
+import { DateField } from "@/components/DatePicker";
 import { distanceKm, plannerCopy, plannerEnquiry, validCoordinates, type PlannerPoint } from "@/lib/planner";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
@@ -124,7 +125,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
           </div>
           {picker && <div className="atlas-place-search" id="atlas-place-search"><div><input ref={searchInput} aria-label={text("Search destinations", "Байршил хайх")} placeholder={text("Find your destination…", "Байршил хайх…")} value={search} onChange={e => setSearch(e.target.value)} /><button type="button" aria-label={text("Close places", "Байршлын жагсаалт хаах")} onClick={() => setPicker(null)}>×</button></div><ul>{matching.map(p => <li key={p.id}><button type="button" onClick={() => choosePoint(p, picker)}><span><b>{p.name}</b><small>{p.lat.toFixed(3)}° · {p.lng.toFixed(3)}°</small></span></button></li>)}</ul>{matching.length === 0 && <p>{text("No matches. Choose a point on the map instead.", "Байршил олдсонгүй. Газрын зураг дээр цэг сонгоорой.")}</p>}<button className="atlas-pick-map" type="button" onClick={() => setMapTarget(picker)}>⌖ {text("Choose directly on the map", "Газрын зураг дээрээс сонгох")}</button></div>}
           <div className="atlas-compact-fields">
-            <label className="atlas-date"><span>{text("Travel date", "Нисэх өдөр")}</span><input type="date" min={today} aria-invalid={!dateValid} aria-label={d.date} value={date} onChange={e => setDate(e.target.value)} /></label>
+            <div className="atlas-date"><DateField label={text("Travel date", "Нисэх өдөр")} value={date} onChange={setDate} locale={locale} /></div>
             <div className="atlas-passengers"><label htmlFor="atlas-pax">{d.passengers}</label><div><button type="button" aria-label={text("Fewer passengers", "Зорчигч хасах")} disabled={Number(pax) <= 1} onClick={() => setPax(String(Math.max(1, (Number(pax) || 1) - 1)))}>−</button><input id="atlas-pax" type="number" min="1" max={selected.seats} step="1" value={pax} aria-invalid={!passengersValid} onChange={e => setPax(e.target.value)} /><button type="button" aria-label={text("More passengers", "Зорчигч нэмэх")} disabled={Number(pax) >= selected.seats} onClick={() => setPax(String(Math.min(selected.seats, (Number(pax) || 0) + 1)))}>+</button></div></div>
           </div>
           {!dateValid && <p className="atlas-error" role="status">{text("Choose today or a future date.", "Өнөөдөр эсвэл дараагийн өдрийг сонгоно уу.")}</p>}

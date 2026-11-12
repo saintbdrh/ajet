@@ -3,6 +3,7 @@ import { requestId as createRequestId } from "@/lib/request-id";
 
 import { useRef, useState, type FormEvent } from "react";
 import RequestChallenge from "@/components/RequestChallenge";
+import { DateField, TimeField } from "@/components/DatePicker";
 import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
 import { journeyCopy, extraIds, type ExtraId, type ServiceId } from "@/lib/journey";
@@ -214,8 +215,8 @@ export default function QuoteForm({
       <label>{toLabel}<input name="to" list="places" value={values.to} onChange={(event) => updateValue("to", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
     </>,
     <>
-      <label>{dateLabel}<input name="date" type="date" value={values.date} onChange={(event) => updateValue("date", event.target.value)} min={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ulaanbaatar" })} required /></label>
-      <label>{timeLabel}<input name="time" type="time" value={values.time} onChange={(event) => updateValue("time", event.target.value)} /></label>
+      <div><DateField inline label={dateLabel} name="date" value={values.date} onChange={(value) => updateValue("date", value)} locale={locale} required /></div>
+      <div><TimeField label={timeLabel} name="time" value={values.time} onChange={(value) => updateValue("time", value)} locale={locale} /></div>
     </>,
     <>
       {flight && aircraft.length > 0 ? (
