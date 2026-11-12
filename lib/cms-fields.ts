@@ -29,7 +29,7 @@ export type CmsPart =
 
 export type CmsArea =
   | "opening" | "services" | "routes" | "routeCard" | "stats" | "aircraft" | "closing"
-  | "why" | "reason" | "ways" | "sites"
+  | "why" | "reason" | "ways" | "sites" | "rental"
   | "step" | "intro" | "charter" | "catering" | "photography" | "transfers"
   | "missions" | "mission" | "requests" | "page" | "preparationCharter" | "preparationCatering"
   | "preparationPhotography" | "preparationTransfers" | "cabin" | "care" | "gallery" | "guide"
@@ -128,6 +128,9 @@ export const cmsFields = [
   field("requestsTitle", "services", "kicker", (l) => j(l).requestsTitle, { area: "requests" }),
   field("pricingTitle", "services", "title", (l) => j(l).pricingTitle, { area: "requests" }),
   field("servicesCtaButton", "services", "button", (l) => d(l).servicesPage.ctaButton, { area: "requests" }),
+  field("servicesRentalTitle", "services", "title", (l) => d(l).servicesPage.rentalTitle, { area: "rental" }),
+  field("servicesRentalBody", "services", "text", (l) => d(l).servicesPage.rentalBody, ml({ area: "rental" })),
+  field("servicesRentalButton", "services", "button", (l) => d(l).servicesPage.rentalButton, { area: "rental" }),
   field("requestsBody", "services", "note", (l) => j(l).requestsBody, ml({ area: "requests" })),
 
   // Individual service pages (/services/charter, /catering, /photography, /transfers)

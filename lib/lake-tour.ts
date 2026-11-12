@@ -1,6 +1,10 @@
 import type { Locale } from "@/lib/i18n";
 
 export type LakeRoute = "tuul" | "city";
+/** Published package price (the only public price on the site): total for a party of 8. */
+export const lakeTourPrice = { total: 10500, perPerson: 1312.5, party: 8, currency: "USD" } as const;
+export const lakeTourPriceLabel = (locale: Locale) =>
+  `${lakeTourPrice.total.toLocaleString("en-US")} ${lakeTourPrice.currency} · ${lakeTourPrice.party} ${locale === "mn" ? "хүн" : "people"}`;
 export const lakeTour = {
   mn: {
     title: "Хагийн Хар нуурын нисдэг тэрэгний аялал",

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { lakeStops, lakeTour, type LakeRoute } from "@/lib/lake-tour";
+import { lakeStops, lakeTour, lakeTourPrice, type LakeRoute } from "@/lib/lake-tour";
 import { placePhotos } from "@/lib/place-photos";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
@@ -65,8 +65,8 @@ export default function LakeTour({ locale, cms }: { locale: Locale; cms: LakeTex
 
           <aside className="lake-fare" aria-label={mn ? "Аяллын үнэ" : "Tour price"}>
             <p>{mn ? "8 хүний нийт үнэ" : "Total for 8 people"}</p>
-            <strong>10,500 <small>USD</small></strong>
-            <p>{mn ? "8 хүнээр тооцвол нэг хүний" : "Per person in a group of 8"} <b>1,312.50 USD</b></p>
+            <strong>{lakeTourPrice.total.toLocaleString("en-US")} <small>{lakeTourPrice.currency}</small></strong>
+            <p>{mn ? "8 хүнээр тооцвол нэг хүний" : "Per person in a group of 8"} <b>{lakeTourPrice.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {lakeTourPrice.currency}</b></p>
             <Link className="btn" href={`/${locale}/quote?service=charter&tour=khagiin-khar&via=${route}`}>{cms.lakeCta}</Link>
           </aside>
         </div>

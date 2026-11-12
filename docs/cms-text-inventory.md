@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 177 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 180 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) and `lib/lake-tour.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.

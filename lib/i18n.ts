@@ -61,6 +61,7 @@ const dict = {
       ],
     },
     servicesPage: {
+      rentalTitle: "Машин түрээс", rentalBody: "A-JET-ийн брэндтэй автомашиныг газрын аялал, угталт эсвэл арга хэмжээнд түрээслэх хүсэлтээ илгээгээрэй. Боломж, нөхцөлийг манай баг баталгаажуулна.", rentalButton: "Түрээсийн хүсэлт илгээх",
       serviceLink: "Дэлгэрэнгүй танилцах", transfersLink: "Угтах, үдэх үйлчилгээг төлөвлөх", ctaButton: "Хүсэлт илгээх",
     },
     serviceDetail: {
@@ -250,6 +251,7 @@ const dict = {
       ],
     },
     servicesPage: {
+      rentalTitle: "Vehicle rental", rentalBody: "Request an A-JET branded vehicle for ground travel, arrivals or events. Our team confirms availability and terms.", rentalButton: "Request a rental",
       serviceLink: "Explore the service", transfersLink: "Explore ground transfer arrangements", ctaButton: "Plan your journey",
     },
     serviceDetail: {

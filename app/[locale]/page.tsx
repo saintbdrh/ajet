@@ -10,6 +10,7 @@ import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale, t } from "@/lib/i18n";
 import { plannerPlaces } from "@/lib/planner";
+import { lakeTourPriceLabel } from "@/lib/lake-tour";
 
 // Home page, built from the Figma design "Desktop - 10" (November 2026).
 // Layout and type follow the design; content and links are the site's own features.
@@ -44,7 +45,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     ...serviceCards(locale, cms).map((service) => ({ id: service.id, title: service.name, body: service.body, href: `/${locale}/services/${service.id}` })),
     { id: "transfers", title: cms.transfersName, body: cms.homeWaysTransfersBody, href: `/${locale}/services/transfers` },
     { id: "express", title: cms.navAirportExpress, body: cms.homeWaysExpressBody, href: `/${locale}/airport-express` },
-    { id: "lake", title: cms.lakeTitle, body: cms.homeWaysLakeBody, href: `/${locale}/estimate#khagiin-khar` },
+    { id: "lake", title: cms.lakeTitle, body: cms.homeWaysLakeBody, href: `/${locale}/estimate#khagiin-khar`, price: lakeTourPriceLabel(locale) },
   ];
   const why = [
     { title: cms.homeWhy1Title, body: cms.homeWhy1Text, position: "92% 50%" },
@@ -54,7 +55,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const journeys = [
     { title: cms.homeJourney1Title, body: cms.homeJourney1Text, href: `/${locale}/airport-express`, image: "/img/design/vehicle.webp" },
     { title: cms.homeJourney2Title, body: cms.homeJourney2Text, href: `/${locale}/services/photography`, image: "/img/design/cockpit-window.webp" },
-    { title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, image: "/img/places/terelj-rocks.webp" },
+    { title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, image: "/img/places/terelj-rocks.webp", price: lakeTourPriceLabel(locale) },
   ];
   const sites = destinations.slice(0, 3);
   const showStats = !!stats && stats.total_flights > 0;
@@ -118,7 +119,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {journeys.map((item) => (
                 <Link className="fig-photo-card fig-photo-card--journey" href={item.href} key={item.title}>
                   <img src={item.image} alt="" width="1400" height="800" loading="lazy" />
-                  <div><h3>{item.title}</h3><p>{item.body}</p><span className="fig-more">{cms.homeJourneyLink} <span aria-hidden="true">→</span></span></div>
+                  <div>{"price" in item && item.price && <span className="fig-price">{item.price}</span>}<h3>{item.title}</h3><p>{item.body}</p><span className="fig-more">{cms.homeJourneyLink} <span aria-hidden="true">→</span></span></div>
                 </Link>
               ))}
             </div>
@@ -136,6 +137,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                   <ServiceIcon id={item.id} />
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
+                  {"price" in item && item.price && <span className="fig-price">{item.price}</span>}
                 </Link>
               ))}
             </div>

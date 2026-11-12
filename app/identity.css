@@ -2105,3 +2105,9 @@
 @media (max-width: 960px) {
   .site .fig-hdr__desktop { display: none !important; }
 }
+
+/* Lake tour package price on home cards; vehicle rental card on the services page. */
+.site .fig-price { display: inline-block; margin: 0 0 12px; padding: 4px 12px; border-radius: 999px; background: var(--ajet-gold); color: #000; font-size: 0.9375rem; font-weight: 700; }
+.site .fig-card .fig-price { margin: 18px 0 0; }
+.site .fig-card--wide { max-width: 760px; }
+.site .fig-card--wide .link-arrow { margin-top: 24px; }
