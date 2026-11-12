@@ -222,7 +222,7 @@ SELECT
   baseline.as_of
 FROM stats_baseline AS baseline
 LEFT JOIN (
-  SELECT legs.id, legs.actual_km, legs.block_minutes
+  SELECT legs.id, legs.actual_km, legs.planned_km, legs.block_minutes
   FROM flight_legs AS legs
   JOIN quotes AS booking ON booking.id = legs.quote_id
   WHERE legs.completed_at IS NOT NULL AND booking.status = 'completed' AND booking.service = 'charter'
