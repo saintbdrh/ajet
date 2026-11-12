@@ -18,6 +18,8 @@ export const settingKeys = [
   // Local development only; ignored in production builds
   "ADMIN_DEV_EMAIL",
   "ADMIN_DEV_ROLE",
+  // Which request header holds the visitor address (default cf-connecting-ip); see lib/rate-limit.ts
+  "CLIENT_IP_HEADER",
   // Public site address, used for links in emails and SEO
   "PUBLIC_SITE_URL",
   // Spam protection and notifications

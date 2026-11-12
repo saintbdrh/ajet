@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extraIds, journeyCopy, serviceIds, serviceName } from "@/lib/journey";
 import { getSettings, type Settings } from "@/lib/env";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { getDatabase, type Database } from "@/lib/db";
 import { createPlannedLegs } from "@/lib/flight-stats";
 
@@ -33,19 +34,6 @@ const schema = z.object({
   message: "Departure and destination must be different.",
 }).transform((data) => ({ ...data, extras: data.extras.filter((id) => id !== data.service), roundTrip: data.service === "charter" ? data.roundTrip : false }));
 
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((time) => now - time < 10 * 60_000);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 10_000) {
-    for (const [key, times] of hits) {
-      if (times.every((time) => now - time >= 10 * 60_000)) hits.delete(key);
-    }
-  }
-  return recent.length > 5;
-}
 
 async function verifyTurnstile(token: string | undefined, ip: string, secret?: string): Promise<boolean | null> {
   if (!secret) return process.env.NODE_ENV === "production" ? null : true;
@@ -110,10 +98,11 @@ async function recordNotification(
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("cf-connecting-ip") ??
-    (process.env.NODE_ENV === "development" ? request.headers.get("x-forwarded-for")?.split(",")[0].trim() : null) ??
-    "unknown";
-  if (limited(ip)) return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  // 5 requests per 10 minutes per visitor, shared across all app instances.
+  const ip = clientIp(request, await getSettings());
+  if (await rateLimited(await getDatabase().catch(() => null), "quote", ip, 5, 600)) {
+    return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
+  }
   if (Number(request.headers.get("content-length") ?? 0) > 16_384) {
     return NextResponse.json({ ok: false, error: "request_too_large" }, { status: 413 });
   }

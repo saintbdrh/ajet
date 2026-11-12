@@ -67,3 +67,14 @@ test('User changes keep owners and the settings safe', () => {
   assert.deepEqual(plan('dev@a.mn', { email: 'ed@a.mn', role: 'content_editor', active: true }, [], none), { action: 'added' });
   assert.ok('error' in plan('dev@a.mn', { email: 'owner2@a.mn', role: 'dispatcher', active: true }, stored, none), 'demoting the last owner');
 });
+
+const { clientIp } = await import('../lib/rate-limit.ts');
+
+test('Visitor address comes only from the configured proxy header', () => {
+  const request = (headers) => new Request('http://site.test/api/quote', { headers });
+  assert.equal(clientIp(request({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '1.1.1.1' }), {}), '203.0.113.7', 'Cloudflare by default');
+  assert.equal(clientIp(request({ 'x-forwarded-for': '1.1.1.1' }), {}), 'unknown', 'an unconfigured header is not trusted');
+  assert.equal(clientIp(request({ 'x-real-ip': ' 198.51.100.9 ' }), { CLIENT_IP_HEADER: 'X-Real-IP' }), '198.51.100.9');
+  // With x-forwarded-for, a visitor can prepend anything; only the entry added by our proxy (last) counts.
+  assert.equal(clientIp(request({ 'x-forwarded-for': '6.6.6.6, 198.51.100.9' }), { CLIENT_IP_HEADER: 'x-forwarded-for' }), '198.51.100.9');
+});

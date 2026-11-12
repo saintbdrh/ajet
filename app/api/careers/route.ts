@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -10,17 +11,12 @@ const schema = z.object({
   phone: z.string().trim().max(30).regex(/^[\d+()\-\s]*$/), area: z.enum(["0", "1", "2", "3", "4"]),
   experience: z.string().trim().max(2000), consent: z.literal(true), website: z.literal(""), token: z.string().max(2048),
 });
-// Best-effort process throttle; Turnstile is required in production. Email cooldown is persisted below.
-const hits = new Map<string, { since: number; count: number }>();
+// Throttled per visitor across all app instances; Turnstile is required in production. Email cooldown is persisted below.
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) return NextResponse.json({ error: "origin" }, { status: 403 });
-  const ip = request.headers.get("cf-connecting-ip") ?? "local";
-  const now = Date.now();
-  for (const [key, value] of hits) if (now - value.since > 600_000) hits.delete(key);
-  if (!hits.has(ip) && hits.size >= 10_000) return NextResponse.json({ error: "busy" }, { status: 429 });
-  const bucket = hits.get(ip) ?? { since: now, count: 0 }; bucket.count++; hits.set(ip, bucket);
-  if (bucket.count > 5) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  const ip = clientIp(request, await getSettings());
+  if (await rateLimited(await getDatabase().catch(() => null), "careers", ip, 5, 600)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   if (Number(request.headers.get("content-length") ?? 0) > 12_000) return NextResponse.json({ error: "size" }, { status: 413 });
   let data: unknown;
   try { const text = await request.text(); if (text.length > 12_000) return NextResponse.json({ error: "size" }, { status: 413 }); data = JSON.parse(text); }

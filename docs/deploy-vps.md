@@ -32,7 +32,7 @@ Settings are read by `getSettings()` in `lib/env.ts`, so nothing in the code cha
 4. Check it: `curl http://127.0.0.1:3000/api/health` should return `{"ok":true,"database":"ok"}`. Docker also runs this check every 30 seconds.
 5. Put it online. The app only listens on `127.0.0.1:3000`.
    - **Cloudflare Tunnel (recommended):** `cloudflared tunnel` to `http://localhost:3000`. HTTPS, caching and Cloudflare Access for `/admin*` and `/api/admin*` keep working, and the VPS needs no open ports.
-   - **Reverse proxy:** Caddy or nginx with HTTPS in front of port 3000. Staff login then needs another identity provider; see [auth.md](auth.md).
+   - **Reverse proxy:** Caddy or nginx with HTTPS in front of port 3000. Set `CLIENT_IP_HEADER=x-real-ip` and have the proxy set that header, so the form rate limits see each visitor. Without it, all visitors share one limit. Staff login then needs another identity provider; see [auth.md](auth.md). Through a Cloudflare Tunnel nothing is needed: Cloudflare sends `cf-connecting-ip`.
 
 ## Updates
 

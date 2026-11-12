@@ -126,7 +126,7 @@ sequenceDiagram
 |---|---|
 | Turnstile | Verified server-side; production refuses requests if the secret is missing |
 | Honeypot | Hidden `website` field; bots get a fake success |
-| Rate limit | 5 per 10 min per IP, in memory (resets on restart, not shared) — add an edge/proxy rule |
+| Rate limit | 5 per 10 min per visitor for the request and careers forms, counted in Postgres (`rate_limits`, migration 0008), so every app instance shares it. Only a SHA-256 hash of the address is stored. If the database is down, a per-process count is used instead. The address comes from `cf-connecting-ip`, or from `CLIENT_IP_HEADER` behind another proxy (`lib/rate-limit.ts`). |
 | Size limit | 16 KB body |
 | Idempotency | Same `idempotencyKey` returns the same quote; different data → 409 |
 
