@@ -814,3 +814,241 @@
   align-self: flex-start;
   margin-top: 1rem;
 }
+
+/* ==========================================================================
+   UX refresh, November 2026: photo hero, date and time picker, calmer type
+   and spacing. Brand tokens only.
+   ========================================================================== */
+
+/* Hero: four landscapes crossfade slowly behind the copy. */
+.site .hero-photos {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.site .hero-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  animation: hero-photo 28s linear infinite;
+}
+
+@keyframes hero-photo {
+  0% { opacity: 1; transform: scale(1.06); }
+  25% { opacity: 1; }
+  29% { opacity: 0; transform: scale(1); }
+  96% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .hero-photos img { animation: none; }
+  .site .hero-photos img:not(:first-child) { display: none; }
+}
+
+@media (max-width: 760px) {
+  .site .studio-return__film { inset: 0; height: auto; }
+  .site .studio-return::after {
+    background: linear-gradient(180deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 10%) 30%, rgb(0 0 0 / 60%) 62%, rgb(0 0 0 / 92%) 100%);
+  }
+  .site .studio-return__copy { margin-top: 34svh; }
+}
+
+/* Calmer type (sizes in tokens.css) and tighter spacing. */
+
+.site .studio-return h1 { line-height: 1.08; }
+.site .studio-return__intro { max-width: 32rem; }
+
+.site .section,
+.site .signature-home .section { padding-block: clamp(3.25rem, 5.5vw, 5.75rem); }
+.site:not(:has(.flight-scene)) .pagehead { padding-block: clamp(6.5rem, 9vw, 8.5rem) clamp(2rem, 4vw, 3.25rem); }
+.site:not(:has(.flight-scene)) .pagehead .lede { max-width: 40rem; font-size: var(--ajet-type-lede); }
+.site .section__head,
+.site .site-pathways h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.site .site-pathways__grid p { max-width: 34ch; line-height: 1.55; }
+
+/* Date and time picker (components/DatePicker.tsx). Works on dark and light panels. */
+.site :is(.date-field, .time-field) {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.site .date-field__label {
+  font-size: var(--ajet-type-label);
+  font-weight: 700;
+  letter-spacing: var(--ajet-tracking-wide);
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.site :is(.date-field__quick, .time-field__periods, .time-field__slots) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button,
+.site .date-field__trigger {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: var(--ajet-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button:hover,
+.site .date-field__trigger:hover {
+  border-color: currentColor;
+}
+
+.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button[aria-pressed="true"] {
+  border-color: var(--ajet-sky);
+  background: var(--ajet-sky);
+  color: var(--ajet-white);
+}
+
+.site .time-field__slots button {
+  min-width: 5.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.site .date-field__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.6rem;
+  border-radius: var(--ajet-radius-control);
+  font-weight: 600;
+}
+
+.site .date-field__popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--ajet-line-dark);
+  border-radius: var(--ajet-radius-panel);
+  background: var(--ajet-space);
+  color: var(--ajet-white);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+}
+
+.site .date-field--inline .date-calendar {
+  max-width: 24rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: var(--ajet-radius-panel);
+}
+
+.site .date-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.site .date-calendar__head strong { font-size: 0.95rem; }
+
+.site .date-calendar__head button,
+.site .date-calendar__grid button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--ajet-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site .date-calendar__head button { width: 40px; height: 40px; font-size: 1.4rem; }
+
+.site .date-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.2rem;
+}
+
+.site .date-calendar__weekday {
+  padding-bottom: 0.35rem;
+  font-size: 0.7rem;
+  text-align: center;
+  opacity: 0.55;
+}
+
+.site .date-calendar__grid button {
+  aspect-ratio: 1;
+  min-height: 38px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.site :is(.date-calendar__grid, .date-calendar__head) button:not(:disabled):hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.site .date-calendar__grid button.is-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+.site .date-calendar__grid button[aria-pressed="true"] { background: var(--ajet-sky); color: var(--ajet-white); }
+.site :is(.date-calendar__grid, .date-calendar__head) button:disabled { opacity: 0.25; cursor: default; }
+.site :is(.date-field, .time-field) button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+
+/* The native input stays for validation and its message bubble, but is not seen. */
+.site .date-field__native {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Home aircraft: the side view fills its frame, no empty bands. */
+.site .signature-home .signature-aircraft { padding-block: clamp(3.25rem, 5.5vw, 5.75rem); align-items: center; }
+.site .signature-aircraft__visual { align-self: center; height: auto; min-height: 0; overflow: hidden; }
+.site .signature-aircraft__visual img { display: block; width: 100%; height: auto; }
+
+/* Part-of-day tabs are a filter, not a choice: underline the open one. */
+.site .time-field__periods button.is-active { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+.site .time-field__periods button:first-child { margin-right: 0.5rem; }
+
+/* Request page side panel: shorter measure, quieter text. */
+.site .quote__aside { font-size: 0.9375rem; }
+.site .quote__aside :is(.lede, li) { font-size: inherit; line-height: 1.55; }
+
+.site .time-field__periods { gap: 0.4rem; }
+.site .time-field__periods button { padding-inline: 0.85rem; }
+.site .time-field__slots button { min-width: 4.75rem; }
+
+/* Journey planner: the date row spans the panel and the calendar opens in place (the panel scrolls, so a popup would be clipped). */
+.site .atlas-compact-fields .atlas-date { grid-column: 1 / -1; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--ajet-line-dark); margin-bottom: 14px; }
+.site .atlas-date .date-field button { color: inherit; }
+.site .atlas-date .date-field__popover { position: static; width: auto; padding: 0.75rem; border-color: var(--ajet-line-dark); background: transparent; color: inherit; box-shadow: none; }
+.site .atlas-date .date-field__native { min-height: 0; height: 1px; }
+.site .atlas-date :is(.date-field__quick button, .date-field__trigger) { min-height: 40px; padding: 0.4rem 0.85rem; font-size: 0.8125rem; }
+
+/* Planner footnotes: small print, not body copy. */
+.site :is(.atlas-route-guidance, .atlas-private) { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }
+
+/* Even rows for time choices on every width. */
+.site .time-field__periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); }
+.site .time-field__periods button:first-child { margin-right: 0; }
+.site .time-field__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
+.site .time-field__slots button { min-width: 0; }
+@media (max-width: 760px) {
+  .site .time-field__periods { grid-template-columns: 1fr 1fr; }
+}
+.site .quote__form > .note { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }

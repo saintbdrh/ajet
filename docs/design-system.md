@@ -74,3 +74,15 @@ These checks used Playwright from outside the repository; they are not part of `
 Most headings, introductions, buttons and links can be changed by staff on the admin Text screen ([cms-text-inventory.md](cms-text-inventory.md)), so layouts must tolerate longer text than the defaults, especially in Mongolian. Check new sections at 390px with a long Mongolian headline. Text edits never change styles; visual rules stay in `identity.css`.
 
 New visual rules belong in `identity.css`.
+
+## Landscape photography
+
+Location photos for the home hero and route cards are freely licensed images from Wikimedia Commons, stored as WebP in `public/img/places`. `lib/place-photos.ts` records each one's author, licence and source page; the footer credit line lists them automatically. To add one, download it from Commons, convert it to WebP (about 2000 px wide for full-bleed, 1400 px for cards), and add an entry with author, licence and source. Use only CC0, CC BY or CC BY-SA images, and never photos of other operators' aircraft.
+
+## Date and time choices
+
+Forms use `components/DatePicker.tsx` instead of the browser's date and time boxes:
+
+- `DateField` offers Today, Tomorrow and This Saturday, plus a calendar. Past days are disabled, and the arrow keys move between days. `inline` shows the calendar open, as on the request form; without it, the calendar opens from a button, as in the planner. A hidden native date input keeps the required and minimum-date checks and the browser's validation message.
+- `TimeField` shows Flexible, then whole-hour times grouped into morning, afternoon and evening. An empty value means flexible.
+- Mongolian month and day names are written out in the component, because browsers often lack Mongolian date data.
