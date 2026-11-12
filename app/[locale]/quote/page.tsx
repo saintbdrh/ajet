@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { lakeEnquiry } from "@/lib/lake-tour";
 import { plannerEnquiry } from "@/lib/planner";
-import { isServiceId } from "@/lib/journey";
+import { isRequestServiceId } from "@/lib/journey";
 import QuoteForm from "@/components/QuoteForm";
 import { expressItinerary, expressSites, experienceCopy } from "@/lib/experiences";
 import { getDestinations, getFleet, getSiteText } from "@/lib/content";
@@ -28,7 +28,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
   const destinationRoute = requestedDestination.length >= 2 && requestedDestination.length <= 120
     ? { from: "", to: requestedDestination }
     : undefined;
-  const initialService = isServiceId(query.service) ? query.service : "charter";
+  const initialService = isRequestServiceId(query.service) ? query.service : "charter";
   const initialExtras = query.extras === "transfers" ? ["transfers" as const] : [];
   const phone = cms.contactPhone.trim();
   const showPhone = !!phone && !phone.includes("[");

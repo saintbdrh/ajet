@@ -6,13 +6,13 @@ import RequestChallenge from "@/components/RequestChallenge";
 import { DateField, TimeField } from "@/components/DatePicker";
 import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
-import { journeyCopy, extraIds, type ExtraId, type ServiceId } from "@/lib/journey";
+import { journeyCopy, extraIds, vehicleRentalName, type ExtraId, type RequestServiceId, type ServiceId } from "@/lib/journey";
 import type { Dict, Locale } from "@/lib/i18n";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 type QuoteValues = {
-  service: ServiceId;
+  service: RequestServiceId;
   extras: ExtraId[];
   from: string;
   to: string;
@@ -89,7 +89,7 @@ export default function QuoteForm({
   places: string[];
   aircraft: string[];
   initialRoute?: { from: string; to: string; notes?: string; pax?: string; roundTrip?: boolean; date?: string; aircraft?: string };
-  initialService?: ServiceId;
+  initialService?: RequestServiceId;
   initialExtras?: ExtraId[];
   /** Edited service names from the Text screen; built-in names when absent. */
   serviceNames?: Record<ServiceId, string>;
@@ -105,13 +105,17 @@ export default function QuoteForm({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const copy = stepCopy[locale];
   const journey = journeyCopy[locale];
-  const services = journey.services.map((service) => ({ ...service, name: serviceNames?.[service.id] ?? service.name }));
+  const services: { id: RequestServiceId; name: string }[] = [
+    ...journey.services.map((service) => ({ id: service.id as RequestServiceId, name: serviceNames?.[service.id] ?? service.name })),
+    { id: "vehicle", name: vehicleRentalName[locale] },
+  ];
   const flight = values.service === "charter";
-  const fromLabel = flight ? copy.from : (locale === "mn" ? "Үйлчилгээний байршил" : "Service location");
-  const toLabel = flight ? copy.to : (locale === "mn" ? "Арга хэмжээ / төслийн товч" : "Occasion / project");
-  const dateLabel = flight ? copy.date : (locale === "mn" ? "Үйлчилгээний огноо" : "Preferred date");
+  const vehicle = values.service === "vehicle";
+  const fromLabel = flight ? copy.from : vehicle ? (locale === "mn" ? "Авах байршил" : "Pick-up location") : (locale === "mn" ? "Үйлчилгээний байршил" : "Service location");
+  const toLabel = flight ? copy.to : vehicle ? (locale === "mn" ? "Очих газар / зорилго" : "Destination / purpose") : (locale === "mn" ? "Арга хэмжээ / төслийн товч" : "Occasion / project");
+  const dateLabel = flight ? copy.date : vehicle ? (locale === "mn" ? "Түрээслэх өдөр" : "Rental date") : (locale === "mn" ? "Үйлчилгээний огноо" : "Preferred date");
   const timeLabel = flight ? copy.time : (locale === "mn" ? "Хүссэн цаг" : "Preferred time");
-  const partyLabel = flight ? copy.pax : (locale === "mn" ? "Зочин / оролцогчдын тоо" : "Guests / participants");
+  const partyLabel = flight ? copy.pax : vehicle ? (locale === "mn" ? "Зорчигчийн тоо" : "Passengers") : (locale === "mn" ? "Зочин / оролцогчдын тоо" : "Guests / participants");
   const stepTitles = [flight ? copy.title[0] : (locale === "mn" ? "Юу төлөвлөж байна вэ?" : "What are you planning?"), flight ? copy.title[1] : (locale === "mn" ? "Үйлчилгээг хэзээ авах вэ?" : "When do you need the service?"), locale === "mn" ? "Нэмэлт үйлчилгээ хэрэгтэй юу?" : "What else may we arrange?", copy.title[3], copy.title[4]];
   const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Байршил, арга хэмжээ эсвэл зураг авалтын товчоо хуваалцаарай." : "Share the location and a short description of the occasion or project."), (flight ? copy.description[1] : (locale === "mn" ? "Үйлчилгээ авах өдөр, хүссэн цагаа оруулна уу." : "Share the preferred date and time for your service.")), journey.extrasNote, copy.description[3], copy.description[4]];
   function toggleExtra(id: ExtraId) { updateValue("extras", values.extras.includes(id) ? values.extras.filter((item) => item !== id) : [...values.extras, id]); }
@@ -209,7 +213,7 @@ export default function QuoteForm({
 
   const stepControls = [
     <>
-      <label className="concierge-full">{journey.serviceLabel}<select name="service" value={values.service} onChange={(event) => { const service = event.target.value as ServiceId; idempotencyKey.current = null; setValues((current) => ({ ...current, service, extras: current.extras.filter((id) => id !== service) })); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
+      <label className="concierge-full">{journey.serviceLabel}<select name="service" value={values.service} onChange={(event) => { const service = event.target.value as RequestServiceId; idempotencyKey.current = null; setValues((current) => ({ ...current, service, extras: current.extras.filter((id) => id !== service) })); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
       <datalist id="places">{places.map((place) => <option key={place} value={place} />)}</datalist>
       <label>{fromLabel}<input name="from" list="places" value={values.from} onChange={(event) => updateValue("from", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
       <label>{toLabel}<input name="to" list="places" value={values.to} onChange={(event) => updateValue("to", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
@@ -227,7 +231,8 @@ export default function QuoteForm({
           </select>
         </label>
       ) : flight ? <p className="concierge-guidance concierge-full">{copy.noAircraft}</p> : null}
-      {!flight && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Энэ хүсэлтэд нислэг автоматаар орохгүй. Агаарын зураг авалт хийх бол нисдэг тэрэгний үйлчилгээг үндсэн сонголт болгож, зураг авалтыг нэмэлтээр сонгоорой." : "A flight is not automatically included. For an aerial shoot, choose helicopter charter as your main service and add photography."}</p>}
+      {vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Машин түрээсийн боломж, нөхцөлийг манай баг таны хүсэлтээр баталгаажуулна." : "Vehicle availability and terms are confirmed by our team with your request."}</p>}
+      {!flight && !vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Энэ хүсэлтэд нислэг автоматаар орохгүй. Агаарын зураг авалт хийх бол нисдэг тэрэгний үйлчилгээг үндсэн сонголт болгож, зураг авалтыг нэмэлтээр сонгоорой." : "A flight is not automatically included. For an aerial shoot, choose helicopter charter as your main service and add photography."}</p>}
       <div className="concierge-full service-extras" role="group" aria-label={journey.extrasLabel}>{extraIds.filter((id) => id !== values.service).map((id) => <label className="check" key={id}><input type="checkbox" name={`extra-${id}`} checked={values.extras.includes(id)} onChange={() => toggleExtra(id)} />{journey[id]}</label>)}</div>
     </>,
     <>

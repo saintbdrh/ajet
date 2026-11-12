@@ -14,7 +14,7 @@ const actionSchema = z.object({
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer" };
 
 type QuoteDecisionRow = {
-  service: "charter" | "catering" | "photography";
+  service: "charter" | "catering" | "photography" | "vehicle";
   revision_id: string; quote_id: string; revision: number; amount_minor: number; currency: string;
   terms: string; expires_at: string; revision_status: string; locale: "mn" | "en";
   origin: string; destination: string; round_trip: number; flight_date: string; flight_time: string;

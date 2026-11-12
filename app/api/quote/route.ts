@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { extraIds, journeyCopy, serviceIds, serviceName } from "@/lib/journey";
+import { extraIds, journeyCopy, requestServiceIds, serviceName } from "@/lib/journey";
 import { getSettings, type Settings } from "@/lib/env";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { getDatabase, type Database } from "@/lib/db";
@@ -12,7 +12,7 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ula
 const schema = z.object({
   idempotencyKey: z.string().uuid(),
   locale: z.enum(["mn", "en"]),
-  service: z.enum(serviceIds).default("charter"),
+  service: z.enum(requestServiceIds).default("charter"),
   extras: z.array(z.enum(extraIds)).max(3).default([]).transform((items) => [...new Set(items)].sort()),
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().regex(/^[0-9+()\-\s]{6,30}$/),

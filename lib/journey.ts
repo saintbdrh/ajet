@@ -5,6 +5,11 @@ export type ServiceId = (typeof serviceIds)[number];
 export const extraIds = ["catering", "photography", "transfers"] as const;
 export type ExtraId = (typeof extraIds)[number];
 export const isServiceId = (value: unknown): value is ServiceId => serviceIds.some((id) => id === value);
+/** Request types: the three public services plus vehicle rental (request form, API, admin). */
+export const requestServiceIds = [...serviceIds, "vehicle"] as const;
+export type RequestServiceId = (typeof requestServiceIds)[number];
+export const isRequestServiceId = (value: unknown): value is RequestServiceId => requestServiceIds.some((id) => id === value);
+export const vehicleRentalName = { en: "Vehicle rental", mn: "Машин түрээс" } as const;
 
 export const journeyCopy = {
   en: {
@@ -81,4 +86,5 @@ export const journeyCopy = {
   },
 } as const;
 
-export const serviceName = (locale: Locale, id: ServiceId) => journeyCopy[locale].services.find((s) => s.id === id)!.name;
+export const serviceName = (locale: Locale, id: RequestServiceId) =>
+  id === "vehicle" ? vehicleRentalName[locale] : journeyCopy[locale].services.find((s) => s.id === id)!.name;

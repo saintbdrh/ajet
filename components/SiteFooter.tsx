@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Dict, Locale } from "@/lib/i18n";
+import { vehicleRentalName } from "@/lib/journey";
 
 // Figma footer: logo with a rule, four link columns, then copyright and the small print.
 export default function SiteFooter({
@@ -26,6 +27,7 @@ export default function SiteFooter({
     [`/${locale}/services/photography`, cms.servicePhotographyName],
     [`/${locale}/services/transfers`, cms.transfersName],
     [`/${locale}/airport-express`, cms.navAirportExpress],
+    [`/${locale}/quote?service=vehicle`, vehicleRentalName[locale]],
   ];
   const company: [string, string][] = [
     [`/${locale}/fleet`, cms.navFleet],

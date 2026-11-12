@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 
 type Quote = {
-  service?: "charter" | "catering" | "photography";
+  service?: "charter" | "catering" | "photography" | "vehicle";
   id: string;
   origin: string;
   destination: string;
