@@ -24,6 +24,7 @@ npm run cf:typegen   # regenerate cloudflare-env.d.ts after changing wrangler.js
 npm run db:up        # start local Postgres (port 5433) + RustFS S3 storage (9000, console 9001) in Docker
 npm run storage:setup # create bucket, CORS, public read (run once; also sets CORS on R2)
 npm run db:migrate   # apply migrations/*.sql to DATABASE_URL from .env.local (tracked in schema_migrations)
+npm run db:dump      # back up DATABASE_URL to backups/*.dump (pg_dump, or via Docker); db:restore -- file --yes [--replace]
 npm run db:down      # stop local Postgres
 ```
 

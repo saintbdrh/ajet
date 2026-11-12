@@ -12,3 +12,6 @@ BS2610_AJET_Visual_Identity.pdf
 # Production settings for Docker / VPS (docker-compose.vps.yml)
 .env
 .env.production
+
+# Database dumps (npm run db:dump)
+backups/

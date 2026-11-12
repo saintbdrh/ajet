@@ -44,6 +44,24 @@ docker compose -f docker-compose.vps.yml --env-file .env.production exec app nod
 
 Migrations are tracked in `schema_migrations`, so running them again is harmless.
 
+## Backups and moving between hosts
+
+The database moves as one file, between any Postgres 13+ hosts (local Docker, a VPS, Neon, Supabase):
+
+```bash
+DATABASE_URL=<old host> npm run db:dump                    # saves backups/ajet-YYYYMMDD-HHMM.dump (git-ignored)
+DATABASE_URL=<new host> npm run db:restore -- backups/ajet-....dump --yes
+DATABASE_URL=<new host> npm run db:migrate                 # applies anything newer than the dump
+```
+
+- The scripts use `pg_dump` / `pg_restore` if they are installed, otherwise the `postgres:17-alpine` Docker image. The connection string is passed in the environment, never on the command line.
+- `db:restore` shows the target and needs `--yes`. If the target already has tables it also needs `--replace`, which drops and replaces them. It runs in one transaction, so a failed restore changes nothing.
+- Dumps carry no owners, so they restore under whatever user the new host gives you.
+- Uploaded photos are in the S3 bucket, not the database. Copy the bucket with any S3 tool, for example `rclone sync old:ajet-media new:ajet-media`, then update `S3_*` and `NEXT_PUBLIC_MEDIA_BASE_URL`.
+- For regular backups on a VPS, run `npm run db:dump` from cron and copy the `backups/` folder off the machine.
+
+Verified locally: dumping the database and restoring it into an empty one gives identical row counts in all 19 tables. The flight statistics view works after the restore, and `db:migrate` reports it up to date. The `--yes` and `--replace` checks refuse as described.
+
 ## Verified
 
 The image builds (about 390 MB) and runs as a non-root user. Pages, `/api/health`, the Docker health check, static files and the `/destinations` redirect all work. Migrations run from inside the container on an empty database, and the admin stays closed without Access settings.
