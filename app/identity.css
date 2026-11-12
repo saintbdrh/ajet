@@ -1062,3 +1062,113 @@
   .site .aircraft-gallery-grid { grid-template-columns: 1fr 1fr; }
   .site .aircraft-gallery-grid img { height: clamp(260px, 30vw, 420px); }
 }
+
+/* Action links look and behave like buttons: an outlined pill with an arrow,
+   44px tall. Links to the request page are the primary action, filled white. */
+.site :is(.link-arrow, .signature-link, .site-pathways__link),
+.site :is(.dialog-close, .concierge-back) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: var(--ajet-radius-pill);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 1;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.site :is(.link-arrow, .signature-link):not(.link-arrow--back)::after,
+.site .site-pathways__link::after {
+  content: "→";
+  display: inline-block;
+  color: inherit;
+  transition: transform 0.2s;
+}
+
+.site :is(.link-arrow, .signature-link, .dialog-close, .concierge-back):hover,
+.site a:hover .site-pathways__link {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.site :is(.link-arrow, .signature-link):hover::after,
+.site a:hover .site-pathways__link::after {
+  transform: translateX(3px);
+}
+
+.site :is(.link-arrow, .signature-link, .dialog-close, .concierge-back):focus-visible {
+  outline: 2px solid var(--ajet-gold);
+  outline-offset: 3px;
+}
+
+.site :is(.link-arrow, .signature-link)[href$="/quote"],
+.site :is(.link-arrow, .signature-link)[href$="/quote"]:hover {
+  border-color: var(--ajet-white);
+  background: var(--ajet-white);
+  color: var(--ajet-space);
+}
+
+.site :is(.link-arrow, .signature-link)[href$="/quote"]:hover { background: var(--ajet-grey); border-color: var(--ajet-grey); }
+
+.site .site-pathways__link { margin-top: 0.5rem; }
+.site .concierge-back:disabled { opacity: 0.4; cursor: default; }
+
+/* Planner: icon controls are visible buttons, not bare glyphs. */
+.site .atlas-kicker button,
+.site .atlas-passengers button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: var(--ajet-radius-pill);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.site :is(.atlas-kicker, .atlas-passengers) button:not(:disabled):hover { border-color: currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
+.site .atlas-passengers button:disabled { opacity: 0.35; cursor: default; }
+.site .atlas-passengers input { color: inherit; font-weight: 600; }
+.site .atlas-passengers > div { gap: 0.5rem; justify-content: flex-start; }
+/* The planner page remaps --ajet-white to a dark tone, so these inherit the panel text colour. */
+.site .atlas-trip-type { border: 1px solid var(--ajet-line-dark); }
+.site .atlas-trip-type button { color: inherit; }
+.site .atlas-trip-type button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); font-weight: 600; }
+
+/* Planner page (tokens remapped): selected choices use gold, like the trip toggle. */
+.site .atlas-page :is(.date-field__quick, .date-calendar__grid) button[aria-pressed="true"] {
+  border-color: var(--ajet-gold);
+  background: var(--ajet-gold);
+  color: var(--ajet-space);
+}
+.site .atlas-page .date-field__trigger { color: inherit; }
+
+/* "See the lake tour" shortcut is an action, shaped like the other buttons. */
+.site .atlas-tour-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: var(--ajet-radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.site .atlas-tour-shortcut:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
