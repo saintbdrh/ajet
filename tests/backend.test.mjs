@@ -21,3 +21,49 @@ test('Development sign-in needs a valid email and role', () => {
   assert.ok(isAdminRole('dispatcher'));
   assert.ok(!isAdminRole('admin'));
 });
+
+// lib/admin-access.ts imports siblings without an extension, as the app does; resolve them to .ts here.
+import { registerHooks } from 'node:module';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier.startsWith('./') && !/\.[cm]?[jt]sx?$/.test(specifier) && context.parentURL?.endsWith('.ts')) {
+      const candidate = new URL(`${specifier}.ts`, context.parentURL);
+      if (existsSync(fileURLToPath(candidate))) return next(candidate.href, context);
+    }
+    return next(specifier, context);
+  },
+});
+const { parseSettingsAccess, settingsRole, planUserChange } = await import('../lib/admin-access.ts');
+
+test('Settings access: an email needs to be both allowed and mapped', () => {
+  const access = parseSettingsAccess('Boss@a.mn, ops@a.mn', 'boss@a.mn:owner,ops@a.mn:dispatcher,ghost@a.mn:owner');
+  assert.equal(settingsRole(access, 'boss@a.mn'), 'owner');
+  assert.equal(settingsRole(access, 'OPS@a.mn'), 'dispatcher');
+  assert.equal(settingsRole(access, 'ghost@a.mn'), null, 'mapped but not allowed');
+  assert.ok('error' in parseSettingsAccess('a@b.mn', 'a@b.mn:superuser'));
+  assert.deepEqual([...parseSettingsAccess('', '').allowed], []);
+});
+
+test('User changes keep owners and the settings safe', () => {
+  const access = parseSettingsAccess('boss@a.mn', 'boss@a.mn:owner');
+  const none = parseSettingsAccess('', '');
+  const stored = [{ email: 'owner2@a.mn', role: 'owner', active: true }, { email: 'ed@a.mn', role: 'content_editor', active: true }];
+  const plan = (actor, change, users = stored, acc = access) => planUserChange(actor, change, users, acc);
+
+  assert.deepEqual(plan('owner2@a.mn', { email: 'New@A.mn ', role: 'dispatcher', active: true }), { action: 'added' });
+  assert.deepEqual(plan('owner2@a.mn', { email: 'ed@a.mn', role: 'dispatcher', active: true }), { action: 'role_changed' });
+  assert.deepEqual(plan('owner2@a.mn', { email: 'ed@a.mn', role: 'content_editor', active: false }), { action: 'deactivated' });
+  assert.deepEqual(plan('owner2@a.mn', { email: 'ed@a.mn', role: 'content_editor', active: true }), { action: null }, 'no-op');
+  assert.ok('error' in plan('owner2@a.mn', { email: 'boss@a.mn', role: 'dispatcher', active: true }), 'settings accounts are read-only');
+  assert.ok('error' in plan('owner2@a.mn', { email: 'owner2@a.mn', role: 'dispatcher', active: true }), 'no self-demotion');
+  assert.ok('error' in plan('owner2@a.mn', { email: 'nobody@a.mn', role: 'owner', active: false }), 'unknown account');
+  assert.ok('error' in plan('owner2@a.mn', { email: 'bad', role: 'owner', active: true }), 'invalid email');
+  // Without a settings owner, the last stored owner can't be removed by someone else either.
+  assert.ok('error' in plan('dev@a.mn', { email: 'owner2@a.mn', role: 'owner', active: false }, stored, none), 'last owner stays');
+  assert.deepEqual(plan('dev@a.mn', { email: 'owner2@a.mn', role: 'owner', active: false }, stored, access), { action: 'deactivated' }, 'settings owner remains');
+  // A fresh setup with no owner anywhere can still add its first accounts.
+  assert.deepEqual(plan('dev@a.mn', { email: 'ed@a.mn', role: 'content_editor', active: true }, [], none), { action: 'added' });
+  assert.ok('error' in plan('dev@a.mn', { email: 'owner2@a.mn', role: 'dispatcher', active: true }, stored, none), 'demoting the last owner');
+});

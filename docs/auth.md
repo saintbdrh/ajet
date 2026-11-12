@@ -48,7 +48,7 @@ flowchart TD
     O -- yes --> J
     M -- no --> J{"Valid Access JWT?"}
     J -- no --> F401[401]
-    J -- yes --> E{"Email allowed<br/>and has role?"}
+    J -- yes --> E{"Role from settings,<br/>else active admin_users row?"}
     E -- no --> F401b[401]
     E -- yes --> RO{"role = owner<br/>or in allowed roles?"}
     RO -- no --> F403b[403 role]
@@ -71,6 +71,26 @@ ADMIN_ROLE_MAPPINGS=owner@example.com:owner,ops@example.com:dispatcher,editor@ex
 ```
 
 A malformed mapping makes all admin requests fail with 503 (fail closed).
+
+### Managing staff from the admin
+
+Owners can add people, change roles and deactivate accounts on the admin **Users** screen. The accounts are stored in `admin_users` (migration 0007), and every change is logged in `admin_user_events`.
+
+- **Two sources of roles.** An email listed in both `ADMIN_ALLOWED_EMAILS` and `ADMIN_ROLE_MAPPINGS` gets that role first. Any other email gets the role of its active `admin_users` row. Anyone else is refused (401).
+- **Settings accounts are read-only here.** They are shown on the Users screen but can only be changed in the settings. Keep at least one owner there, so the admin can always be recovered.
+- **Guard rails** (`planUserChange` in `lib/admin-access.ts`, tested in `tests/backend.test.mjs`):
+  - Nobody can change their own access.
+  - The last active owner can't be removed or demoted.
+  - Changes lock the table, so two owners saving at once can't remove every owner.
+- **Cloudflare Access still decides who can sign in at all.** Adding someone on the Users screen gives them a role, but they also need to be allowed in the Access policy, for example by email or an Access group.
+- **Deactivating takes effect on the person's next request.** Their sign-in may stay valid, but every admin request after that is refused.
+- **Settings are now optional.** `ADMIN_ALLOWED_EMAILS` and `ADMIN_ROLE_MAPPINGS` may be empty once owners exist in the table. `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are still required.
+
+Verified with signed test tokens against a production build:
+- A settings owner and a database owner can use everything.
+- A database dispatcher can open requests (200) but not Text or Users (403).
+- Unknown and deactivated people get 401.
+- The settings owner can't be edited from the admin (409).
 
 ## Client quote link
 

@@ -76,6 +76,9 @@ flowchart LR
 | POST | `/api/admin/quotes` | dispatcher | Create and email a quote revision |
 | PATCH | `/api/admin/quotes` | dispatcher | Review, close, or confirm a request |
 | GET | `/api/stats` | public | Cached total completed-flight statistics |
+| GET | `/api/health` | public | `{ ok, database }`: 200, or 503 if the database is configured but not answering. No configuration details. |
+| GET | `/api/admin/users` | owner | Staff accounts (settings accounts read-only) and the last 30 account changes |
+| PUT | `/api/admin/users` | owner | Add an account, change its role, or (de)activate it |
 | GET | `/api/staff/bookings` | dispatcher | List confirmed and completed charter bookings with legs |
 | POST | `/api/staff/bookings/{id}/complete` | dispatcher | Complete a booking or correct completed leg measurements |
 | GET | `/api/stats/baseline` | owner | Read historical totals and their as-of date |
@@ -152,7 +155,7 @@ Fallback proxy, used only when `NEXT_PUBLIC_MEDIA_BASE_URL` is empty (production
 Every admin endpoint:
 1. For `POST/PUT/PATCH/DELETE`: rejects with 403 unless the `Origin` header equals the site origin and `Sec-Fetch-Site` is not `cross-site`.
 2. Verifies the `Cf-Access-Jwt-Assertion` header (401 if missing/invalid, 503 if Access is not configured).
-3. Checks the email is in `ADMIN_ALLOWED_EMAILS` and has a role in `ADMIN_ROLE_MAPPINGS` (401 otherwise).
+3. Finds the role: from `ADMIN_ALLOWED_EMAILS` + `ADMIN_ROLE_MAPPINGS` first, otherwise from an active `admin_users` row (401 if neither). In `next dev` only, `ADMIN_DEV_EMAIL` replaces steps 2–3 (see auth.md).
 4. Checks the role is allowed for the endpoint (403 otherwise). `owner` always passes.
 
 Content changes write a `content_revisions` row in the same transaction and revalidate the affected public pages.
@@ -204,6 +207,11 @@ Aircraft and destination `imageKey` must be `/img/<file>` or a finished **image*
 
 - `GET ?type=copy|photo|price|aircraft|destination&id=<entityId>&locale=mn|en` → `{ ok, items }` (last 20 revisions, with a short summary in `locale`). For `copy`, `id` is `locale:key` (e.g. `en:homeTitle`).
 - `POST { action: "restore", entityType, entityId, revisionId }` restores that revision's `before` snapshot and records the restore as a new revision. → `{ ok }`. 404 if the revision no longer matches the item. 400 for a `copy` id whose key is no longer on the Text screen. Copy restores revalidate every public page.
+
+### `/api/admin/users` (owner)
+
+- `GET` → `{ ok, me, items: [{ email, role, active, source: "settings" | "admin", updatedBy, updatedAt }], events: [{ email, action, role, actor, created_at }] }`.
+- `PUT` body `{ email, role: "owner" | "dispatcher" | "content_editor", active: boolean }` → `{ ok, action: "added" | "role_changed" | "deactivated" | "reactivated" | null }`. Returns 409 with a readable `error` for a settings account, a change to your own account, removing or demoting the last owner, or deactivating an unknown email. Upsert and log run in one transaction.
 
 ### `/api/admin/quotes`
 

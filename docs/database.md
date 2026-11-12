@@ -252,6 +252,7 @@ erDiagram
 | Catalog | `aircraft`, `aircraft_display`, `destinations`, `destination_display`, `pricing_items` | Admin: Fleet, Destinations, Prices |
 | Quote workflow | `quotes`, `quote_revisions`, `quote_status_history`, `quote_notification_attempts` | Public form, client link, Admin: Requests |
 | Logs | `content_revisions`, `admin_audit_log` | Every content change / quote staff action |
+| Staff | `admin_users`, `admin_user_events` | Admin: Users (owners). Role per email, active flag, and a log of who changed which account |
 
 ## Allowed values
 

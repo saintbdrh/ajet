@@ -1,5 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { devAdmin, isAdminRole, type AdminRole } from "@/lib/admin-dev";
+import { parseSettingsAccess, settingsRole } from "@/lib/admin-access";
+import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
 
 export type { AdminRole };
@@ -28,23 +30,10 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
 
   const teamDomain = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const audience = env.CF_ACCESS_AUD?.trim();
-  const allowedEmails = (env.ADMIN_ALLOWED_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean);
-  const roles = new Map<string, AdminRole>();
-  for (const entry of (env.ADMIN_ROLE_MAPPINGS ?? "").split(",")) {
-    const [rawEmail, rawRole, ...extra] = entry.split(":");
-    const email = rawEmail?.trim().toLowerCase();
-    const role = rawRole?.trim();
-    if (!email && !role) continue;
-    if (!email || extra.length > 0 || !isAdminRole(role)) {
-      return { status: 503, error: "Cloudflare Access admin role mappings are invalid." };
-    }
-    roles.set(email, role);
-  }
-  if (!teamDomain || !audience || allowedEmails.length === 0 || roles.size === 0) {
-    return { status: 503, error: "Cloudflare Access admin settings or role mappings are incomplete." };
+  const access = parseSettingsAccess(env.ADMIN_ALLOWED_EMAILS, env.ADMIN_ROLE_MAPPINGS);
+  if ("error" in access) return { status: 503, error: access.error };
+  if (!teamDomain || !audience) {
+    return { status: 503, error: "Cloudflare Access admin settings are incomplete." };
   }
 
   const token = headers.get("cf-access-jwt-assertion");
@@ -57,15 +46,10 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
     jwksByIssuer.set(issuer, jwks);
   }
 
+  let email: string;
   try {
     const { payload } = await jwtVerify(token, jwks, { issuer, audience });
-    const email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
-    if (!email || !allowedEmails.includes(email)) {
-      return { status: 401, error: "This account is not allowed to use the admin." };
-    }
-    const role = roles.get(email);
-    if (!role) return { status: 401, error: "This account has no assigned admin role." };
-    return { email, role };
+    email = typeof payload.email === "string" ? payload.email.toLowerCase() : "";
   } catch (error) {
     if (error instanceof errors.JOSEError) {
       return { status: 401, error: "Authentication required." };
@@ -73,4 +57,18 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
     console.error("[admin] Cloudflare Access verification is unavailable.", error);
     return { status: 503, error: "Authentication is temporarily unavailable." };
   }
+  if (!email) return { status: 401, error: "This account is not allowed to use the admin." };
+
+  // Settings first (never locked out), then accounts owners manage on the Users screen.
+  const fromSettings = settingsRole(access, email);
+  if (fromSettings) return { email, role: fromSettings };
+  try {
+    const db = await getDatabase();
+    const row = db ? await db.prepare("SELECT role FROM admin_users WHERE email = ? AND active = 1").bind(email).first<{ role: string }>() : null;
+    if (row && isAdminRole(row.role)) return { email, role: row.role };
+  } catch (error) {
+    console.error("[admin] Could not read admin users.", error);
+    return { status: 503, error: "Authentication is temporarily unavailable." };
+  }
+  return { status: 401, error: "This account is not allowed to use the admin." };
 }
