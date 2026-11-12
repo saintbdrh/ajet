@@ -1,15 +1,16 @@
 import type { Database } from "@/lib/db";
+import type { Settings } from "@/lib/env";
 type Delivery = boolean | null;
 export type NotificationOutcomes = { telegram: Delivery; email: Delivery };
 
 function configured(
-  env: CloudflareEnv | null,
+  env: Settings | null,
   name: "TELEGRAM_BOT_TOKEN" | "TELEGRAM_CHAT_ID" | "RESEND_API_KEY" | "QUOTE_FROM_EMAIL" | "QUOTE_TO_EMAIL",
 ) {
   return env?.[name] ?? process.env[name];
 }
 
-export async function notifyOperations(text: string, env: CloudflareEnv | null): Promise<NotificationOutcomes> {
+export async function notifyOperations(text: string, env: Settings | null): Promise<NotificationOutcomes> {
   const botToken = configured(env, "TELEGRAM_BOT_TOKEN");
   const chatId = configured(env, "TELEGRAM_CHAT_ID");
   const apiKey = configured(env, "RESEND_API_KEY");
@@ -56,7 +57,7 @@ export async function notifyOperations(text: string, env: CloudflareEnv | null):
   return { telegram, email };
 }
 
-export async function notifyClient(to: string, subject: string, text: string, env: CloudflareEnv | null): Promise<Delivery> {
+export async function notifyClient(to: string, subject: string, text: string, env: Settings | null): Promise<Delivery> {
   const apiKey = configured(env, "RESEND_API_KEY");
   const from = configured(env, "QUOTE_FROM_EMAIL");
   if (!apiKey || !from || !to) return null;

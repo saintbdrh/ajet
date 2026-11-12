@@ -110,6 +110,27 @@ sequenceDiagram
 | Size limit | 16 KB body |
 | Idempotency | Same `idempotencyKey` returns the same quote; different data → 409 |
 
-## Planned change (VPS portability)
+## Local development sign-in
 
-Cloudflare Access only works behind Cloudflare. To move to a VPS, staff login will move into the app: email + password + TOTP MFA, sessions stored in Postgres, same three roles and the same `requireAdmin(request, roles)` interface so route handlers do not change.
+`next dev` has no Cloudflare Access in front of it, so the admin can't be opened locally. To click through it with your local data, set these before `npm run dev` (in `.env.local` or the shell):
+
+```bash
+ADMIN_DEV_EMAIL=you@example.com
+ADMIN_DEV_ROLE=owner        # owner | dispatcher | content_editor (default owner)
+```
+
+`/admin` then opens as that person, with a "Development sign-in" banner across the top. All other checks stay on: the same-origin rule for changes, role checks, validation and revision history.
+
+It is limited in code (`lib/admin-dev.ts`, tested in `tests/backend.test.mjs`). It applies only when `NODE_ENV` is exactly `development`. `next build`, `next start`, Docker and Cloudflare Workers all run as `production`, where `ADMIN_DEV_EMAIL` is ignored. Never set it on a server anyway.
+
+## Running outside Cloudflare (VPS)
+
+Settings are read by `getSettings()` in `lib/env.ts`: Worker vars and secrets on Cloudflare, plain environment variables anywhere else. The same code therefore runs on Workers, `next start` and Docker.
+
+Staff login still relies on Cloudflare Access. On a VPS, keep it by putting the site behind a **Cloudflare Tunnel**:
+
+1. Run `cloudflared` on the VPS and point a tunnel at the app (port 3000).
+2. Keep the Access application for `/admin*` and `/api/admin*`.
+3. Set the same `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and admin email settings as environment variables.
+
+No ports need to be open, and the auth code does not change. Without Cloudflare at all, the alternative is to replace `authorizeAdmin()` in `lib/admin.ts` with another identity provider. Its output (`{ email, role }`) and `requireAdmin(request, roles)` stay the same, so route handlers would not change.

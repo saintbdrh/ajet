@@ -1,0 +1,55 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+/**
+ * Server settings, the same on every host.
+ *
+ * On Cloudflare Workers the values come from Worker vars and secrets; anywhere else
+ * (`next start` on a VPS, Docker, `next dev`) they come from environment variables.
+ * A Worker value wins when both exist. Blank values count as unset.
+ * Public `NEXT_PUBLIC_*` values and DATABASE_URL / S3_* are read from process.env directly,
+ * because Next.js and the storage/database clients need them outside a request.
+ */
+export const settingKeys = [
+  // Admin sign-in (docs/auth.md)
+  "CF_ACCESS_TEAM_DOMAIN",
+  "CF_ACCESS_AUD",
+  "ADMIN_ALLOWED_EMAILS",
+  "ADMIN_ROLE_MAPPINGS",
+  // Local development only; ignored in production builds
+  "ADMIN_DEV_EMAIL",
+  "ADMIN_DEV_ROLE",
+  // Public site address, used for links in emails and SEO
+  "PUBLIC_SITE_URL",
+  // Spam protection and notifications
+  "TURNSTILE_SECRET_KEY",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
+  "RESEND_API_KEY",
+  "QUOTE_FROM_EMAIL",
+  "QUOTE_TO_EMAIL",
+] as const;
+
+export type SettingKey = (typeof settingKeys)[number];
+export type Settings = Partial<Record<SettingKey, string>>;
+
+async function workerBindings(): Promise<Record<string, unknown> | null> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    return env as unknown as Record<string, unknown>;
+  } catch {
+    // Not running on Workers (VPS, Docker, build): environment variables are the source.
+    return null;
+  }
+}
+
+const clean = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
+
+export async function getSettings(): Promise<Settings> {
+  const bindings = await workerBindings();
+  const settings: Settings = {};
+  for (const key of settingKeys) {
+    const value = clean(bindings?.[key]) ?? clean(process.env[key]);
+    if (value !== undefined) settings[key] = value;
+  }
+  return settings;
+}

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getCloudflareEnv } from "@/lib/cloudflare";
+import { getSettings } from "@/lib/env";
 import { getDatabase } from "@/lib/db";
 import { notifyOperations, recordNotificationOutcomes } from "@/lib/notifications";
 
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
   if (!recorded) {
     return NextResponse.json({ ok: false, code: "answered" }, { status: 409, headers: privateHeaders });
   }
-  const env = await getCloudflareEnv();
+  const env = await getSettings();
   const outcomes = await notifyOperations(
     `Client ${parsed.data.action}d quote ${row.quote_id}, revision ${row.revision}.`,
     env,

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { extraIds, journeyCopy, serviceIds, serviceName } from "@/lib/journey";
-import { getCloudflareEnv } from "@/lib/cloudflare";
+import { getSettings, type Settings } from "@/lib/env";
 import { getDatabase, type Database } from "@/lib/db";
 import { createPlannedLegs } from "@/lib/flight-stats";
 
@@ -62,9 +62,9 @@ async function verifyTurnstile(token: string | undefined, ip: string, secret?: s
   }
 }
 
-async function sendTelegram(text: string, env: CloudflareEnv | null): Promise<boolean | null> {
-  const token = env?.TELEGRAM_BOT_TOKEN ?? process.env.TELEGRAM_BOT_TOKEN;
-  const chat = env?.TELEGRAM_CHAT_ID ?? process.env.TELEGRAM_CHAT_ID;
+async function sendTelegram(text: string, env: Settings): Promise<boolean | null> {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  const chat = env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return null;
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -79,9 +79,9 @@ async function sendTelegram(text: string, env: CloudflareEnv | null): Promise<bo
   }
 }
 
-async function sendEmail(subject: string, text: string, to: string[], env: CloudflareEnv | null): Promise<boolean | null> {
-  const key = env?.RESEND_API_KEY ?? process.env.RESEND_API_KEY;
-  const from = env?.QUOTE_FROM_EMAIL ?? process.env.QUOTE_FROM_EMAIL;
+async function sendEmail(subject: string, text: string, to: string[], env: Settings): Promise<boolean | null> {
+  const key = env.RESEND_API_KEY;
+  const from = env.QUOTE_FROM_EMAIL;
   if (!key || !from || to.length === 0) return null;
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -131,11 +131,11 @@ export async function POST(request: Request) {
 
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
-  const env = await getCloudflareEnv();
+  const env = await getSettings();
   const captcha = await verifyTurnstile(
     parsed.data.token,
     ip,
-    env?.TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET_KEY,
+    env.TURNSTILE_SECRET_KEY,
   );
   if (captcha === null) {
     console.error("[quote] Turnstile is required in production but is not configured.");
@@ -228,8 +228,8 @@ export async function POST(request: Request) {
   let delivered = deliveredChannels.size > 0;
   if (!deliveredChannels.has("telegram")) {
     const telegramConfigured = Boolean(
-      (env?.TELEGRAM_BOT_TOKEN ?? process.env.TELEGRAM_BOT_TOKEN) &&
-      (env?.TELEGRAM_CHAT_ID ?? process.env.TELEGRAM_CHAT_ID),
+      (env.TELEGRAM_BOT_TOKEN) &&
+      (env.TELEGRAM_CHAT_ID),
     );
     configured ||= telegramConfigured;
     if (telegramConfigured) {
@@ -239,11 +239,11 @@ export async function POST(request: Request) {
     }
   }
   if (!deliveredChannels.has("email")) {
-    const recipients = (env?.QUOTE_TO_EMAIL ?? process.env.QUOTE_TO_EMAIL ?? "")
+    const recipients = (env.QUOTE_TO_EMAIL ?? "")
       .split(",").map((recipient: string) => recipient.trim()).filter(Boolean);
     const mailConfigured = Boolean(
-      (env?.RESEND_API_KEY ?? process.env.RESEND_API_KEY) &&
-      (env?.QUOTE_FROM_EMAIL ?? process.env.QUOTE_FROM_EMAIL) && recipients.length > 0,
+      (env.RESEND_API_KEY) &&
+      (env.QUOTE_FROM_EMAIL) && recipients.length > 0,
     );
     configured ||= mailConfigured;
     if (mailConfigured) {

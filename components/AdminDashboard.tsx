@@ -92,7 +92,7 @@ function formatAmount(minor: number, currency: string, locale: string) {
     .format(minor / (10 ** digits));
 }
 
-export default function AdminDashboard({ email, role, logoutUrl, preview = false }: { email: string; role: AdminRole; logoutUrl: string; preview?: boolean }) {
+export default function AdminDashboard({ email, role, logoutUrl, preview = false, devSignIn = false }: { email: string; role: AdminRole; logoutUrl: string; preview?: boolean; devSignIn?: boolean }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
@@ -623,6 +623,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
           <div><p className="eyebrow">AJET · {adminText(locale, role)}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p></div>
           <a href={`/${locale}`} target="_blank" rel="noreferrer" className="btn ghost">{adminText(locale, "viewHome")} ↗</a>
         </div>
+        {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
         {preview && <p className="admin-preview-banner">{locale === "mn" ? "ЗАГВАРЫН УРЬДЧИЛСАН ХАРАХ · Жишээ өгөгдөл. Өөрчлөлт хадгалагдахгүй." : "DESIGN PREVIEW · Illustrative data. Changes are disabled; no live records are connected."}</p>}
         <div className="admin-toolbar">
           <label className="admin-search"><span aria-hidden="true">⌕</span><span className="sr-only">{locale === "mn" ? "Хайх" : "Search"}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={locale === "mn" ? "Энэ хэсэгт хайх…" : "Search this section…"} /></label>

@@ -1,7 +1,7 @@
 import { serviceName, type ServiceId } from "@/lib/journey";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getCloudflareEnv } from "@/lib/cloudflare";
+import { getSettings } from "@/lib/env";
 import { getDatabase, type Database } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { currencyFractionDigits, majorToMinor } from "@/lib/money";
@@ -139,10 +139,10 @@ export async function POST(request: Request) {
   const parsed = quoteSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid quote details." }, { status: 400 });
 
-  const env = await getCloudflareEnv();
-  const key = env?.RESEND_API_KEY ?? process.env.RESEND_API_KEY;
-  const from = env?.QUOTE_FROM_EMAIL ?? process.env.QUOTE_FROM_EMAIL;
-  const publicSiteUrl = env?.PUBLIC_SITE_URL ?? process.env.PUBLIC_SITE_URL;
+  const env = await getSettings();
+  const key = env.RESEND_API_KEY;
+  const from = env.QUOTE_FROM_EMAIL;
+  const publicSiteUrl = env.PUBLIC_SITE_URL;
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503 });
   if (!key || !from || !publicSiteUrl) {
@@ -344,7 +344,7 @@ export async function PATCH(request: Request) {
   }
   let notificationPending = false;
   if (action.action === "confirm") {
-    const env = await getCloudflareEnv();
+    const env = await getSettings();
     const aircraftName = await dispatchAircraftName(assignedAircraftId, db);
     const isFlight = quote.service === "charter";
     const label = serviceName(quote.locale, quote.service);

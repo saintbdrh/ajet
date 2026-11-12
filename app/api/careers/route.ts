@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDatabase } from "@/lib/db";
-import { getCloudflareEnv } from "@/lib/cloudflare";
+import { getSettings } from "@/lib/env";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -28,8 +28,8 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(data);
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
   try {
-    const env = await getCloudflareEnv();
-    const secret = env?.TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET_KEY;
+    const env = await getSettings();
+    const secret = env.TURNSTILE_SECRET_KEY;
     if (process.env.NODE_ENV === "production" && !secret) return NextResponse.json({ error: "unavailable" }, { status: 503 });
     if (secret) {
       if (!parsed.data.token) return NextResponse.json({ error: "verification" }, { status: 400 });

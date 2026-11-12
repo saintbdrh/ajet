@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import AdminDashboard from "@/components/AdminDashboard";
 import { authorizeAdmin } from "@/lib/admin";
 import { adminText } from "@/lib/admin-dictionary";
-import { getCloudflareEnv } from "@/lib/cloudflare";
+import { getSettings } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +23,11 @@ export default async function AdminPage() {
     );
   }
 
-  const env = await getCloudflareEnv();
-  const teamDomain = env?.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  if (authorization.dev) {
+    return <AdminDashboard email={authorization.email} role={authorization.role} logoutUrl="/mn" devSignIn />;
+  }
+  const settings = await getSettings();
+  const teamDomain = settings.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "");
   if (!teamDomain) notFound();
   return (
     <AdminDashboard
