@@ -48,11 +48,6 @@ export const placePhotos = {
     alt: { mn: "Хойд Монголын ногоон тал, толгод", en: "Green steppe and hills in northern Mongolia" },
     author: "Richard Mortel", license: "CC BY 2.0", source: commons("Landscape near Jargalant in northern Mongolia 2018 02.jpg"),
   },
-  ulaanbaatar: {
-    src: "/img/places/ulaanbaatar.webp",
-    alt: { mn: "Улаанбаатар хотын төв", en: "Central Ulaanbaatar" },
-    author: "Alexkom000", license: "CC BY 4.0", source: commons("2024-10-18 Ulaanbaatar 1.jpg"),
-  },
 } satisfies Record<string, PlacePhoto>;
 
 export const heroPhotos: PlacePhoto[] = [placePhotos.tereljValley, placePhotos.orkhonValley, placePhotos.khongorynEls, placePhotos.khuvsgulShore];
