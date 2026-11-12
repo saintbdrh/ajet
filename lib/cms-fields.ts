@@ -226,7 +226,6 @@ export const cmsFields = [
 
   // Journey planner (/estimate); the planner controls are not editable here
   field("plannerTitle", "planner", "title", (l) => d(l).planner.title, ml()),
-  field("plannerTourLink", "planner", "link", (l) => d(l).planner.tourLink),
 
   // Request page (/quote)
   field("quoteTitle", "request", "title", (l) => d(l).form.title),

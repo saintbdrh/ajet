@@ -1177,3 +1177,9 @@
    the full studio controls are on the fleet page. */
 .site .signature-aircraft :is(.studio-controls, .portrait-meta) { display: none; }
 .site .signature-aircraft .studio-caption { border-top: 0; }
+
+/* Journey page: one request button under the destination cards. */
+.site .places__cta { display: flex; justify-content: center; margin-top: clamp(2rem, 4vw, 3rem); }
+.site .atlas-heading { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1rem; }
+.site .atlas-heading h1 { margin: 0; }
+.site .atlas-panel .atlas-heading { margin-bottom: 1.25rem; }

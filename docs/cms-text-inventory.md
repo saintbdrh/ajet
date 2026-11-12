@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 165 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 164 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) and `lib/lake-tour.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.
@@ -33,7 +33,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 | Image alt text | pages and components | Belongs with the image (Photos/Aircraft/Destinations screens or code). |
 | 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
 | Quote response page, error page | `components/QuoteResponse.tsx`, `app/[locale]/error.tsx` | Transactional and system messages. |
-| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu and duplicate footer tours link | — | Removed for a simpler site; their 45 Text fields are retired (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
+| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu, duplicate footer tours link, and the planner lake-tour shortcut | — | Removed for a simpler site; their 46 Text fields are retired (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
 | Brand name and logo text ("A-JET AVIATION" eyebrow on the lake tour, "A-JET / JOURNEY PLANNER") | various | Brand marks. |
 
 ## Editable fields by page
@@ -266,14 +266,13 @@ Shown on: `/careers`
 | `careerOpenPositions` | Subheading | Open positions | experiences.ts |
 | `careerNoPositions` | Text | New roles will be published here as recruitment opens. In the meantime, you can register your interest for future opportunities. | experiences.ts |
 
-### Journey planner (2)
+### Journey planner (1)
 
 Shown on: `/estimate` — `FlightPlanner`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `plannerTitle` | Heading | Where will we ⏎ take you? | i18n.ts |
-| `plannerTourLink` | Link | Explore the Khagiin Khar Lake tour | i18n.ts |
 
 ### Request page (2)
 

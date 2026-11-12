@@ -42,11 +42,11 @@ export default async function Estimate({ params, searchParams }: { params: Promi
     }
   }
   return <>
-    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} cms={pickText(cms, ["plannerTitle", "plannerTourLink"])} />
+    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} cms={pickText(cms, ["plannerTitle"])} />
     <LakeTour locale={locale} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
       <section className="section section--alt" id="places" aria-labelledby="places-title">
         <div className="wrap">
-          <div className="section__head"><div><p className="eyebrow">{cms.destKicker}</p><h2 id="places-title">{cms.destTitle}</h2></div><p>{cms.destIntro}</p></div>
+          <div className="section__head"><div><p className="eyebrow">{cms.destKicker}</p><h2 id="places-title">{cms.destTitle}</h2></div></div>
           <div className="notes">
             {dest.some((point) => point.placeholder) && <p className="note">{d.dest.locationDisclaimer}</p>}
             {wx.some((weather) => weather?.status === "available") && <p className="note">{d.dest.disclaimer}</p>}
@@ -84,17 +84,15 @@ export default async function Estimate({ params, searchParams }: { params: Promi
                     </p>
                   )}
                   {wx[index]?.status === "unavailable" && <p className="note">{d.dest.wxUnavailable}</p>}
-                  {place.placeholder && <p className="note">{d.sample}</p>}
                   {!place.placeholder && !place.coordinatesVerified && <p className="note">{d.dest.coordinatesPending}</p>}
                   {place.coordinatesVerified && place.coordinateSource && (
                     <p className="note"><a href={place.coordinateSource} target="_blank" rel="noreferrer">Coordinate source</a></p>
                   )}
-
-                  <Link href={`/${locale}/quote`} className="link-arrow">{cms.ctaButton}</Link>
                 </div>
               </article>
             ))}
           </div>
+          <div className="places__cta"><Link href={`/${locale}/quote`} className="link-arrow">{cms.ctaButton}</Link></div>
         </div>
       </section>
 
