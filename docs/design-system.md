@@ -101,7 +101,8 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
 - **Type:**
   - **Headlines:** the wide display face. That's Benzin; until its licensed files are added, the stand-in in `lib/fonts.ts`.
   - **Body:** Manrope.
-  - **Sizes at 1440px:** 96px hero, 72px section titles, 32px card titles, 24px intros, 20px body and buttons. They scale down with `clamp()`.
+  - **Weights:** headlines are ExtraBold (800); the hero subtitle is Manrope ExtraLight (200). The designer supplied Manrope ExtraLight, Bold and ExtraBold, which the site already loads from Google Fonts.
+  - **Sizes at 1440px:** 100px hero, 76px section titles, 32px card titles, 24px intros, 20px body and buttons. They were measured from the Figma glyphs: the stand-in at these sizes matches the design's headline widths within 1px. They scale down with `clamp()`.
 - **Layout:** a 1196px column (122px side margins at 1440), a 22px card gap, 8px corners everywhere, and 62px-tall buttons.
 - **Components:**
   - Hero with a quote bar. It opens the journey planner with the route, date and party filled in.
