@@ -58,7 +58,8 @@ DATABASE_URL=<new host> npm run db:migrate                 # applies anything ne
 - `db:restore` shows the target and needs `--yes`. If the target already has tables it also needs `--replace`, which drops and replaces them. It runs in one transaction, so a failed restore changes nothing.
 - Dumps carry no owners, so they restore under whatever user the new host gives you.
 - Uploaded photos are in the S3 bucket, not the database. Copy the bucket with any S3 tool, for example `rclone sync old:ajet-media new:ajet-media`, then update `S3_*` and `NEXT_PUBLIC_MEDIA_BASE_URL`.
-- For regular backups on a VPS, run `npm run db:dump` from cron and copy the `backups/` folder off the machine.
+- For regular backups of the bundled Postgres on a VPS (it isn't reachable from the host), run this from cron and copy `backups/` off the machine. The file restores with `db:restore` like any other dump:
+  `docker compose -f docker-compose.vps.yml --env-file .env.production exec -T postgres pg_dump --format=custom --no-owner -U ajet ajet > backups/ajet-$(date +%F).dump`
 
 Verified locally: dumping the database and restoring it into an empty one gives identical row counts in all 19 tables. The flight statistics view works after the restore, and `db:migrate` reports it up to date. The `--yes` and `--replace` checks refuse as described.
 
