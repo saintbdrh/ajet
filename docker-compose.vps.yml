@@ -1,0 +1,60 @@
+# Production on a VPS: the website, Postgres, and (optionally) S3-compatible storage.
+# Settings live in .env.production (copy .env.example; never commit it).
+#   docker compose -f docker-compose.vps.yml --env-file .env.production up -d --build
+#   docker compose -f docker-compose.vps.yml --env-file .env.production exec app node scripts/migrate.mjs
+# Put the site behind a Cloudflare Tunnel or a reverse proxy with HTTPS; see docs/deploy-vps.md.
+# Using a hosted database or bucket instead (Neon, Supabase, R2, S3)? Point DATABASE_URL / S3_* at it
+# and remove the matching service below.
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BRAND: ${NEXT_PUBLIC_BRAND:-Ajet}
+        NEXT_PUBLIC_MEDIA_BASE_URL: ${NEXT_PUBLIC_MEDIA_BASE_URL:-}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-}
+        NEXT_PUBLIC_TILE_ATTRIBUTION: ${NEXT_PUBLIC_TILE_ATTRIBUTION:-}
+        NEXT_PUBLIC_SATELLITE_TILE_URL: ${NEXT_PUBLIC_SATELLITE_TILE_URL:-}
+        NEXT_PUBLIC_SATELLITE_ATTRIBUTION: ${NEXT_PUBLIC_SATELLITE_ATTRIBUTION:-}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://ajet:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ajet}
+    ports:
+      - "127.0.0.1:3000:3000" # only reachable through the tunnel / reverse proxy
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ajet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ajet
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ajet -d ajet"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Optional self-hosted S3 storage. Start with: --profile storage
+  storage:
+    profiles: ["storage"]
+    image: rustfs/rustfs:1.0.3
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY}
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - storage-data:/data
+
+volumes:
+  postgres-data:
+  storage-data:
