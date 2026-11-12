@@ -5,10 +5,10 @@ import { publicSiteUrl } from "@/lib/site-url";
 
 /** Default social-share image, shared by the layout and every page. */
 export const OG_IMAGE = {
-  url: "/img/ajet-hero-production.webp",
-  width: 1920,
-  height: 1080,
-  alt: "A-JET EC145 studio portrait",
+  url: "/img/places/terelj-valley.webp",
+  width: 2000,
+  height: 1500,
+  alt: "Gorkhi-Terelj National Park, Mongolia",
 };
 
 export const ogLocale = (locale: Locale) => (locale === "mn" ? "mn_MN" : "en_US");

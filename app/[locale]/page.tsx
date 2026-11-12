@@ -2,12 +2,13 @@ import { withSeo } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AircraftPortrait from "@/components/AircraftPortrait";
 import HeroPhotos from "@/components/HeroPhotos";
 import { placePhotos } from "@/lib/place-photos";
 import JourneyProcess from "@/components/JourneyProcess";
 import KmFlownStat from "@/components/KmFlownStat";
 import { serviceCards } from "@/lib/service-text";
-import { getFleet, getSiteText, mediaUrl } from "@/lib/content";
+import { getFleet, getSiteText } from "@/lib/content";
 import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale } from "@/lib/i18n";
@@ -54,7 +55,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="site-pathways site-pathways--routes section" aria-labelledby="routes-title">
         <div className="wrap"><p className="eyebrow">{cms.homeRoutesKicker}</p><h2 id="routes-title">{cms.homeRoutesTitle}</h2>
           <div className="site-pathways__grid">
-            <Link href={`/${locale}/destinations#khagiin-khar`}><span className="site-pathways__media"><img src={placePhotos.tereljRocks.src} alt={placePhotos.tereljRocks.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute1Title}</h3><p>{cms.homeRoute1Body}</p><span className="site-pathways__link">{cms.homeRoute1Link}</span></Link>
+            <Link href={`/${locale}/estimate#khagiin-khar`}><span className="site-pathways__media"><img src={placePhotos.tereljRocks.src} alt={placePhotos.tereljRocks.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute1Title}</h3><p>{cms.homeRoute1Body}</p><span className="site-pathways__link">{cms.homeRoute1Link}</span></Link>
             <Link href={`/${locale}/airport-express`}><span className="site-pathways__media"><img src={placePhotos.airport.src} alt={placePhotos.airport.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute2Title}</h3><p>{cms.homeRoute2Body}</p><span className="site-pathways__link">{cms.homeRoute2Link}</span></Link>
             <Link href={`/${locale}/estimate`}><span className="site-pathways__media"><img src={placePhotos.steppeNorth.src} alt={placePhotos.steppeNorth.alt[locale]} width="1400" height="930" loading="lazy" /></span><h3>{cms.homeRoute3Title}</h3><p>{cms.homeRoute3Body}</p><span className="site-pathways__link">{cms.homeRoute3Link}</span></Link>
           </div>
@@ -79,15 +80,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </Link>
         </div>
         <div className="signature-aircraft__visual">
-          <Image
-            src={aircraft?.imageKey ? mediaUrl(aircraft.imageKey) : "/img/ajet-aircraft-side.webp"}
-            alt={aircraft?.alt[locale] ?? (mn ? "A-JET EC145 нисдэг тэрэгний хажуу талаас харагдах дүрслэл" : "Side view of the A-JET EC145")}
-            width={1800}
-            height={800}
-            sizes="(max-width: 760px) 100vw, 58vw"
-            loading="lazy"
-            unoptimized
-          />
+          <AircraftPortrait locale={locale} />
         </div>
       </section>
 
