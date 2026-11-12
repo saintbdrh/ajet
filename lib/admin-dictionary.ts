@@ -462,6 +462,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
 const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
   mn: {
     opening: "Эхлэл", services: "Үйлчилгээ", routes: "Аяллын чиглэл", routeCard: "Чиглэлийн карт",
+    why: "Яагаад бид", reason: "Шалтгаан", ways: "Зургаан үйлчилгээ", sites: "Буух газрууд",
     stats: "Нислэгийн статистик", aircraft: "Нисдэг тэрэг", closing: "Төгсгөл", step: "Алхам",
     intro: "Хуудасны эхлэл", charter: "Нисдэг тэрэгний үйлчилгээ", catering: "VIP кейтеринг",
     photography: "Гэрэл зураг, видео", transfers: "Угтах, үдэх тээвэр", missions: "Зориулалт", mission: "Зориулалт",
@@ -474,6 +475,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
   },
   en: {
     opening: "Opening", services: "Services", routes: "Journeys", routeCard: "Journey card",
+    why: "Why choose us", reason: "Reason", ways: "Six services", sites: "Landing sites",
     stats: "Flight statistics", aircraft: "Aircraft", closing: "Closing", step: "Step",
     intro: "Page introduction", charter: "Helicopter charter", catering: "VIP catering",
     photography: "Photography & video", transfers: "Ground transfers", missions: "Purposes", mission: "Purpose",
@@ -487,7 +489,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
 };
 /** Areas whose number names the item ("Step 2 · Heading"); elsewhere it numbers the part ("Cabin · Button 2"). */
 const numberedAreas: ReadonlySet<CmsArea> = new Set<CmsArea>([
-  "routeCard", "step", "mission", "care", "guideItem", "question", "experience", "image",
+  "routeCard", "reason", "step", "mission", "care", "guideItem", "question", "experience", "image",
   "preparationCharter", "preparationCatering", "preparationPhotography", "preparationTransfers",
 ]);
 

@@ -14,7 +14,10 @@ import { pickText } from "@/lib/cms-fields";
 import { placePhotoCredits } from "@/lib/place-photos";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 
-const headerTextKeys = ["navEstimate", "navFleet", "navServices", "navQuote"] as const;
+const headerTextKeys = [
+  "navEstimate", "navFleet", "navServices", "navQuote", "navAirportExpress", "navLounges",
+  "navCareers", "navSafety", "navAbout", "navHelipads", "footerFaqLink",
+] as const;
 
 export const dynamicParams = false;
 export const dynamic = "force-dynamic";

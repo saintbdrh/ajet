@@ -29,6 +29,7 @@ export type CmsPart =
 
 export type CmsArea =
   | "opening" | "services" | "routes" | "routeCard" | "stats" | "aircraft" | "closing"
+  | "why" | "reason" | "ways" | "sites"
   | "step" | "intro" | "charter" | "catering" | "photography" | "transfers"
   | "missions" | "mission" | "requests" | "page" | "preparationCharter" | "preparationCatering"
   | "preparationPhotography" | "preparationTransfers" | "cabin" | "care" | "gallery" | "guide"
@@ -64,22 +65,35 @@ const prep = (id: "charter" | "catering" | "photography" | "transfers", index: n
 
 export const cmsFields = [
   // Home page
-  field("homeKicker", "home", "kicker", (l) => d(l).home.eyebrow, { area: "opening" }),
   field("homeTitle", "home", "title", (l) => d(l).home.title, { area: "opening" }),
   field("homeIntro", "home", "intro", (l) => d(l).home.intro, ml({ area: "opening" })),
-  field("homePrimaryCta", "home", "button", (l) => d(l).home.primaryCta, { area: "opening" }),
-  field("homeSecondaryCta", "home", "link", (l) => d(l).home.secondaryCta, { area: "opening" }),
-  field("homeTagline", "home", "tagline", (l) => d(l).home.tagline, { area: "opening" }),
-  field("homeServicesKicker", "home", "kicker", (l) => d(l).home.servicesEyebrow, { area: "services" }),
-  field("homeServicesTitle", "home", "title", (l) => d(l).home.servicesTitle, { area: "services" }),
-  field("homeServiceLink", "home", "link", (l) => d(l).home.serviceLink, { area: "services" }),
-  field("homeStatsKicker", "home", "kicker", (l) => d(l).home.statsEyebrow, { area: "stats" }),
-  field("homeAircraftKicker", "home", "kicker", (l) => d(l).home.aircraftEyebrow, { area: "aircraft" }),
-  field("homeAircraftLink", "home", "link", (l) => d(l).home.aircraftLink, { area: "aircraft" }),
-  field("homeEditorialKicker", "home", "kicker", (l) => d(l).home.editorialEyebrow, { area: "closing" }),
-  field("homeEditorialTitle", "home", "title", (l) => d(l).home.editorialTitle, { area: "closing" }),
-  field("homeEditorialBody", "home", "text", (l) => d(l).home.editorialBody, ml({ area: "closing" })),
-  field("heroCta", "home", "button", (l) => d(l).hero.cta, { area: "closing" }),
+  field("heroCta", "home", "button", (l) => d(l).hero.cta, { area: "opening" }),
+  field("homeAircraftBook", "home", "button", (l) => d(l).home.aircraftBook, { area: "aircraft" }),
+  field("homeWhyTitle", "home", "title", (l) => d(l).home.whyTitle, { area: "why" }),
+  field("homeWhy1Title", "home", "title", (l) => d(l).home.why[0][0], { area: "reason", n: 1 }),
+  field("homeWhy1Text", "home", "text", (l) => d(l).home.why[0][1], ml({ area: "reason", n: 1 })),
+  field("homeWhy2Title", "home", "title", (l) => d(l).home.why[1][0], { area: "reason", n: 2 }),
+  field("homeWhy2Text", "home", "text", (l) => d(l).home.why[1][1], ml({ area: "reason", n: 2 })),
+  field("homeWhy3Title", "home", "title", (l) => d(l).home.why[2][0], { area: "reason", n: 3 }),
+  field("homeWhy3Text", "home", "text", (l) => d(l).home.why[2][1], ml({ area: "reason", n: 3 })),
+  field("homeEditorialTitle", "home", "title", (l) => d(l).home.editorialTitle, { area: "experiences" }),
+  field("homeEditorialBody", "home", "text", (l) => d(l).home.editorialBody, ml({ area: "experiences" })),
+  field("homeEditorialButton", "home", "button", (l) => d(l).home.editorialButton, { area: "experiences" }),
+  field("homeJourneysTitle", "home", "title", (l) => d(l).home.journeysTitle, { area: "routes" }),
+  field("homeJourney1Title", "home", "title", (l) => d(l).home.journeys[0][0], { area: "routeCard", n: 1 }),
+  field("homeJourney1Text", "home", "text", (l) => d(l).home.journeys[0][1], ml({ area: "routeCard", n: 1 })),
+  field("homeJourney2Title", "home", "title", (l) => d(l).home.journeys[1][0], { area: "routeCard", n: 2 }),
+  field("homeJourney2Text", "home", "text", (l) => d(l).home.journeys[1][1], ml({ area: "routeCard", n: 2 })),
+  field("homeJourney3Title", "home", "title", (l) => d(l).home.journeys[2][0], { area: "routeCard", n: 3 }),
+  field("homeJourney3Text", "home", "text", (l) => d(l).home.journeys[2][1], ml({ area: "routeCard", n: 3 })),
+  field("homeJourneyLink", "home", "link", (l) => d(l).home.journeyLink, { area: "routes" }),
+  field("homeWaysTitle", "home", "title", (l) => d(l).home.waysTitle, { area: "ways" }),
+  field("homeWaysIntro", "home", "intro", (l) => d(l).home.waysIntro, ml({ area: "ways" })),
+  field("homeWaysTransfersBody", "home", "text", (l) => d(l).home.waysTransfersBody, ml({ area: "ways", n: 4 })),
+  field("homeWaysExpressBody", "home", "text", (l) => d(l).home.waysExpressBody, ml({ area: "ways", n: 5 })),
+  field("homeWaysLakeBody", "home", "text", (l) => d(l).home.waysLakeBody, ml({ area: "ways", n: 6 })),
+  field("homeSitesTitle", "home", "title", (l) => d(l).home.sitesTitle, ml({ area: "sites" })),
+  field("homeSitesIntro", "home", "intro", (l) => d(l).home.sitesIntro, ml({ area: "sites" })),
 
   // "Three steps" block on the home page and every service page
   field("processKicker", "process", "kicker", (l) => d(l).process.eyebrow),

@@ -8,6 +8,20 @@ export const referencePlaces = [
   { id: "gobi", mn: "Говь", en: "Gobi", lat: 43.57, lng: 104.42 },
 ];
 
+/** Places offered by the planner and the home quote bar: reference places plus verified, published destinations. */
+export function plannerPlaces(
+  locale: Locale,
+  destinations: { id: string; name: Record<Locale, string>; lat: number; lng: number; placeholder?: boolean; coordinatesVerified?: boolean }[],
+): PlannerPoint[] {
+  const places: PlannerPoint[] = referencePlaces.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
+  for (const p of destinations.filter((item) => !item.placeholder && item.coordinatesVerified)) {
+    const point = { id: p.id, name: p.name[locale], lat: p.lat, lng: p.lng };
+    const index = places.findIndex((item) => item.id === p.id);
+    if (index === -1) places.push(point); else places[index] = point;
+  }
+  return places;
+}
+
 /** Great-circle distance. This is geographical distance, never an operational route. */
 export function distanceKm(a: Pick<PlannerPoint, "lat" | "lng">, b: Pick<PlannerPoint, "lat" | "lng">): number {
   const rad = (v: number) => v * Math.PI / 180;

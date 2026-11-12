@@ -41,6 +41,8 @@ const retiredKeys = [
   'cabinViewButton', 'cabinExteriorButton', 'cabinStudioLink', 'cabinCare1Title', 'cabinCare1Body', 'cabinCare2Title', 'cabinCare2Body', 'cabinCare3Title',
   'cabinCare3Body', 'toursTitle', 'experiencesKicker', 'experiencesTitle', 'experiencesIntro', 'experience1Title', 'experience1Body', 'experience2Title',
   'experience2Body', 'experience3Title', 'experience3Body', 'navExplore', 'navTours', 'plannerTourLink',
+  // Replaced by the Figma home page design (November 2026).
+  'homeKicker', 'homePrimaryCta', 'homeSecondaryCta', 'homeTagline', 'homeServicesKicker', 'homeServicesTitle', 'homeServiceLink', 'homeStatsKicker', 'homeAircraftKicker', 'homeAircraftLink', 'homeEditorialKicker',
 ];
 
 function walk(dir) {

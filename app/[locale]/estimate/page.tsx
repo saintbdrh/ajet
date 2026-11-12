@@ -7,7 +7,7 @@ import { pickText } from "@/lib/cms-fields";
 import { getDestinations, getFleet, getMediaSlots, getSiteText, mediaUrl, slotStill, variedSlots } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 import { getWeather } from "@/lib/weather";
-import { plannerCopy, referencePlaces, plannerEnquiry, type PlannerPoint } from "@/lib/planner";
+import { plannerCopy, plannerEnquiry, plannerPlaces } from "@/lib/planner";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -21,12 +21,7 @@ export default async function Estimate({ params, searchParams }: { params: Promi
   const dest = destinations;
   const fallbackPhotos = variedSlots(slots, Math.max(dest.length, 1));
   const wx = await Promise.all(dest.map((p) => getWeather(p.lat, p.lng)));
-  const places: PlannerPoint[] = referencePlaces.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
-  for (const p of destinations.filter((p) => !p.placeholder && p.coordinatesVerified)) {
-    const point = { id: p.id, name: p.name[locale], lat: p.lat, lng: p.lng };
-    const index = places.findIndex((item) => item.id === p.id);
-    if (index === -1) places.push(point); else places[index] = point;
-  }
+  const places = plannerPlaces(locale, destinations);
   const aircraft = fleet.filter((a) => !a.placeholder && a.seats && a.seats > 0).map((a) => ({ name: a.name, seats: Math.min(a.seats!, 20), image: "/img/ajet/ec145-rooftop.webp" }));
   const parsed = plannerEnquiry(query, locale, fleet.filter(a => !a.placeholder));
   const initialJourney = parsed ? {

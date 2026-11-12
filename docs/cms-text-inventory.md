@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 164 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 177 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) and `lib/lake-tour.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.
@@ -33,35 +33,48 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 | Image alt text | pages and components | Belongs with the image (Photos/Aircraft/Destinations screens or code). |
 | 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
 | Quote response page, error page | `components/QuoteResponse.tsx`, `app/[locale]/error.tsx` | Transactional and system messages. |
-| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu, duplicate footer tours link, and the planner lake-tour shortcut | — | Removed for a simpler site; their 46 Text fields are retired (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
+| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu, duplicate footer tours link, and the planner lake-tour shortcut | — | Removed for a simpler site; their 46 Text fields are retired; 11 more home fields were retired when the Figma home design replaced the old home sections (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
 | Brand name and logo text ("A-JET AVIATION" eyebrow on the lake tour, "A-JET / JOURNEY PLANNER") | various | Brand marks. |
 
 ## Editable fields by page
 
 Generated from `lib/cms-fields.ts`. "Default lives in" is the file under `lib/` holding the built-in text; ⏎ marks a line break.
 
-### Home page (16)
+### Home page (29)
 
-Shown on: `/` — `app/[locale]/page.tsx`, `KmFlownStat`
+Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (Figma home design)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `homeKicker` | Opening · Eyebrow | A-JET AVIATION · MONGOLIA | i18n.ts |
-| `homeTitle` | Opening · Heading | Mongolia, from a different altitude. | i18n.ts |
+| `homeTitle` | Opening · Heading | In trusted hands | i18n.ts |
 | `homeIntro` | Opening · Introduction | Your pace. Your destination. A private journey, considered around you. | i18n.ts |
-| `homePrimaryCta` | Opening · Button | Plan your journey | i18n.ts |
-| `homeSecondaryCta` | Opening · Link | Explore the fleet | i18n.ts |
-| `homeTagline` | Opening · Tagline | PRIVATE FLIGHTS · PERSONAL SERVICE | i18n.ts |
-| `homeServicesKicker` | Services · Eyebrow | ARRANGED AROUND YOU | i18n.ts |
-| `homeServicesTitle` | Services · Heading | Make the journey yours. | i18n.ts |
-| `homeServiceLink` | Services · Link | Explore service | i18n.ts |
-| `homeStatsKicker` | Flight statistics · Eyebrow | OUR FLIGHT LOG | i18n.ts |
-| `homeAircraftKicker` | Aircraft · Eyebrow | THE AIRCRAFT | i18n.ts |
-| `homeAircraftLink` | Aircraft · Link | Explore the fleet | i18n.ts |
-| `homeEditorialKicker` | Closing · Eyebrow | MORE THAN THE FLIGHT | i18n.ts |
-| `homeEditorialTitle` | Closing · Heading | Considered around you. | i18n.ts |
-| `homeEditorialBody` | Closing · Text | Share your route, schedule and any additional needs. Our team will shape a thoughtful plan around your journey. | i18n.ts |
-| `heroCta` | Closing · Button | Request a quote | i18n.ts |
+| `heroCta` | Opening · Button | Request a quote | i18n.ts |
+| `homeAircraftBook` | Aircraft · Button | Book this aircraft | i18n.ts |
+| `homeWhyTitle` | Why choose us · Heading | Why choose us? | i18n.ts |
+| `homeWhy1Title` | Reason 1 · Heading | 25 years of experience | i18n.ts |
+| `homeWhy1Text` | Reason 1 · Text | Twenty-five years of helicopter travel in Mongolia's skies. | i18n.ts |
+| `homeWhy2Title` | Reason 2 · Heading | Experienced crew | i18n.ts |
+| `homeWhy2Text` | Reason 2 · Text | Every flight is confirmed after a pilot and operations check. | i18n.ts |
+| `homeWhy3Title` | Reason 3 · Heading | Personal care | i18n.ts |
+| `homeWhy3Text` | Reason 3 · Text | Your time, your privacy and your comfort come first. | i18n.ts |
+| `homeEditorialTitle` | Experiences · Heading | More than ⏎ the flight. | i18n.ts |
+| `homeEditorialBody` | Experiences · Text | Share your route, schedule and any additional needs. Our team will shape a thoughtful plan around your journey. | i18n.ts |
+| `homeEditorialButton` | Experiences · Button | Discover experiences | i18n.ts |
+| `homeJourneysTitle` | Journeys · Heading | What will your ⏎ next journey be? | i18n.ts |
+| `homeJourney1Title` | Journey card 1 · Heading | Business & Access | i18n.ts |
+| `homeJourney1Text` | Journey card 1 · Text | Request a transfer between the airport and city landing locations. | i18n.ts |
+| `homeJourney2Title` | Journey card 2 · Heading | Special Occasions | i18n.ts |
+| `homeJourney2Text` | Journey card 2 · Text | Keep a record of the journey, capture an occasion or plan a dedicated shoot alongside your flight. | i18n.ts |
+| `homeJourney3Title` | Journey card 3 · Heading | Scenic Journeys | i18n.ts |
+| `homeJourney3Text` | Journey card 3 · Text | Explore the Khagiin Khar Lake itinerary, published package price and booking notice. | i18n.ts |
+| `homeJourneyLink` | Journeys · Link | Discover more | i18n.ts |
+| `homeWaysTitle` | Six services · Heading | Six ways we take you flying. | i18n.ts |
+| `homeWaysIntro` | Six services · Introduction | From the flight itself to catering, photography and ground transport, one team plans every part of the journey. | i18n.ts |
+| `homeWaysTransfersBody` | Six services · Text 4 | Plan airport arrivals and onward ground transfers with our team. | i18n.ts |
+| `homeWaysExpressBody` | Six services · Text 5 | A direct helicopter connection between Chinggis Khaan International Airport and Ulaanbaatar. | i18n.ts |
+| `homeWaysLakeBody` | Six services · Text 6 | A set helicopter itinerary to Khagiin Khar Lake, with a published package price. | i18n.ts |
+| `homeSitesTitle` | Landing sites · Heading | Where we can ⏎ set you down. | i18n.ts |
+| `homeSitesIntro` | Landing sites · Introduction | Choose where you need to be. Our team checks the landing site and builds the flight around it. | i18n.ts |
 
 ### Three steps (9)
 

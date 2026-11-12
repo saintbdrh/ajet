@@ -86,3 +86,31 @@ Forms use `components/DatePicker.tsx` instead of the browser's date and time box
 - `DateField` offers Today, Tomorrow and This Saturday, plus a calendar. Past days are disabled, and the arrow keys move between days. `inline` shows the calendar open, as on the request form; without it, the calendar opens from a button, as in the planner. A hidden native date input keeps the required and minimum-date checks and the browser's validation message.
 - `TimeField` shows Flexible, then whole-hour times grouped into morning, afternoon and evening. An empty value means flexible.
 - Mongolian month and day names are written out in the component, because browsers often lack Mongolian date data.
+
+## Figma design (November 2026)
+
+The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (1440 × 8466). The design is implemented in `app/identity.css` under "Figma design" with `fig-*` classes. The home page is `app/[locale]/page.tsx` plus `components/home/*`; the header and footer are `components/SiteHeader.tsx` and `components/SiteFooter.tsx`.
+
+- **Colours (exact Figma values):**
+  - navy `#002739` (`--ajet-space`)
+  - blue `#007FB0` (`--ajet-sky`)
+  - gold `#E4B89B` (`--ajet-gold`)
+  - text `#E0E0E0`
+  - dark button `#272727`
+  - Sections run from black to navy, the gradients copied from the file.
+- **Type:**
+  - **Headlines:** the wide display face. That's Benzin; until its licensed files are added, the stand-in in `lib/fonts.ts`.
+  - **Body:** Manrope.
+  - **Sizes at 1440px:** 96px hero, 72px section titles, 32px card titles, 24px intros, 20px body and buttons. They scale down with `clamp()`.
+- **Layout:** a 1196px column (122px side margins at 1440), a 22px card gap, 8px corners everywhere, and 62px-tall buttons.
+- **Components:**
+  - Hero with a quote bar. It opens the journey planner with the route, date and party filled in.
+  - Aircraft band, fed from the Fleet data.
+  - Photo cards with bottom gradients.
+  - Navy cards with blue 1px borders.
+  - Pin links.
+  - Header: the logo plus one "language | Menu" box. The menu opens a full panel listing every page.
+  - Footer with four link columns.
+- **Other pages** use the same background, headline face, column, cards and buttons through the shared rules after "Other pages in the Figma style".
+- **Photos:** the six photos embedded in the Figma file are in `public/img/design`, as supplied by the designer.
+- **Placeholder figures in the design are not published:** the Yargait hangar elevation, the 21,700+ pilot hours and the partner helipad names. The large photo band shows the "Everywhere in Mongolia" text, plus real flight statistics once any are recorded. The landing-site cards show the destinations from the admin.

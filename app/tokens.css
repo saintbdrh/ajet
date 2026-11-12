@@ -8,15 +8,15 @@
 
 :root {
   /* Primary — VI p.14 */
-  --ajet-space: #022636;
+  --ajet-space: #002739; /* Figma navy (Nov 2026); was #022636 */
   --ajet-black: #000000;
   --ajet-grey: #e0e0e0;
   --ajet-white: #ffffff;
 
   /* Secondary — VI p.14 */
   --ajet-dark: #272727;
-  --ajet-sky: #2e7dac;
-  --ajet-gold: #ddba9e; /* rare accent only */
+  --ajet-sky: #007fb0; /* Figma blue (Nov 2026); was #2e7dac */
+  --ajet-gold: #e4b89b; /* Figma gold (Nov 2026); rare accent only */
 
   /* Functional only — validation and error states, never decorative */
   --ajet-danger: #a04024;

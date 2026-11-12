@@ -86,8 +86,10 @@ function Calendar({ value, min, locale, onPick }: { value: string; min: string; 
  * Date field with quick choices and a calendar. A visually hidden native date input keeps
  * the form's existing validation (required, min) and value handling.
  */
-export function DateField({ label, name, value, onChange, locale, required, inline = false }: {
+/** `compact`: one field (label + chosen date) that opens the calendar, without the quick choices; used in the home quote bar. */
+export function DateField({ label, name, value, onChange, locale, required, inline = false, compact = false, placeholder }: {
   label: string; name?: string; value: string; onChange: (value: string) => void; locale: Locale; required?: boolean; inline?: boolean;
+  compact?: boolean; placeholder?: string;
 }) {
   const w = words[locale];
   const id = useId();
@@ -108,14 +110,14 @@ export function DateField({ label, name, value, onChange, locale, required, inli
   const pick = (day: string) => { onChange(day); if (!inline) setOpen(false); };
 
   return (
-    <div className={`date-field${inline ? " date-field--inline" : ""}`} ref={box} role="group" aria-labelledby={`${id}-label`}>
+    <div className={`date-field${inline ? " date-field--inline" : ""}${compact ? " date-field--compact" : ""}`} ref={box} role="group" aria-labelledby={`${id}-label`}>
       <span className="date-field__label" id={`${id}-label`}>{label}</span>
-      <div className="date-field__quick">
+      {!compact && <div className="date-field__quick">
         {quick.map(([text, day]) => <button key={text} type="button" aria-pressed={value === day} onClick={() => pick(day)}>{text}</button>)}
-      </div>
+      </div>}
       {!inline && (
-        <button type="button" className="date-field__trigger" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          <span aria-hidden="true">◷</span>{value ? formatDate(value, locale) : w.choose}
+        <button type="button" className={`date-field__trigger${value ? "" : " is-empty"}`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {!compact && <span aria-hidden="true">◷</span>}{value ? formatDate(value, locale) : placeholder ?? w.choose}
         </button>
       )}
       {(inline || open) && <div className={inline ? undefined : "date-field__popover"}><Calendar value={value} min={min} locale={locale} onPick={pick} /></div>}
