@@ -1319,7 +1319,7 @@
 .site .lake-tour .lake-fare strong { display: block; margin: 0.25rem 0 0.35rem; font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.6rem); line-height: 1; }
 .site .lake-tour .lake-fare strong small { font-size: 0.875rem; }
 .site .lake-tour .lake-fare b { color: var(--ajet-white); }
-.site .lake-tour .lake-fare .btn { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; white-space: nowrap; font-size: 0.875rem; }
+.site .lake-tour .lake-fare .btn { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; white-space: normal; font-size: 0.875rem; }
 .site .lake-tour .lake-notice { margin: 0.9rem 0 0; font-size: 0.8125rem; color: var(--ajet-paper-72); }
 
 @media (prefers-reduced-motion: reduce) { .site .lake-path--out { animation: none; } }
@@ -1989,7 +1989,15 @@
 .site main:not(:has(.fig-home)) :is(h1, h2) { color: var(--fig-text); }
 .site main:not(:has(.fig-home)) h1 { font-size: clamp(2.3rem, 1rem + 4.4vw, 5rem); line-height: 1.08; }
 .site main:not(:has(.fig-home)) h2 { font-size: clamp(1.8rem, 1rem + 2.8vw, 3.5rem); line-height: 1.1; }
+/* Card titles (destination and landing-site cards) keep the small heading size; the page-section size above overflowed the card. */
+.site main:not(:has(.fig-home)) :is(.place__body, .pad) h2 { font-size: var(--ajet-type-display-s); line-height: 1.2; }
 .site main:not(:has(.fig-home)) h3 { font-family: var(--ajet-font-body); font-weight: 600; letter-spacing: 0; }
+
+/* Overflow guards: a long word (common in Mongolian) wraps instead of spilling out of its box,
+   and button labels wrap onto a second line on narrow screens instead of being cut off.
+   Buttons have a min-height of 44px or more, which fits two lines, so one-line buttons look unchanged. */
+.site :is(h1, h2, h3, h4, p, li, dt, dd, summary, label, figcaption) { overflow-wrap: break-word; }
+.site main :is(.btn, .fig-button) { max-width: 100%; white-space: normal; text-align: center; }
 
 /* Page openers */
 .site:not(:has(.flight-scene)) .pagehead {

@@ -50,7 +50,26 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
         </div>
       </section>
 
-      {credentials.length > 0 && <section className="section section--alt">
+      <section className="section section--alt" aria-labelledby="no-fly">
+        <div className="wrap safety__body">
+          <Reveal>
+            <h2 className="subhead" id="no-fly">{d.safety.noFly.heading}</h2>
+            <p className="lede">{d.safety.noFly.intro}</p>
+            <ul className="checks checks--large">
+              {d.safety.noFly.checks.map((item) => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}
+            </ul>
+          </Reveal>
+          <div className="certs certs--stack">
+            <article className="cert">
+              <span className="cert__label">{d.safety.noFly.postponeLabel}</span>
+              <h3>{d.safety.noFly.postponeTitle}</h3>
+              <p>{d.safety.noFly.postponeBody}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {credentials.length > 0 && <section className="section">
         <div className="wrap narrow">
           <Reveal>
             <p className="eyebrow">{d.credentials.label}</p>

@@ -19,6 +19,11 @@ export default async function Services({ params }: { params: Promise<{ locale: s
   return <><header className="pagehead"><div className="wrap"><p className="eyebrow">{cms.servicesPageKicker}</p><h1>{cms.servicesPageTitle}</h1><p className="lede">{cms.servicesPageIntro}</p></div></header>
     <section className="section"><div className="wrap"><ServiceCollection locale={locale} cms={cms} detailed /></div></section>
     <GroundCare locale={locale} cms={cms} />
+    <nav className="wrap about__links" aria-label={cms.navServices}>
+      <Link className="link-arrow" href={`/${locale}/airport-express`}>{cms.navAirportExpress}</Link>
+      <Link className="link-arrow" href={`/${locale}/lounges`}>{cms.navLounges}</Link>
+      <Link className="link-arrow" href={`/${locale}/helipads`}>{cms.navHelipads}</Link>
+    </nav>
     <section className="section services-rental" aria-labelledby="rental-title"><div className="wrap">
       <article className="fig-card fig-card--wide"><ServiceIcon id="transfers" /><h3 id="rental-title">{cms.servicesRentalTitle}</h3><p>{cms.servicesRentalBody}</p>
         <Link className="link-arrow" href={`/${locale}/quote?service=vehicle`}>{cms.servicesRentalButton}</Link></article>

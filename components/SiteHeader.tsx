@@ -8,12 +8,11 @@ import LangSwitch from "@/components/LangSwitch";
 import type { SiteText } from "@/lib/cms-fields";
 
 type HeaderText = Pick<SiteText,
-  | "navEstimate" | "navFleet" | "navServices" | "navQuote" | "navAirportExpress" | "navLounges"
-  | "navCareers" | "navSafety" | "navAbout" | "navHelipads" | "footerFaqLink">;
+  | "navEstimate" | "navFleet" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
 
-// Desktop: the earlier header (logo, three main links, language, request button).
+// Desktop: logo, four main links, language, request button.
 // Phones and tablets (960px and below): the Figma header, one box with the language switch and "Menu".
-// Menu opens a full panel with every page; the main three are large, the rest small.
+// Menu opens a full panel: the main four large, About and FAQ small.
 export default function SiteHeader({
   locale,
   brand,
@@ -57,18 +56,17 @@ export default function SiteHeader({
     return () => document.body.classList.remove("nav-open");
   }, [open]);
 
+  // What charter clients look for first: where they can go, what we offer, the aircraft, and safety.
+  // Airport Express, lounges, landing sites and careers are linked from the pages they belong to
+  // (services, airport express, about) and from the footer, not from this menu.
   const primary: [string, string][] = [
     [`/${locale}/estimate`, cms.navEstimate],
-    [`/${locale}/fleet`, cms.navFleet],
     [`/${locale}/services`, cms.navServices],
+    [`/${locale}/fleet`, cms.navFleet],
+    [`/${locale}/safety`, cms.navSafety],
   ];
   const secondary: [string, string][] = [
-    [`/${locale}/airport-express`, cms.navAirportExpress],
-    [`/${locale}/lounges`, cms.navLounges],
-    [`/${locale}/safety`, cms.navSafety],
     [`/${locale}/about`, cms.navAbout],
-    [`/${locale}/helipads`, cms.navHelipads],
-    [`/${locale}/careers`, cms.navCareers],
     [`/${locale}/faq`, cms.footerFaqLink],
   ];
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);

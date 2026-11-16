@@ -1,5 +1,6 @@
 import { withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import AirportExpress from "@/components/AirportExpress";
 import { pickText } from "@/lib/cms-fields";
@@ -15,7 +16,8 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function AirportExpressPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const cms = await getSiteText(locale);
   return <><header className="pagehead experience-head"><div className="wrap"><p className="eyebrow">{cms.expressName}</p><h1>{cms.expressTitle}</h1><p className="lede">{cms.expressIntro}</p></div></header>
-    <section className="section"><div className="wrap express-layout"><div className="experience-image"><img src="/img/brand/window-view.webp" width="1600" height="900" alt={locale === "mn" ? "Агаарын хөлгийн цонхоор харагдах тэнгэр" : "The sky through an aircraft window"} /><span>{cms.expressDirections}</span></div><AirportExpress locale={locale} cms={pickText(cms, ["expressRequest", "expressPickup", "expressFlightNote"])} /></div></section></>;
+    <section className="section"><div className="wrap express-layout"><div className="experience-image"><img src="/img/brand/window-view.webp" width="1600" height="900" alt={locale === "mn" ? "Агаарын хөлгийн цонхоор харагдах тэнгэр" : "The sky through an aircraft window"} /><span>{cms.expressDirections}</span></div><AirportExpress locale={locale} cms={pickText(cms, ["expressRequest", "expressPickup", "expressFlightNote"])} /></div>
+      <div className="wrap about__links"><Link className="link-arrow" href={`/${locale}/lounges`}>{cms.navLounges}</Link><Link className="link-arrow" href={`/${locale}/helipads`}>{cms.navHelipads}</Link></div></section></>;
 }
 
 export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]) {

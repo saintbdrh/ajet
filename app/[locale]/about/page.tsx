@@ -53,6 +53,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
                 <Link href={`/${locale}/fleet`} className="link-arrow">{cms.navFleet}</Link>
                 <Link href={`/${locale}/helipads`} className="link-arrow">{cms.navHelipads}</Link>
                 <Link href={`/${locale}/safety`} className="link-arrow">{cms.navSafety}</Link>
+                <Link href={`/${locale}/careers`} className="link-arrow">{cms.navCareers}</Link>
               </div>
             </div>
           </Reveal>
