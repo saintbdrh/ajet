@@ -46,7 +46,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
               <p>{cms.aboutBody}</p>
               <dl className="about__facts">
                 {d.about.facts.filter(([value]) => !value.includes("[")).map(([value, label]) => (
-                  <div key={label}><dt><Value>{value}</Value></dt><dd>{label}</dd></div>
+                  <div key={label}><dt><Value locale={locale}>{value}</Value></dt><dd>{label}</dd></div>
                 ))}
               </dl>
               <div className="about__links">
@@ -76,7 +76,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
                 <span className="pad__role">{pad.role}</span>
                 <h3>{pad.name}</h3>
                 <p>{pad.body}</p>
-                <span className="pad__coords"><Value>{pad.coords}</Value></span>
+                <span className="pad__coords"><Value locale={locale}>{pad.coords}</Value></span>
               </article>
             ))}
           </div>

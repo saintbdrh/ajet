@@ -349,3 +349,4 @@ Shown on: `<meta name="description">`, Open Graph fallback — `layout.tsx`, `li
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `siteDescription` | Description | Private helicopter charter in Mongolia, VIP catering with Sparrow, photography and video. Personal travel arrangements, confirmed by the A-JET team. | i18n.ts |
+| `smsRequestReceived`, `smsClientApproved`, `smsClientDeclined`, `smsFlightConfirmed` | Staff alerts (SMS) · one text per event | e.g. "A-JET: New request {id}. {name} {phone}, {date}." | notification-templates.ts (sent by the server; not shown on any page) |

@@ -101,7 +101,7 @@ The Cloudflare account, production database, buckets, Access policy, domain, and
 
 No migration is needed: overrides are rows in `site_copy (locale, key, value)`.
 
-- Request submissions use an idempotency key, persist before delivery, and record email/Telegram delivery attempts. If every configured channel fails, the client receives an error and can retry with the same key; there is no scheduled notification retry worker.
+- Request submissions use an idempotency key and are saved before anything is sent. Team alerts (SMS, email, Telegram) go through a queue with retry, de-duplication and an email fallback for SMS (`docs/notifications.md`); a failed alert never loses a request. Recipients are set on the admin Notifications screen. SMS waits for the operator's API details; `SMS_PROVIDER=mock` tests the flow without sending.
 - Dispatcher queues show the most recent 250 requests, with text search and status filters across those loaded records. A calendar, aircraft scheduling/conflict checks, and a full audit-log viewer are not implemented.
 - The Flights admin tab records actual distance, block time, and passengers for confirmed charter legs; a second review step is required before completion. Owners can edit the historical totals baseline and as-of date. Public totals count completed legs only, not client approval or booking confirmation. The values and all later corrections are audit logged.
 
@@ -122,6 +122,6 @@ No migration is needed: overrides are rows in `site_copy (locale, key, value)`.
 
 - `.env.example` contains local public-site settings such as brand, map tiles, and weather.
 - `.dev.vars.example` lists local Worker variables. Create `.dev.vars` from it and fill in the Cloudflare Access values when testing against a configured environment.
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `RESEND_API_KEY`, `QUOTE_FROM_EMAIL`, `QUOTE_TO_EMAIL`, and `TURNSTILE_SECRET_KEY` are server-side Worker secrets.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `RESEND_API_KEY`, `QUOTE_FROM_EMAIL`, `QUOTE_TO_EMAIL`, `SMS_PROVIDER`, `SMS_API_BASE_URL`, `SMS_API_KEY`, `SMS_API_USERNAME`, `SMS_API_PASSWORD`, `SMS_SENDER`, `NOTIFY_CRON_SECRET`, and `TURNSTILE_SECRET_KEY` are server-side Worker secrets.
 - Replace the preview photography with client-approved helicopter and destination images before launch. The hero photo is from Wikimedia Commons and credited in the footer; landscape preview photos are from Unsplash.
 - The map's default public OpenStreetMap tile service is for development only. Configure a commercial provider before launch.

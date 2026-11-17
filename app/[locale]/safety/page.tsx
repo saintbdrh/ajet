@@ -42,7 +42,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
             {publicCerts.map((cert) => (
               <article className="cert" key={cert.label}>
                 <span className="cert__label">{cert.label}</span>
-                <h3><Value>{cert.title}</Value></h3>
+                <h3><Value locale={locale}>{cert.title}</Value></h3>
                 <p>{cert.body}</p>
               </article>
             ))}
@@ -74,7 +74,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
           <Reveal>
             <p className="eyebrow">{d.credentials.label}</p>
             <ul className="credrow">
-              {credentials.map((item) => <li key={item}><Value>{item}</Value></li>)}
+              {credentials.map((item) => <li key={item}><Value locale={locale}>{item}</Value></li>)}
             </ul>
             <p className="note note--block">{d.credentials.note}</p>
 

@@ -12,6 +12,28 @@ const views = [
   { en: "Rear", mn: "Ард", angle: 0 },
 ] as const;
 
+/**
+ * Runs `start` once the page has finished loading and the browser is idle (or after a short limit).
+ * The 3D engine is about a megabyte of script that blocks the phone for seconds while it starts, so it
+ * must not compete with loading the page; the model still appears on its own a moment later.
+ */
+function afterLoadWhenIdle(start: () => void): () => void {
+  // Safari has no requestIdleCallback, so both calls are optional here.
+  const idle = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (handle: number) => void };
+  let cancelled = false;
+  let handle = 0;
+  const run = () => { if (!cancelled) start(); };
+  const schedule = () => {
+    handle = idle.requestIdleCallback ? idle.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 800);
+  };
+  if (document.readyState === "complete") schedule(); else window.addEventListener("load", schedule, { once: true });
+  return () => {
+    cancelled = true;
+    window.removeEventListener("load", schedule);
+    if (idle.cancelIdleCallback) idle.cancelIdleCallback(handle); else window.clearTimeout(handle);
+  };
+}
+
 export default function AircraftPortrait({ locale }: { locale: Locale }) {
   const mn = locale === "mn";
   const [active, setActive] = useState(false);
@@ -28,14 +50,17 @@ export default function AircraftPortrait({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!wrapper.current) return;
+    let cancelStart = () => {};
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setActive(true); observer.disconnect(); }
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      cancelStart = afterLoadWhenIdle(() => setActive(true));
     }, { rootMargin: "150px" });
     observer.observe(wrapper.current);
     setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const changed = () => setFullscreen(document.fullscreenElement === wrapper.current);
     document.addEventListener("fullscreenchange", changed);
-    return () => { observer.disconnect(); document.removeEventListener("fullscreenchange", changed); };
+    return () => { observer.disconnect(); cancelStart(); document.removeEventListener("fullscreenchange", changed); };
   }, []);
 
   useEffect(() => {

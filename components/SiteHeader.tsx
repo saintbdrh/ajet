@@ -53,7 +53,15 @@ export default function SiteHeader({
 
   useEffect(() => {
     document.body.classList.toggle("nav-open", open);
-    return () => document.body.classList.remove("nav-open");
+    // While the full-screen menu is open, the page behind it cannot be reached with the keyboard or a
+    // screen reader (it was possible to Tab through 29 hidden links). Focus starts inside the menu.
+    const behind = document.querySelectorAll<HTMLElement>("#main-content, footer");
+    behind.forEach((element) => element.toggleAttribute("inert", open));
+    if (open) document.querySelector<HTMLElement>("#site-menu a")?.focus();
+    return () => {
+      document.body.classList.remove("nav-open");
+      behind.forEach((element) => element.removeAttribute("inert"));
+    };
   }, [open]);
 
   // What charter clients look for first: where they can go, what we offer, the aircraft, and safety.
@@ -101,6 +109,8 @@ export default function SiteHeader({
             type="button"
             aria-expanded={open}
             aria-controls="site-menu"
+            // The visible word is hidden on narrow phones (identity.css), so the name is stated here.
+            aria-label={open ? (mn ? "Хаах" : "Close") : (mn ? "Цэс" : "Menu")}
             onClick={() => setOpen((value) => !value)}
           >
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

@@ -77,6 +77,9 @@ flowchart LR
 | PATCH | `/api/admin/quotes` | dispatcher | Review, close, or confirm a request |
 | GET | `/api/stats` | public | Cached total completed-flight statistics |
 | GET | `/api/health` | public | `{ ok, database }`: 200, or 503 if the database is configured but not answering. No configuration details. |
+| GET | `/api/admin/notifications` | owner | Alert recipients, channel status (secrets never sent), and the latest 40 messages with status |
+| PUT | `/api/admin/notifications` | owner | Add or change a recipient (phone is normalized to +976 and 8 digits; recipients are switched off, never deleted) |
+| POST | `/api/notifications/run` | `Authorization: Bearer NOTIFY_CRON_SECRET` | Retry queued messages that are due. 404 when no secret is configured. For a scheduler; see [notifications.md](notifications.md) |
 | GET | `/api/admin/users` | owner | Staff accounts (settings accounts read-only) and the last 30 account changes |
 | PUT | `/api/admin/users` | owner | Add an account, change its role, or (de)activate it |
 | GET | `/api/staff/bookings` | dispatcher | List confirmed and completed charter bookings with legs |
@@ -126,7 +129,8 @@ Responses:
 | 429 | `error: rate_limited` | > 5 requests / 10 min per IP (in-process only) |
 | 503 | `error: protection_not_configured` | Production without Turnstile secret |
 | 503 | `error: persistence_unavailable \| persistence_failed` | Database problem; nothing saved |
-| 503 | `{ ok: false, id, error: notification_not_configured \| notification_failed }` | **Saved**, but no alert sent; retry with the same key resends |
+| 503 | `{ ok: false, id, error: notification_not_configured }` | **Saved**, but nobody is set up to receive alerts; keep the reference |
+| 200 | `{ ok: true, id }` | Saved. If the team alert could not be delivered yet it is queued and retried; the client is not told to resend |
 
 ### `POST /api/quote/decision` — client views or answers a quote
 
@@ -222,7 +226,7 @@ All responses: `Cache-Control: private, no-store`.
   1. Saves revision as `draft` with a hashed approval token.
   2. Emails the client a link `/{locale}/quote/response#<token>`.
   3. On success: older `sent` revisions → `superseded`, this one → `sent`, quote → `quoted` (one transaction).
-  → `{ ok, revision }`. 502 if email failed (draft kept). 503 if config missing or the quote changed meanwhile.
+  → `{ ok, revision }`. 502 if the email failed (nothing was sent and the draft is removed). 409 if the request changed while the email was being sent (the link just emailed is disabled). 503 if email or `PUBLIC_SITE_URL` is not configured.
 - `PATCH` workflow action:
 
 | `action` | Body extras | Allowed from | Result |

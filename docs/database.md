@@ -259,10 +259,12 @@ erDiagram
 
 | Column | Values |
 |---|---|
-| `quotes.status` | `requested`, `in_review`, `quoted`, `approved`, `confirmed`, `declined`, `expired`, `closed` |
+| `quotes.status` | `requested`, `in_review`, `quoted`, `approved`, `confirmed`, `completed`, `declined`, `expired`, `closed`. Moves between them are limited by `quote_status_transitions` and a trigger (migration 0010); see flows.md |
 | `quote_revisions.status` | `draft`, `sent`, `approved`, `declined`, `expired`, `superseded` |
 | `quote_notification_attempts.event` | `request_received`, `quote_sent`, `client_approved`, `client_declined`, `flight_confirmed` |
-| `quote_notification_attempts.channel` | `telegram`, `email` |
+| `quote_notification_attempts.channel` | `telegram`, `email`, `sms` |
+| `notification_outbox.status` / `channel` / `audience` | `pending`, `sent`, `failed` / `sms`, `email`, `telegram` / `staff`, `client` |
+| `notification_recipients.phone` | empty, or `+976` and 8 digits |
 | `pricing_items.kind` | `route`, `hourly`, `membership`, `other` |
 | `pricing_items.unit` | `per_flight`, `per_hour`, `per_package` |
 | `content_revisions.entity_type` | `copy`, `photo`, `price`, `aircraft`, `destination` |
@@ -271,6 +273,17 @@ erDiagram
 | `locale` | `mn`, `en` |
 | `quotes.passengers` | 1–20 |
 | `focal_x`, `focal_y` | 0–100 (percent) |
+
+## Quote lifecycle and notification tables (migrations 0010 and 0011)
+
+| Table | Purpose |
+|---|---|
+| `quote_status_transitions (from_status, to_status)` | The allowed status moves. A trigger on `quotes` refuses any other change. Mirrors `lib/quote-state.ts`. Set `app.allow_status_repair` to `on` inside a transaction for a deliberate data repair. |
+| `quote_revisions_one_open_offer_idx` | Unique partial index: at most one revision per request has `status = 'sent'`. |
+| `notification_outbox` | Every message to send: recipient, text, status, attempts, next attempt time, last error, idempotency key (unique), and for SMS the email to send if it fails. Offer emails (private link) are never stored here. |
+| `notification_recipients` | Staff who receive alerts: phone (+976), email, language, SMS and/or email, events, active. Edited on the admin Notifications screen. |
+
+See [notifications.md](notifications.md).
 
 ## Public visibility rules
 

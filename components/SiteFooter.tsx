@@ -45,7 +45,8 @@ export default function SiteFooter({
   ];
   const column = (title: string, links: [string, string][]) => (
     <nav className="fig-foot__col" aria-label={title}>
-      <h4>{title}</h4>
+      {/* aria-level 2: the footer starts a new region, so its headings must not skip levels (styling unchanged). */}
+      <h4 aria-level={2}>{title}</h4>
       <ul>{links.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
     </nav>
   );
@@ -66,7 +67,7 @@ export default function SiteFooter({
           {column(cms.footerCompany, company)}
           {column(cms.footerExplore, explore)}
           <div className="fig-foot__col" id="contact">
-            <h4>{cms.footerContactHeading}</h4>
+            <h4 aria-level={2}>{cms.footerContactHeading}</h4>
             <ul>
               {phone && <li><a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></li>}
               {email && <li><a href={`mailto:${email}`}>{email}</a></li>}

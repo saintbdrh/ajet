@@ -99,6 +99,7 @@ export default function QuoteForm({
   const [values, setValues] = useState<QuoteValues>({ ...initialValues, ...initialRoute, service: initialService, extras: initialExtras });
   const [ref, setRef] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [stepError, setStepError] = useState("");
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const idempotencyKey = useRef<string | null>(null);
   const stepRefs = useRef<Array<HTMLFieldSetElement | null>>([]);
@@ -122,6 +123,7 @@ export default function QuoteForm({
 
   function updateValue<Key extends keyof QuoteValues>(key: Key, value: QuoteValues[Key]) {
     idempotencyKey.current = null;
+    setStepError("");
     setValues((current) => ({ ...current, [key]: value }));
   }
 
@@ -130,7 +132,15 @@ export default function QuoteForm({
     if (!currentStep) return false;
     const invalidField = (Array.from(currentStep.querySelectorAll("input, select, textarea")) as unknown as Array<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>)
       .find((field) => !field.checkValidity());
-    if (!invalidField) return true;
+    if (!invalidField) { setStepError(""); return true; }
+    // The date is picked in a calendar and its real input is hidden, so the browser cannot show its own
+    // message there (and focus used to land on the hidden input). Say it on the page and focus the calendar.
+    if (invalidField.classList.contains("date-field__native")) {
+      setStepError(locale === "mn" ? "Нисэх өдрөө сонгоно уу." : "Please choose a date.");
+      currentStep.querySelector<HTMLElement>(".date-field__quick button, .date-calendar__grid button[tabindex='0']")?.focus();
+      return false;
+    }
+    setStepError("");
     invalidField.reportValidity();
     invalidField.focus();
     return false;
@@ -143,6 +153,7 @@ export default function QuoteForm({
   }
 
   function previousStep() {
+    setStepError("");
     setStep((current) => Math.max(0, current - 1));
     requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
   }
@@ -289,6 +300,7 @@ export default function QuoteForm({
       ))}
       {SITE_KEY && step === copy.title.length - 1 && <RequestChallenge key={challengeAttempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
+      {stepError && <p className="notice err concierge-full" role="alert">{stepError}</p>}
       {state === "error" && <p className="notice err concierge-full" role="alert">{errorMessage || d.err}</p>}
       <div className="concierge-actions concierge-full">
         {step > 0 && <button className="concierge-back" type="button" onClick={previousStep} disabled={state === "sending"}>← {copy.back}</button>}

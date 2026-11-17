@@ -98,7 +98,10 @@ flowchart LR
 | `lib/cms-fields.ts` | Editable text fields: keys, page groups, defaults, `CMS_COPY_KEYS`, `siteText()`, `pickText()` |
 | `lib/service-text.ts` | The three services with their edited names and descriptions applied |
 | `lib/admin-dictionary.ts` | Admin UI text (mn/en) |
-| `lib/notifications.ts` | Telegram + Resend delivery and delivery logging |
+| `lib/notifications.ts` | One entry point for every message: saves it in `notification_outbox`, sends via channel adapters, retries, de-duplicates, falls back from SMS to email, logs each attempt |
+| `lib/notification-channels.ts` | Email (Resend), SMS (operator stub, mock for tests) and Telegram adapters behind one interface |
+| `lib/notification-templates.ts`, `lib/sms-text.ts`, `lib/phone.ts` | Alert texts per language, SMS length (UCS-2), `+976` number normalization |
+| `lib/quote-state.ts`, `lib/quote-workflow.ts` | The quote lifecycle table (also enforced by a database trigger) and the transactional functions that change status and revisions |
 | `lib/content-revisions.ts` | Writes `content_revisions` rows |
 | `lib/money.ts` | Integer minor units ↔ display amounts |
 | `migrations/`, `scripts/migrate.mjs` | Postgres schema and migration runner |

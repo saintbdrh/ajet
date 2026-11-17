@@ -76,7 +76,15 @@ export default function NotificationsAdmin({ locale }: { locale: Locale }) {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  // First load: state is set from the promise callbacks, not synchronously in the effect.
+  useEffect(() => {
+    let current = true;
+    call<{ recipients: Recipient[]; recent: Message[]; channels: Channels; pending: number }>()
+      .then((data) => { if (current) { setRecipients(data.recipients); setRecent(data.recent); setChannels(data.channels); setPending(data.pending); } })
+      .catch((cause: unknown) => { if (current) setError(cause instanceof Error ? cause.message : String(cause)); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, []);
 
   async function save(event: FormEvent) {
     event.preventDefault();

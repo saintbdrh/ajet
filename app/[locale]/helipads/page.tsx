@@ -37,7 +37,7 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
                 <span className="pad__role">{pad.role}</span>
                 <h2>{pad.name}</h2>
                 <p>{pad.body}</p>
-                <span className="pad__coords"><Value>{pad.coords}</Value></span>
+                <span className="pad__coords"><Value locale={locale}>{pad.coords}</Value></span>
               </article>
             ))}
           </div>

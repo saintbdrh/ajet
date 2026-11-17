@@ -21,6 +21,17 @@ default:
 
 typecheck-and-test:
   stage: check
+  # The database suites (quote lifecycle, notification queue) need a real Postgres. They are skipped on a
+  # plain checkout, so here a missing database fails the job (REQUIRE_DB_TESTS) instead of passing silently.
+  services:
+    - name: postgres:17-alpine
+      alias: postgres
+  variables:
+    POSTGRES_USER: ajet
+    POSTGRES_PASSWORD: ajet
+    POSTGRES_DB: postgres
+    TEST_DATABASE_URL: postgres://ajet:ajet@postgres:5432/postgres
+    REQUIRE_DB_TESTS: "1"
   script:
     - npm run typecheck
     - npm test

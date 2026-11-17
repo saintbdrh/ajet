@@ -12,32 +12,36 @@ stateDiagram-v2
     quoted --> declined: Client declines
     quoted --> expired: expires_at passed
     approved --> confirmed: Dispatcher confirms aircraft + operational approval
+    confirmed --> completed: Flight legs recorded (Flights screen)
     requested --> closed: Dispatcher "close"
     in_review --> closed
     quoted --> closed
     approved --> closed
     declined --> closed
     expired --> closed
-    confirmed --> [*]
+    completed --> [*]
     closed --> [*]
 ```
 
-Every transition writes a `quote_status_history` row. Staff actions also write `admin_audit_log`.
+The table of allowed moves, and who may cause each (client, dispatcher, system), is `lib/quote-state.ts`. Migration 0010 stores the same pairs in `quote_status_transitions` and a trigger refuses any other status change, so a bug or a manual query cannot, for example, reopen a closed request or close a confirmed booking. `tests/quote-state.test.mjs` fails if code and database differ. Every change is made through `lib/quote-workflow.ts`, one transaction that first locks the request row.
+
+Every transition writes a `quote_status_history` row. Staff actions also write `admin_audit_log`. Sending another price keeps a quoted request quoted and writes a "quoted to quoted" history row for the new revision.
 
 ## Quote revision lifecycle (`quote_revisions.status`)
 
 ```mermaid
 stateDiagram-v2
     [*] --> draft: Dispatcher submits quote
-    draft --> sent: Email delivered
-    draft --> draft: Email failed (stays draft)
+    draft --> sent: Email delivered, request still open
+    draft --> [*]: Email failed (the draft is deleted)
+    draft --> superseded: Request changed while the email was sent
     sent --> superseded: Newer revision sent
     sent --> approved: Client approves
     sent --> declined: Client declines
     sent --> expired: expires_at passed
 ```
 
-Expiry is applied lazily: when a dispatcher loads `GET /api/admin/quotes` or a client opens the link. There is no background job.
+Expiry is applied lazily: when a dispatcher loads `GET /api/admin/quotes` or a client opens or answers the link, always judged by the database clock inside the same transaction. There is no background job for it. A request has at most one `sent` revision (a unique index).
 
 ## 1. Client submits a flight request
 
@@ -48,8 +52,7 @@ sequenceDiagram
     participant API as POST /api/quote
     participant TS as Turnstile
     participant DB as Postgres
-    participant TG as Telegram
-    participant RS as Resend
+    participant NQ as Notification queue
 
     C->>F: Fill form
     F->>API: JSON + idempotencyKey + Turnstile token
@@ -64,18 +67,13 @@ sequenceDiagram
     else same key, different data
         API-->>F: 409 idempotency_conflict
     end
-    API->>DB: Which channels already delivered?
-    par Not yet delivered
-        API->>TG: Alert ops
-        API->>RS: Email ops
-    end
-    API->>DB: INSERT quote_notification_attempts
-    alt any channel delivered
-        API-->>F: 200 { ok, id }
-    else none delivered
-        API-->>F: 503 { id, notification_failed } — saved, safe to retry
-    end
+    API->>NQ: notifyStaff(request_received)
+    Note over NQ: Saved in notification_outbox first, then sent to each recipient<br/>(SMS / email / Telegram). A failure is retried with growing delays;<br/>a failed SMS also goes out by email; the same alert is never sent twice.
+    API-->>F: 200 { ok, id } (the request is saved whatever happens to the alert)
+    Note over API,F: 503 notification_not_configured only when nobody is set up to receive alerts
 ```
+
+Details of the queue, retries and the SMS channel: [notifications.md](notifications.md).
 
 ## 2. Dispatcher sends a quote
 
@@ -88,23 +86,31 @@ sequenceDiagram
     actor C as Client
 
     D->>API: { id, amount, currency, terms, expiresAt }
-    API->>DB: Load quote (must be in_review/quoted, has email)
-    API->>DB: INSERT quote_revisions (draft, token hash)
-    API->>RS: Email client with link #token
-    API->>DB: INSERT notification attempt
+    Note over API,DB: Step 1, one transaction with the request row locked
+    API->>DB: Lock request; must be in_review/quoted and have an email
+    API->>DB: INSERT quote_revisions (draft, next number, token hash)
+    API->>RS: Step 2: email the client with link #token (never stored or queued)
+    API->>DB: Log the attempt (quote_notification_attempts)
     alt email failed
-        API-->>D: 502 draft kept
+        API->>DB: DELETE the draft nobody has seen
+        API-->>D: 502 nothing was sent, try again
     else email sent
-        API->>DB: BEGIN
-        API->>DB: older sent → superseded
-        API->>DB: this revision → sent
-        API->>DB: quote → quoted
-        API->>DB: status_history + audit_log
-        API->>DB: COMMIT
-        API-->>D: 200 { revision }
-        RS->>C: Quote email
+        Note over API,DB: Step 3, one transaction with the request row locked
+        API->>DB: Lock request
+        alt request is still in_review/quoted
+            API->>DB: older sent → superseded; draft → sent
+            API->>DB: in_review → quoted (a new revision of a quoted request stays quoted)
+            API->>DB: status_history + audit_log
+            API-->>D: 200 { revision }
+            RS->>C: Quote email
+        else the client answered or staff closed it meanwhile
+            API->>DB: draft → superseded (the link just emailed is dead)
+            API-->>D: 409 refresh before contacting the client
+        end
     end
 ```
+
+Two dispatchers sending at once get different revision numbers (the lock), and the database allows only one `sent` revision per request.
 
 ## 3. Client approves or declines
 
@@ -117,22 +123,21 @@ sequenceDiagram
 
     C->>P: Open email link
     P->>API: { token, action: "view" }
-    API->>DB: Find revision by SHA-256(token)
-    alt expired
-        API->>DB: revision + quote → expired
-        API-->>P: 410 expired
+    API->>DB: Find revision by SHA-256(token), lock its request
+    alt past its time (checked with the database clock)
+        API->>DB: revision + quote → expired (once)
+        API-->>P: 410 expired (every time the link is opened)
     else valid
         API-->>P: Quote details
     end
     C->>P: Approve / Decline
     P->>API: { token, action }
-    API->>DB: BEGIN
-    API->>DB: quote quoted → approved/declined
-    API->>DB: revision sent → approved/declined
-    API->>DB: status_history
-    API->>DB: COMMIT (ROLLBACK if either update hit 0 rows)
+    API->>DB: BEGIN; lock the request row
+    Note over API,DB: Only the open revision of a quoted request can be answered,<br/>so a second click, a decline at the same moment, an older link<br/>or a closed request all get 409 answered.
+    API->>DB: revision sent → approved/declined; quote quoted → approved/declined; status_history
+    API->>DB: COMMIT
     API-->>P: 200 or 409 answered
-    API->>API: Alert ops (Telegram/email), log attempts
+    API->>API: notifyStaff(client_approved / client_declined): queued with retry
 ```
 
 ## 4. Dispatcher confirms the flight
@@ -147,7 +152,7 @@ sequenceDiagram
     API->>DB: Quote must be approved
     API->>DB: Aircraft published, not placeholder, verified, seats ≥ passengers
     API->>DB: BEGIN; quote → confirmed (+ aircraft, approver, time); history; audit; COMMIT
-    API->>API: Email client + alert ops, log attempts
+    API->>API: notifyClient (email) + notifyStaff(flight_confirmed): queued with retry, logged
     API-->>D: { ok, status: confirmed, notificationPending }
 ```
 
