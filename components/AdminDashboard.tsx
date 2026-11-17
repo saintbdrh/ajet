@@ -10,13 +10,14 @@ import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionHelp,
 import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
 import AdminUsers from "@/components/AdminUsers";
+import NotificationsAdmin from "@/components/NotificationsAdmin";
 import { FlightBaselineEditor, FlightCompletionScreen } from "@/components/FlightOperationsAdmin";
 import { defaultMediaSlots, mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
 import { minorToMajor } from "@/lib/money";
 import type { AdminAircraft, AdminDestination, AdminQuote, DispatchAircraft, QuoteHistory, QuoteRevision } from "@/lib/admin-types";
 import type { AdminRole } from "@/lib/admin";
 
-type Tab = "content" | "photos" | "prices" | "aircraft" | "destinations" | "quotes" | "flights" | "users";
+type Tab = "content" | "photos" | "prices" | "aircraft" | "destinations" | "quotes" | "flights" | "users" | "notifications";
 type CopyResponse = { values: Record<Locale, Record<string, string>> };
 type ItemsResponse<T> = { items: T[] };
 type AdminPhoto = MediaSlot & { updatedAt?: string; previous?: Partial<MediaSlot> | null; previousRevisionId?: number | null };
@@ -41,6 +42,7 @@ const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
   { id: "quotes", label: "quotes" },
   { id: "flights", label: "flights" },
   { id: "users", label: "users" },
+  { id: "notifications", label: "notifications" },
 ];
 const photoLabels = ["photoHero", "photoMembership", "photoCorporate", "photoJourney1", "photoJourney2", "photoJourney3", "photoJourney4", "photoJourney5", "photoJourney6", "photoJourney7"] as const;
 const blankAircraft = (orderIndex: number): AdminAircraft => ({
@@ -574,9 +576,9 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
   }
 
   const tabs = allTabs.filter((item) =>
-    (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "users"))) ||
+    (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "users" && item.id !== "notifications"))) ||
     (!preview && role === "dispatcher" && (item.id === "quotes" || item.id === "flights")) ||
-    (role === "content_editor" && item.id !== "quotes" && item.id !== "flights" && item.id !== "users"),
+    (role === "content_editor" && item.id !== "quotes" && item.id !== "flights" && item.id !== "users" && item.id !== "notifications"),
   );
   const orderedPhotos = [...photos].sort((left, right) =>
     defaultMediaSlots.findIndex((item) => item.key === left.key) -
@@ -595,11 +597,13 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
     photos: "Вэбсайтын зураг болон харагдах хэсгийг удирдах.", prices: "Дотоод үнийн мэдээлэл. Нийтийн вэбсайтад үнэ харуулахгүй.", aircraft: "Нисдэг тэрэгний мэдээлэл, зураг, нийтлэлт.", destinations: "Чиглэл, зураг, байршлын мэдээлэл.",
     flights: "Баталгаажсан нислэгийг дуусгаж, нийт статистикийг шинэчлэх.",
     users: "Админд нэвтрэх хүмүүс, тэдний эрх.",
+    notifications: "Шинэ хүсэлт, хариуны мэдэгдлийг хэн, ямар сувгаар авахыг тохируулах.",
   } : {
     quotes: "Every journey starts here. Review requests and manage proposals.", content: "Your website, in your words. Edit Mongolian and English together.",
     photos: "Curate the imagery that tells your story.", prices: "Internal price references. Public catalogue pricing is currently withheld.", aircraft: "Aircraft details, photography and publication controls.", destinations: "The places you fly. Manage imagery and destination details.",
     flights: "Complete confirmed flights and maintain the historical statistics baseline.",
     users: "Who can use the admin, and with which role.",
+    notifications: "Who is told about new requests and answers, and by SMS or email.",
   };
   return (
     <div className="admin-shell admin-workspace">
@@ -618,7 +622,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
           {[...tabs].sort((a, b) => (a.id === "quotes" ? -1 : b.id === "quotes" ? 1 : 0)).map((item) => <button type="button" key={item.id} aria-current={tab === item.id ? "page" : undefined} onClick={() => {
             if (tab === "content" && hasUnsavedCopy && !window.confirm(adminText(locale, "contentUnsaved"))) return;
             setTab(item.id); setQuery(""); setStatusFilter("all"); setServiceFilter("all"); setNotice("");
-          }}><span className="admin-nav-icon" aria-hidden="true">{({ quotes: "↗", content: "Aa", photos: "▧", prices: "₮", aircraft: "✧", destinations: "◎", flights: "⌁", users: "☺" })[item.id]}</span>{adminText(locale, item.label)}<span className="admin-nav-arrow" aria-hidden="true">›</span></button>)}
+          }}><span className="admin-nav-icon" aria-hidden="true">{({ quotes: "↗", content: "Aa", photos: "▧", prices: "₮", aircraft: "✧", destinations: "◎", flights: "⌁", users: "☺", notifications: "✉" })[item.id]}</span>{adminText(locale, item.label)}<span className="admin-nav-arrow" aria-hidden="true">›</span></button>)}
         </nav>
         <div className="admin-side-bottom"><span className="live-dot" />{adminText(locale, role)}<p>AJET · {locale === "mn" ? "Удирдлагын систем" : "Website & operations"}</p><a href={`/${locale}`} target="_blank" rel="noreferrer">{adminText(locale, "viewHome")} ↗</a></div>
       </aside>
@@ -947,6 +951,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
             </div>
           )}
           {tab === "users" && role === "owner" && <AdminUsers locale={locale} />}
+          {tab === "notifications" && role === "owner" && <NotificationsAdmin locale={locale} />}
         </>}
       </main>
     </div>

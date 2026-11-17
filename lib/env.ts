@@ -29,6 +29,16 @@ export const settingKeys = [
   "RESEND_API_KEY",
   "QUOTE_FROM_EMAIL",
   "QUOTE_TO_EMAIL",
+  // SMS through the operator's dedicated number (lib/notification-channels.ts, docs/notifications.md).
+  // SMS_PROVIDER: "mock" keeps messages on the server, "operator" uses the settings below.
+  "SMS_PROVIDER",
+  "SMS_API_BASE_URL",
+  "SMS_API_KEY",
+  "SMS_API_USERNAME",
+  "SMS_API_PASSWORD",
+  "SMS_SENDER",
+  // Shared secret for the retry endpoint called by a scheduler (POST /api/notifications/run)
+  "NOTIFY_CRON_SECRET",
 ] as const;
 
 export type SettingKey = (typeof settingKeys)[number];

@@ -1,11 +1,16 @@
 import { serviceName, type ServiceId } from "@/lib/journey";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { apiRoute } from "@/lib/api-route";
 import { getSettings } from "@/lib/env";
 import { getDatabase, type Database } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
+import { formatDay, formatMoment } from "@/lib/format";
 import { currencyFractionDigits, majorToMinor } from "@/lib/money";
-import { notifyClient, notifyOperations, recordNotificationOutcomes } from "@/lib/notifications";
+import { notifyClient, notifyStaff, processOutbox, sendOfferEmail } from "@/lib/notifications";
+import {
+  applyDispatcherAction, createRevisionDraft, discardDraft, expireDueQuotes, finalizeRevision, hashToken,
+} from "@/lib/quote-workflow";
 
 export const runtime = "nodejs";
 
@@ -45,48 +50,18 @@ type PublishedPriceRow = {
   destination_id: string | null; destination_mn: string | null; destination_en: string | null;
 };
 
-async function writeAudit(db: Database, actor: string, action: string, entityId: string, detail: string) {
-  const result = await db.prepare(
-    "INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, ?, 'quote', ?, ?)",
-  ).bind(actor, action, entityId, detail).run();
-  if (!result.success) console.error("[admin] Could not record quote audit event.", result.error);
-}
+/** The requests shown in the admin. Revisions and history are loaded for exactly these, never cut off separately. */
+const LISTED_QUOTES = "SELECT id FROM quotes ORDER BY created_at DESC LIMIT 250";
 
-export async function GET(request: Request) {
+export const GET = apiRoute("admin-quotes-list", async (request: Request) => {
   const authorization = await requireAdmin(request, ["dispatcher"]);
   if (isAdminResponse(authorization)) return authorization;
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
-  const expiring = await db.prepare(
-    `SELECT q.id FROM quotes q
-     JOIN quote_revisions r ON r.quote_id = q.id
-     WHERE q.status = 'quoted' AND r.status = 'sent'
-       AND r.revision = (SELECT MAX(latest.revision) FROM quote_revisions latest WHERE latest.quote_id = q.id)
-       AND r.expires_at <= CURRENT_TIMESTAMP`,
-  ).all<{ id: string }>();
-  for (const expired of expiring.results) {
-    try {
-      await db.transaction(async (tx) => {
-        const quote = await tx.prepare(
-          `UPDATE quotes SET status = 'expired', updated_at = CURRENT_TIMESTAMP
-           WHERE id = ? AND status = 'quoted'`,
-        ).bind(expired.id).run();
-        if (quote.meta.changes !== 1) return;
-        const revision = await tx.prepare(
-          `UPDATE quote_revisions SET status = 'expired'
-           WHERE quote_id = ? AND status = 'sent' AND expires_at <= CURRENT_TIMESTAMP`,
-        ).bind(expired.id).run();
-        if (revision.meta.changes !== 1) return;
-        await tx.prepare(
-          `INSERT INTO quote_status_history (quote_id, from_status, to_status, actor, note)
-           VALUES (?, 'quoted', 'expired', 'system', 'Quote expired.')`,
-        ).bind(expired.id).run();
-      });
-    } catch (error) {
-      console.error(`[admin] Could not record expiry for quote ${expired.id}.`, error);
-      return NextResponse.json({ ok: false, error: "Could not update expired quotes." }, { status: 500, headers: privateHeaders });
-    }
-  }
+  await expireDueQuotes(db);
+  // Opening the admin also retries any alert that could not be delivered earlier.
+  after(async () => { await processOutbox(db, await getSettings()).catch((error) => console.error("[notification] Retry run failed.", error)); });
+
   const [quotes, revisions, history, aircraft, publishedPrices] = await Promise.all([
     db.prepare(
       `SELECT id, locale, name, phone, email, organization, origin, destination,
@@ -97,11 +72,11 @@ export async function GET(request: Request) {
     ).all<QuoteRow>(),
     db.prepare(
       `SELECT id, quote_id, revision, amount_minor, currency, terms, expires_at, status, sent_at, responded_at
-       FROM quote_revisions ORDER BY quote_id, revision DESC LIMIT 1000`,
+       FROM quote_revisions WHERE quote_id IN (${LISTED_QUOTES}) ORDER BY quote_id, revision DESC`,
     ).all(),
     db.prepare(
       `SELECT id, quote_id, from_status, to_status, actor, note, created_at
-       FROM quote_status_history ORDER BY id DESC LIMIT 1500`,
+       FROM quote_status_history WHERE quote_id IN (${LISTED_QUOTES}) ORDER BY id DESC`,
     ).all(),
     db.prepare(
       "SELECT id, name, seats FROM aircraft WHERE is_published = 1 AND is_placeholder = 0 AND specifications_verified = 1 ORDER BY order_index, name",
@@ -113,10 +88,6 @@ export async function GET(request: Request) {
        WHERE p.is_published = 1 ORDER BY p.order_index, p.label_en`,
     ).all<PublishedPriceRow>(),
   ]);
-  if ([quotes, revisions, history, aircraft, publishedPrices].some((result) => !result.success)) {
-    console.error("[admin] Could not load quote workflow data.");
-    return NextResponse.json({ ok: false, error: "Could not load quote requests." }, { status: 500, headers: privateHeaders });
-  }
   return NextResponse.json({
     ok: true,
     items: quotes.results,
@@ -125,9 +96,9 @@ export async function GET(request: Request) {
     aircraft: aircraft.results,
     publishedPrices: publishedPrices.results,
   }, { headers: privateHeaders });
-}
+});
 
-export async function POST(request: Request) {
+export const POST = apiRoute("admin-quotes-offer", async (request: Request) => {
   const authorization = await requireAdmin(request, ["dispatcher"]);
   if (isAdminResponse(authorization)) return authorization;
   let raw: unknown;
@@ -140,12 +111,10 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid quote details." }, { status: 400 });
 
   const env = await getSettings();
-  const key = env.RESEND_API_KEY;
-  const from = env.QUOTE_FROM_EMAIL;
   const publicSiteUrl = env.PUBLIC_SITE_URL;
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503 });
-  if (!key || !from || !publicSiteUrl) {
+  if (!env.RESEND_API_KEY || !env.QUOTE_FROM_EMAIL || !publicSiteUrl) {
     return NextResponse.json({ ok: false, error: "Quote email and PUBLIC_SITE_URL must be configured." }, { status: 503 });
   }
   let baseUrl: URL;
@@ -163,18 +132,6 @@ export async function POST(request: Request) {
   if (expiresAt <= new Date()) {
     return NextResponse.json({ ok: false, error: "The quote expiry must be in the future." }, { status: 400 });
   }
-  const quote = await db.prepare(
-    "SELECT id, locale, name, email, origin, destination, round_trip, flight_date, flight_time, passengers, service, status FROM quotes WHERE id = ?",
-  ).bind(data.id).first<{
-    id: string; locale: "mn" | "en"; name: string; email: string; origin: string; destination: string;
-    round_trip: number; flight_date: string; flight_time: string; passengers: number; service: ServiceId; status: string;
-  }>();
-  if (!quote) return NextResponse.json({ ok: false, error: "Quote request not found." }, { status: 404 });
-  if (!quote.email) return NextResponse.json({ ok: false, error: "This client did not provide an email address." }, { status: 400 });
-  if (!["in_review", "quoted"].includes(quote.status)) {
-    return NextResponse.json({ ok: false, error: "This request can no longer receive a quote." }, { status: 409 });
-  }
-
   let digits: number;
   try {
     digits = currencyFractionDigits(data.currency);
@@ -190,87 +147,60 @@ export async function POST(request: Request) {
   if (!Number.isSafeInteger(amountMinor) || amountMinor < 1) {
     return NextResponse.json({ ok: false, error: "Quote amount is outside the supported range." }, { status: 400 });
   }
-  const previous = await db.prepare(
-    "SELECT COALESCE(MAX(revision), 0) AS revision FROM quote_revisions WHERE quote_id = ?",
-  ).bind(data.id).first<{ revision: number }>();
-  const revision = (previous?.revision ?? 0) + 1;
-  const revisionId = crypto.randomUUID();
-  const token = crypto.randomUUID() + crypto.randomUUID();
-  const tokenHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token))
-    .then((buffer) => Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, "0")).join(""));
-  const inserted = await db.prepare(
-    `INSERT INTO quote_revisions (
-      id, quote_id, revision, amount_minor, currency, terms, expires_at,
-      approval_token_hash, status, created_by
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)`,
-  ).bind(revisionId, data.id, revision, amountMinor, data.currency, data.terms, expiresAt.toISOString(), tokenHash, authorization.email).run();
-  if (!inserted.success) {
-    console.error("[admin] Could not save quote revision.", inserted.error);
-    return NextResponse.json({ ok: false, error: "Could not save quote revision." }, { status: 500 });
-  }
 
+  // Step 1: save the price as a draft with the next revision number (the request is locked meanwhile).
+  const token = crypto.randomUUID() + crypto.randomUUID();
+  const draft = await createRevisionDraft(db, {
+    quoteId: data.id, amountMinor, currency: data.currency, terms: data.terms, expiresAt,
+    tokenHash: await hashToken(token), actor: authorization.email,
+  });
+  if (draft.kind === "not_found") return NextResponse.json({ ok: false, error: "Quote request not found." }, { status: 404 });
+  if (draft.kind === "no_email") return NextResponse.json({ ok: false, error: "This client did not provide an email address." }, { status: 400 });
+  if (draft.kind === "not_open") return NextResponse.json({ ok: false, error: "This request can no longer receive a quote." }, { status: 409 });
+  const { quote, revision, revisionId } = draft;
+
+  // Step 2: email the offer. The private link travels only in this email; it is never stored.
   const decisionUrl = new URL(`/${quote.locale}/quote/response`, baseUrl);
   decisionUrl.hash = token;
-  const amount = new Intl.NumberFormat(quote.locale === "mn" ? "mn-MN" : "en-US", {
-    style: "currency",
-    currency: data.currency,
-  }).format(amountMinor / (10 ** digits));
+  const mn = quote.locale === "mn";
+  const amount = new Intl.NumberFormat(mn ? "mn-MN" : "en-US", { style: "currency", currency: data.currency })
+    .format(amountMinor / (10 ** digits));
   const offeredService = serviceName(quote.locale, quote.service);
-  const message = quote.locale === "mn"
-    ? `Сайн байна уу, ${quote.name}.\n\n${offeredService}\n${quote.origin} → ${quote.destination}${quote.round_trip ? " (буцах нислэгтэй)" : ""}\nОгноо: ${quote.flight_date}${quote.flight_time ? ` · ${quote.flight_time}` : ""}\n${quote.service === "charter" ? "Зорчигч" : "Зочин / оролцогч"}: ${quote.passengers}\nҮнийн санал: ${amount}\nХүчинтэй хугацаа: ${expiresAt.toISOString()}\n\nНөхцөл: ${data.terms}\n\nҮнийн саналыг зөвшөөрөх эсвэл татгалзах: ${decisionUrl}`
-    : `Hello ${quote.name},\n\n${offeredService}\n${quote.origin} → ${quote.destination}${quote.round_trip ? " (return)" : ""}\nDate: ${quote.flight_date}${quote.flight_time ? ` · ${quote.flight_time}` : ""}\n${quote.service === "charter" ? "Passengers" : "Guests / participants"}: ${quote.passengers}\nQuote: ${amount}\nValid until: ${expiresAt.toISOString()}\n\nTerms: ${data.terms}\n\nReview this quote and approve or decline: ${decisionUrl}\n\n${quote.service === "charter" ? "Client approval does not confirm the flight; operations must still approve aircraft, crew and conditions." : "Client approval does not confirm the booking; the service team must still confirm scope and availability."}`;
-  let sent = false;
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [quote.email],
-        subject: quote.locale === "mn" ? `Үйлчилгээний үнийн санал ${quote.id} · R${revision}` : `Service quote ${quote.id} · R${revision}`,
-        text: message,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    sent = response.ok;
-    if (!sent) console.error(`[admin] Quote email provider rejected revision ${revisionId}.`, response.status);
-  } catch (error) {
-    console.error(`[admin] Could not deliver quote revision ${revisionId}.`, error);
-  }
-  const notification = await db.prepare(
-    "INSERT INTO quote_notification_attempts (quote_id, event, channel, succeeded) VALUES (?, 'quote_sent', 'email', ?)",
-  ).bind(data.id, sent ? 1 : 0).run();
-  if (!notification.success) console.error(`[admin] Could not record quote email attempt ${revisionId}.`, notification.error);
-  if (!sent) {
-    return NextResponse.json({ ok: false, error: "Quote was saved as a draft, but email delivery failed." }, { status: 502 });
+  const flight = quote.service === "charter";
+  const when = `${formatDay(quote.flight_date, quote.locale)}${quote.flight_time ? ` · ${quote.flight_time}` : ""}`;
+  const validUntil = formatMoment(expiresAt, quote.locale);
+  const message = mn
+    ? `Сайн байна уу, ${quote.name}.\n\n${offeredService}\n${quote.origin} → ${quote.destination}${quote.round_trip ? " (буцах нислэгтэй)" : ""}\nОгноо: ${when}\n${flight ? "Зорчигч" : "Зочин / оролцогч"}: ${quote.passengers}\nҮнийн санал: ${amount}\nХүчинтэй хугацаа: ${validUntil}\n\nНөхцөл: ${data.terms}\n\nҮнийн саналыг зөвшөөрөх эсвэл татгалзах: ${decisionUrl}`
+    : `Hello ${quote.name},\n\n${offeredService}\n${quote.origin} → ${quote.destination}${quote.round_trip ? " (return)" : ""}\nDate: ${when}\n${flight ? "Passengers" : "Guests / participants"}: ${quote.passengers}\nQuote: ${amount}\nValid until: ${validUntil}\n\nTerms: ${data.terms}\n\nReview this quote and approve or decline: ${decisionUrl}\n\n${flight ? "Client approval does not confirm the flight; operations must still approve aircraft, crew and conditions." : "Client approval does not confirm the booking; the service team must still confirm scope and availability."}`;
+  const delivery = await sendOfferEmail(db, env, {
+    quoteId: data.id, to: quote.email, body: message,
+    subject: mn ? `Үйлчилгээний үнийн санал ${quote.id} · R${revision}` : `Service quote ${quote.id} · R${revision}`,
+  });
+  if (!delivery.ok) {
+    // Nobody has seen this revision: remove it so the request is exactly as it was.
+    await discardDraft(db, revisionId);
+    return NextResponse.json({ ok: false, error: "The offer email could not be delivered, so nothing was sent to the client. Please try again." }, { status: 502 });
   }
 
-  let finalized = false;
-  try {
-    finalized = await db.transaction(async (tx) => {
-      await tx.prepare("UPDATE quote_revisions SET status = 'superseded' WHERE quote_id = ? AND status = 'sent'").bind(data.id).run();
-      await tx.prepare("UPDATE quote_revisions SET status = 'sent', sent_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'draft'").bind(revisionId).run();
-      const updated = await tx.prepare("UPDATE quotes SET status = 'quoted', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('requested', 'in_review', 'quoted')").bind(data.id).run();
-      if (updated.meta.changes === 0) return false;
-      await tx.prepare(
-        "INSERT INTO quote_status_history (quote_id, from_status, to_status, actor, note) VALUES (?, ?, 'quoted', ?, ?)",
-      ).bind(data.id, quote.status, authorization.email, `Quote revision ${revision} delivered by email.`).run();
-      await tx.prepare(
-        "INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, 'quote_sent', 'quote', ?, ?)",
-      ).bind(authorization.email, data.id, `revision=${revision}`).run();
-      return true;
-    });
-  } catch (error) {
-    console.error(`[admin] Could not finalize quote revision ${revisionId}.`, error);
-  }
-  if (!finalized) {
-    console.error(`[admin] Email was sent but quote revision ${revisionId} could not be finalized.`);
-    return NextResponse.json({ ok: false, error: "Email was sent, but the request changed before it could be finalized. Contact operations before retrying." }, { status: 503 });
+  // Step 3: make it the one open offer, unless the request changed while the email was being sent.
+  const finalized = await finalizeRevision(db, { quoteId: data.id, revisionId, revision, actor: authorization.email });
+  if (finalized.kind === "request_changed") {
+    console.error(`[admin] Offer ${revisionId} was emailed but the request changed to "${finalized.status}" meanwhile; its link is disabled.`);
+    return NextResponse.json({
+      ok: false,
+      error: "The request changed while the offer was being sent (the client answered the previous offer, or it was closed). The link in the new email has been disabled. Refresh the request before contacting the client.",
+    }, { status: 409 });
   }
   return NextResponse.json({ ok: true, revision });
-}
+});
 
-export async function PATCH(request: Request) {
+const notAllowedMessage = {
+  review: "Only newly received requests can enter review.",
+  confirm: "Only a client-approved quote can be confirmed.",
+  close: "This request is already closed or completed.",
+} as const;
+
+export const PATCH = apiRoute("admin-quotes-action", async (request: Request) => {
   const authorization = await requireAdmin(request, ["dispatcher"]);
   if (isAdminResponse(authorization)) return authorization;
   let raw: unknown;
@@ -284,95 +214,48 @@ export async function PATCH(request: Request) {
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503 });
   const action = parsed.data;
-  const quote = await db.prepare(
-    "SELECT id, status, passengers, locale, name, email, origin, destination, round_trip, flight_date, flight_time, service FROM quotes WHERE id = ?",
-  ).bind(action.id).first<{
-    id: string; status: string; passengers: number; locale: "mn" | "en"; name: string; email: string;
-    origin: string; destination: string; round_trip: number; flight_date: string; flight_time: string; service: ServiceId;
-  }>();
-  if (!quote) return NextResponse.json({ ok: false, error: "Quote request not found." }, { status: 404 });
 
-  let nextStatus: string;
-  let assignedAircraftId: string | null = null;
-  if (action.action === "review") {
-    if (quote.status !== "requested") return NextResponse.json({ ok: false, error: "Only newly received requests can enter review." }, { status: 409 });
-    nextStatus = "in_review";
-  } else if (action.action === "confirm") {
-    if (quote.status !== "approved") return NextResponse.json({ ok: false, error: "Only a client-approved quote can be confirmed." }, { status: 409 });
-    if (quote.service === "charter") {
-      if (!action.aircraftId) return NextResponse.json({ ok: false, error: "A verified aircraft is required for a flight." }, { status: 400 });
-      const aircraft = await db.prepare(
-        "SELECT id FROM aircraft WHERE id = ? AND is_published = 1 AND is_placeholder = 0 AND specifications_verified = 1 AND seats >= ?",
-      ).bind(action.aircraftId, quote.passengers).first<{ id: string }>();
-      if (!aircraft) return NextResponse.json({ ok: false, error: "Select an aircraft with verified specifications and sufficient seats." }, { status: 400 });
-      assignedAircraftId = action.aircraftId;
-    }
-    nextStatus = "confirmed";
-  } else {
-    if (quote.status === "confirmed") return NextResponse.json({ ok: false, error: "A confirmed booking cannot be closed here." }, { status: 409 });
-    nextStatus = "closed";
+  const outcome = await applyDispatcherAction(db, action, authorization.email);
+  if (outcome.kind === "not_found") return NextResponse.json({ ok: false, error: "Quote request not found." }, { status: 404 });
+  if (outcome.kind === "not_allowed") {
+    const error = action.action === "close" && outcome.from === "confirmed"
+      ? "A confirmed booking cannot be closed here."
+      : notAllowedMessage[action.action];
+    return NextResponse.json({ ok: false, error }, { status: 409 });
   }
-  const note = action.note || (action.action === "review" ? "Dispatcher started review." : "");
-  const update = (conn: Database) => action.action === "confirm"
-    ? conn.prepare(
-      `UPDATE quotes SET status = ?, assigned_aircraft_id = ?, operational_approved_by = ?,
-        operational_approved_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-       WHERE id = ? AND status = ?`,
-    ).bind(nextStatus, assignedAircraftId, authorization.email, action.id, quote.status)
-    : conn.prepare("UPDATE quotes SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = ?")
-      .bind(nextStatus, action.id, quote.status);
-  let applied: boolean;
-  try {
-    applied = await db.transaction(async (tx) => {
-      const updated = await update(tx).run();
-      if (updated.meta.changes === 1) {
-        await tx.prepare(
-          "INSERT INTO quote_status_history (quote_id, from_status, to_status, actor, note) VALUES (?, ?, ?, ?, ?)",
-        ).bind(action.id, quote.status, nextStatus, authorization.email, note).run();
-      }
-      await tx.prepare(
-        "INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, ?, 'quote', ?, ?)",
-      ).bind(authorization.email, action.action === "confirm" ? "operational_confirmation" : `quote_${action.action}`, action.id, action.action === "confirm" ? `aircraft=${assignedAircraftId}; ${note}` : note).run();
-      return updated.meta.changes > 0;
-    });
-  } catch (error) {
-    console.error(`[admin] Could not apply ${action.action} workflow action to ${action.id}.`, error);
-    return NextResponse.json({ ok: false, error: "Could not update quote workflow." }, { status: 500 });
-  }
-  if (!applied) {
-    return NextResponse.json({ ok: false, error: "The request changed while you were updating it. Refresh and try again." }, { status: 409 });
-  }
+  if (outcome.kind === "aircraft_required") return NextResponse.json({ ok: false, error: "A verified aircraft is required for a flight." }, { status: 400 });
+  if (outcome.kind === "aircraft_unsuitable") return NextResponse.json({ ok: false, error: "Select an aircraft with verified specifications and sufficient seats." }, { status: 400 });
+
+  // The change is saved. Messages are queued with retry and cannot undo it.
   let notificationPending = false;
   if (action.action === "confirm") {
-    const env = await getSettings();
-    const aircraftName = await dispatchAircraftName(assignedAircraftId, db);
-    const isFlight = quote.service === "charter";
-    const label = serviceName(quote.locale, quote.service);
-    const clientText = isFlight ? (quote.locale === "mn"
-      ? `Сайн байна уу, ${quote.name}. ${quote.origin} → ${quote.destination} чиглэлийн ${quote.flight_date} өдрийн нислэгийг үйл ажиллагааны баг баталгаажууллаа. Нисэх цаг: ${quote.flight_time || "диспетчертэй тохиролцоно"}. Онгоц: ${aircraftName}.`
-      : `Hello ${quote.name}, your flight ${quote.origin} → ${quote.destination} on ${quote.flight_date} has been confirmed by operations. Departure time: ${quote.flight_time || "to be coordinated with dispatch"}. Assigned aircraft: ${aircraftName}.`)
-      : (quote.locale === "mn" ? `Сайн байна уу, ${quote.name}. ${quote.flight_date} өдрийн ${label} үйлчилгээг баг баталгаажууллаа. Байршил: ${quote.origin}. Төслийн товч: ${quote.destination}. Дэлгэрэнгүйг хариуцсан багтай тохиролцоно уу.` : `Hello ${quote.name}, your ${label} service on ${quote.flight_date} has been confirmed. Location: ${quote.origin}. Brief: ${quote.destination}. Please coordinate the remaining details with our team.`);
-    const clientEmail = await notifyClient(
-      quote.email,
-      quote.locale === "mn" ? `Захиалга баталгаажлаа · ${quote.id}` : `Booking confirmed · ${quote.id}`,
-      clientText,
-      env,
-    );
-    if (clientEmail !== null) {
-      const recorded = await db.prepare(
-        "INSERT INTO quote_notification_attempts (quote_id, event, channel, succeeded) VALUES (?, 'flight_confirmed', 'email', ?)",
-      ).bind(action.id, clientEmail ? 1 : 0).run();
-      if (!recorded.success) console.error(`[admin] Could not record confirmation email attempt for ${action.id}.`, recorded.error);
+    notificationPending = true;
+    try {
+      const { quote } = outcome;
+      const env = await getSettings();
+      const aircraftName = await dispatchAircraftName(outcome.aircraftId, db);
+      const isFlight = quote.service === "charter";
+      const label = serviceName(quote.locale, quote.service);
+      const day = formatDay(quote.flight_date, quote.locale);
+      const clientText = isFlight ? (quote.locale === "mn"
+        ? `Сайн байна уу, ${quote.name}. ${quote.origin} → ${quote.destination} чиглэлийн ${day} өдрийн нислэгийг үйл ажиллагааны баг баталгаажууллаа. Нисэх цаг: ${quote.flight_time || "диспетчертэй тохиролцоно"}. Онгоц: ${aircraftName}.`
+        : `Hello ${quote.name}, your flight ${quote.origin} → ${quote.destination} on ${day} has been confirmed by operations. Departure time: ${quote.flight_time || "to be coordinated with dispatch"}. Assigned aircraft: ${aircraftName}.`)
+        : (quote.locale === "mn" ? `Сайн байна уу, ${quote.name}. ${day} өдрийн ${label} үйлчилгээг баг баталгаажууллаа. Байршил: ${quote.origin}. Төслийн товч: ${quote.destination}. Дэлгэрэнгүйг хариуцсан багтай тохиролцоно уу.` : `Hello ${quote.name}, your ${label} service on ${day} has been confirmed. Location: ${quote.origin}. Brief: ${quote.destination}. Please coordinate the remaining details with our team.`);
+      const client = await notifyClient(db, env, {
+        event: "flight_confirmed", quoteId: action.id, to: quote.email, body: clientText,
+        subject: quote.locale === "mn" ? `Захиалга баталгаажлаа · ${quote.id}` : `Booking confirmed · ${quote.id}`,
+      });
+      const staff = await notifyStaff(db, env, "flight_confirmed", {
+        quoteId: action.id, service: label, actor: authorization.email, aircraft: isFlight ? aircraftName : undefined,
+        route: `${quote.origin} → ${quote.destination}`, date: quote.flight_date, time: quote.flight_time, name: quote.name,
+      });
+      notificationPending = client.sent === 0 || staff.sent === 0;
+    } catch (error) {
+      console.error(`[admin] Could not queue confirmation messages for ${action.id}.`, error);
     }
-    const opsOutcomes = await notifyOperations(
-      `${label} ${action.id} confirmed by ${authorization.email}.${isFlight ? ` Aircraft: ${aircraftName}.` : ""}`,
-      env,
-    );
-    await recordNotificationOutcomes(db, action.id, "flight_confirmed", opsOutcomes);
-    notificationPending = clientEmail !== true || !Object.values(opsOutcomes).some((delivered) => delivered === true);
   }
-  return NextResponse.json({ ok: true, status: nextStatus, notificationPending });
-}
+  return NextResponse.json({ ok: true, status: outcome.status, notificationPending });
+});
 
 async function dispatchAircraftName(id: string | null, db: Database) {
   if (!id) return "not recorded";

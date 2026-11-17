@@ -14,11 +14,12 @@ import { experienceCopy } from "@/lib/experiences";
 import { t, type Locale } from "@/lib/i18n";
 import { journeyCopy } from "@/lib/journey";
 import { lakeTour } from "@/lib/lake-tour";
+import { smsTemplateDefaults } from "@/lib/notification-templates";
 
 export const cmsGroups = [
   "home", "process", "services", "servicePages", "fleet", "about", "safety", "faq",
   "helipads", "destinations", "airportExpress", "lounges", "careers", "planner",
-  "request", "callToAction", "navigation", "footer", "search",
+  "request", "callToAction", "navigation", "footer", "search", "staffAlerts",
 ] as const;
 export type CmsGroup = (typeof cmsGroups)[number];
 
@@ -34,7 +35,7 @@ export type CmsArea =
   | "missions" | "mission" | "requests" | "page" | "preparationCharter" | "preparationCatering"
   | "preparationPhotography" | "preparationTransfers" | "cabin" | "care" | "gallery" | "guide"
   | "guideItem" | "question" | "experiences" | "experience" | "lakeTour" | "image" | "links"
-  | "contact" | "shared";
+  | "contact" | "shared" | "smsRequest" | "smsApproved" | "smsDeclined" | "smsConfirmed";
 
 export type CmsField = {
   key: string;
@@ -281,6 +282,13 @@ export const cmsFields = [
 
   // Search engines and link previews
   field("siteDescription", "search", "description", (l) => d(l).desc, ml()),
+
+  // Staff alerts by SMS. Not shown on the public site: lib/notifications.ts reads them from site_copy.
+  // Keep them short: Mongolian is sent as UCS-2, so one SMS is 70 characters and a longer text costs more.
+  field("smsRequestReceived", "staffAlerts", "text", (l) => smsTemplateDefaults.smsRequestReceived[l], { area: "smsRequest" }),
+  field("smsClientApproved", "staffAlerts", "text", (l) => smsTemplateDefaults.smsClientApproved[l], { area: "smsApproved" }),
+  field("smsClientDeclined", "staffAlerts", "text", (l) => smsTemplateDefaults.smsClientDeclined[l], { area: "smsDeclined" }),
+  field("smsFlightConfirmed", "staffAlerts", "text", (l) => smsTemplateDefaults.smsFlightConfirmed[l], { area: "smsConfirmed" }),
 ] as const;
 
 export type CmsCopyKey = (typeof cmsFields)[number]["key"];

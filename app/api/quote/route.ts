@@ -1,9 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { extraIds, journeyCopy, requestServiceIds, serviceName } from "@/lib/journey";
-import { getSettings, type Settings } from "@/lib/env";
+import { apiRoute } from "@/lib/api-route";
+import { getSettings } from "@/lib/env";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
-import { getDatabase, type Database } from "@/lib/db";
+import { getDatabase } from "@/lib/db";
+import { notifyStaff, processOutbox } from "@/lib/notifications";
 import { createPlannedLegs } from "@/lib/flight-stats";
 
 export const runtime = "nodejs";
@@ -50,54 +52,7 @@ async function verifyTurnstile(token: string | undefined, ip: string, secret?: s
   }
 }
 
-async function sendTelegram(text: string, env: Settings): Promise<boolean | null> {
-  const token = env.TELEGRAM_BOT_TOKEN;
-  const chat = env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return null;
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chat, text }),
-      signal: AbortSignal.timeout(8000),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function sendEmail(subject: string, text: string, to: string[], env: Settings): Promise<boolean | null> {
-  const key = env.RESEND_API_KEY;
-  const from = env.QUOTE_FROM_EMAIL;
-  if (!key || !from || to.length === 0) return null;
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject, text }),
-      signal: AbortSignal.timeout(8000),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
-async function recordNotification(
-  db: Database,
-  quoteId: string,
-  event: "request_received",
-  channel: "telegram" | "email",
-  succeeded: boolean,
-) {
-  const result = await db.prepare(
-    "INSERT INTO quote_notification_attempts (quote_id, event, channel, succeeded) VALUES (?, ?, ?, ?)",
-  ).bind(quoteId, event, channel, succeeded ? 1 : 0).run();
-  if (!result.success) console.error(`[quote] Could not record ${channel} delivery attempt for ${quoteId}.`, result.error);
-}
-
-export async function POST(request: Request) {
+export const POST = apiRoute("quote-request", async (request: Request) => {
   // 5 requests per 10 minutes per visitor, shared across all app instances.
   const ip = clientIp(request, await getSettings());
   if (await rateLimited(await getDatabase().catch(() => null), "quote", ip, 5, 600)) {
@@ -201,60 +156,26 @@ export async function POST(request: Request) {
     }
   }
 
-  const alreadyDelivered = await db.prepare(
-    "SELECT channel FROM quote_notification_attempts WHERE quote_id = ? AND event = 'request_received' AND succeeded = 1",
-  ).bind(quoteId).all<{ channel: "telegram" | "email" }>();
-  const deliveredChannels = new Set(alreadyDelivered.results.map((row) => row.channel));
-  const text = [
-    `Service request ${quoteId}`, `Name: ${d.name}`, `Phone: ${d.phone}`, d.email && `Email: ${d.email}`,
-    d.org && `Organization: ${d.org}`, `${d.service === "charter" ? "Route" : "Location / brief"}: ${d.from} -> ${d.to}${d.service === "charter" && d.roundTrip ? " (round trip)" : ""}`,
-    `Date: ${d.date}${d.time ? ` ${d.time}` : ""}`, `${d.service === "charter" ? "Passengers" : "Guests / participants"}: ${d.pax}`, `Notes: ${combinedNote}`,
-    `Language: ${d.locale}`,
-  ].filter(Boolean).join("\n");
-
-  const attempts: Array<Promise<void>> = [];
-  let configured = false;
-  let delivered = deliveredChannels.size > 0;
-  if (!deliveredChannels.has("telegram")) {
-    const telegramConfigured = Boolean(
-      (env.TELEGRAM_BOT_TOKEN) &&
-      (env.TELEGRAM_CHAT_ID),
-    );
-    configured ||= telegramConfigured;
-    if (telegramConfigured) {
-      const result = await sendTelegram(text, env);
-      delivered ||= result === true;
-      attempts.push(recordNotification(db, quoteId, "request_received", "telegram", result === true));
-    }
+  // The request is saved. From here on nothing may lose or block it: the team alert is queued with
+  // retry (lib/notifications.ts), and submitting the same request again never sends it twice.
+  after(async () => { await processOutbox(db, env).catch((error) => console.error("[notification] Retry run failed.", error)); });
+  let alert: Awaited<ReturnType<typeof notifyStaff>> | null = null;
+  try {
+    alert = await notifyStaff(db, env, "request_received", {
+      quoteId, name: d.name, phone: d.phone, email: d.email || undefined, organization: d.org || undefined,
+      service: serviceDescription, route: `${d.from} -> ${d.to}${d.service === "charter" && d.roundTrip ? " (round trip)" : ""}`,
+      date: d.date, time: d.time || undefined, passengers: d.pax, notes: combinedNote, requestLocale: d.locale,
+    });
+  } catch (error) {
+    console.error(`[quote] ${quoteId} is stored, but its team alert could not be queued.`, error);
   }
-  if (!deliveredChannels.has("email")) {
-    const recipients = (env.QUOTE_TO_EMAIL ?? "")
-      .split(",").map((recipient: string) => recipient.trim()).filter(Boolean);
-    const mailConfigured = Boolean(
-      (env.RESEND_API_KEY) &&
-      (env.QUOTE_FROM_EMAIL) && recipients.length > 0,
-    );
-    configured ||= mailConfigured;
-    if (mailConfigured) {
-      const result = await sendEmail(
-        `Service request ${quoteId}`,
-        text,
-        recipients,
-        env,
-      );
-      delivered ||= result === true;
-      attempts.push(recordNotification(db, quoteId, "request_received", "email", result === true));
-    }
-  }
-  await Promise.all(attempts);
-
-  if (!configured && !delivered) {
+  if (alert && !alert.configured) {
+    // A set-up problem, not a delivery problem: nobody would ever be told. Say so instead of pretending.
     console.error(`[quote] ${quoteId} is stored, but no dispatcher notification channel is configured.`);
     return NextResponse.json({ ok: false, id: quoteId, error: "notification_not_configured" }, { status: 503 });
   }
-  if (!delivered) {
-    console.error(`[quote] ${quoteId} is stored, but every configured notification channel failed.`);
-    return NextResponse.json({ ok: false, id: quoteId, error: "notification_failed" }, { status: 503 });
+  if (!alert || alert.sent === 0) {
+    console.error(`[quote] ${quoteId} is stored; the team alert has not been delivered yet and will be retried.`);
   }
   return NextResponse.json({ ok: true, id: quoteId });
-}
+});

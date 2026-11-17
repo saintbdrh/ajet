@@ -97,9 +97,21 @@ test('Overrides replace defaults; blank and retired values fall back safely', ()
   assert.deepEqual(Object.keys(siteText('mn')).sort(), [...keys].sort());
 });
 
+test('Every staff SMS text on the Text screen is the one the notification code reads', async () => {
+  const { smsTemplateKeys, smsTemplateDefaults } = await import(pathToFileURL(join(root, 'lib/notification-templates.ts')).href);
+  const staffFields = cmsFields.filter((field) => field.group === 'staffAlerts').map((field) => field.key).sort();
+  assert.deepEqual(staffFields, Object.values(smsTemplateKeys).sort(), 'the Text screen and lib/notification-templates.ts disagree');
+  for (const field of cmsFields.filter((item) => item.group === 'staffAlerts')) {
+    assert.deepEqual(field.defaults, smsTemplateDefaults[field.key], `${field.key}: default differs from the built-in SMS text`);
+  }
+});
+
 test('Every field in lib/cms-fields.ts is read by a public page or component', () => {
   const files = publicSources();
   const sources = files.map((file) => readFileSync(file, 'utf8')).join('\n');
-  const unused = keys.filter((key) => !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
+  // Staff SMS texts are used by the server (lib/notifications.ts reads them from site_copy), not by a page.
+  // The test above this one checks them against the notification code, so a typo cannot hide here.
+  const serverOnly = new Set(cmsFields.filter((field) => field.group === 'staffAlerts').map((field) => field.key));
+  const unused = keys.filter((key) => !serverOnly.has(key) && !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
   assert.deepEqual(unused, [], `Not shown on the public site (read it as cms.<key> or remove the field): ${unused.join(', ')}\nScanned ${files.length} files, e.g. ${files.slice(0, 3).map((file) => relative(root, file)).join(', ')}`);
 });

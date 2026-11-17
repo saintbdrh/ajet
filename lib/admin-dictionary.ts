@@ -17,6 +17,7 @@ export const adminDictionary = {
     quotes: "Нислэгийн хүсэлт",
     flights: "Нислэг",
     users: "Хэрэглэгчид",
+    notifications: "Мэдэгдэл",
     save: "Хадгалах",
     saving: "Хадгалж байна…",
     saved: "Өөрчлөлт хадгалагдлаа.",
@@ -203,6 +204,7 @@ export const adminDictionary = {
     quotes: "Flight requests",
     flights: "Flights",
     users: "Users",
+    notifications: "Notifications",
     save: "Save",
     saving: "Saving…",
     saved: "Your changes have been saved.",
@@ -404,6 +406,7 @@ const cmsGroupNames: Record<Locale, Record<CmsGroup, string>> = {
     helipads: "Буух талбай", destinations: "Аялал маршрут", airportExpress: "Нисэх буудлын экспресс",
     lounges: "Лаунж", careers: "Ажлын байр", planner: "Аяллын төлөвлөгч", request: "Үнийн санал хүсэх хуудас",
     callToAction: "Уриалах хэсэг", navigation: "Цэс", footer: "Хөл ба холбоо барих", search: "Хайлтын систем",
+    staffAlerts: "Ажилтны мэдэгдэл (SMS)",
   },
   en: {
     home: "Home page", process: "Three steps", services: "Services", servicePages: "Individual service pages",
@@ -411,6 +414,7 @@ const cmsGroupNames: Record<Locale, Record<CmsGroup, string>> = {
     helipads: "Helipads", destinations: "Tour itineraries", airportExpress: "Airport Express",
     lounges: "Lounges", careers: "Careers", planner: "Journey planner", request: "Request page",
     callToAction: "Call to action", navigation: "Menu", footer: "Footer & contact", search: "Search engines",
+    staffAlerts: "Staff alerts (SMS)",
   },
 };
 
@@ -435,6 +439,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     navigation: "Дээд цэс болон хөлийн холбоосууд.",
     footer: "Бүх хуудасны хөл. Утас, и-мэйлийг оруулбал сайт дээр харагдана.",
     search: "Google болон холбоос хуваалцахад харагдах тайлбар.",
+    staffAlerts: "Ажилтанд илгээх SMS-ийн текст. Сайтад харагдахгүй. Монгол текст 70 тэмдэгтээс хэтэрвэл 2 SMS болж үнэ нэмэгдэнэ, тиймээс товч бичнэ үү. Ашиглаж болох хэсэг: {id} {name} {phone} {date} {route} {revision} {aircraft}.",
   },
   en: {
     home: "The home page. Service names and summaries are edited under Services.",
@@ -456,6 +461,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     navigation: "Header menu and footer links.",
     footer: "The footer on every page. Phone and email appear once you enter them.",
     search: "Description shown by search engines and link previews.",
+    staffAlerts: "The SMS sent to staff. Not shown on the website. Mongolian text over 70 characters becomes 2 SMS and costs more, so keep it short. You can use: {id} {name} {phone} {date} {route} {revision} {aircraft}. Who receives it is set on the Notifications screen.",
   },
 };
 
@@ -472,6 +478,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
     cabin: "Бүхээг", care: "Анхаарал", gallery: "Зургийн цомог", guide: "Аяллын өмнө", guideItem: "Зөвлөгөө",
     question: "Асуулт", experiences: "Аяллын санаа", experience: "Аяллын санаа",
     lakeTour: "Хагийн Хар нуурын аялал", image: "Зураг", links: "Холбоосууд", contact: "Холбоо барих", shared: "Нийтлэг",
+    smsRequest: "Шинэ хүсэлт", smsApproved: "Үнийн санал зөвшөөрсөн", smsDeclined: "Үнийн санал татгалзсан", smsConfirmed: "Захиалга баталгаажсан",
   },
   en: {
     opening: "Opening", services: "Services", routes: "Journeys", routeCard: "Journey card",
@@ -485,6 +492,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
     cabin: "Cabin", care: "Care point", gallery: "Photo gallery", guide: "Before you fly", guideItem: "Tip",
     question: "Question", experiences: "Experiences", experience: "Experience",
     lakeTour: "Khagiin Khar Lake tour", image: "Image", links: "Links", contact: "Contact", shared: "Shared",
+    smsRequest: "New request", smsApproved: "Quote approved", smsDeclined: "Quote declined", smsConfirmed: "Booking confirmed",
   },
 };
 /** Areas whose number names the item ("Step 2 · Heading"); elsewhere it numbers the part ("Cabin · Button 2"). */

@@ -26,11 +26,15 @@ function toPositional(sql: string): string {
 }
 
 export class Statement {
-  constructor(
-    private readonly executor: Executor,
-    private readonly sql: string,
-    private readonly params: unknown[] = [],
-  ) {}
+  private readonly executor: Executor;
+  private readonly sql: string;
+  private readonly params: unknown[];
+
+  constructor(executor: Executor, sql: string, params: unknown[] = []) {
+    this.executor = executor;
+    this.sql = sql;
+    this.params = params;
+  }
 
   bind(...params: unknown[]): Statement {
     return new Statement(this.executor, this.sql, params);
@@ -55,7 +59,11 @@ export class Statement {
 }
 
 export class Database {
-  constructor(private readonly executor: Executor) {}
+  private readonly executor: Executor;
+
+  constructor(executor: Executor) {
+    this.executor = executor;
+  }
 
   prepare(sql: string): Statement {
     return new Statement(this.executor, sql);
