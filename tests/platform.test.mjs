@@ -1,0 +1,50 @@
+// Search-engine files and response headers: the settings that decide whether the site can be found and framed.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { publicSiteUrl } from '../lib/site-url.ts';
+import { sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
+import { securityHeaders } from '../lib/security-headers.ts';
+
+const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('robots.txt and the sitemap read the site address per request, not at build time', () => {
+  // A build without PUBLIC_SITE_URL (Docker image, Workers deploy) used to bake in "Disallow: /" and an empty sitemap.
+  for (const file of ['app/robots.ts', 'app/sitemap.ts']) {
+    assert.match(source(file), /export const dynamic = "force-dynamic"/, `${file} must not be prerendered`);
+  }
+});
+
+test('The site address only counts when it is a real https origin', () => {
+  const read = (value) => { process.env.PUBLIC_SITE_URL = value; return publicSiteUrl()?.href ?? null; };
+  const before = process.env.PUBLIC_SITE_URL;
+  try {
+    assert.equal(read('https://ajet.example/some/path?x=1'), 'https://ajet.example/');
+    for (const bad of ['', 'http://ajet.example', 'https://localhost:3000', 'https://user:pw@ajet.example', 'not a url']) {
+      assert.equal(read(bad), null, `"${bad}" must not activate SEO`);
+    }
+  } finally {
+    if (before === undefined) delete process.env.PUBLIC_SITE_URL; else process.env.PUBLIC_SITE_URL = before;
+  }
+});
+
+test('Sitemap lists every public page in both languages and leaves the quote form out', () => {
+  assert.deepEqual(sitemapEntries(null), []);
+  const entries = sitemapEntries(new URL('https://ajet.example'));
+  assert.equal(entries.length, sitemapPaths.length * 2);
+  assert.ok(entries.some((entry) => entry.url === 'https://ajet.example/mn'));
+  assert.ok(entries.every((entry) => !entry.url.includes('/quote') && !entry.url.includes('/admin')));
+  const fleet = entries.find((entry) => entry.url === 'https://ajet.example/en/fleet');
+  assert.deepEqual(fleet.alternates.languages, { mn: 'https://ajet.example/mn/fleet', en: 'https://ajet.example/en/fleet' });
+});
+
+test('Every response forbids framing and content sniffing', () => {
+  const header = (name) => securityHeaders.find((item) => item.key === name)?.value ?? '';
+  assert.match(header('Content-Security-Policy'), /frame-ancestors 'none'/);
+  assert.equal(header('X-Frame-Options'), 'DENY');
+  assert.equal(header('X-Content-Type-Options'), 'nosniff');
+  assert.match(header('Strict-Transport-Security'), /max-age=\d{8}/);
+  assert.ok(header('Referrer-Policy'));
+  assert.match(source('next.config.ts'), /poweredByHeader: false/);
+  assert.match(source('next.config.ts'), /securityHeaders/);
+});

@@ -1,3 +1,10 @@
 import type { MetadataRoute } from "next";
 import { publicSiteUrl } from "@/lib/site-url";
-export default function sitemap():MetadataRoute.Sitemap{const base=publicSiteUrl();if(!base)return [];const paths=['','/fleet','/services','/services/charter','/services/catering','/services/photography','/services/transfers','/airport-express','/helipads','/lounges','/careers','/about','/safety','/privacy','/estimate','/faq'];return ['mn','en'].flatMap(locale=>paths.map(path=>({url:new URL(`/${locale}${path}`,base).href,alternates:{languages:{mn:new URL(`/mn${path}`,base).href,en:new URL(`/en${path}`,base).href}}})));}
+import { sitemapEntries } from "@/lib/sitemap-paths";
+
+// Built per request for the same reason as robots.ts: the site address is a runtime setting.
+export const dynamic = "force-dynamic";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return sitemapEntries(publicSiteUrl());
+}
