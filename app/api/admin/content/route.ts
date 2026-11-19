@@ -5,6 +5,7 @@ import { isLocale } from "@/lib/i18n";
 import { getDatabase } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 
 export const runtime = "nodejs";
 
@@ -82,6 +83,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, error: "Could not save site copy." }, { status: 500 });
   }
   // Copy appears on every public page (header, footer, body text), so refresh them all.
+  revalidatePublicContent();
   revalidatePath("/[locale]", "layout");
   return NextResponse.json({ ok: true, changed: changes.length, page: "/mn" });
 }

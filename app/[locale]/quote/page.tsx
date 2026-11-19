@@ -1,12 +1,16 @@
+import SlotImage from "@/components/SlotImage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { lakeEnquiry } from "@/lib/lake-tour";
+import { tourEnquiry } from "@/lib/route-data";
+import { getLakeTour, getLandingSites } from "@/lib/routes";
 import { plannerEnquiry } from "@/lib/planner";
 import { isRequestServiceId } from "@/lib/journey";
-import QuoteForm from "@/components/QuoteForm";
-import { expressItinerary, expressSites, experienceCopy } from "@/lib/experiences";
-import { getDestinations, getFleet, getSiteText } from "@/lib/content";
+import QuoteForm, { type ChoicePhoto } from "@/components/QuoteForm";
+import { expressItinerary, experienceCopy } from "@/lib/experiences";
+import { getDestinations, getFleet, getMediaSlots, getSiteText } from "@/lib/content";
+import { photoProps } from "@/lib/photos";
 import { isLocale, t } from "@/lib/i18n";
+import { journeyEnquiry } from "@/lib/communication";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -16,12 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Quote({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, dest, fleet] = await Promise.all([getSiteText(locale), getDestinations(), getFleet()]);
+  const [cms, dest, fleet, slots, sites, lakeTour] = await Promise.all([getSiteText(locale), getDestinations(), getFleet(), getMediaSlots(), getLandingSites(), getLakeTour()]);
   const d = t(locale);
   const query = await searchParams;
-  const route = query.service === "airport-express" ? expressItinerary(locale, typeof query.site === "string" ? query.site : "", typeof query.direction === "string" ? query.direction : "") : undefined;
+  const route = query.service === "airport-express" ? expressItinerary(locale, typeof query.site === "string" ? query.site : "", typeof query.direction === "string" ? query.direction : "", sites) : undefined;
   const plannedRoute = query.service === "charter" ? plannerEnquiry(query, locale, fleet.filter((a) => !a.placeholder)) : undefined;
-  const lake = query.tour === "khagiin-khar" && query.service === "charter" ? lakeEnquiry(locale, query.via) : undefined;
+  const lake = query.tour === lakeTour.id && query.service === "charter" ? tourEnquiry(lakeTour, locale, cms.lakeTitle, query.via) : undefined;
   const requestedDestination = typeof query.destination === "string"
     ? query.destination.replace(/[\u0000-\u001f]/g, "").trim()
     : "";
@@ -30,6 +34,8 @@ export default async function Quote({ params, searchParams }: { params: Promise<
     : undefined;
   const initialService = isRequestServiceId(query.service) ? query.service : "charter";
   const initialExtras = query.extras === "transfers" ? ["transfers" as const] : [];
+  const journeyNotes = initialService === "charter" ? journeyEnquiry(query.journey, locale) : undefined;
+  const journey = journeyNotes ? { from: "", to: "", ...journeyNotes } : undefined;
   const phone = cms.contactPhone.trim();
   const showPhone = !!phone && !phone.includes("[");
 
@@ -46,7 +52,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
       <section className="section">
         <div className="wrap quote__grid">
           <aside className="quote__aside">
-            <img className="quote-portrait" src="/img/ajet/ec145-cabin.webp" alt={locale === "mn" ? "A-JET EC145-ийн бүхээг" : "Inside the A-JET EC145"} width="1333" height="1030" />
+            <SlotImage className="quote-portrait" slots={slots} slot="quote-side" locale={locale} width="1333" height="1030" />
             <p className="eyebrow">{cms.requestsTitle}</p>
             <p className="lede">{cms.requestsBody}</p>
             {showPhone && phone && (
@@ -64,9 +70,10 @@ export default async function Quote({ params, searchParams }: { params: Promise<
               d={d.form}
               serviceNames={{ charter: cms.serviceCharterName, catering: cms.serviceCateringName, photography: cms.servicePhotographyName }}
               locale={locale}
-              initialRoute={route ? { ...route, notes: experienceCopy[locale].expressName } : lake ?? plannedRoute ?? destinationRoute}
-              places={[...new Set([...dest.map((p) => p.name[locale]), experienceCopy[locale].airport, ...expressSites.map((p) => p[locale])])]}
+              initialRoute={route ? { ...route, notes: experienceCopy[locale].expressName } : lake ?? plannedRoute ?? (destinationRoute ? { ...journey, ...destinationRoute } : journey)}
+              places={[...new Set([...dest.map((p) => p.name[locale]), experienceCopy[locale].airport, ...sites.map((p) => p[locale])])]}
               aircraft={fleet.filter((item) => !item.placeholder).map((item) => item.name)}
+              photos={Object.fromEntries(["charter", "catering", "photography", "vehicle", "transfers"].map((id) => [id, photoProps(slots, `choice-${id}`, locale)])) as Record<"charter" | "catering" | "photography" | "vehicle" | "transfers", ChoicePhoto>}
             />
             <p className="note note--block">{d.foot.note}</p>
           </div>

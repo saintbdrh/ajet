@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 16",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy",
@@ -37,7 +38,7 @@
     "@fontsource/noto-serif": "^5.3.0",
     "jose": "^6.2.13",
     "leaflet": "^1.9.4",
-    "next": "^16.4.2",
+    "next": "16.4.6",
     "pg": "^8.23.1",
     "pg-cloudflare": "^1.4.1",
     "react": "^19.3.1",
@@ -54,7 +55,9 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "typescript": "^7.0.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^6.0.3",
     "wrangler": "^4.151.3"
   }
 }

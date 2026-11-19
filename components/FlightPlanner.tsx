@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PlannerMap from "@/components/PlannerMap";
-import { DateField } from "@/components/DatePicker";
+import { DateField, formatDate } from "@/components/DatePicker";
 import { distanceKm, plannerCopy, plannerEnquiry, validCoordinates, type PlannerPoint } from "@/lib/planner";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
@@ -11,8 +11,10 @@ type AircraftOption = { name: string; seats: number; image?: string };
 export type PlannerJourney = { from: PlannerPoint; to: PlannerPoint; roundTrip: boolean; pax: string; waiting: string; date: string; aircraft: string };
 
 export type PlannerText = Pick<SiteText, "plannerTitle">;
+/** A named route from the Routes screen, shown as a suggestion; `from` and `to` are planner place ids. */
+export type PlannerRoute = { id: string; name: string; from: string; to: string; minutes: number | null; note: string; price: string | null };
 
-export default function FlightPlanner({ locale, places, aircraft, initialJourney, cms }: { locale: Locale; places: PlannerPoint[]; aircraft: AircraftOption[]; initialJourney?: PlannerJourney; cms: PlannerText }) {
+export default function FlightPlanner({ locale, places, aircraft, initialJourney, cms, routes = [] }: { locale: Locale; places: PlannerPoint[]; aircraft: AircraftOption[]; initialJourney?: PlannerJourney; cms: PlannerText; routes?: PlannerRoute[] }) {
   const d = plannerCopy[locale], mn = locale === "mn";
   const text = (en: string, mongolian: string) => mn ? mongolian : en;
   const [from, setFrom] = useState(initialJourney?.from ?? places[0]);
@@ -31,6 +33,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   const [restored, setRestored] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
   const [shareFallback, setShareFallback] = useState("");
+  const [notice, setNotice] = useState("");
   const [mobileView, setMobileView] = useState<"route" | "map">("route");
   const reviewDialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -45,6 +48,11 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   const dateValid = !date || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today);
   const valid = !!to && distance >= .1 && passengersValid && waitingValid && dateValid;
   const suggestions = places.filter(p => p.id !== from.id).slice(0, 4);
+  // Named routes from the Routes screen come first; the plain place suggestions are the fallback when there are none.
+  const routeCards = routes.flatMap(route => { const a = places.find(p => p.id === route.from), b = places.find(p => p.id === route.to); return a && b ? [{ ...route, a, b }] : []; }).slice(0, 4);
+  function chooseRoute(card: { a: PlannerPoint; b: PlannerPoint }) {
+    setFrom(card.a); setTo(card.b); setActive("to"); setCoords({ lat: String(card.b.lat), lng: String(card.b.lng) }); setCoordinateMessage(""); setNotice(""); setPicker(null); setShareStatus(""); setShareFallback("");
+  }
   const matching = places.filter(p => p.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   useEffect(() => {
     const query = Object.fromEntries(new URLSearchParams(window.location.search));
@@ -53,7 +61,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
       const restorePoint = (name:string,lat:number,lng:number,target:string):PlannerPoint => places.find(p=>Math.abs(p.lat-lat)<.00001 && Math.abs(p.lng-lng)<.00001) ?? {id:`custom-${target}`,name,lat,lng};
       setFrom(restorePoint(saved.from,Number(query.fromLat),Number(query.fromLng),"from"));
       setTo(restorePoint(saved.to,Number(query.toLat),Number(query.toLng),"to"));
-      setPax(saved.pax);setWaiting(query.waiting);setDate(saved.date);setRoundTrip(saved.roundTrip);
+      setPax(saved.pax);setWaiting(saved.waiting);setDate(saved.date);setRoundTrip(saved.roundTrip);
       setAircraftIndex(Math.max(0,aircraft.findIndex(a=>a.name===saved.aircraft)));
     }
     setRestored(true);
@@ -66,6 +74,10 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", outside); };
   }, []);
   function choosePoint(point: PlannerPoint, target = active) {
+    // The two ends must be different places: refuse the choice and say why, instead of showing 0 km.
+    const other = target === "from" ? to : from;
+    if (other && distanceKm(point, other) < .1) { setNotice(d.same); setPicker(null); return; }
+    setNotice("");
     if (target === "from") setFrom(point); else setTo(point);
     setActive(target); setCoords({ lat: String(point.lat), lng: String(point.lng) }); setCoordinateMessage(""); setPicker(null); setShareStatus(""); setShareFallback("");
   }
@@ -88,7 +100,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     setFrom(to); setTo(from); const point = active === "from" ? to : from;
     setCoords({ lat: String(point.lat), lng: String(point.lng) }); setShareStatus(""); setShareFallback("");
   }
-  function reset() { setFrom(places[0]); setTo(null); setActive("to"); setRoundTrip(true); setPax(String(Math.min(4, aircraft[0].seats))); setWaiting("2"); setDate(""); setAircraftIndex(0); setCoords({ lat: "", lng: "" }); setCoordinateMessage(""); setPicker(null); setCoordsOpen(false); setShareStatus(""); setShareFallback(""); }
+  function reset() { setNotice(""); setFrom(places[0]); setTo(null); setActive("to"); setRoundTrip(true); setPax(String(Math.min(4, aircraft[0].seats))); setWaiting("2"); setDate(""); setAircraftIndex(0); setCoords({ lat: "", lng: "" }); setCoordinateMessage(""); setPicker(null); setCoordsOpen(false); setShareStatus(""); setShareFallback(""); }
   const query = new URLSearchParams({ service: "charter", planner: "1", from: from.name, to: to?.name ?? "", fromLat: String(from.lat), fromLng: String(from.lng), toLat: String(to?.lat ?? ""), toLng: String(to?.lng ?? ""), roundTrip: String(roundTrip), pax, waiting, date, aircraft: selected.name });
   const serializedQuery = query.toString();
   const hasDestination = Boolean(to);
@@ -96,7 +108,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     if(!restored)return;
     setShareStatus(""); setShareFallback("");
     if(valid)window.history.replaceState(null,"",`/${locale}/estimate?${serializedQuery}`);
-    else if(!hasDestination && window.location.search)window.history.replaceState(null,"",`/${locale}/estimate`);
+    else if(window.location.search)window.history.replaceState(null,"",`/${locale}/estimate`); // never leave a stale journey in the link
   },[serializedQuery,valid,locale,hasDestination,restored]);
   async function share() {
     const url = `${window.location.origin}/${locale}/estimate?${query}`;
@@ -104,8 +116,14 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     catch { setShareFallback(url); setShareStatus(text("Copy your journey link below", "Доорх аяллын холбоосыг хуулна уу")); }
   }
   const activePoint = active === "from" ? from : to;
-  const routeAction = valid ? d.request : text("Choose your destination", "Очих газраа сонгоорой");
-  return <section className={`atlas-page atlas-page--${mobileView}`} aria-label={text("A-JET journey planner", "A-JET аялал төлөвлөгч")}>
+  // Say what is actually wrong, not always "choose your destination".
+  const routeAction = valid ? d.request
+    : !to ? text("Choose your destination", "Очих газраа сонгоорой")
+    : !passengersValid ? text("Check the passengers", "Зорчигчийн тоог шалгана уу")
+    : !waitingValid ? text("Check the time on the ground", "Очих газарт байх хугацааг шалгана уу")
+    : !dateValid ? text("Choose a valid date", "Огноогоо зөв сонгоно уу")
+    : text("Choose two different places", "Хоёр өөр байршил сонгоно уу");
+  return <section className={`atlas-page atlas-page--${mobileView}${to ? " atlas-page--has-route" : ""}`} aria-label={text("A-JET journey planner", "A-JET аялал төлөвлөгч")}>
     <div className="atlas-mobile-tabs" role="group" aria-label={text("Planner view", "Төлөвлөгчийн харагдац")}>
       <button type="button" aria-pressed={mobileView === "route"} onClick={() => setMobileView("route")}>{text("Your journey", "Таны аялал")}</button>
       <button type="button" aria-pressed={mobileView === "map"} onClick={() => setMobileView("map")}>{text("Explore the map", "Газрын зураг")}</button>
@@ -136,7 +154,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
         <div className="atlas-panel-footer">
           <div className="atlas-distance" aria-live="polite"><div><span>{d.total}</span><strong>{to ? number(total) : "—"}<small>{d.km}</small></strong></div></div>
           {valid ? <button type="button" className="atlas-continue" onClick={()=>reviewDialog.current?.showModal()}>{text("Review your journey", "Аяллаа хянах")}</button> : <button className="atlas-continue" type="button" onClick={() => { if (!to) { openPicker("to"); setMobileView("route"); } }} disabled={!!to && !valid}>{routeAction}</button>}
-          {to && distance < .1 && <p className="atlas-error" role="status">{d.same}</p>}
+          {(notice || (to && distance < .1)) && <p className="atlas-error" role="status">{notice || d.same}</p>}
           <p className="atlas-route-guidance">{text("Map selections are reference points, not approved landing sites. Flight time and landing arrangements are confirmed by our team.", "Сонгосон цэгүүд нь баталгаажсан буух талбай биш. Нислэгийн хугацаа, буух боломжийг манай баг шалгана.")}</p>
         </div>
       </aside>
@@ -144,10 +162,10 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
         <PlannerMap from={from} to={to} active={active} onPick={pick} onMove={(target,lat,lng) => pick(lat,lng,target)} places={places} onPlace={point => choosePoint(point,"to")} locale={locale} label={d.mapLabel} loading={d.loading} errorText={d.mapError} />
         {to && <div className="atlas-map-heading"><h2>{to.id.startsWith("custom-") ? text("Your own corner of Mongolia.", "Таны сонгосон аялал.") : to.name}</h2><span>{`${from.id.startsWith("custom-") ? text("Your departure", "Эхлэх цэг") : from.name} ${roundTrip ? "⇄" : "→"} ${to.id.startsWith("custom-") ? text("Your destination", "Очих цэг") : to.name}`}</span></div>}
         <div className="atlas-map-actions"><button type="button" onClick={share} disabled={!valid} aria-label={text("Copy journey link", "Аяллын холбоос хуулах")}>{text("Share journey", "Аяллаа хуваалцах")}</button><span role="status">{shareStatus}</span>{shareFallback && <input aria-label={text("Journey link", "Аяллын холбоос")} readOnly value={shareFallback} onFocus={e => e.target.select()} />}</div>
-        <div className="atlas-discover"><div className="atlas-discover-heading"><p>{text("A LITTLE INSPIRATION", "АЯЛЛЫН САНАА")}</p></div><div className="atlas-destination-cards">{suggestions.map((p,i) => <button type="button" key={p.id} className={`atlas-destination atlas-destination--${p.id}${to?.id === p.id ? " is-selected" : ""}`} onClick={() => choosePoint(p,"to")} aria-pressed={to?.id === p.id}><div className="atlas-destination-art" aria-hidden="true"><svg viewBox="0 0 160 90"><path d="M-10 80 35 32 66 57 103 5 170 76M-5 100 35 52 66 78 103 25 170 96M-10 60 35 12 66 37 103 -15 170 56"/><circle cx="120" cy="22" r="8"/></svg><span>0{i+1}</span></div><div><span><b>{p.name}</b><small>{number(distanceKm(from,p))} {d.km}</small></span><i aria-hidden="true"></i></div></button>)}</div></div>
+        <div className="atlas-discover"><div className="atlas-discover-heading"><p>{text("A LITTLE INSPIRATION", "АЯЛЛЫН САНАА")}</p></div><div className="atlas-destination-cards">{routeCards.map((card,i) => <button type="button" key={card.id} className={`atlas-destination atlas-destination--route${from.id === card.a.id && to?.id === card.b.id ? " is-selected" : ""}`} onClick={() => chooseRoute(card)} aria-pressed={from.id === card.a.id && to?.id === card.b.id}><div className="atlas-destination-art" aria-hidden="true"><svg viewBox="0 0 160 90"><path d="M-10 80 35 32 66 57 103 5 170 76M-5 100 35 52 66 78 103 25 170 96M-10 60 35 12 66 37 103 -15 170 56"/><circle cx="120" cy="22" r="8"/></svg><span>0{i+1}</span></div><div><span><b>{card.name}</b><small>{number(distanceKm(card.a,card.b))} {d.km}{card.minutes ? ` · ${card.minutes} ${text("min","мин")}` : ""}{card.price ? ` · ${card.price}` : ""}</small></span><i aria-hidden="true"></i></div></button>)}{routeCards.length === 0 && suggestions.map((p,i) => <button type="button" key={p.id} className={`atlas-destination atlas-destination--${p.id}${to?.id === p.id ? " is-selected" : ""}`} onClick={() => choosePoint(p,"to")} aria-pressed={to?.id === p.id}><div className="atlas-destination-art" aria-hidden="true"><svg viewBox="0 0 160 90"><path d="M-10 80 35 32 66 57 103 5 170 76M-5 100 35 52 66 78 103 25 170 96M-10 60 35 12 66 37 103 -15 170 56"/><circle cx="120" cy="22" r="8"/></svg><span>0{i+1}</span></div><div><span><b>{p.name}</b><small>{number(distanceKm(from,p))} {d.km}</small></span><i aria-hidden="true"></i></div></button>)}</div></div>
         <div className="atlas-map-mobile-brief"><div><span>{to ? text("TOTAL DIRECT DISTANCE", "НИЙТ ШУЛУУН ЗАЙ") : text("YOUR NEXT JOURNEY", "ТАНЫ ДАРААГИЙН АЯЛАЛ")}</span><b>{to ? `${number(total)} ${d.km}` : text("Choose a destination", "Очих газраа сонгох")}</b></div><button type="button" onClick={() => { setMobileView("route"); if(!to)openPicker("to"); }}>{text("Trip details", "Аяллын мэдээлэл")}</button></div>
       </div>
     </div>
-    <dialog ref={reviewDialog} className="signature-dialog" aria-labelledby="journey-review-title"><button type="button" className="dialog-close" onClick={()=>reviewDialog.current?.close()}>{text("Back to planning", "Төлөвлөлт рүү буцах")} ×</button><p className="eyebrow">A-JET / 03</p><h2 id="journey-review-title">{text("Your journey, at a glance.", "Таны аяллын тойм.")}</h2><dl><div><dt>{d.from}</dt><dd>{from.name}</dd></div><div><dt>{d.to}</dt><dd>{to?.name}</dd></div><div><dt>{text("Journey", "Аялал")}</dt><dd>{roundTrip?d.return:d.oneWay}</dd></div><div><dt>{d.date}</dt><dd>{date||text("To be discussed", "Тохиролцоно")}</dd></div><div><dt>{d.passengers}</dt><dd>{pax}</dd></div><div><dt>{d.waiting}</dt><dd>{waiting} {d.hours}</dd></div><div><dt>{d.aircraft}</dt><dd>{selected.name}</dd></div><div><dt>{text("Total direct distance", "Нийт шулуун зай")}</dt><dd>{number(total)} {d.km}</dd></div></dl><p className="review-note">{text("This is a planning outline, not a flight reservation. Your operations team will confirm the flown route, landing permissions, aircraft, luggage allowance and written proposal. You can add catering, photography and transfers in the next step.", "Энэ нь нислэгийн захиалга бус, аяллын төлөвлөгөө юм. Манай баг нисэх маршрут, буух зөвшөөрөл, нисдэг тэрэг, ачааны боломжийг шалгаж бичгээр санал өгнө. Дараагийн алхамд кейтеринг, зураг авалт, газрын тээврээ нэмэх боломжтой.")}</p><Link className="btn" href={`/${locale}/quote?${query}`}>{text("Continue to private enquiry", "Хүсэлтээ үргэлжлүүлэх")}</Link></dialog>
+    <dialog ref={reviewDialog} className="signature-dialog" aria-labelledby="journey-review-title"><button type="button" className="dialog-close" onClick={()=>reviewDialog.current?.close()}>{text("Back to planning", "Төлөвлөлт рүү буцах")} ×</button><p className="eyebrow">A-JET / 03</p><h2 id="journey-review-title">{text("Your journey, at a glance.", "Таны аяллын тойм.")}</h2><dl><div><dt>{d.from}</dt><dd>{from.name}</dd></div><div><dt>{d.to}</dt><dd>{to?.name}</dd></div><div><dt>{text("Journey", "Аялал")}</dt><dd>{roundTrip?d.return:d.oneWay}</dd></div><div><dt>{text("Travel date", "Нисэх өдөр")}</dt><dd>{date ? formatDate(date, locale) : text("To be discussed", "Тохиролцоно")}</dd></div><div><dt>{d.passengers}</dt><dd>{pax}</dd></div><div><dt>{d.waiting}</dt><dd>{waiting} {d.hours}</dd></div><div><dt>{d.aircraft}</dt><dd>{selected.name}</dd></div><div><dt>{text("Total direct distance", "Нийт шулуун зай")}</dt><dd>{number(total)} {d.km}</dd></div></dl><p className="review-note">{text("This is a planning outline, not a flight reservation. Your operations team will confirm the flown route, landing permissions, aircraft, luggage allowance and written proposal. You can add catering, photography and transfers in the next step.", "Энэ нь нислэгийн захиалга бус, аяллын төлөвлөгөө юм. Манай баг нисэх маршрут, буух зөвшөөрөл, нисдэг тэрэг, ачааны боломжийг шалгаж бичгээр санал өгнө. Дараагийн алхамд кейтеринг, зураг авалт, газрын тээврээ нэмэх боломжтой.")}</p><Link className="btn" href={`/${locale}/quote?${query}`}>{text("Continue to private enquiry", "Хүсэлтээ үргэлжлүүлэх")}</Link></dialog>
   </section>;
 }

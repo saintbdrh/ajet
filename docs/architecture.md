@@ -63,6 +63,34 @@ flowchart TB
 | Hosting | Cloudflare Worker (OpenNext) | No | `next build` + Dockerfile |
 | Email / Telegram / Turnstile | HTTP APIs | Yes | — |
 
+## Caching
+
+Public pages render per request (`force-dynamic` in `app/[locale]/layout.tsx`), because prerendering at build time would freeze the sample fallback content: the build machine has no `DATABASE_URL`. The cost is paid once in the data layer instead of on every visit:
+
+| Layer | Behaviour | Invalidated by |
+|---|---|---|
+| Public content loaders (`lib/content.ts`) | Cached under the `public-content` tag, 300 s safety net | `revalidatePublicContent()` in every admin write (aircraft, destinations, prices, photos, copy, history restore) |
+| `/api/stats` | `s-maxage=300, stale-while-revalidate=3600` | Expiry |
+| `/admin`, `/api/admin/*` | Never cached (`private, no-store`) | — |
+| `/api/health` | Never cached | — |
+
+`lib/content-cache.ts` holds the tag and the TTL. A single tag keeps invalidation impossible to forget; an edit costs one cache miss, not a stale page.
+
+## On-site editing
+
+Staff can change copy and photos on the real page instead of a form. The flow has four moving parts:
+
+| Step | Where | What it does |
+|---|---|---|
+| Enter / leave | `app/api/edit-mode/route.ts` | `GET ?to=/<locale>` verifies the admin session, sets the `ajet_edit` cookie for 8 hours and redirects; `?on=0` clears it |
+| Mount | `app/[locale]/layout.tsx` | Reads the cookie, re-runs `authorizeAdmin()`, and renders `components/editor/SiteEditor.tsx` with the field list, photo slots and page map; a non-editor role gets the editor read-only |
+| Bind | `components/editor/bind.ts` | Walks the rendered page, matches each element's visible text against `getSiteText(locale)` values, and adds `data-ajet-key` (or `data-ajet-slot` for `<img>`/`<video poster>`). Only attributes and classes are added, never wrappers, so React keeps its own nodes |
+| Save | `/api/admin/content`, `/api/admin/photos` | The existing endpoints, unchanged: same-origin check, `requireAdmin`, Zod validation, revision rows, cache invalidation |
+
+`lib/editor-fields.ts` builds the browser-side description (label, current value, built-in default) from `lib/cms-fields.ts`; it also maps each public path to its copy group, which is how the editor picks the right key when two fields share the same text. `tests/editor-fields.test.mjs` keeps that map in step with `lib/sitemap-paths.ts`.
+
+Nothing is instrumented in the page components: a string that is not in `lib/cms-fields.ts` has no key, so it is simply not clickable. The cookie is a display switch only — no API trusts it.
+
 ## Request paths
 
 ```mermaid
@@ -92,7 +120,10 @@ flowchart LR
 | `lib/media.ts` | Browser-safe media types, limits, `mediaUrl`, default photo slots |
 | `lib/media-assets.ts` | Checks a key is a finished upload before content can use it |
 | `components/MediaView.tsx` | Renders a slot as `<img>` or muted looping `<video>` (paused for reduced motion) |
-| `lib/content.ts` | Public data loaders with sample-data fallbacks |
+| `components/editor/` | On-site editor: click-to-edit text and photo drawers, binding, styles (admin-only) |
+| `lib/editor-fields.ts`, `lib/editor-mode.ts` | Field/page description for the editor, and the `ajet_edit` cookie |
+| `lib/content.ts` | Public data loaders (cached, see Caching) with sample-data fallbacks |
+| `lib/content-cache.ts` | The `public-content` cache tag, its TTL, and `revalidatePublicContent()` |
 | `lib/admin.ts`, `lib/admin-api.ts` | Access JWT verification, role checks, same-origin checks |
 | `lib/i18n.ts` | Public dictionary (built-in Mongolian/English text) |
 | `lib/cms-fields.ts` | Editable text fields: keys, page groups, defaults, `CMS_COPY_KEYS`, `siteText()`, `pickText()` |
@@ -103,6 +134,7 @@ flowchart LR
 | `lib/notification-templates.ts`, `lib/sms-text.ts`, `lib/phone.ts` | Alert texts per language, SMS length (UCS-2), `+976` number normalization |
 | `lib/quote-state.ts`, `lib/quote-workflow.ts` | The quote lifecycle table (also enforced by a database trigger) and the transactional functions that change status and revisions |
 | `lib/content-revisions.ts` | Writes `content_revisions` rows |
+| `lib/layout-order.ts`, `lib/layout.ts` | Which lists can be arranged, how an order is applied, and the cached read of `layout_orders` |
 | `lib/money.ts` | Integer minor units ↔ display amounts |
 | `migrations/`, `scripts/migrate.mjs` | Postgres schema and migration runner |
 

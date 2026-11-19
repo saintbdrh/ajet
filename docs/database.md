@@ -295,3 +295,23 @@ See [notifications.md](notifications.md).
 ## Seed data
 
 Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder destinations (`ub`, `terelj`, `khuvsgul`, `gobi`), 10 media slots pointing to `/img/*` files, and the `priceDisclaimer` text in both languages. No prices are seeded.
+
+## Layout orders (migration 0012)
+
+`layout_orders (scope TEXT PRIMARY KEY, item_ids JSONB, updated_by, updated_at)`: one row per arrangeable list (for example `home.band`, `home.why`, `services.cards`), written by `PUT /api/admin/layout` from the on-site editor. `item_ids` is the card or section ids in display order; ids the page no longer renders are ignored and new ones come last. Changes are logged in `admin_audit_log` (`layout_order_saved`) with the previous order.
+
+## Customers (migration 0013)
+
+`customers` holds one record per person or company that has asked for a flight: name, phone, email, organization, staff notes, and two match keys (`phone_key`: the digits of the number with `+976` removed; `email_key`: lower-case email), each unique when set. `quotes.customer_id` links a request to its customer (set to NULL when the customer is erased). `customer_flights` holds earlier flights staff enter by hand (date optional, number of flights, route, note). Flights flown = completed `flight_legs` of the customer's requests + the sum of `customer_flights`. Only owners and dispatchers can read this data; every change, export and erase is written to `admin_audit_log`.
+
+## Human resources (migration 0014)
+
+`admin_users.role` and `admin_user_events.role` also accept `hr`. `job_postings` holds the postings (Mongolian and English title, department, location, summary and description; `employment_type`; `status` draft, open or closed; optional `closes_on`): only open postings not past their deadline show on the public Careers page. `career_interests` (the existing applications) gains `job_id` (the posting, set to NULL if the posting is deleted), `status` (new, reviewing, interview, offer, hired, rejected), `hr_notes` and `updated_at`. `career_files` keeps one private CV per application as a PDF of at most 3 MB inside this database (never the public bucket); it is deleted with its application. `staff_members` holds employees and crew with start and end dates and one licence with its expiry date.
+
+## Admin profiles, staff email and templates (migration 0016)
+
+`admin_profiles` keeps the name, phone (empty or `+976` and 8 digits) and language of people who use the admin, keyed by lower-case email so it works for accounts from `admin_users` and from the server settings. `email_templates` holds wording owners changed, one row per template key and language; where there is no row the built-in text in `lib/email-templates.ts` is used. `staff_messages` logs every email a person writes from a request, a customer or an application (`kind`, `ref_id`, language, recipient, subject, body, sender, `sent` or `failed`, a short error); it holds personal data, so it is deleted with the customer (and their finished requests) or the application.
+
+## Routes (migration 0015)
+
+`route_places` holds the places the public site offers by name: `planner` places (the home bar and the planner; they need coordinates, both or neither, within range) and `landing_site` places (the airport express's city sites; no coordinates, because none are verified). `routes` holds named routes (`standard`: two planner places, an optional flight time, an optional link to an internal price in `pricing_items` and a flag for whether visitors may see it) and tours (`tour`: a published package price, its currency and party size, and a notice). `route_stops` holds a tour's stops in order; a stop's `variant` marks the stops of one version (for the lake tour: `tuul` or `city`). All of it is seeded from what was in the code, so the site is unchanged until someone edits it. Detailed places with photos stay in `destinations`; the internal price list stays in `pricing_items`.

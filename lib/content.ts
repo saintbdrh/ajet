@@ -1,5 +1,7 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { isCmsCopyKey, siteText, type CmsCopy, type SiteText } from "@/lib/cms-fields";
+import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
 import type { Locale } from "@/lib/i18n";
 import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
@@ -23,7 +25,7 @@ export function variedSlots(slots: MediaSlot[], count: number): MediaSlot[] {
   return Array.from({ length: count }, (_, index) => pool[index % pool.length]);
 }
 
-export async function getMediaSlots(): Promise<MediaSlot[]> {
+export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   const db = await getDatabase();
   if (!db) return defaultMediaSlots;
   const result = await db.prepare(
@@ -34,8 +36,8 @@ export async function getMediaSlots(): Promise<MediaSlot[]> {
     alt_mn: string; alt_en: string; credit_text: string; credit_url: string;
   }>();
   if (!result.success) throw new Error(result.error ?? "Could not load section photos from the database.");
-  if (!result.results.length) return defaultMediaSlots;
-  return result.results.map((row) => ({
+  // A saved row replaces the built-in photo of the same key; slots never saved keep their built-in photo.
+  const saved = result.results.map((row) => ({
     key: row.slot_key,
     imageKey: row.image_key,
     posterKey: row.poster_key,
@@ -45,7 +47,9 @@ export async function getMediaSlots(): Promise<MediaSlot[]> {
     creditText: row.credit_text,
     creditUrl: row.credit_url,
   }));
-}
+  const savedKeys = new Set(saved.map((slot) => slot.key));
+  return [...defaultMediaSlots.filter((slot) => !savedKeys.has(slot.key)), ...saved];
+}, ["media-slots"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 export async function getMediaSlot(key: string): Promise<MediaSlot> {
   const slots = await getMediaSlots();
@@ -103,7 +107,7 @@ type DestinationRow = {
   alt_mn: string; alt_en: string;
 };
 
-export async function getFleet(): Promise<Aircraft[]> {
+export const getFleet = unstable_cache(async (): Promise<Aircraft[]> => {
   const db = await getDatabase();
   if (!db) return seedFleet;
   const result = await db.prepare(
@@ -132,9 +136,9 @@ export async function getFleet(): Promise<Aircraft[]> {
     specificationSource: row.specifications_verified === 1 ? row.specification_source : undefined,
     specificationsVerified: row.specifications_verified === 1,
   }));
-}
+}, ["fleet"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-export async function getDestinations(): Promise<Destination[]> {
+export const getDestinations = unstable_cache(async (): Promise<Destination[]> => {
   const db = await getDatabase();
   if (!db) return seedDest;
   const result = await db.prepare(
@@ -160,9 +164,9 @@ export async function getDestinations(): Promise<Destination[]> {
     coordinateSource: row.coordinates_verified === 1 ? row.coordinate_source : undefined,
     coordinatesVerified: row.coordinates_verified === 1,
   }));
-}
+}, ["destinations"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-export async function getPricing(): Promise<PricingItem[]> {
+export const getPricing = unstable_cache(async (): Promise<PricingItem[]> => {
   const db = await getDatabase();
   if (!db) return [];
   const result = await db.prepare(
@@ -188,10 +192,10 @@ export async function getPricing(): Promise<PricingItem[]> {
     aircraftId: row.aircraft_id,
     orderIndex: row.order_index,
   }));
-}
+}, ["pricing"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-/** Saved overrides only (rows with retired or unknown keys are skipped). Deduplicated per request. */
-export const getSiteCopy = cache(async (locale: Locale): Promise<CmsCopy> => {
+/** Saved overrides only (rows with retired or unknown keys are skipped). Cached per locale. */
+export const getSiteCopy = unstable_cache(async (locale: Locale): Promise<CmsCopy> => {
   const db = await getDatabase();
   if (!db) return {};
   const result = await db.prepare(
@@ -204,7 +208,7 @@ export const getSiteCopy = cache(async (locale: Locale): Promise<CmsCopy> => {
     if (isCmsCopyKey(row.key)) copy[row.key] = row.value;
   }
   return copy;
-});
+}, ["site-copy"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 /** Every editable string for a locale: saved override, otherwise the built-in default. */
 export const getSiteText = cache(async (locale: Locale): Promise<SiteText> => siteText(locale, await getSiteCopy(locale)));

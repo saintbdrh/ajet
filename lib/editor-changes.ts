@@ -1,0 +1,115 @@
+// The on-site editor's draft: edits made on the page that are not published yet.
+//
+// Pure and dependency-free so it can be tested without a browser (tests/editor-changes.test.mjs).
+// components/editor/SiteEditor.tsx owns one `Changes` value and one `History`, paints it onto the page,
+// and sends it to the admin APIs when the editor presses Publish.
+
+export type PhotoValue = { imageKey: string; focalX: number; focalY: number; altMn: string; altEn: string };
+
+export type Changes = {
+  /** CMS key to new text. `null` means "go back to the built-in text" (the saved override is removed). */
+  text: Record<string, string | null>;
+  /** Media slot key to its new photo, focal point and alternative texts. */
+  photos: Record<string, PhotoValue>;
+  /** List scope (see lib/layout-order.ts) to the item ids in their new order; only lists that differ from what is saved. */
+  order: Record<string, string[]>;
+};
+
+export const emptyChanges: Changes = { text: {}, photos: {}, order: {} };
+
+export const countChanges = (changes: Changes): number =>
+  Object.keys(changes.text).length + Object.keys(changes.photos).length + Object.keys(changes.order).length;
+
+export const samePhoto = (a: PhotoValue, b: PhotoValue): boolean =>
+  a.imageKey === b.imageKey && a.focalX === b.focalX && a.focalY === b.focalY && a.altMn === b.altMn && a.altEn === b.altEn;
+
+/** What a text shows now: the draft if there is one, otherwise what is saved. */
+export function effectiveText(changes: Changes, key: string, saved: string, defaultValue: string): string {
+  if (!(key in changes.text)) return saved;
+  return changes.text[key] ?? defaultValue;
+}
+
+/**
+ * Stages a text edit. `value === null`, or a value equal to the built-in text, means "use the built-in
+ * text". An edit that leaves the text as it is saved is dropped, so the draft only ever holds real changes.
+ */
+export function stageText(changes: Changes, key: string, value: string | null, saved: string, defaultValue: string): Changes {
+  const next = value === null || value === defaultValue ? null : value;
+  const effective = next ?? defaultValue;
+  const text = { ...changes.text };
+  if (effective === saved) delete text[key];
+  else text[key] = next;
+  return { ...changes, text };
+}
+
+/** Stages a photo edit; putting everything back as saved drops it from the draft. */
+export function stagePhoto(changes: Changes, key: string, value: PhotoValue, saved: PhotoValue): Changes {
+  const photos = { ...changes.photos };
+  if (samePhoto(value, saved)) delete photos[key];
+  else photos[key] = value;
+  return { ...changes, photos };
+}
+
+/** Stages a new order for one list; putting it back as saved drops it from the draft. */
+export function stageOrder(changes: Changes, scope: string, ids: string[], saved: string[]): Changes {
+  const order = { ...changes.order };
+  if (ids.length === saved.length && ids.every((id, index) => id === saved[index])) delete order[scope];
+  else order[scope] = ids;
+  return { ...changes, order };
+}
+
+export function removeChange(changes: Changes, kind: "text" | "photo" | "order", key: string): Changes {
+  if (kind === "text") {
+    const text = { ...changes.text };
+    delete text[key];
+    return { ...changes, text };
+  }
+  if (kind === "order") {
+    const order = { ...changes.order };
+    delete order[key];
+    return { ...changes, order };
+  }
+  const photos = { ...changes.photos };
+  delete photos[key];
+  return { ...changes, photos };
+}
+
+// --- Undo and redo ---------------------------------------------------------
+
+export type History = { past: Changes[]; future: Changes[] };
+export const emptyHistory: History = { past: [], future: [] };
+const LIMIT = 100;
+
+/** Remember `before` so the edit about to happen can be undone. Any redo is no longer meaningful. */
+export function remember(history: History, before: Changes): History {
+  return { past: [...history.past, before].slice(-LIMIT), future: [] };
+}
+
+export function undo(history: History, current: Changes): { history: History; changes: Changes } | null {
+  const previous = history.past.at(-1);
+  if (!previous) return null;
+  return { history: { past: history.past.slice(0, -1), future: [current, ...history.future] }, changes: previous };
+}
+
+export function redo(history: History, current: Changes): { history: History; changes: Changes } | null {
+  const [next, ...rest] = history.future;
+  if (!next) return null;
+  return { history: { past: [...history.past, current], future: rest }, changes: next };
+}
+
+// --- Publishing ------------------------------------------------------------
+
+/** The request body for PUT /api/admin/content: every staged text in one all-or-nothing call. */
+export const contentPayload = (locale: "mn" | "en", changes: Changes) => ({ locale, values: changes.text });
+
+/** The request body for PUT /api/admin/layout. */
+export const layoutPayload = (changes: Changes) => ({ lists: changes.order });
+
+/** After a publish: what failed stays in the draft, what succeeded is cleared. */
+export function afterPublish(changes: Changes, published: { text: boolean; photos: string[]; order?: boolean }): Changes {
+  return {
+    order: published.order ? {} : changes.order,
+    text: published.text ? {} : changes.text,
+    photos: Object.fromEntries(Object.entries(changes.photos).filter(([key]) => !published.photos.includes(key))),
+  };
+}

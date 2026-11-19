@@ -1,7 +1,10 @@
 import type { Locale } from "@/lib/i18n";
 
 export type PlannerPoint = { id: string; name: string; lat: number; lng: number };
-export const referencePlaces = [
+/** A place the planner offers by name, with coordinates. */
+export type RefPlace = { id: string; mn: string; en: string; lat: number; lng: number };
+/** The built-in places, used until the Routes screen has its own (and whenever there is no database). */
+export const referencePlaces: RefPlace[] = [
   { id: "ub", mn: "Улаанбаатар", en: "Ulaanbaatar", lat: 47.92, lng: 106.92 },
   { id: "terelj", mn: "Тэрэлж", en: "Terelj", lat: 47.95, lng: 107.45 },
   { id: "khuvsgul", mn: "Хөвсгөл", en: "Khuvsgul", lat: 50.45, lng: 100.16 },
@@ -12,8 +15,10 @@ export const referencePlaces = [
 export function plannerPlaces(
   locale: Locale,
   destinations: { id: string; name: Record<Locale, string>; lat: number; lng: number; placeholder?: boolean; coordinatesVerified?: boolean }[],
+  /** The reference places to start from: those edited on the Routes screen (see getReferencePlaces), else the built-in ones. */
+  base: readonly RefPlace[] = referencePlaces,
 ): PlannerPoint[] {
-  const places: PlannerPoint[] = referencePlaces.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
+  const places: PlannerPoint[] = base.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
   for (const p of destinations.filter((item) => !item.placeholder && item.coordinatesVerified)) {
     const point = { id: p.id, name: p.name[locale], lat: p.lat, lng: p.lng };
     const index = places.findIndex((item) => item.id === p.id);
@@ -32,7 +37,13 @@ export function validCoordinates(lat: number, lng: number) {
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 }
 
-/** Query values describe an enquiry only; they never authorize or price a flight. */
+/**
+ * Query values describe an enquiry only; they never authorize or price a flight.
+ *
+ * The route is required (two names and valid, different coordinates); anything else that is off is repaired
+ * instead of throwing the whole journey away: passengers are rounded into 1..seats, waiting time into 0..168
+ * hours, and a bad date is dropped. The planner shows the repaired values, so nothing is hidden.
+ */
 export function plannerEnquiry(query: Record<string, string | string[] | undefined>, locale: Locale, aircraft: { name: string; seats?: number }[]) {
   const value = (key: string) => typeof query[key] === "string" ? query[key] as string : "";
   if (value("planner") !== "1") return undefined;
@@ -41,25 +52,28 @@ export function plannerEnquiry(query: Record<string, string | string[] | undefin
   const coordinateKeys = ["fromLat", "fromLng", "toLat", "toLng"];
   if (coordinateKeys.some((key) => !value(key).trim())) return undefined;
   const [fromLat, fromLng, toLat, toLng] = coordinateKeys.map((key) => Number(value(key)));
-  const pax = Number(value("pax"));
-  const waiting = Number(value("waiting"));
   const selected = aircraft.find((a) => a.name === value("aircraft"));
-  if (from.length < 2 || to.length < 2 || from.length > 100 || to.length > 100 || !validCoordinates(fromLat, fromLng) || !validCoordinates(toLat, toLng) || !Number.isInteger(pax) || pax < 1 || pax > Math.min(selected?.seats ?? 8, 20) || !Number.isFinite(waiting) || waiting < 0 || waiting > 168 || !value("waiting").trim()) return undefined;
+  const maxPax = Math.min(selected?.seats ?? 8, 20);
+  const rawPax = value("pax").trim() === "" ? NaN : Number(value("pax"));
+  const pax = Number.isFinite(rawPax) ? Math.min(Math.max(Math.round(rawPax), 1), maxPax) : Math.min(4, maxPax);
+  const rawWaiting = value("waiting").trim() === "" ? NaN : Number(value("waiting"));
+  const waiting = Number.isFinite(rawWaiting) ? Math.min(Math.max(rawWaiting, 0), 168) : 0;
+  if (from.length < 2 || to.length < 2 || from.length > 100 || to.length > 100 || !validCoordinates(fromLat, fromLng) || !validCoordinates(toLat, toLng)) return undefined;
   const distance = distanceKm({ lat: fromLat, lng: fromLng }, { lat: toLat, lng: toLng });
   if (distance < .1) return undefined;
   const rawDate = value("date");
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && !Number.isNaN(Date.parse(`${rawDate}T00:00:00Z`)) && new Date(`${rawDate}T00:00:00Z`).toISOString().slice(0, 10) === rawDate;
   const coordinates = `${fromLat.toFixed(5)}, ${fromLng.toFixed(5)} → ${toLat.toFixed(5)}, ${toLng.toFixed(5)}`;
   const notes = locale === "mn"
-    ? `Аялал төлөвлөгч: ${coordinates}. Нэг талын шулуун зай ${distance.toFixed(1)} км. Очих газарт ${waiting} цаг байна. Нисэх хугацаа, түлш болон буух цэгийг баг шалгана.`
-    : `Route planner: ${coordinates}. Direct one-way distance ${distance.toFixed(1)} km. Planned time at destination ${waiting} hours. Flight time, fuel and landing sites require team review.`;
-  return { from, to, notes, pax: String(pax), roundTrip: value("roundTrip") === "true", date: validDate ? rawDate : "", aircraft: selected?.name ?? "" };
+    ? `Аялал төлөвлөгч: ${coordinates}. Нэг талын шулуун зай ${distance.toFixed(1)} км. Очих газарт ${waiting} цаг байна.${selected ? ` Нисдэг тэрэг: ${selected.name}.` : ""} Нисэх хугацаа, түлш болон буух цэгийг баг шалгана.`
+    : `Route planner: ${coordinates}. Direct one-way distance ${distance.toFixed(1)} km. Planned time at destination ${waiting} hours.${selected ? ` Aircraft preference: ${selected.name}.` : ""} Flight time, fuel and landing sites require team review.`;
+  return { from, to, notes, pax: String(pax), waiting: String(waiting), roundTrip: value("roundTrip") === "true", date: validDate ? rawDate : "", aircraft: selected?.name ?? "" };
 }
 
 export const plannerCopy = {
   en: {
-    kicker: "YOUR JOURNEY, BEFORE TAKEOFF", title: "Begin with a place.",
-    intro: "Choose your departure and destination. Explore the distance, tell us who is travelling, then let our team shape the flight around you.",
+    kicker: "ROUTE PLANNER", title: "Plan your helicopter route.",
+    intro: "Choose your departure and destination, check the direct distance and add your travel details. Send the plan to our team for review and a written quote.",
     map: "Explore your route", mapLabel: "Interactive route map. Use the coordinate fields as an alternative to the map.",
     mapHint: "Choose which point to place, then tap the map. Scroll to move the page; use + and − to zoom the map.",
     from: "Departure", to: "Destination", swap: "Reverse route", choose: "Choose a place", custom: "Custom map point", customFrom: "Selected departure", customTo: "Selected destination",
@@ -76,21 +90,21 @@ export const plannerCopy = {
     reset: "Reset journey", saved: "Coordinates applied.", point: "Place on map", small: "A-JET · Route planner",
   },
   mn: {
-    kicker: "ХӨӨРӨХӨӨС ӨМНӨ АЯЛЛАА ТӨЛӨВЛӨЕ", title: "Аялал тань нэг цэгээс эхэлнэ.",
-    intro: "Хаанаас хаашаа явахаа сонгож, замын зай болон аяллын мэдээллээ бэлдээрэй. Манай баг таны хүсэлтэд тохирсон нислэгийг төлөвлөнө.",
+    kicker: "ЧИГЛЭЛ ТӨЛӨВЛӨХ", title: "Нислэгийн чиглэлээ сонгоорой.",
+    intro: "Хөөрөх, очих газраа сонгож хоёр цэгийн хоорондох зайг хараарай. Аяллын мэдээллээ нэмж илгээхэд манай баг чиглэлийг хянаж, үнийн санал өгнө.",
     map: "Чиглэлээ сонгох", mapLabel: "Аяллын чиглэл сонгох газрын зураг. Газрын зургийн оронд координатын талбаруудыг ашиглаж болно.",
     mapHint: "Тэмдэглэх цэгээ сонгоод газрын зураг дээр дарна уу. Газрын зургийг +, − товчоор томруулж, жижигрүүлнэ.",
     from: "Хаанаас", to: "Хаашаа", swap: "Чиглэл солих", choose: "Байршил сонгох", custom: "Газрын зураг дээрх цэг", customFrom: "Сонгосон эхлэх цэг", customTo: "Сонгосон очих цэг",
     coordinateTitle: "Координатаар оруулах", lat: "Өргөрөг", lng: "Уртраг", apply: "Координат оруулах", invalid: "Өргөргийг −90–90, уртрагыг −180–180 хооронд оруулна уу.",
     reference: "Жагсаалтын цэгүүд нь тухайн газрын ерөнхий байршил бөгөөд зөвшөөрөгдсөн буух талбай биш. Газрын зураг эсвэл координатаар хүссэн цэгээ нарийвчлан сонгоорой.",
-    details: "Аяллын мэдээлэл", oneWay: "Нэг талдаа", return: "Очно, буцна", passengers: "Зорчигчийн тоо", date: "Хүссэн огноо (заавал биш)", waiting: "Очих газарт байх хугацаа (цаг)",
+    details: "Аяллын мэдээлэл", oneWay: "Нэг талдаа", return: "Хоёр талдаа", passengers: "Зорчигчийн тоо", date: "Явах өдөр (заавал биш)", waiting: "Очих газарт саатах хугацаа (цаг)",
     aircraft: "Нисдэг тэрэгний сонголт", upTo: "", people: "хүртэл зорчигч", aircraftNote: "Зорчигч, тээшний багтаамж, нисдэг тэрэг болон буух талбайн боломжийг хүсэлт бүрээр баталгаажуулна.",
     summary: "Таны аяллын тойм", direct: "Шулуун зай · нэг талдаа", total: "Шулуун зай · нийт", km: "км", distanceNote: "Сонгосон хоёр цэгийн хоорондох шулуун зайг харуулж байна. Бодит нислэгийн зам урт байж болно.",
-    duration: "Нисэх хугацаа, түлш авах цэг", reviewed: "Нислэгийн баг төлөвлөнө", durationNote: "Манай баг чиглэл, цаг агаар, ачаалал, түлш болон буух зөвшөөрлийг шалгасны дараа аяллыг баталгаажуулна.",
-    price: "Таны аялалд тохирсон үнийн санал", priceNote: "Төлөвлөгөөгөө илгээгээрэй. Нисэх хугацаа, хүлээлгийн нөхцөл болон үнийн саналыг бичгээр тохиролцоно.",
-    request: "Энэ аяллаар хүсэлт өгөх", same: "Аялал төлөвлөхийн тулд хоёр өөр цэг сонгоно уу.", pending: "Эхлэхийн тулд очих газраа сонгоно уу.",
+    duration: "Нисэх хугацаа, түлш цэнэглэх зогсоол", reviewed: "Нислэгийн баг тооцоолно", durationNote: "Манай баг чиглэл, цаг агаар, ачаалал, түлш болон буух зөвшөөрлийг шалгасны дараа нислэгийг баталгаажуулна.",
+    price: "Үнийн санал авах", priceNote: "Чиглэл, аяллын мэдээллээ илгээгээрэй. Нисэх хугацаа, хүлээлгийн төлбөр болон бусад нөхцөлийг үнийн саналд тусгана.",
+    request: "Энэ чиглэлээр хүсэлт илгээх", same: "Хөөрөх болон очих газар өөр байх ёстой.", pending: "Очих газраа сонгож эхэлнэ үү.",
     note: "Энэ хэсэг нь аяллын хүсэлтээ бэлтгэхэд тусална. Нислэгийн боломж, буух зөвшөөрөл болон захиалга баталгаажсан гэсэн үг биш.",
-    mapError: "Газрын зургийн дэвсгэр ачаалагдсангүй. Байршлын жагсаалт эсвэл координатыг ашиглан үргэлжлүүлэх боломжтой.", loading: "Газрын зураг ачаалж байна…", hours: "цаг", waitingNote: "Газар дээр байх төлөвлөсөн хугацаагаа оруулна уу. Хүлээлгийн нөхцөлийг үнийн саналд тохиролцоно.",
+    mapError: "Газрын зураг ачаалагдсангүй. Жагсаалтаас байршил сонгох эсвэл координат оруулж үргэлжлүүлээрэй.", loading: "Газрын зургийг ачаалж байна…", hours: "цаг", waitingNote: "Очих газарт хэдэн цаг саатахаа оруулна уу. Нисдэг тэрэг хүлээх нөхцөл, төлбөрийг үнийн саналд тусгана.",
     reset: "Шинээр төлөвлөх", saved: "Координатыг орууллаа.", point: "Зураг дээр тэмдэглэх", small: "A-JET · Аялал төлөвлөлт",
   },
 } satisfies Record<Locale, Record<string, string>>;

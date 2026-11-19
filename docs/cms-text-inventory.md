@@ -1,11 +1,11 @@
 # Public text inventory
 
-Every user-visible string on the public pages (`app/[locale]/**` and the components they render), where it lives, and whether staff can change it on the admin **Text** screen. Last reviewed 11 November 2026 (branch `feat/live-cms-text`).
+Every user-visible string on the public pages (`app/[locale]/**` and the components they render), where it lives, and whether staff can change it on the admin **Text** screen. Last reviewed 16 November 2026 (branch `feat/figma-design`).
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 180 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
-- The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) and `lib/lake-tour.ts`.
+- `lib/cms-fields.ts` lists the 212 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) `lib/lake-tour.ts` and `lib/communication.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.
 - `tests/cms-fields-used.test.mjs` fails if any field is not read as `cms.<key>` by a file reachable from a public page.
@@ -40,16 +40,50 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 Generated from `lib/cms-fields.ts`. "Default lives in" is the file under `lib/` holding the built-in text; ⏎ marks a line break.
 
-### Home page (29)
+### Home page (61, plus the 17 facts-band fields below)
+
+Facts band (`homeFactsLabel`, `fact1Value`/`fact1Label` … `fact8Value`/`fact8Label`): blank by default. A fact shows on the home page only when both its number and caption are filled in on the Text screen; with none filled in the band does not appear. It is one of the arrangeable home sections.
 
 Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (Figma home design)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `homeTitle` | Opening · Heading | In trusted hands | i18n.ts |
-| `homeIntro` | Opening · Introduction | Your pace. Your destination. A private journey, considered around you. | i18n.ts |
+| `commKicker` | Experiences · Eyebrow | TRAVEL YOUR WAY | communication.ts |
+| `commTitle` | Experiences · Heading | A flight to suit your plans. | communication.ts |
+| `commIntro` | Experiences · Introduction | Travel for work, spend time with family or welcome guests to Mongolia. Tell us where you need to be and we will help plan the journey. | communication.ts |
+| `commExecutiveTitle` | Experiences · Heading | Business travel | communication.ts |
+| `commExecutiveBody` | Experiences · Text | Plan flights for meetings and remote site visits. We will review your schedule, route and ground transfer needs. | communication.ts |
+| `commExecutiveLink` | Experiences · Link | Plan business travel | communication.ts |
+| `commLeisureTitle` | Experiences · Heading | Private journeys | communication.ts |
+| `commLeisureBody` | Experiences · Text | See Mongolia from the air with family or friends. Choose a scenic flight or discuss a longer itinerary with our team. | communication.ts |
+| `commLeisureLink` | Experiences · Link | Plan a private journey | communication.ts |
+| `commPartnerTitle` | Experiences · Heading | Travel partners | communication.ts |
+| `commPartnerBody` | Experiences · Text | Arrange helicopter travel for your guests. We work with hotels, tour operators and organizations to coordinate flights with their itineraries. | communication.ts |
+| `commPartnerLink` | Experiences · Link | Discuss a partnership | communication.ts |
+| `commSignatureKicker` | Experiences · Eyebrow | JOURNEY IDEAS | communication.ts |
+| `commSignatureTitle` | Experiences · Heading | See more. Celebrate together. | communication.ts |
+| `commSignatureIntro` | Experiences · Introduction | Use these ideas as a starting point. We will confirm the route, available services and price in a written proposal. | communication.ts |
+| `commEscapeTitle` | Experiences · Heading | A day in nature | communication.ts |
+| `commEscapeBody` | Experiences · Text | Fly over mountains and rivers, or plan a stop in the countryside. Ask us about picnic arrangements and places to stay along your route. | communication.ts |
+| `commCelebrationTitle` | Experiences · Heading | A flight for a special occasion | communication.ts |
+| `commCelebrationBody` | Experiences · Text | Mark a wedding, anniversary or family celebration with a helicopter flight. Photography, catering and ground transfers can be discussed as part of your plans. | communication.ts |
+| `commSignatureLink` | Experiences · Link | Enquire about this journey | communication.ts |
+| `commCareKicker` | Experiences · Eyebrow | HOW TO BOOK | communication.ts |
+| `commCareTitle` | Experiences · Heading | From your first enquiry to a confirmed flight. | communication.ts |
+| `commCare1Title` | Experiences · Heading | Send your plans | communication.ts |
+| `commCare1Body` | Experiences · Text | Tell us your route, preferred dates, passenger numbers and any additional services you need. | communication.ts |
+| `commCare2Title` | Experiences · Heading | Review your quote | communication.ts |
+| `commCare2Body` | Experiences · Text | Our team will review your request and send a written itinerary, service details, price and booking terms. | communication.ts |
+| `commCare3Title` | Experiences · Heading | Confirm your booking | communication.ts |
+| `commCare3Body` | Experiences · Text | We will agree the details with you and complete the aircraft, crew, weather and landing checks before confirming the flight. | communication.ts |
+| `commCareLink` | Experiences · Link | Read about flight safety | communication.ts |
+| `commClosingTitle` | Experiences · Heading | Where would you like to fly? | communication.ts |
+| `commClosingBody` | Experiences · Text | Send us your travel plans. Our team will review your request and prepare a written quote. | communication.ts |
+| `commClosingLink` | Experiences · Link | Request a quote | communication.ts |
+| `homeTitle` | Opening · Heading | Your journey. ⏎ In trusted hands. | i18n.ts |
+| `homeIntro` | Opening · Introduction | Explore Mongolia by helicopter. Private flights for business and leisure, planned around your route and schedule. | i18n.ts |
 | `heroCta` | Opening · Button | Request a quote | i18n.ts |
-| `homeAircraftBook` | Aircraft · Button | Book this aircraft | i18n.ts |
+| `homeAircraftBook` | Aircraft · Button | Enquire about a flight | i18n.ts |
 | `homeWhyTitle` | Why choose us · Heading | Why choose us? | i18n.ts |
 | `homeWhy1Title` | Reason 1 · Heading | 25 years of experience | i18n.ts |
 | `homeWhy1Text` | Reason 1 · Text | Twenty-five years of helicopter travel in Mongolia's skies. | i18n.ts |
@@ -57,24 +91,24 @@ Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (Figma home desig
 | `homeWhy2Text` | Reason 2 · Text | Every flight is confirmed after a pilot and operations check. | i18n.ts |
 | `homeWhy3Title` | Reason 3 · Heading | Personal care | i18n.ts |
 | `homeWhy3Text` | Reason 3 · Text | Your time, your privacy and your comfort come first. | i18n.ts |
-| `homeEditorialTitle` | Experiences · Heading | More than ⏎ the flight. | i18n.ts |
-| `homeEditorialBody` | Experiences · Text | Share your route, schedule and any additional needs. Our team will shape a thoughtful plan around your journey. | i18n.ts |
-| `homeEditorialButton` | Experiences · Button | Discover experiences | i18n.ts |
-| `homeJourneysTitle` | Journeys · Heading | What will your ⏎ next journey be? | i18n.ts |
-| `homeJourney1Title` | Journey card 1 · Heading | Business & Access | i18n.ts |
-| `homeJourney1Text` | Journey card 1 · Text | Request a transfer between the airport and city landing locations. | i18n.ts |
-| `homeJourney2Title` | Journey card 2 · Heading | Special Occasions | i18n.ts |
-| `homeJourney2Text` | Journey card 2 · Text | Keep a record of the journey, capture an occasion or plan a dedicated shoot alongside your flight. | i18n.ts |
-| `homeJourney3Title` | Journey card 3 · Heading | Scenic Journeys | i18n.ts |
-| `homeJourney3Text` | Journey card 3 · Text | Explore the Khagiin Khar Lake itinerary, published package price and booking notice. | i18n.ts |
+| `homeEditorialTitle` | Experiences · Heading | The rest of your journey, arranged. | i18n.ts |
+| `homeEditorialBody` | Experiences · Text | Need ground transfers, catering or photography? Our team can coordinate these services with your flight and itinerary. | i18n.ts |
+| `homeEditorialButton` | Experiences · Button | Explore our services | i18n.ts |
+| `homeJourneysTitle` | Journeys · Heading | Choose your next journey. | i18n.ts |
+| `homeJourney1Title` | Journey card 1 · Heading | Airport to city | i18n.ts |
+| `homeJourney1Text` | Journey card 1 · Text | Request a helicopter transfer between Chinggis Khaan International Airport and Ulaanbaatar. | i18n.ts |
+| `homeJourney2Title` | Journey card 2 · Heading | Capture the journey | i18n.ts |
+| `homeJourney2Text` | Journey card 2 · Text | Arrange photography or video for your trip, celebration or dedicated shoot. | i18n.ts |
+| `homeJourney3Title` | Journey card 3 · Heading | Khagiin Khar Lake | i18n.ts |
+| `homeJourney3Text` | Journey card 3 · Text | Explore the helicopter tour itinerary, package price and booking terms. | i18n.ts |
 | `homeJourneyLink` | Journeys · Link | Discover more | i18n.ts |
-| `homeWaysTitle` | Six services · Heading | Six ways we take you flying. | i18n.ts |
-| `homeWaysIntro` | Six services · Introduction | From the flight itself to catering, photography and ground transport, one team plans every part of the journey. | i18n.ts |
+| `homeWaysTitle` | Six services · Heading | Flights and additional services. | i18n.ts |
+| `homeWaysIntro` | Six services · Introduction | Arrange your flight, catering, photography and ground transfers with one team. | i18n.ts |
 | `homeWaysTransfersBody` | Six services · Text 4 | Plan airport arrivals and onward ground transfers with our team. | i18n.ts |
 | `homeWaysExpressBody` | Six services · Text 5 | A direct helicopter connection between Chinggis Khaan International Airport and Ulaanbaatar. | i18n.ts |
 | `homeWaysLakeBody` | Six services · Text 6 | A set helicopter itinerary to Khagiin Khar Lake, with a published package price. | i18n.ts |
-| `homeSitesTitle` | Landing sites · Heading | Where we can ⏎ set you down. | i18n.ts |
-| `homeSitesIntro` | Landing sites · Introduction | Choose where you need to be. Our team checks the landing site and builds the flight around it. | i18n.ts |
+| `homeSitesTitle` | Landing sites · Heading | Places to explore. | i18n.ts |
+| `homeSitesIntro` | Landing sites · Introduction | Choose your destination. Our team will review the route and landing conditions, then confirm whether the flight can be arranged. | i18n.ts |
 
 ### Three steps (9)
 
@@ -98,26 +132,26 @@ Shown on: `/services`, cards on `/`, request form — `services/page.tsx`, `Serv
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `servicesPageKicker` | Page introduction · Eyebrow | One journey. Thoughtfully arranged. | journey.ts |
-| `servicesPageTitle` | Page introduction · Heading | The flight is only the beginning. | journey.ts |
-| `servicesPageIntro` | Page introduction · Introduction | Private helicopter travel, VIP catering and photography, brought together around your plans. Tell us what would make the journey right for you. | journey.ts |
+| `servicesPageKicker` | Page introduction · Eyebrow | A-JET SERVICES | journey.ts |
+| `servicesPageTitle` | Page introduction · Heading | Flights and the services to go with them. | journey.ts |
+| `servicesPageIntro` | Page introduction · Introduction | Book a private helicopter flight and ask us about catering, photography and ground transfers. We will confirm the available services and costs for your trip. | journey.ts |
 | `serviceCharterName` | Helicopter charter · Name | Helicopter charter | journey.ts |
-| `serviceCharterBody` | Helicopter charter · Text | A private flight for business, a journey into Mongolia or a special occasion. Your route, schedule and party shape the plan. | journey.ts |
-| `serviceCharterDetail` | Helicopter charter · Detailed description | Travel with your own group in the EC145 cabin. Share your itinerary, luggage and any onward arrangements; we will review the aircraft, landing sites and refuelling plan before confirming your flight. | journey.ts |
-| `serviceCateringName` | VIP catering · Name | VIP catering | journey.ts |
-| `serviceCateringBody` | VIP catering · Text | Catering coordinated with Sparrow, with your preferences and the occasion in mind. A thoughtful addition to the day, on the ground or around your flight. | journey.ts |
-| `serviceCateringDetail` | VIP catering · Detailed description | Tell us the number of guests, timing, dietary preferences and allergies. Our team will confirm the menu, service arrangements and availability with Sparrow before you commit. | journey.ts |
+| `serviceCharterBody` | Helicopter charter · Text | Private helicopter flights for business trips, scenic travel and special occasions. Send us your route, dates and passenger numbers for a tailored quote. | journey.ts |
+| `serviceCharterDetail` | Helicopter charter · Detailed description | Travel with your group aboard the EC145. Tell us your departure point, destination, luggage requirements and any onward travel plans. We will review aircraft availability, landing sites and refuelling needs before confirming the flight. | journey.ts |
+| `serviceCateringName` | VIP catering · Name | Catering with Sparrow | journey.ts |
+| `serviceCateringBody` | VIP catering · Text | Arrange food and refreshments for your trip or event through our catering partner, Sparrow. Discuss your menu, guest numbers and preferred service with our team. | journey.ts |
+| `serviceCateringDetail` | VIP catering · Detailed description | Let us know where and when you need catering, how many guests are attending and any dietary requirements. We will confirm the menu, service arrangements and availability with Sparrow. | journey.ts |
 | `servicePhotographyName` | Photography & video · Name | Photography & video | journey.ts |
-| `servicePhotographyBody` | Photography & video · Text | Keep a record of the journey, capture an occasion or plan a dedicated shoot. Photography and video can be arranged alongside your flight. | journey.ts |
-| `servicePhotographyDetail` | Photography & video · Detailed description | Share your brief, locations, intended use and preferred timing. The creative plan, flight profile, crew and any permissions are agreed in advance. Camera installations and specialist aerial work require separate operational review. | journey.ts |
+| `servicePhotographyBody` | Photography & video · Text | Arrange photography or video for a flight, celebration or dedicated project. Tell us what you would like to capture and how you plan to use the images. | journey.ts |
+| `servicePhotographyDetail` | Photography & video · Detailed description | Send us your brief, locations, dates and required photographs or footage. We will agree the crew, equipment, schedule and permissions in advance. Specialist aerial work and camera installations require a separate operational review. | journey.ts |
 | `servicesServiceLink` | Services · Link | Explore the service | i18n.ts |
-| `transfersKicker` | Ground transfers · Eyebrow | The journey on the ground | journey.ts |
-| `transfersTitle` | Ground transfers · Heading | A smoother arrival. A considered departure. | journey.ts |
+| `transfersKicker` | Ground transfers · Eyebrow | GROUND TRANSFERS | journey.ts |
+| `transfersTitle` | Ground transfers · Heading | From your flight to your next destination. | journey.ts |
 | `transfersStatus` | Ground transfers · Status label | Ground transfers · on request | journey.ts |
 | `transfersBody` | Ground transfers · Text | Ask A-JET to coordinate the ground legs of your itinerary, including airport arrivals and onward transfers. A dedicated service with two A-JET branded vehicles is being developed; availability is confirmed with your request. | journey.ts |
 | `transfersAction` | Ground transfers · Link 1 | Discuss ground arrangements | journey.ts |
 | `requestsTitle` | Requests & quotation · Eyebrow | Tell us when you would like to travel. | journey.ts |
-| `pricingTitle` | Requests & quotation · Heading | A personal plan. A written quote. | journey.ts |
+| `pricingTitle` | Requests & quotation · Heading | Get a quote for your plans. | journey.ts |
 | `servicesCtaButton` | Requests & quotation · Button | Plan your journey | i18n.ts |
 | `requestsBody` | Requests & quotation · Note | You can send a request online at any time. Actual flight availability depends on the operating schedule, crew, maintenance and weather; a request is not a confirmed booking. | journey.ts |
 
@@ -179,10 +213,10 @@ Shown on: `/about`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `aboutKicker` | Eyebrow | About Ajet | i18n.ts |
-| `aboutTitle` | Heading | The world outside. Peace inside. | i18n.ts |
-| `aboutIntro` | Introduction | For 25 years, A-JET has brought experience and care to helicopter travel in Mongolia. We value your time, your privacy and the peace of mind you bring on board. | i18n.ts |
-| `aboutBody` | Text | Beyond the window: open steppe, mountain ridges and a new perspective. Inside: time to pause and enjoy the view. The preparation behind each flight is our responsibility; the journey is yours. | i18n.ts |
+| `aboutKicker` | Eyebrow | About A-JET | i18n.ts |
+| `aboutTitle` | Heading | 25 years of helicopter travel in Mongolia. | i18n.ts |
+| `aboutIntro` | Introduction | A-JET has 25 years of experience providing helicopter services in Mongolia. We plan business and leisure flights around our passengers’ schedules and travel needs. | i18n.ts |
+| `aboutBody` | Text | Before each flight, our team reviews the route, landing arrangements, aircraft and crew readiness. We agree your itinerary, additional services and written quote with you in advance, then take care of the flight preparations. | i18n.ts |
 
 ### Safety (4)
 
@@ -219,9 +253,9 @@ Shown on: `/helipads`
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `padsKicker` | Eyebrow | Landing sites | i18n.ts |
-| `padsTitle` | Heading | Where we can set you down in Ulaanbaatar. | i18n.ts |
-| `padsIntro` | Introduction | Landing sites across the city and its approaches. Tell us which is closest to where you need to be and we will build the flight around it. | i18n.ts |
-| `padsNote` | Note | This is not the whole map. Outside the city we can land almost anywhere with a safe approach — if a site does not exist yet, we will survey one. | i18n.ts |
+| `padsTitle` | Heading | Landing sites in Ulaanbaatar. | i18n.ts |
+| `padsIntro` | Introduction | Explore landing sites in and around the city. Tell us your destination and our team will review suitable sites and landing availability. | i18n.ts |
+| `padsNote` | Note | You can also request flights to locations outside the city. Our team will review landing conditions, permissions and whether an additional site survey is needed. | i18n.ts |
 
 ### Tour itineraries (7)
 
@@ -230,8 +264,8 @@ Shown on: `/estimate`, `/helipads` — `LakeTour`
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `destKicker` | Page introduction · Eyebrow | Destinations | i18n.ts |
-| `destIntro` | Page introduction · Introduction | We are not limited to a route map. If it has a safe landing site, we can reach it — and if it doesn't, we will survey one. | i18n.ts |
-| `destTitle` | Page introduction · Subheading | Everywhere in Mongolia. | i18n.ts |
+| `destIntro` | Page introduction · Introduction | Send us your proposed route. Our team will review the distance, landing sites, refuelling needs and permissions before suggesting an itinerary. | i18n.ts |
+| `destTitle` | Page introduction · Subheading | Explore Mongolia by helicopter. | i18n.ts |
 | `lakeTitle` | Khagiin Khar Lake tour · Heading | Khagiin Khar Lake helicopter tour | lake-tour.ts |
 | `lakeLegend` | Khagiin Khar Lake tour · Subheading | Choose your route | i18n.ts |
 | `lakeNotice` | Khagiin Khar Lake tour · Note | Please confirm your booking 2–3 days before the tour begins. | lake-tour.ts |
@@ -244,7 +278,7 @@ Shown on: `/airport-express` — `AirportExpress`
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `expressName` | Eyebrow | Airport Helicopter Express Service | experiences.ts |
-| `expressTitle` | Heading | From arrival to your next chapter. | experiences.ts |
+| `expressTitle` | Heading | Fly between the airport and the city. | experiences.ts |
 | `expressIntro` | Introduction | A direct helicopter connection between Chinggis Khaan International Airport and Ulaanbaatar. Choose your city landing site; our team will coordinate your transfer. | experiences.ts |
 | `expressDirections` | Caption | Airport to city · City to airport | experiences.ts |
 | `expressRequest` | Button | Plan this transfer | experiences.ts |
@@ -257,8 +291,8 @@ Shown on: `/lounges`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `loungeKicker` | Eyebrow | A quieter beginning | experiences.ts |
-| `loungeTitle` | Heading | Your journey starts before take-off. | experiences.ts |
+| `loungeKicker` | Eyebrow | A-JET LOUNGE | experiences.ts |
+| `loungeTitle` | Heading | A place to relax before your flight. | experiences.ts |
 | `loungeIntro` | Introduction | A place to pause, prepare and feel at ease. We are planning a dedicated A-JET lounge experience for 2027. | experiences.ts |
 | `loungeStatus` | Status label | Planned for 2027 | experiences.ts |
 | `loungeImage1` | Image 1 · Caption | A space to unwind | experiences.ts |
@@ -273,8 +307,8 @@ Shown on: `/careers`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `careerKicker` | Eyebrow | Build the next chapter | experiences.ts |
-| `careerTitle` | Heading | Good journeys begin with good people. | experiences.ts |
+| `careerKicker` | Eyebrow | CAREERS AT A-JET | experiences.ts |
+| `careerTitle` | Heading | Bring your skills to our team. | experiences.ts |
 | `careerIntro` | Introduction | As A-JET prepares for its next stage, including a new hangar, we would like to hear from people who bring care, skill and responsibility to aviation. | experiences.ts |
 | `careerOpenPositions` | Subheading | Open positions | experiences.ts |
 | `careerNoPositions` | Text | New roles will be published here as recruitment opens. In the meantime, you can register your interest for future opportunities. | experiences.ts |
@@ -339,8 +373,8 @@ Shown on: every page — `SiteFooter`, `/quote`
 | `footerContactLink` | Links · Link 3 | Contact | i18n.ts |
 | `footerContactHeading` | Contact · Subheading | Contact | i18n.ts |
 | `footerAddress` | Contact · Address | Ulaanbaatar, Mongolia | i18n.ts |
-| `contactPhone` | Contact · Phone | *(empty — hidden until set)* | — |
-| `contactEmail` | Contact · Email | *(empty — hidden until set)* | — |
+| `contactPhone` | Contact · Phone |  | — |
+| `contactEmail` | Contact · Email |  | — |
 
 ### Search engines (1)
 

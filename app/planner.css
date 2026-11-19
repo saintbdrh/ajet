@@ -1,6 +1,6 @@
 /* A-JET Atlas — a map workspace with a persistent journey brief. */
 .site .atlas-page { padding-top: 100px; background: var(--ajet-space); }
-.site .atlas-workspace { display: grid; grid-template-columns: 390px minmax(0,1fr); min-height: 740px; height: calc(100svh - 100px); border-top: 1px solid rgb(255 255 255 / 9%); }
+.site .atlas-workspace { display: grid; grid-template-columns: 390px minmax(0,1fr); min-height: 560px; height: calc(100svh - 100px); border-top: 1px solid rgb(255 255 255 / 9%); }
 .site .atlas-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--ajet-white); color: var(--ajet-space); position: relative; z-index: 5; box-shadow: 8px 0 40px rgb(0 0 0 / 13%); }
 .site .atlas-panel-scroll { padding: 22px 26px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ajet-ink-70) transparent; flex: 1; min-height: 0; overscroll-behavior: contain; }
 .site .atlas-kicker { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font: 600 9px var(--sans); letter-spacing: .12em; color: var(--ajet-ink-70); }

@@ -1,0 +1,708 @@
+/* On-site editor (edit mode only).
+   Everything is scoped to .ajet-editing or .ajet-* classes, and the editor is only rendered for a
+   signed-in admin, so the public pages are unaffected for visitors. Colours come from the brand
+   tokens in app/tokens.css. */
+
+body.ajet-editing {
+  padding-bottom: 150px;
+}
+
+/* --- What can be edited --------------------------------------------------- */
+
+.ajet-editing .ajet-edit-text {
+  cursor: text;
+  border-radius: 2px;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+  transition: background-color 120ms ease, outline-color 120ms ease;
+}
+
+body[data-ajet-highlight="true"] .ajet-edit-text {
+  background: rgb(0 127 176 / 8%);
+  outline-color: rgb(0 127 176 / 40%);
+}
+
+.ajet-editing .ajet-edit-text:hover,
+.ajet-editing .ajet-edit-text:focus-visible {
+  background: rgb(0 127 176 / 18%);
+  outline: 1px solid var(--ajet-sky);
+}
+
+.ajet-editing .ajet-edit-input {
+  cursor: pointer;
+  outline: 1px dashed rgb(0 127 176 / 55%);
+  outline-offset: 1px;
+}
+
+.ajet-editing .ajet-edit-input:hover {
+  outline: 1px solid var(--ajet-sky);
+}
+
+.ajet-editing .ajet-edit-photo {
+  cursor: pointer;
+}
+
+.ajet-editing .ajet-edit-photo:hover {
+  outline: 3px solid var(--ajet-sky);
+  outline-offset: -3px;
+}
+
+/* --- Toolbar -------------------------------------------------------------- */
+
+.ajet-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 9999;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: rgb(0 39 57 / 96%);
+  color: #fff;
+  box-shadow: 0 18px 44px rgb(0 39 57 / 35%);
+  font-family: var(--ajet-font-body);
+  font-size: 12.5px;
+  line-height: 1.3;
+  backdrop-filter: blur(8px);
+}
+
+.ajet-toolbar__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #61d2a0;
+  box-shadow: 0 0 0 3px rgb(97 210 160 / 22%);
+}
+
+.ajet-toolbar__label {
+  color: rgb(255 255 255 / 62%);
+  margin-right: 4px;
+}
+
+.ajet-toolbar__control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ajet-toolbar select {
+  appearance: none;
+  border: 1px solid rgb(255 255 255 / 26%);
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: inherit;
+  max-width: 220px;
+}
+
+.ajet-toolbar select option {
+  color: #002739;
+}
+
+.ajet-toolbar__link,
+.ajet-toolbar__exit {
+  color: #fff;
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__link:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.ajet-toolbar__exit {
+  background: #fff;
+  color: #002739;
+  font-weight: 700;
+}
+
+.ajet-toolbar__exit:hover {
+  background: rgb(255 255 255 / 88%);
+}
+
+.ajet-toolbar__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(255 255 255 / 78%);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__email {
+  color: rgb(255 255 255 / 50%);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__hint {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  color: rgb(255 255 255 / 62%);
+  font-size: 11.5px;
+}
+
+.ajet-toolbar__hint[data-readonly="true"] {
+  color: #ffd8a8;
+}
+
+/* --- Drawer --------------------------------------------------------------- */
+
+.ajet-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 118px;
+  z-index: 10000;
+  width: 392px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 150px);
+  overflow: auto;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ajet-space);
+  box-shadow: 0 26px 70px rgb(0 39 57 / 28%);
+  font-family: var(--ajet-font-body);
+  font-size: 13.5px;
+  animation: ajet-panel-in 160ms ease-out;
+}
+
+@keyframes ajet-panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajet-panel { animation: none; }
+}
+
+.ajet-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ajet-panel__kind {
+  margin: 0 0 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ajet-sky);
+}
+
+.ajet-panel h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.ajet-icon {
+  border: 0;
+  background: rgb(0 39 57 / 6%);
+  color: var(--ajet-space);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+
+.ajet-icon:hover {
+  background: rgb(0 39 57 / 12%);
+}
+
+.ajet-panel__field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: rgb(0 39 57 / 68%);
+}
+
+.ajet-panel__field input,
+.ajet-panel__field select {
+  width: 100%;
+  border: 1px solid #d5dde3;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font: inherit;
+  color: var(--ajet-space);
+  background: #fff;
+}
+
+.ajet-panel__text {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  border: 1px solid #d5dde3;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font: inherit;
+  line-height: 1.55;
+  color: var(--ajet-space);
+}
+
+.ajet-panel__text:focus,
+.ajet-panel__field input:focus,
+.ajet-panel__field select:focus,
+.ajet-toolbar select:focus-visible {
+  outline: 2px solid var(--ajet-sky);
+  outline-offset: 1px;
+}
+
+.ajet-panel__meta {
+  margin: -6px 0 0;
+  text-align: right;
+  font-size: 11px;
+  color: rgb(0 39 57 / 48%);
+}
+
+.ajet-panel__default {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgb(0 39 57 / 4%);
+  font-size: 11.5px;
+  color: rgb(0 39 57 / 62%);
+  overflow-wrap: anywhere;
+}
+
+.ajet-panel__default span {
+  color: rgb(0 39 57 / 82%);
+}
+
+.ajet-panel__help {
+  margin: -4px 0 0;
+  font-size: 11.5px;
+  color: rgb(0 39 57 / 58%);
+}
+
+.ajet-panel__error {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgb(160 64 36 / 10%);
+  color: #8a3218;
+  font-size: 12px;
+}
+
+.ajet-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.ajet-panel__ends {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.ajet-panel__wide {
+  width: 100%;
+}
+
+.ajet-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: var(--ajet-space);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ajet-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ajet-button--quiet {
+  background: rgb(0 39 57 / 7%);
+  color: var(--ajet-space);
+  font-weight: 600;
+}
+
+.ajet-button--quiet:hover:not(:disabled) {
+  background: rgb(0 39 57 / 13%);
+}
+
+/* --- Photo focal point ---------------------------------------------------- */
+
+.ajet-photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgb(0 39 57 / 8%);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ajet-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.ajet-photo i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgb(0 39 57 / 55%);
+  pointer-events: none;
+}
+
+/* --- Toast ---------------------------------------------------------------- */
+
+.ajet-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 10001;
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #0d5c46;
+  color: #fff;
+  font-family: var(--ajet-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 14px 34px rgb(0 39 57 / 28%);
+}
+
+/* --- Narrow screens ------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .ajet-toolbar__email,
+  .ajet-toolbar__hint {
+    display: none;
+  }
+
+  .ajet-toolbar {
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .ajet-toolbar select {
+    max-width: 150px;
+  }
+
+  .ajet-panel {
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    border-radius: 18px 18px 0 0;
+    max-height: 76vh;
+  }
+
+  .ajet-toast {
+    bottom: 148px;
+  }
+}
+
+/* --- Typing on the page, and seeing what changed -------------------------- */
+
+/* The text being typed right now. */
+.ajet-editing .ajet-editing-now {
+  cursor: text;
+  background: rgb(255 255 255 / 92%) !important;
+  color: #002739 !important;
+  outline: 2px solid var(--ajet-sky) !important;
+  outline-offset: 3px;
+  box-shadow: 0 6px 22px rgb(0 39 57 / 25%);
+  caret-color: var(--ajet-sky);
+}
+
+/* Every edited text or photo is marked, whatever the highlight toggle says. */
+.ajet-editing [data-ajet-changed="true"] {
+  outline: 2px solid #1a9e6e;
+  outline-offset: 3px;
+  background-image: linear-gradient(rgb(26 158 110 / 14%), rgb(26 158 110 / 14%));
+}
+
+.ajet-editing img[data-ajet-changed="true"] {
+  outline-offset: -3px;
+}
+
+/* While comparing, the page shows the published version; edited items are marked in amber instead. */
+body[data-ajet-compare="true"] [data-ajet-changed="true"] {
+  outline-color: #d9822b;
+  background-image: linear-gradient(rgb(217 130 43 / 16%), rgb(217 130 43 / 16%));
+}
+
+.ajet-editing .ajet-flash {
+  animation: ajet-flash 1.4s ease;
+}
+
+@keyframes ajet-flash {
+  0%, 60% { box-shadow: 0 0 0 6px rgb(0 127 176 / 55%); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+/* --- The draft row in the toolbar ----------------------------------------- */
+
+.ajet-toolbar__changes {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.ajet-toolbar__tool {
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__tool:hover:not(:disabled) {
+  background: rgb(255 255 255 / 14%);
+}
+
+.ajet-toolbar__tool[aria-pressed="true"] {
+  background: #d9822b;
+  border-color: #d9822b;
+  color: #fff;
+  font-weight: 700;
+}
+
+.ajet-toolbar__tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ajet-toolbar__count {
+  font-weight: 700;
+  border-color: #1a9e6e;
+}
+
+.ajet-toolbar__publish {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 18px;
+  background: #1a9e6e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ajet-toolbar__publish:hover:not(:disabled) {
+  background: #15885d;
+}
+
+.ajet-toolbar__publish:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ajet-toast--error {
+  background: #a62d2d;
+}
+
+/* --- The list of changes -------------------------------------------------- */
+
+.ajet-changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.ajet-change {
+  padding: 12px;
+  border: 1px solid rgb(0 39 57 / 12%);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ajet-change__label {
+  margin: 0 0 8px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ajet-space);
+}
+
+.ajet-change__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ajet-change__side {
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #002739;
+  overflow-wrap: anywhere;
+}
+
+.ajet-change__side > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ajet-change__side p {
+  margin: 0;
+}
+
+.ajet-change__side img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.ajet-change__side--before {
+  background: rgb(217 130 43 / 14%);
+}
+
+.ajet-change__side--after {
+  background: rgb(26 158 110 / 14%);
+}
+
+.ajet-change__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* --- Arranging cards and sections ------------------------------------------ */
+
+/* The home page's sections sit in a block container; `order` needs a flex or grid parent to take effect. */
+.ajet-editing .fig-band[data-ajet-arranging] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ajet-order-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+}
+
+.ajet-order {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgb(16 24 36 / 88%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
+  pointer-events: auto;
+  color: #fff;
+  font: 600 12px/1 system-ui, sans-serif;
+}
+
+.ajet-order button {
+  min-width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ajet-order button:hover:not(:disabled),
+.ajet-order button:focus-visible {
+  background: rgb(255 255 255 / 20%);
+  outline: 2px solid var(--ajet-sky);
+  outline-offset: -2px;
+}
+
+.ajet-order button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ajet-order__grip {
+  cursor: grab !important;
+  touch-action: none;
+}
+
+.ajet-order--dragging {
+  background: var(--ajet-sky);
+}
+
+.ajet-order--dragging .ajet-order__grip {
+  cursor: grabbing !important;
+}
+
+.ajet-order__pos {
+  padding: 0 6px 0 4px;
+  opacity: 0.75;
+}
+
+[data-ajet-arranging] > [data-ajet-item] {
+  transition: transform 160ms ease;
+}
+
+.ajet-change__side ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ajet-arranging] > [data-ajet-item] {
+    transition: none;
+  }
+}

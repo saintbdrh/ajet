@@ -1,4 +1,9 @@
 "use client";
+import Link from "next/link";
+import EmailComposer from "@/components/EmailComposer";
+import EmailTemplatesAdmin from "@/components/EmailTemplatesAdmin";
+import MyProfile from "@/components/MyProfile";
+import TodayPanel from "@/components/TodayPanel";
 import RequestWorkspace from "@/components/RequestWorkspace";
 import { serviceName } from "@/lib/journey";
 
@@ -11,13 +16,16 @@ import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
 import AdminUsers from "@/components/AdminUsers";
 import NotificationsAdmin from "@/components/NotificationsAdmin";
+import CustomersAdmin from "@/components/CustomersAdmin";
+import HrAdmin from "@/components/HrAdmin";
+import RoutesAdmin from "@/components/RoutesAdmin";
 import { FlightBaselineEditor, FlightCompletionScreen } from "@/components/FlightOperationsAdmin";
 import { defaultMediaSlots, mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
 import { minorToMajor } from "@/lib/money";
 import type { AdminAircraft, AdminDestination, AdminQuote, DispatchAircraft, QuoteHistory, QuoteRevision } from "@/lib/admin-types";
 import type { AdminRole } from "@/lib/admin";
 
-type Tab = "content" | "photos" | "prices" | "aircraft" | "destinations" | "quotes" | "flights" | "users" | "notifications";
+type Tab = "today" | "content" | "photos" | "prices" | "aircraft" | "destinations" | "routes" | "quotes" | "customers" | "hr" | "flights" | "users" | "notifications" | "templates" | "profile";
 type CopyResponse = { values: Record<Locale, Record<string, string>> };
 type ItemsResponse<T> = { items: T[] };
 type AdminPhoto = MediaSlot & { updatedAt?: string; previous?: Partial<MediaSlot> | null; previousRevisionId?: number | null };
@@ -34,15 +42,29 @@ type QuotePriceSuggestion = {
 };
 
 const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
+  { id: "today", label: "today" },
   { id: "content", label: "content" },
   { id: "photos", label: "photos" },
   { id: "prices", label: "prices" },
   { id: "aircraft", label: "aircraft" },
   { id: "destinations", label: "destinations" },
+  { id: "routes", label: "routes" },
   { id: "quotes", label: "quotes" },
+  { id: "customers", label: "customers" },
+  { id: "hr", label: "hr" },
   { id: "flights", label: "flights" },
   { id: "users", label: "users" },
   { id: "notifications", label: "notifications" },
+  { id: "templates", label: "templates" },
+  { id: "profile", label: "profile" },
+];
+/** The sidebar groups: what a person looks for ("my requests") rather than a flat list of screens. */
+const tabSections: { id: string; label: { mn: string; en: string }; tabs: Tab[] }[] = [
+  { id: "start", label: { mn: "Эхлэл", en: "Start" }, tabs: ["today"] },
+  { id: "requests", label: { mn: "Хүсэлт ба үйлчлүүлэгч", en: "Requests & customers" }, tabs: ["quotes", "customers", "flights"] },
+  { id: "website", label: { mn: "Вэбсайт", en: "Website" }, tabs: ["content", "photos", "aircraft", "destinations", "routes", "prices"] },
+  { id: "team", label: { mn: "Баг", en: "Team" }, tabs: ["hr", "users", "notifications", "templates"] },
+  { id: "me", label: { mn: "Би", en: "Me" }, tabs: ["profile"] },
 ];
 const photoLabels = ["photoHero", "photoMembership", "photoCorporate", "photoJourney1", "photoJourney2", "photoJourney3", "photoJourney4", "photoJourney5", "photoJourney6", "photoJourney7"] as const;
 const blankAircraft = (orderIndex: number): AdminAircraft => ({
@@ -110,7 +132,9 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       : { ok: true, items: [] };
     return response as T;
   }
-  const [tab, setTab] = useState<Tab>(role === "content_editor" ? "content" : "quotes");
+  /** The request whose email form is open. */
+  const [mailQuoteId, setMailQuoteId] = useState("");
+  const [tab, setTab] = useState<Tab>(!preview ? "today" : role === "content_editor" ? "content" : role === "hr" ? "hr" : "quotes");
   const [locale, setLocale] = useState<Locale>(preview ? "en" : "mn");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -575,11 +599,16 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       setQuoteCurrency(suggestion.currency);
   }
 
-  const tabs = allTabs.filter((item) =>
-    (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "users" && item.id !== "notifications"))) ||
-    (!preview && role === "dispatcher" && (item.id === "quotes" || item.id === "flights")) ||
-    (role === "content_editor" && item.id !== "quotes" && item.id !== "flights" && item.id !== "users" && item.id !== "notifications"),
-  );
+  const tabs = allTabs.filter((item) => {
+    // The start page, the profile and the email templates need the live server, so they are not in the design preview.
+    if (item.id === "today" || item.id === "profile") return !preview;
+    if (item.id === "templates") return !preview && role === "owner";
+    return (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "customers" && item.id !== "hr" && item.id !== "users" && item.id !== "notifications"))) ||
+      (!preview && role === "hr" && item.id === "hr") ||
+      (!preview && role === "dispatcher" && (item.id === "quotes" || item.id === "flights" || item.id === "customers")) ||
+      (role === "content_editor" && item.id !== "quotes" && item.id !== "customers" && item.id !== "hr" && item.id !== "flights" && item.id !== "users" && item.id !== "notifications");
+  });
+  const searchable = ["quotes", "content", "photos", "prices", "aircraft", "destinations"].includes(tab);
   const orderedPhotos = [...photos].sort((left, right) =>
     defaultMediaSlots.findIndex((item) => item.key === left.key) -
     defaultMediaSlots.findIndex((item) => item.key === right.key),
@@ -589,18 +618,32 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
     return adminText(locale, photoLabels[index] ?? "photos");
   };
 
+  /** Opens a screen; `filter` is the request status to show first (used by the Today page). */
+  function openTab(next: Tab, filter = "all") {
+    if (tab === "content" && hasUnsavedCopy && !window.confirm(adminText(locale, "contentUnsaved"))) return;
+    setTab(next); setQuery(""); setStatusFilter(filter); setServiceFilter("all"); setNotice("");
+  }
+
   const matchesQuery = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
   const visibleFields = cmsFields.filter((field) => matchesQuery([field.key, cmsFieldText(locale, field), cmsSectionText(locale, field.group), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" ")));
   const tabDescriptions: Record<Tab, string> = locale === "mn" ? {
+    today: "Өнөөдөр танаас юу хүлээж байгааг эндээс хараарай.", templates: "Ажилтнуудын илгээдэг имэйлийн бэлэн загварыг Монгол, Англи хэлээр засах.", profile: "Таны нэр, утас, хэл. Имэйл дээр таны нэр гарын үсэг болно.",
     quotes: "Нислэгийн хүсэлт, үнийн санал, баталгаажуулалт.", content: "Вэбсайтын Монгол, Англи текстийг нэг дор засах.",
     photos: "Вэбсайтын зураг болон харагдах хэсгийг удирдах.", prices: "Дотоод үнийн мэдээлэл. Нийтийн вэбсайтад үнэ харуулахгүй.", aircraft: "Нисдэг тэрэгний мэдээлэл, зураг, нийтлэлт.", destinations: "Чиглэл, зураг, байршлын мэдээлэл.",
+    routes: "Төлөвлөгч, нисэх буудлын шуурхай нислэг, аяллын газрууд, маршрут, багцын үнэ.",
+    customers: "Үйлчлүүлэгчийн мэдээлэл, хэдэн удаа нисэн, тэмдэглэл.",
+    hr: "Ажлын зар, ажил горилогчдын хүсэлт, ажилтны бүртгэл.",
     flights: "Баталгаажсан нислэгийг дуусгаж, нийт статистикийг шинэчлэх.",
     users: "Админд нэвтрэх хүмүүс, тэдний эрх.",
     notifications: "Шинэ хүсэлт, хариуны мэдэгдлийг хэн, ямар сувгаар авахыг тохируулах.",
   } : {
+    today: "See what is waiting for you today.", templates: "Edit the ready-made emails staff send, in Mongolian and English.", profile: "Your name, phone and language. Your name signs the emails you send.",
     quotes: "Every journey starts here. Review requests and manage proposals.", content: "Your website, in your words. Edit Mongolian and English together.",
     photos: "Curate the imagery that tells your story.", prices: "Internal price references. Public catalogue pricing is currently withheld.", aircraft: "Aircraft details, photography and publication controls.", destinations: "The places you fly. Manage imagery and destination details.",
+    routes: "Planner places, airport express sites, routes, and the tours' stops and price.",
+    customers: "Who has flown with you, how many times, and your notes about them.",
+    hr: "Job postings, applications and staff records.",
     flights: "Complete confirmed flights and maintain the historical statistics baseline.",
     users: "Who can use the admin, and with which role.",
     notifications: "Who is told about new requests and answers, and by SMS or email.",
@@ -608,21 +651,31 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
   return (
     <div className="admin-shell admin-workspace">
       <header className="admin-top">
-        <a className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></a>
+        <Link className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></Link>
         <div className="admin-user">
           <span>{email}</span>
         <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
-        {role === "owner" && <a href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</a>}
+        {role === "owner" && <Link href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</Link>}
+        {!preview && (role === "owner" || role === "content_editor" || role === "dispatcher") && (
+          <a className="admin-edit-cta" href={`/api/edit-mode?to=/${locale}`}>
+            {locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}
+          </a>
+        )}
         <a href={logoutUrl}>{adminText(locale, "logout")}</a>
         </div>
       </header>
       <aside className="admin-side">
-        <p className="admin-side-label">{locale === "mn" ? "АЖЛЫН ТАЛБАР" : "WORKSPACE"}</p>
         <nav aria-label={adminText(locale, "admin")}>
-          {[...tabs].sort((a, b) => (a.id === "quotes" ? -1 : b.id === "quotes" ? 1 : 0)).map((item) => <button type="button" key={item.id} aria-current={tab === item.id ? "page" : undefined} onClick={() => {
-            if (tab === "content" && hasUnsavedCopy && !window.confirm(adminText(locale, "contentUnsaved"))) return;
-            setTab(item.id); setQuery(""); setStatusFilter("all"); setServiceFilter("all"); setNotice("");
-          }}><span className="admin-nav-icon" aria-hidden="true">{({ quotes: "↗", content: "Aa", photos: "▧", prices: "₮", aircraft: "✧", destinations: "◎", flights: "⌁", users: "☺", notifications: "✉" })[item.id]}</span>{adminText(locale, item.label)}<span className="admin-nav-arrow" aria-hidden="true">›</span></button>)}
+          {tabSections.map((section) => {
+            const sectionTabs = tabs.filter((item) => section.tabs.includes(item.id));
+            if (sectionTabs.length === 0) return null;
+            return (
+              <div className="admin-nav-section" key={section.id}>
+                <p className="admin-side-label">{section.label[locale]}</p>
+                {sectionTabs.map((item) => <button type="button" key={item.id} aria-current={tab === item.id ? "page" : undefined} onClick={() => openTab(item.id)}><span className="admin-nav-icon" aria-hidden="true">{({ today: "◉", quotes: "↗", content: "Aa", photos: "▧", prices: "₮", aircraft: "✧", destinations: "◎", routes: "⇄", customers: "♟", hr: "☷", flights: "⌁", users: "☺", notifications: "✉", templates: "✎", profile: "◔" })[item.id]}</span>{adminText(locale, item.label)}<span className="admin-nav-arrow" aria-hidden="true">›</span></button>)}
+              </div>
+            );
+          })}
         </nav>
         <div className="admin-side-bottom"><span className="live-dot" />{adminText(locale, role)}<p>AJET · {locale === "mn" ? "Удирдлагын систем" : "Website & operations"}</p><a href={`/${locale}`} target="_blank" rel="noreferrer">{adminText(locale, "viewHome")} ↗</a></div>
       </aside>
@@ -633,10 +686,10 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
         </div>
         {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
         {preview && <p className="admin-preview-banner">{locale === "mn" ? "ЗАГВАРЫН УРЬДЧИЛСАН ХАРАХ · Жишээ өгөгдөл. Өөрчлөлт хадгалагдахгүй." : "DESIGN PREVIEW · Illustrative data. Changes are disabled; no live records are connected."}</p>}
-        <div className="admin-toolbar">
+        {searchable && <div className="admin-toolbar">
           <label className="admin-search"><span aria-hidden="true">⌕</span><span className="sr-only">{locale === "mn" ? "Хайх" : "Search"}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={locale === "mn" ? "Энэ хэсэгт хайх…" : "Search this section…"} /></label>
           <button type="button" className="admin-refresh" disabled={loading || busy || hasUnsavedCopy} onClick={() => setRevisionRefresh((value) => value + 1)}>↻ {locale === "mn" ? "Шинэчлэх" : "Refresh"}</button>
-        </div>
+        </div>}
         {error && <p className="admin-alert error" role="alert">{error}</p>}
         {notice && <p className="admin-alert success" role="status">{notice} <a href={viewPath} target="_blank" rel="noreferrer">{adminText(locale, "view")} ↗</a></p>}
         {loading ? <div className="admin-empty">{adminText(locale, "loading")}</div> : <>
@@ -870,6 +923,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
                         <td data-label={adminText(locale, "passengers")}><small>{serviceName(locale, item.service ?? "charter")}</small>{item.passengers}<small>{item.service === "charter" || !item.service ? (locale === "mn" ? "зорчигч" : "passengers") : (locale === "mn" ? "зочин / оролцогч" : "guests / participants")}</small></td>
                         <td data-label={adminText(locale, "workflow")}>
                           <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>
+                          {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
                           {item.status === "requested" && <button type="button" className="admin-link" disabled={busy} onClick={() => void quoteAction({ action: "review", id: item.id })}>{adminText(locale, "startReview")}</button>}
                           {(item.status === "in_review" || item.status === "quoted") && (
                             <button type="button" className="admin-link" onClick={() => startQuote(item)}>
@@ -899,8 +953,9 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
                           {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") })}>{adminText(locale, "closeRequest")}</button>}
                         </td>
                       </tr>
-                      {(quoteFormId === item.id || quoteRevisions.length > 0 || quoteHistory.length > 0) && (
+                      {(quoteFormId === item.id || mailQuoteId === item.id || quoteRevisions.length > 0 || quoteHistory.length > 0) && (
                         <tr className="admin-workflow-row"><td colSpan={5}>
+                          {mailQuoteId === item.id && <EmailComposer kind="quote" id={item.id} locale={locale} startOpen onClose={() => setMailQuoteId("")} />}
                           {quoteFormId === item.id && (
                             <form className="admin-form admin-workflow-form" onSubmit={(event) => void issueQuote(event, item.id)}>
                               <h3>{adminText(locale, "quoteFor")}</h3>
@@ -950,7 +1005,13 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
               {role === "owner" && <FlightBaselineEditor locale={locale} />}
             </div>
           )}
+          {tab === "customers" && (role === "owner" || role === "dispatcher") && <CustomersAdmin locale={locale} role={role} />}
+          {tab === "routes" && (role === "owner" || role === "content_editor") && <RoutesAdmin locale={locale} />}
+          {tab === "hr" && (role === "owner" || role === "hr") && <HrAdmin locale={locale} />}
           {tab === "users" && role === "owner" && <AdminUsers locale={locale} />}
+          {tab === "today" && !preview && <TodayPanel locale={locale} onOpen={(next, filter) => openTab(next, filter)} />}
+          {tab === "templates" && role === "owner" && !preview && <EmailTemplatesAdmin locale={locale} />}
+          {tab === "profile" && !preview && <MyProfile locale={locale} />}
           {tab === "notifications" && role === "owner" && <NotificationsAdmin locale={locale} />}
         </>}
       </main>

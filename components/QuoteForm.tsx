@@ -3,7 +3,7 @@ import { requestId as createRequestId } from "@/lib/request-id";
 
 import { useRef, useState, type FormEvent } from "react";
 import RequestChallenge from "@/components/RequestChallenge";
-import { DateField, TimeField } from "@/components/DatePicker";
+import { DateField, TimeField, formatDate } from "@/components/DatePicker";
 import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
 import { journeyCopy, extraIds, vehicleRentalName, type ExtraId, type RequestServiceId, type ServiceId } from "@/lib/journey";
@@ -45,32 +45,53 @@ const initialValues: QuoteValues = {
   org: "",
 };
 
+/** The editable photo of a choice card (slot choice-<id>, see lib/photos.ts photoProps). */
+export type ChoicePhoto = { src: string; alt: string; style: React.CSSProperties; "data-slot": string };
+type ChoicePhotos = Record<RequestServiceId | ExtraId, ChoicePhoto>;
+
+/** One tappable card: a photo, a name and a tick. The real radio/checkbox covers the card, so keyboard and screen readers work as before. */
+function ChoiceCard({ type, name, value, label, photo, checked, onChange, badge }: {
+  type: "radio" | "checkbox"; name: string; value?: string; label: string; photo: ChoicePhoto; checked: boolean; onChange: () => void; badge?: string;
+}) {
+  return (
+    <div className="choice" data-checked={checked || undefined}>
+      <input type={type} name={name} value={value} checked={checked} onChange={onChange} aria-label={label} />
+      <img className="choice__photo" {...photo} alt="" width="640" height="400" loading="lazy" />
+      {badge && <span className="choice__badge">{badge}</span>}
+      <span className="choice__body"><span className="choice__name">{label}</span><span className="choice__tick" aria-hidden="true" /></span>
+    </div>
+  );
+}
+
+/** Helicopter charter and photography are the main services; catering, vehicle rental and transfers are bonus add-ons. A catering or vehicle request that arrives by link still works as a standalone request. */
+const mainServiceIds: RequestServiceId[] = ["charter", "photography"];
+
 const stepCopy = {
   en: {
     eyebrow: ["01 / YOUR JOURNEY", "02 / YOUR SCHEDULE", "03 / SERVICES", "04 / YOUR REQUIREMENTS", "05 / YOUR DETAILS"],
-    title: ["Where are you travelling?", "When would you like to fly?", "Do you have an aircraft preference?", "What would make the journey right for you?", "How may our concierge reach you?"],
+    title: ["Where are you travelling?", "When would you like to fly?", "Do you have an aircraft preference?", "Who is travelling, and what do you need?", "How can we contact you?"],
     description: ["Choose your departure and destination.", "Share a preferred date and, if known, departure time.", "An aircraft preference is optional. Availability is confirmed by our team.", "Tell us about your party and any special requirements.", "Review your plans, then send a private service enquiry."],
     from: "Departure", to: "Destination", date: "Preferred date", time: "Preferred departure time",
-    select: "Select aircraft (optional)", noPreference: "No preference", noAircraft: "Share your route and our aviation concierge can discuss suitable aircraft when responding. Aircraft availability depends on operational review.",
+    select: "Select aircraft (optional)", noPreference: "No preference", noAircraft: "Send us your route. Our team will advise on suitable aircraft after reviewing availability and flight requirements.",
     round: "Return journey", pax: "Passengers", notes: "Luggage or other requirements (optional)",
     name: "Full name", phone: "Phone", email: "Email (optional)", org: "Company (optional)",
     review: "Your journey", reviewAircraft: "Aircraft preference", reviewRound: "Return journey", yes: "Yes", no: "No",
     back: "Back", continue: "Continue", submit: "Send service enquiry", sending: "Sending request…",
-    successTitle: "Your request is with our concierge", reference: "Reference", successBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.",
-    stepOf: "of", progress: "Request progress",
+    successTitle: "We have received your request", reference: "Reference", successBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.",
+    stepOf: "of", progress: "Request progress", chosen: "Your choice", bonus: "Bonus", flexibleTime: "Flexible time", noDate: "No date chosen yet",
   },
   mn: {
     eyebrow: ["01 / ТАНЫ АЯЛАЛ", "02 / ХУВААРЬ", "03 / ҮЙЛЧИЛГЭЭ", "04 / ТУСГАЙ ХҮСЭЛТ", "05 / ТАНЫ МЭДЭЭЛЭЛ"],
-    title: ["Та хаанаас хаашаа явах вэ?", "Хэзээ нисэхийг хүсэж байна вэ?", "Сонгосон онгоц бий юу?", "Таны аялалд юу хэрэгтэй вэ?", "Тантай хэрхэн холбогдох вэ?"],
-    description: ["Хөөрөх болон буух газраа сонгоно уу.", "Нисэх өдрөө, боломжтой бол цагаа оруулна уу.", "Онгоц сонгох нь заавал биш. Боломжийг манай баг баталгаажуулна.", "Зорчигчдын тоо болон бусад хүсэлтээ бичнэ үү.", "Мэдээллээ шалгаад үйлчилгээний хүсэлтээ илгээнэ үү."],
+    title: ["Хаанаас хаашаа нисэх вэ?", "Хэзээ нисэхийг хүсэж байна вэ?", "Аль нисдэг тэргийг сонгох вэ?", "Хэдэн хүн аялах вэ?", "Тантай хэрхэн холбогдох вэ?"],
+    description: ["Хөөрөх болон очих газраа оруулна уу.", "Нисэх өдрөө, боломжтой бол хүссэн цагаа оруулна уу.", "Нисдэг тэрэг заавал сонгох шаардлагагүй. Тохирох нисдэг тэрэг болон тухайн өдрийн боломжийг манай баг мэдэгдэнэ.", "Зорчигчдын тоо, ачаа болон нэмэлт хэрэгцээгээ бичнэ үү.", "Аяллын мэдээллээ шалгаж, холбоо барих мэдээллээ оруулаад хүсэлтээ илгээнэ үү."],
     from: "Хаанаас", to: "Хаашаа", date: "Нисэх өдөр", time: "Нисэх цаг",
-    select: "Нисдэг тэрэг сонгох (заавал биш)", noPreference: "Сонголтгүй", noAircraft: "Чиглэлээ илгээгээрэй. Нислэгийн зөвлөх тохирох онгоцны талаар хариу өгөхдөө ярилцана. Боломжийг үйл ажиллагааны шалгалтаар баталгаажуулна.",
+    select: "Нисдэг тэрэг сонгох (заавал биш)", noPreference: "Багийн зөвлөгөө авна", noAircraft: "Чиглэлээ илгээгээрэй. Манай баг нислэгийн шаардлага, тухайн өдрийн боломжийг шалгаад тохирох нисдэг тэрэгний талаар мэдээлэл өгнө.",
     round: "Буцах нислэгтэй", pax: "Зорчигчдын тоо", notes: "Ачаа болон бусад хүсэлт (заавал биш)",
     name: "Овог нэр", phone: "Утас", email: "И-мэйл (заавал биш)", org: "Байгууллага (заавал биш)",
-    review: "Таны аялал", reviewAircraft: "Онгоцны сонголт", reviewRound: "Буцах нислэг", yes: "Тийм", no: "Үгүй",
+    review: "Аяллын мэдээлэл", reviewAircraft: "Сонгосон нисдэг тэрэг", reviewRound: "Буцах нислэг", yes: "Тийм", no: "Үгүй",
     back: "Буцах", continue: "Үргэлжлүүлэх", submit: "Үйлчилгээний хүсэлт илгээх", sending: "Хүсэлт илгээж байна...",
     successTitle: "Таны хүсэлтийг хүлээн авлаа", reference: "Дугаар", successBody: "Манай баг хүсэлтийг хянаад тантай холбогдоно. Үйлчилгээний боломж болон захиалгыг тусад нь баталгаажуулна.",
-    stepOf: "/", progress: "Хүсэлтийн явц",
+    stepOf: "/", progress: "Хүсэлтийн явц", chosen: "Таны сонголт", bonus: "Бонус", flexibleTime: "Уян хатан цаг", noDate: "Огноо сонгоогүй байна",
   },
 } as const;
 
@@ -83,6 +104,7 @@ export default function QuoteForm({
   initialService = "charter",
   initialExtras = [],
   serviceNames,
+  photos,
 }: {
   d: Dict["form"];
   locale: Locale;
@@ -93,6 +115,8 @@ export default function QuoteForm({
   initialExtras?: ExtraId[];
   /** Edited service names from the Text screen; built-in names when absent. */
   serviceNames?: Record<ServiceId, string>;
+  /** Photos of the choice cards, from the editable photo slots. */
+  photos: ChoicePhotos;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [step, setStep] = useState(0);
@@ -118,7 +142,7 @@ export default function QuoteForm({
   const timeLabel = flight ? copy.time : (locale === "mn" ? "Хүссэн цаг" : "Preferred time");
   const partyLabel = flight ? copy.pax : vehicle ? (locale === "mn" ? "Зорчигчийн тоо" : "Passengers") : (locale === "mn" ? "Зочин / оролцогчдын тоо" : "Guests / participants");
   const stepTitles = [flight ? copy.title[0] : (locale === "mn" ? "Юу төлөвлөж байна вэ?" : "What are you planning?"), flight ? copy.title[1] : (locale === "mn" ? "Үйлчилгээг хэзээ авах вэ?" : "When do you need the service?"), locale === "mn" ? "Нэмэлт үйлчилгээ хэрэгтэй юу?" : "What else may we arrange?", copy.title[3], copy.title[4]];
-  const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Байршил, арга хэмжээ эсвэл зураг авалтын товчоо хуваалцаарай." : "Share the location and a short description of the occasion or project."), (flight ? copy.description[1] : (locale === "mn" ? "Үйлчилгээ авах өдөр, хүссэн цагаа оруулна уу." : "Share the preferred date and time for your service.")), journey.extrasNote, copy.description[3], copy.description[4]];
+  const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Үйлчилгээ авах байршил болон арга хэмжээ, төслийнхөө талаар товч бичээрэй." : "Tell us the location and briefly describe your event or project."), (flight ? copy.description[1] : (locale === "mn" ? "Үйлчилгээ авах өдөр, хүссэн цагаа оруулна уу." : "Enter the preferred date and time for your service.")), journey.extrasNote, copy.description[3], copy.description[4]];
   function toggleExtra(id: ExtraId) { updateValue("extras", values.extras.includes(id) ? values.extras.filter((item) => item !== id) : [...values.extras, id]); }
 
   function updateValue<Key extends keyof QuoteValues>(key: Key, value: QuoteValues[Key]) {
@@ -224,14 +248,21 @@ export default function QuoteForm({
 
   const stepControls = [
     <>
-      <label className="concierge-full">{journey.serviceLabel}<select name="service" value={values.service} onChange={(event) => { const service = event.target.value as RequestServiceId; idempotencyKey.current = null; setValues((current) => ({ ...current, service, extras: current.extras.filter((id) => id !== service) })); }}>{services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>
+      <div className="concierge-full" role="radiogroup" aria-labelledby="quote-service-label">
+        <p className="choice-label" id="quote-service-label">{journey.serviceLabel}</p>
+        <div className="choice-grid">
+          {services.filter((service) => mainServiceIds.includes(service.id) || service.id === values.service).map((service) => <ChoiceCard key={service.id} type="radio" name="service" value={service.id} label={service.name} photo={photos[service.id]} checked={values.service === service.id}
+            onChange={() => { idempotencyKey.current = null; setValues((current) => ({ ...current, service: service.id, extras: current.extras.filter((id) => id !== service.id) })); }} />)}
+        </div>
+      </div>
       <datalist id="places">{places.map((place) => <option key={place} value={place} />)}</datalist>
       <label>{fromLabel}<input name="from" list="places" value={values.from} onChange={(event) => updateValue("from", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
       <label>{toLabel}<input name="to" list="places" value={values.to} onChange={(event) => updateValue("to", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
     </>,
     <>
-      <div><DateField inline label={dateLabel} name="date" value={values.date} onChange={(value) => updateValue("date", value)} locale={locale} required /></div>
-      <div><TimeField label={timeLabel} name="time" value={values.time} onChange={(value) => updateValue("time", value)} locale={locale} /></div>
+      <div className="concierge-full"><DateField inline label={dateLabel} name="date" value={values.date} onChange={(value) => updateValue("date", value)} locale={locale} required /></div>
+      <div className="concierge-full"><TimeField label={timeLabel} name="time" value={values.time} onChange={(value) => updateValue("time", value)} locale={locale} /></div>
+      <p className="choice-summary concierge-full" aria-live="polite"><span>{copy.chosen}</span><strong>{values.date ? formatDate(values.date, locale) : copy.noDate} · {values.time || copy.flexibleTime}</strong></p>
     </>,
     <>
       {flight && aircraft.length > 0 ? (
@@ -244,7 +275,10 @@ export default function QuoteForm({
       ) : flight ? <p className="concierge-guidance concierge-full">{copy.noAircraft}</p> : null}
       {vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Машин түрээсийн боломж, нөхцөлийг манай баг таны хүсэлтээр баталгаажуулна." : "Vehicle availability and terms are confirmed by our team with your request."}</p>}
       {!flight && !vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Энэ хүсэлтэд нислэг автоматаар орохгүй. Агаарын зураг авалт хийх бол нисдэг тэрэгний үйлчилгээг үндсэн сонголт болгож, зураг авалтыг нэмэлтээр сонгоорой." : "A flight is not automatically included. For an aerial shoot, choose helicopter charter as your main service and add photography."}</p>}
-      <div className="concierge-full service-extras" role="group" aria-label={journey.extrasLabel}>{extraIds.filter((id) => id !== values.service).map((id) => <label className="check" key={id}><input type="checkbox" name={`extra-${id}`} checked={values.extras.includes(id)} onChange={() => toggleExtra(id)} />{journey[id]}</label>)}</div>
+      <div className="concierge-full service-extras" role="group" aria-label={journey.extrasLabel}>
+        <p className="choice-label">{journey.extrasLabel}</p>
+        <div className="choice-grid choice-grid--extras">{extraIds.filter((id) => id !== values.service).map((id) => <ChoiceCard key={id} type="checkbox" name={`extra-${id}`} label={journey[id]} photo={photos[id]} badge={copy.bonus} checked={values.extras.includes(id)} onChange={() => toggleExtra(id)} />)}</div>
+      </div>
     </>,
     <>
       {flight && <label className="check concierge-full"><input name="roundTrip" type="checkbox" checked={values.roundTrip} onChange={(event) => updateValue("roundTrip", event.target.checked)} />{copy.round}</label>}

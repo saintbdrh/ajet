@@ -1,3 +1,4 @@
+import SlotImage from "@/components/SlotImage";
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,12 +6,19 @@ import AircraftSlider, { type SlideAircraft } from "@/components/home/AircraftSl
 import QuoteBar from "@/components/home/QuoteBar";
 import ServiceIcon from "@/components/home/ServiceIcon";
 import { serviceCards } from "@/lib/service-text";
-import { getDestinations, getFleet, getSiteText, mediaUrl } from "@/lib/content";
+import { getDestinations, getFleet, getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
+import { photoProps } from "@/lib/photos";
 import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale, t } from "@/lib/i18n";
 import { plannerPlaces } from "@/lib/planner";
-import { lakeTourPriceLabel } from "@/lib/lake-tour";
+import { tourPriceLabel } from "@/lib/route-data";
+import { getLakeTour, getReferencePlaces } from "@/lib/routes";
+import FactsBand from "@/components/home/FactsBand";
+import PersonalJourneys from "@/components/home/PersonalJourneys";
+import { Fragment, type ReactNode } from "react";
+import { getLayoutOrders } from "@/lib/layout";
+import { applyOrder } from "@/lib/layout-order";
 
 // Home page, built from the Figma design "Desktop - 10" (November 2026).
 // Layout and type follow the design; content and links are the site's own features.
@@ -22,11 +30,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const db = await getDatabase();
-  const [cms, fleet, destinations, stats] = await Promise.all([
+  const [cms, fleet, destinations, stats, orders, slots, referenceBase, lakeTour] = await Promise.all([
     getSiteText(locale),
     getFleet(),
     getDestinations(),
     db ? getPublicStats(db).catch((error) => { console.error("[home] Flight statistics unavailable", error); return null; }) : Promise.resolve(null),
+    getLayoutOrders(),
+    getMediaSlots(),
+    getReferencePlaces(),
+    getLakeTour(),
   ]);
   const h = t(locale).home;
   const mn = locale === "mn";
@@ -38,24 +50,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       ? "EC145 нисдэг тэрэгний тохиргоо болон боломжийг хүсэлт бүрээр баталгаажуулна."
       : "The EC145 cabin and aircraft availability are confirmed for every request." }];
   const barAircraft = realAircraft.find((item) => item.seats) ?? null;
-  const places = plannerPlaces(locale, destinations);
+  const places = plannerPlaces(locale, destinations, referenceBase);
   const phone = isRealPhone(cms.contactPhone) ? cms.contactPhone.trim() : null;
 
   const ways = [
     ...serviceCards(locale, cms).map((service) => ({ id: service.id, title: service.name, body: service.body, href: `/${locale}/services/${service.id}` })),
     { id: "transfers", title: cms.transfersName, body: cms.homeWaysTransfersBody, href: `/${locale}/services/transfers` },
     { id: "express", title: cms.navAirportExpress, body: cms.homeWaysExpressBody, href: `/${locale}/airport-express` },
-    { id: "lake", title: cms.lakeTitle, body: cms.homeWaysLakeBody, href: `/${locale}/estimate#khagiin-khar`, price: lakeTourPriceLabel(locale) },
+    { id: "lake", title: cms.lakeTitle, body: cms.homeWaysLakeBody, href: `/${locale}/estimate#khagiin-khar`, price: tourPriceLabel(lakeTour, locale) },
   ];
   const why = [
-    { title: cms.homeWhy1Title, body: cms.homeWhy1Text, position: "92% 50%" },
-    { title: cms.homeWhy2Title, body: cms.homeWhy2Text, position: "50% 50%" },
-    { title: cms.homeWhy3Title, body: cms.homeWhy3Text, position: "8% 50%" },
+    { id: "why1", title: cms.homeWhy1Title, body: cms.homeWhy1Text },
+    { id: "why2", title: cms.homeWhy2Title, body: cms.homeWhy2Text },
+    { id: "why3", title: cms.homeWhy3Title, body: cms.homeWhy3Text },
   ];
   const journeys = [
-    { title: cms.homeJourney1Title, body: cms.homeJourney1Text, href: `/${locale}/airport-express`, image: "/img/design/vehicle.webp" },
-    { title: cms.homeJourney2Title, body: cms.homeJourney2Text, href: `/${locale}/services/photography`, image: "/img/design/cockpit-window.webp" },
-    { title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, image: "/img/places/terelj-rocks.webp", price: lakeTourPriceLabel(locale) },
+    { id: "journey1", title: cms.homeJourney1Title, body: cms.homeJourney1Text, href: `/${locale}/airport-express` },
+    { id: "journey2", title: cms.homeJourney2Title, body: cms.homeJourney2Text, href: `/${locale}/services/photography` },
+    { id: "journey3", title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, price: tourPriceLabel(lakeTour, locale) },
   ];
   const sites = destinations.slice(0, 3);
   const showStats = !!stats && stats.total_flights > 0;
@@ -65,7 +77,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <div className="fig-home">
       {/* Hero */}
       <section className="fig-hero" aria-labelledby="hero-title">
-        <img className="fig-hero__photo" src="/img/design/hero-city.webp" alt="" width="2400" height="1614" fetchPriority="high" />
+        <SlotImage className="fig-hero__photo" slots={slots} slot="home-hero" locale={locale} width="2400" height="1614" fetchPriority="high" />
         <div className="fig-wrap fig-hero__copy">
           <h1 id="hero-title">{cms.homeTitle}</h1>
           <p className="fig-hero__intro">{cms.homeIntro}</p>
@@ -77,63 +89,73 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      {/* Aircraft */}
-      <AircraftSlider aircraft={slides} bookLabel={cms.homeAircraftBook} quoteHref={`/${locale}/quote`} prevLabel={h.aircraftPrev} nextLabel={h.aircraftNext} />
+      <PersonalJourneys locale={locale} cms={cms} section="audience" />
 
-      <div className="fig-band">
-        {/* Why choose us */}
-        <section className="fig-section" aria-labelledby="why-title">
+      {/* Aircraft */}
+      <AircraftSlider photo={photoProps(slots, "home-aircraft", locale)} aircraft={slides} bookLabel={cms.homeAircraftBook} quoteHref={`/${locale}/quote`} prevLabel={h.aircraftPrev} nextLabel={h.aircraftNext} />
+
+      <div className="fig-band" data-ajet-list="home.band">
+        {/* The sections of the band can be arranged in the editor (home.band); each is one entry below. */}
+        {applyOrder<{ id: string; node: ReactNode }>([
+        { id: "facts", node: <FactsBand cms={cms} /> },
+        { id: "why", node: (
+        /* Why choose us */
+        <section className="fig-section" data-ajet-item="why" aria-labelledby="why-title">
           <div className="fig-wrap">
             <h2 id="why-title" className="fig-title">{cms.homeWhyTitle}</h2>
-            <div className="fig-grid fig-grid--3">
-              {why.map((item) => (
-                <article className="fig-photo-card fig-photo-card--why" key={item.title}>
-                  <img src="/img/design/aircraft-mountains.webp" alt="" width="1200" height="646" loading="lazy" style={{ objectPosition: item.position }} />
+            <div className="fig-grid fig-grid--3" data-ajet-list="home.why">
+              {applyOrder(why, orders["home.why"], (item) => item.id).map((item) => (
+                <article className="fig-photo-card fig-photo-card--why" key={item.id} data-ajet-item={item.id}>
+                  <SlotImage slots={slots} slot={item.id.replace("why", "home-why-")} locale={locale} width="1200" height="646" loading="lazy" />
                   <div><h3>{item.title}</h3><p>{item.body}</p></div>
                 </article>
               ))}
             </div>
           </div>
         </section>
-
-        {/* More than the flight */}
-        <section className="fig-section fig-split" aria-labelledby="more-title">
+        ) },
+        { id: "more", node: (
+        /* More than the flight */
+        <section className="fig-section fig-split" data-ajet-item="more" aria-labelledby="more-title">
           <div className="fig-wrap fig-split__inner">
             <div className="fig-split__copy">
               <h2 id="more-title" className="fig-title">{cms.homeEditorialTitle}</h2>
               <p className="fig-lede">{cms.homeEditorialBody}</p>
               <Link className="fig-button fig-button--dark" href={`/${locale}/services`}>{cms.homeEditorialButton}</Link>
             </div>
-            <img className="fig-split__image" src="/img/design/cabin-seats.webp" alt={mn ? "A-JET нисдэг тэрэгний бүхээгийн суудал" : "A-JET cabin seating"} width="1400" height="1008" loading="lazy" />
+            <SlotImage className="fig-split__image" slots={slots} slot="home-cabin" locale={locale} width="1400" height="1008" loading="lazy" />
           </div>
         </section>
-
-        {/* Next journey */}
-        <section className="fig-section" aria-labelledby="journeys-title">
+        ) },
+        { id: "journeys", node: (
+        /* Next journey */
+        <section className="fig-section" data-ajet-item="journeys" aria-labelledby="journeys-title">
           <div className="fig-wrap">
             <div className="fig-heading-row">
               <h2 id="journeys-title" className="fig-title">{cms.homeJourneysTitle}</h2>
               <span className="fig-heading-rule" aria-hidden="true"><img src="/img/brand/ajet-symbol.svg" alt="" width="34" height="24" /></span>
             </div>
-            <div className="fig-grid fig-grid--3">
-              {journeys.map((item) => (
-                <Link className="fig-photo-card fig-photo-card--journey" href={item.href} key={item.title}>
-                  <img src={item.image} alt="" width="1400" height="800" loading="lazy" />
+            <div className="fig-grid fig-grid--3" data-ajet-list="home.journeys">
+              {applyOrder(journeys, orders["home.journeys"], (item) => item.id).map((item) => (
+                <Link className="fig-photo-card fig-photo-card--journey" href={item.href} key={item.id} data-ajet-item={item.id}>
+                  <SlotImage slots={slots} slot={item.id.replace("journey", "home-journey-")} locale={locale} width="1400" height="800" loading="lazy" />
                   <div>{"price" in item && item.price && <span className="fig-price">{item.price}</span>}<h3>{item.title}</h3><p>{item.body}</p><span className="fig-more">{cms.homeJourneyLink} <span aria-hidden="true">→</span></span></div>
                 </Link>
               ))}
             </div>
           </div>
         </section>
-
-        {/* Six ways */}
-        <section className="fig-section" aria-labelledby="ways-title">
+        ) },
+        { id: "signature", node: <PersonalJourneys locale={locale} cms={cms} section="signature" slots={slots} /> },
+        { id: "ways", node: (
+        /* Six ways */
+        <section className="fig-section" data-ajet-item="ways" aria-labelledby="ways-title">
           <div className="fig-wrap">
             <h2 id="ways-title" className="fig-title">{cms.homeWaysTitle}</h2>
             <p className="fig-lede fig-lede--wide">{cms.homeWaysIntro}</p>
-            <div className="fig-grid fig-grid--3">
-              {ways.map((item) => (
-                <Link className="fig-card" href={item.href} key={item.id}>
+            <div className="fig-grid fig-grid--3" data-ajet-list="home.ways">
+              {applyOrder(ways, orders["home.ways"], (item) => item.id).map((item) => (
+                <Link className="fig-card" href={item.href} key={item.id} data-ajet-item={item.id}>
                   <ServiceIcon id={item.id} />
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
@@ -143,11 +165,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             </div>
           </div>
         </section>
+        ) },
+        ], orders["home.band"], (item) => item.id).map((item) => <Fragment key={item.id}>{item.node}</Fragment>)}
       </div>
 
       {/* Plan anywhere: the design's large photo band, with real flight statistics when there are any */}
       <section className="fig-feature" aria-labelledby="plan-title">
-        <img className="fig-feature__photo" src="/img/design/aerial-sea.webp" alt="" width="2400" height="2347" loading="lazy" />
+        <SlotImage className="fig-feature__photo" slots={slots} slot="home-plan" locale={locale} width="2400" height="2347" loading="lazy" />
         <div className="fig-wrap fig-feature__copy">
           <h2 id="plan-title" className="fig-title">{cms.destTitle}</h2>
           <p className="fig-lede">{cms.destIntro}</p>
@@ -194,6 +218,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </div>
       </section>
+      <PersonalJourneys locale={locale} cms={cms} section="care" />
     </div>
   );
 }

@@ -72,6 +72,10 @@ ADMIN_ROLE_MAPPINGS=owner@example.com:owner,ops@example.com:dispatcher,editor@ex
 
 A malformed mapping makes all admin requests fail with 503 (fail closed).
 
+### On-site editor cookie (`ajet_edit`)
+
+`/api/edit-mode` sets a non-secret `ajet_edit=1` cookie (httpOnly, SameSite=Lax, 8 hours) **only** after `requireAdmin` passes, and `?on=0` clears it. The public layout reads it and then verifies the session again with `authorizeAdmin()` before rendering the editor; a cookie set by hand renders nothing. The cookie never authorises a write: text and photo saves still go through `requireAdmin` on `/api/admin/content` and `/api/admin/photos`, so revoking a role or removing the Access session takes effect immediately even while the cookie exists.
+
 ### Managing staff from the admin
 
 Owners can add people, change roles and deactivate accounts on the admin **Users** screen. The accounts are stored in `admin_users` (migration 0007), and every change is logged in `admin_user_events`.

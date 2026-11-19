@@ -80,9 +80,10 @@ test('Text screen keys are unique, restorable and never reuse retired names', ()
   for (const key of retiredKeys) assert.ok(!keys.includes(key), `${key} is retired; choose a new name`);
 });
 
-test('Every field has a Mongolian and English default, except contact details', () => {
+test('Every field has a Mongolian and English default, except contact details and the facts band', () => {
   for (const field of cmsFields) {
-    if (field.key === 'contactPhone' || field.key === 'contactEmail') continue;
+    // The facts band (fact1Value ... fact8Label) is blank until the owner supplies real figures.
+    if (field.key === 'contactPhone' || field.key === 'contactEmail' || /^fact[1-8](Value|Label)$/.test(field.key)) continue;
     assert.ok(field.defaults.mn.trim(), `${field.key}: missing Mongolian default`);
     assert.ok(field.defaults.en.trim(), `${field.key}: missing English default`);
   }
@@ -114,4 +115,15 @@ test('Every field in lib/cms-fields.ts is read by a public page or component', (
   const serverOnly = new Set(cmsFields.filter((field) => field.group === 'staffAlerts').map((field) => field.key));
   const unused = keys.filter((key) => !serverOnly.has(key) && !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
   assert.deepEqual(unused, [], `Not shown on the public site (read it as cms.<key> or remove the field): ${unused.join(', ')}\nScanned ${files.length} files, e.g. ${files.slice(0, 3).map((file) => relative(root, file)).join(', ')}`);
+});
+
+test('The facts band ships blank, so no figure is shown before the owner enters one', () => {
+  for (let n = 1; n <= 8; n++) {
+    for (const part of ['Value', 'Label']) {
+      const field = cmsFields.find((item) => item.key === `fact${n}${part}`);
+      assert.ok(field, `fact${n}${part} exists`);
+      assert.equal(field.defaults.mn, '');
+      assert.equal(field.defaults.en, '');
+    }
+  }
 });

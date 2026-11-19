@@ -11,7 +11,8 @@ import { isMnPhone } from "./phone";
 export const channels = ["sms", "email", "telegram"] as const;
 export type Channel = (typeof channels)[number];
 
-export type OutboundMessage = { to: string; subject: string; body: string };
+/** `replyTo` is optional (email only): where a reply goes, for example the staff member who wrote the message. */
+export type OutboundMessage = { to: string; subject: string; body: string; replyTo?: string };
 export type SendResult =
   | { ok: true; providerId?: string }
   /** `retryable` is false when trying again cannot help (bad number, rejected content, not connected). */
@@ -40,6 +41,7 @@ export const emailAdapter: ChannelAdapter = {
           to: message.to.split(",").map((address) => address.trim()).filter(Boolean),
           subject: message.subject,
           text: message.body,
+          ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         }),
         signal: AbortSignal.timeout(8000),
       });

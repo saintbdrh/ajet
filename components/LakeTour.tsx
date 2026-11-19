@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { lakeStops, lakeTour, lakeTourPrice, type LakeRoute } from "@/lib/lake-tour";
+import { tourPrice, tourStops, tourVariantName, tourVariants, type TourData } from "@/lib/route-data";
 import { placePhotos } from "@/lib/place-photos";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
@@ -20,13 +20,14 @@ const pins = [
 const outbound = "M 90 448 C 190 420, 230 380, 290 358 S 420 300, 500 291 S 640 230, 700 213 S 820 140, 880 112";
 const inbound = "M 880 112 C 800 230, 600 400, 290 358 C 210 420, 150 470, 90 448";
 
-export default function LakeTour({ locale, cms }: { locale: Locale; cms: LakeText }) {
-  const [route, setRoute] = useState<LakeRoute>("tuul");
+export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: LakeText; tour: TourData }) {
+  const variants = tourVariants(tour);
+  const [route, setRoute] = useState<string>(variants[0] ?? "");
   const [motion, setMotion] = useState(false);
   useEffect(() => { setMotion(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
-  const tour = lakeTour[locale];
   const mn = locale === "mn";
-  const stops = lakeStops(locale, route);
+  const stops = tourStops(tour, locale, route || null);
+  const price = tourPrice(tour);
   const photo = placePhotos.tereljValley;
 
   return (
@@ -35,8 +36,8 @@ export default function LakeTour({ locale, cms }: { locale: Locale; cms: LakeTex
         <div className="lake-head">
           <h2 id="lake-title">{cms.lakeTitle}</h2>
           <div className="lake-switch" role="radiogroup" aria-label={cms.lakeLegend}>
-            {(["tuul", "city"] as const).map((option) => (
-              <button key={option} type="button" role="radio" aria-checked={route === option} onClick={() => setRoute(option)}>{tour[option]}</button>
+            {variants.map((option) => (
+              <button key={option} type="button" role="radio" aria-checked={route === option} onClick={() => setRoute(option)}>{tourVariantName(tour, locale, option)}</button>
             ))}
           </div>
         </div>
@@ -56,7 +57,7 @@ export default function LakeTour({ locale, cms }: { locale: Locale; cms: LakeTex
           </svg>
           {pins.map((pin, index) => (
             <div key={index} className={`lake-pin${index >= 3 ? " lake-pin--left" : ""}${index === 4 ? " lake-pin--goal" : ""}`} style={{ left: `${pin.x}%`, top: `${pin.y}%` }} aria-hidden="true">
-              <span className="lake-pin__dot">{index === 4 ? "★" : index + 1}</span>
+              <span className="lake-pin__dot">{index + 1}</span>
               <span className="lake-pin__label">{stops[index]}</span>
             </div>
           ))}
@@ -64,10 +65,12 @@ export default function LakeTour({ locale, cms }: { locale: Locale; cms: LakeTex
         </div>
 
           <aside className="lake-fare" aria-label={mn ? "Аяллын үнэ" : "Tour price"}>
-            <p>{mn ? "8 хүний нийт үнэ" : "Total for 8 people"}</p>
-            <strong>{lakeTourPrice.total.toLocaleString("en-US")} <small>{lakeTourPrice.currency}</small></strong>
-            <p>{mn ? "8 хүнээр тооцвол нэг хүний" : "Per person in a group of 8"} <b>{lakeTourPrice.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {lakeTourPrice.currency}</b></p>
-            <Link className="btn" href={`/${locale}/quote?service=charter&tour=khagiin-khar&via=${route}`}>{cms.lakeCta}</Link>
+            {price && <>
+              <p>{mn ? `${price.party} хүний нийт үнэ` : `Total for ${price.party} people`}</p>
+              <strong>{price.total.toLocaleString("en-US")} <small>{price.currency}</small></strong>
+              <p>{mn ? `${price.party} хүнээр тооцвол нэг хүний` : `Per person in a group of ${price.party}`} <b>{price.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {price.currency}</b></p>
+            </>}
+            <Link className="btn" href={`/${locale}/quote?service=charter&tour=${tour.id}&via=${route}`}>{cms.lakeCta}</Link>
           </aside>
         </div>
 

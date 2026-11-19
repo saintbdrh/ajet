@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { distanceKm, validCoordinates, plannerEnquiry } from '../lib/planner.ts';
 import { requestFeedback } from '../lib/request-feedback.ts';
+import { journeyEnquiry, journeyIdeas } from '../lib/communication.ts';
+
+test('Journey ideas seed localized enquiry notes only from known identifiers', () => {
+  for (const id of Object.keys(journeyIdeas)) {
+    for (const locale of ['en', 'mn']) {
+      assert.equal(journeyEnquiry(id, locale).notes, journeyIdeas[id][locale]);
+      assert.deepEqual(Object.keys(journeyEnquiry(id, locale)), ['notes']);
+    }
+  }
+  for (const invalid of [undefined, null, ['leisure'], 'unknown', '__proto__', 'constructor', '<script>']) {
+    assert.equal(journeyEnquiry(invalid, 'en'), undefined);
+  }
+});
 
 test('Planner carries a valid return journey into the enquiry', () => {
   const fleet = [{ name: 'Airbus EC145', seats: 8 }];
@@ -11,9 +24,19 @@ test('Planner carries a valid return journey into the enquiry', () => {
   assert.equal(result.roundTrip, true);
   assert.equal(result.date, '2027-04-02');
   assert.match(result.notes, /39.6 km/);
-  for (const change of [{ pax: '9' }, { waiting: '-1' }, { toLat: '91' }, { toLng: ['107'] }, { toLat: '47.92', toLng: '106.92' }]) {
+  assert.match(result.notes, /Aircraft preference: Airbus EC145/, 'the chosen aircraft reaches the enquiry notes');
+  // A bad route cannot be repaired, so it is refused.
+  for (const change of [{ toLat: '91' }, { toLng: ['107'] }, { toLat: '47.92', toLng: '106.92' }, { to: 'X' }]) {
     assert.equal(plannerEnquiry({ ...query, ...change }, 'en', fleet), undefined);
   }
+  // Everything else is repaired, so one odd value never empties the planner.
+  assert.equal(plannerEnquiry({ ...query, pax: '9' }, 'en', fleet).pax, '8');
+  assert.equal(plannerEnquiry({ ...query, pax: '2.6' }, 'en', fleet).pax, '3');
+  assert.equal(plannerEnquiry({ ...query, pax: '0' }, 'en', fleet).pax, '1');
+  assert.equal(plannerEnquiry({ ...query, pax: 'abc' }, 'en', fleet).pax, '4');
+  assert.equal(plannerEnquiry({ ...query, waiting: '-1' }, 'en', fleet).waiting, '0');
+  assert.equal(plannerEnquiry({ ...query, waiting: '500' }, 'en', fleet).waiting, '168');
+  assert.equal(plannerEnquiry({ ...query, waiting: '' }, 'en', fleet).waiting, '0');
   assert.equal(plannerEnquiry({ ...query, date: '2027-02-31' }, 'mn', fleet).date, '');
 });
 

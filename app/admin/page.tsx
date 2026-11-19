@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import AdminDashboard from "@/components/AdminDashboard";
@@ -17,7 +18,7 @@ export default async function AdminPage() {
           <span className="brand-mark" aria-hidden="true"><i /></span>
           <p className="eyebrow">AJET · {adminText("mn", "admin")}</p>
           <h1>{adminText("mn", "accessNotReady")}</h1>
-          <a href="/mn" className="textlink">{adminText("mn", "returnToSite")}</a>
+          <Link href="/mn" className="textlink">{adminText("mn", "returnToSite")}</Link>
         </div>
       </main>
     );

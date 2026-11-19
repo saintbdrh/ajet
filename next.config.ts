@@ -9,6 +9,7 @@ if (!standalone) initOpenNextCloudflareForDev();
 
 const config: NextConfig = {
   ...(standalone ? { output: "standalone" as const } : {}),
+  experimental: { agentUpgrade: "security" },
   poweredByHeader: false,
   allowedDevOrigins: (process.env.AJET_LAN_HOSTS ?? "").split(",").filter(Boolean),
   // pg loads pg-cloudflare only on Workers, so file tracing misses it and the OpenNext bundle

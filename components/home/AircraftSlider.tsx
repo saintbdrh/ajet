@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 
 export type SlideAircraft = { id: string; name: string; desc: string };
+/** The editable background photo (see lib/photos.ts photoProps). */
+type PhotoAttrs = { src: string; alt: string; style: React.CSSProperties; "data-slot": string };
 
 /** Home "Airbus EC145" band (Figma): one aircraft at a time over the mountain photograph. */
-export default function AircraftSlider({ aircraft, bookLabel, quoteHref, prevLabel, nextLabel }: {
-  aircraft: SlideAircraft[]; bookLabel: string; quoteHref: string; prevLabel: string; nextLabel: string;
+export default function AircraftSlider({ photo, aircraft, bookLabel, quoteHref, prevLabel, nextLabel }: {
+  photo: PhotoAttrs; aircraft: SlideAircraft[]; bookLabel: string; quoteHref: string; prevLabel: string; nextLabel: string;
 }) {
   const bookHref = (item: SlideAircraft) => `${quoteHref}?service=charter&aircraft=${encodeURIComponent(item.name)}`;
   const [index, setIndex] = useState(0);
@@ -16,7 +18,7 @@ export default function AircraftSlider({ aircraft, bookLabel, quoteHref, prevLab
   const move = (step: number) => setIndex((value) => (value + step + aircraft.length) % aircraft.length);
   return (
     <section className="fig-aircraft" aria-roledescription="carousel" aria-label={current.name}>
-      <img className="fig-aircraft__photo" src="/img/design/aircraft-mountains.webp" alt="" width="2400" height="1292" loading="lazy" />
+      <img className="fig-aircraft__photo" {...photo} alt={photo.alt} width="2400" height="1292" loading="lazy" />
       <div className="fig-wrap fig-aircraft__copy" aria-live="polite">
         <h2>{current.name}</h2>
         <p>{current.desc}</p>

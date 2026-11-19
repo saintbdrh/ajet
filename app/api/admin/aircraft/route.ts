@@ -5,6 +5,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { contentRevisionStatement } from "@/lib/content-revisions";
 import { usableMediaKind } from "@/lib/media-assets";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 
 export const runtime = "nodejs";
 
@@ -159,6 +160,7 @@ async function saveAircraft(request: Request) {
     console.error("[admin] Could not save aircraft and its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not save aircraft." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]/fleet", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true, id: item.id });
@@ -198,6 +200,7 @@ export async function DELETE(request: Request) {
     console.error("[admin] Could not delete aircraft and record its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not delete aircraft." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]/fleet", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true });

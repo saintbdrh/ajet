@@ -15,7 +15,8 @@ const schema = z.object({
   idempotencyKey: z.string().uuid(),
   locale: z.enum(["mn", "en"]),
   service: z.enum(requestServiceIds).default("charter"),
-  extras: z.array(z.enum(extraIds)).max(3).default([]).transform((items) => [...new Set(items)].sort()),
+  // Bonus add-ons (see extraIds in lib/journey.ts): at most one of each.
+  extras: z.array(z.enum(extraIds)).max(4).default([]).transform((items) => [...new Set(items)].sort()),
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().regex(/^[0-9+()\-\s]{6,30}$/),
   email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional(),

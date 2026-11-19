@@ -1,5 +1,7 @@
 // Media types, limits, and URL helpers shared by server code and the admin UI (no server-only imports here).
 
+import { siteSlotDefaults } from "@/lib/photo-slots";
+
 export type Localized = { mn: string; en: string };
 export type MediaKind = "image" | "video";
 
@@ -14,7 +16,7 @@ export const MAX_VIDEO_SECONDS = 60;
 
 /** Uploaded object keys look like uploads/<uuid>.<ext>; built-in fallbacks are /img/<file> in public/. */
 export const UPLOAD_KEY_PATTERN = /^uploads\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/;
-export const STATIC_IMAGE_PATTERN = /^\/img\/(?:(?:brand|ajet)\/)?[a-zA-Z0-9._-]+$/;
+export const STATIC_IMAGE_PATTERN = /^\/img\/(?:(?:brand|ajet|design|places)\/)?[a-zA-Z0-9._-]+$/;
 
 export function isVideoKey(key: string | null | undefined): boolean {
   return Boolean(key && /\.(mp4|webm)$/.test(key));
@@ -54,7 +56,7 @@ export type MediaSlot = {
 const heroCredit = { creditText: "", creditUrl: "" };
 const noCredit = { creditText: "", creditUrl: "" };
 
-export const defaultMediaSlots: MediaSlot[] = [
+const journeySlotDefaults: MediaSlot[] = [
   { key: "hero", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...heroCredit },
   { key: "membership", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...noCredit },
   { key: "corporate", imageKey: "/img/ajet/ec145-cabin.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "A-JET EC145-ийн бодит зорчигчийн бүхээг", en: "Actual A-JET EC145 passenger cabin" }, ...noCredit },
@@ -66,6 +68,9 @@ export const defaultMediaSlots: MediaSlot[] = [
   { key: "journey-06", imageKey: "/img/brand/mountain-view.webp", posterKey: null, focalX: 50, focalY: 57, alt: { mn: "Уулсын дээгүүрх нислэг", en: "A flight above mountain peaks" }, ...noCredit },
   { key: "journey-07", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 54, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...heroCredit },
 ];
+
+/** Every photo slot the site knows: the journey scenes first, then the photos of each page (lib/photo-slots.ts). */
+export const defaultMediaSlots: MediaSlot[] = [...journeySlotDefaults, ...siteSlotDefaults];
 
 /** A still image for places that cannot play video (cards, fallbacks): the poster for videos, the image otherwise. */
 export function slotStill(slot: Pick<MediaSlot, "imageKey" | "posterKey">): string {

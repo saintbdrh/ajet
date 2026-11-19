@@ -1,5 +1,5 @@
 export type Weather =
-  | { status: "available"; tempC: number; windMs: number; observedAt: string }
+  | { status: "available"; tempC: number; windMs: number; observedAt: string; stale: boolean }
   | { status: "unavailable" };
 
 // Server-side only. Cached 30 min so visitors never hit the provider directly.
@@ -21,6 +21,8 @@ export async function getWeather(lat: number, lng: number): Promise<Weather | nu
       tempC: Math.round(j.main.temp),
       windMs: Math.round(j.wind.speed * 10) / 10,
       observedAt: new Date(j.dt * 1000).toISOString(),
+      // Two hours old means the provider has not refreshed; say so instead of showing it as current.
+      stale: Date.now() - j.dt * 1000 > 2 * 60 * 60 * 1000,
     };
   } catch {
     return { status: "unavailable" };

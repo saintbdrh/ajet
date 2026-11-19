@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 import { z } from "zod";
 import { getDatabase, type Statement } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
@@ -48,6 +49,7 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
 }
 
 function revalidateEntity(type: string) {
+  revalidatePublicContent();
   if (type === "copy") {
     revalidatePath("/[locale]", "layout");
     return;

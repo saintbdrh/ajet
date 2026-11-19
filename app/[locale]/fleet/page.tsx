@@ -8,7 +8,8 @@ import AircraftPortrait from "@/components/AircraftPortrait";
 import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
 import { pickText } from "@/lib/cms-fields";
-import { getFleet, getSiteText, mediaUrl } from "@/lib/content";
+import { getFleet, getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
+import { photoProps } from "@/lib/photos";
 import { isLocale, t } from "@/lib/i18n";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -19,7 +20,7 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function Fleet({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, fleet] = await Promise.all([getSiteText(locale), getFleet()]);
+  const [cms, fleet, slots] = await Promise.all([getSiteText(locale), getFleet(), getMediaSlots()]);
   const d = t(locale);
 
   return (
@@ -92,7 +93,7 @@ export default async function Fleet({ params }: { params: Promise<{ locale: stri
         </div>
       </section>
 
-      <AircraftGallery locale={locale} cms={pickText(cms, ["fleetGalleryKicker", "fleetGalleryTitle", "fleetGalleryHint"])} />
+      <AircraftGallery photos={[photoProps(slots, "fleet-gallery-1", locale), photoProps(slots, "fleet-gallery-2", locale)]} locale={locale} cms={pickText(cms, ["fleetGalleryKicker", "fleetGalleryTitle", "fleetGalleryHint"])} />
       <PassengerGuide locale={locale} cms={cms} />
       <section className="cta cta--compact">
         <div className="wrap">

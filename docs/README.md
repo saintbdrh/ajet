@@ -16,3 +16,5 @@ Diagrams use [Mermaid](https://mermaid.js.org/) and render on GitHub and in VS C
 | [seo-and-performance.md](seo-and-performance.md) | SEO setup (`PUBLIC_SITE_URL`, canonical, JSON-LD), media guidelines, open performance items |
 
 Current state (2026-11): Postgres (Neon in production) and S3-compatible file storage (Cloudflare R2 in production, RustFS in Docker locally) are portable. Admin auth (Cloudflare Access) and hosting (Workers via OpenNext) are still Cloudflare-specific; the target host is Vercel, with a VPS possible later.
+
+Tooling: TypeScript is pinned to 6.x because `typescript-eslint` (used by `eslint-config-next`) refuses to load against TypeScript 7.0. Revisit when typescript-eslint supports the native compiler.

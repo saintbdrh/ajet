@@ -14,6 +14,7 @@ import { experienceCopy } from "@/lib/experiences";
 import { t, type Locale } from "@/lib/i18n";
 import { journeyCopy } from "@/lib/journey";
 import { lakeTour } from "@/lib/lake-tour";
+import { communicationCopy } from "@/lib/communication";
 import { smsTemplateDefaults } from "@/lib/notification-templates";
 
 export const cmsGroups = [
@@ -30,7 +31,7 @@ export type CmsPart =
 
 export type CmsArea =
   | "opening" | "services" | "routes" | "routeCard" | "stats" | "aircraft" | "closing"
-  | "why" | "reason" | "ways" | "sites" | "rental"
+  | "facts" | "why" | "reason" | "ways" | "sites" | "rental"
   | "step" | "intro" | "charter" | "catering" | "photography" | "transfers"
   | "missions" | "mission" | "requests" | "page" | "preparationCharter" | "preparationCatering"
   | "preparationPhotography" | "preparationTransfers" | "cabin" | "care" | "gallery" | "guide"
@@ -65,6 +66,59 @@ const prep = (id: "charter" | "catering" | "photography" | "transfers", index: n
   (l) => d(l).serviceDetail.preparation[id][index];
 
 export const cmsFields = [
+  // Communication plan: personal journeys and enquiry expectations.
+  field("commKicker", "home", "kicker", (l) => communicationCopy[l].commKicker, { area: "experiences" }),
+  field("commTitle", "home", "title", (l) => communicationCopy[l].commTitle, { area: "experiences" }),
+  field("commIntro", "home", "intro", (l) => communicationCopy[l].commIntro, ml({ area: "experiences" })),
+  field("commExecutiveTitle", "home", "title", (l) => communicationCopy[l].commExecutiveTitle, { area: "experiences" }),
+  field("commExecutiveBody", "home", "text", (l) => communicationCopy[l].commExecutiveBody, ml({ area: "experiences" })),
+  field("commExecutiveLink", "home", "link", (l) => communicationCopy[l].commExecutiveLink, { area: "experiences" }),
+  field("commLeisureTitle", "home", "title", (l) => communicationCopy[l].commLeisureTitle, { area: "experiences" }),
+  field("commLeisureBody", "home", "text", (l) => communicationCopy[l].commLeisureBody, ml({ area: "experiences" })),
+  field("commLeisureLink", "home", "link", (l) => communicationCopy[l].commLeisureLink, { area: "experiences" }),
+  field("commPartnerTitle", "home", "title", (l) => communicationCopy[l].commPartnerTitle, { area: "experiences" }),
+  field("commPartnerBody", "home", "text", (l) => communicationCopy[l].commPartnerBody, ml({ area: "experiences" })),
+  field("commPartnerLink", "home", "link", (l) => communicationCopy[l].commPartnerLink, { area: "experiences" }),
+  field("commSignatureKicker", "home", "kicker", (l) => communicationCopy[l].commSignatureKicker, { area: "experiences" }),
+  field("commSignatureTitle", "home", "title", (l) => communicationCopy[l].commSignatureTitle, { area: "experiences" }),
+  field("commSignatureIntro", "home", "intro", (l) => communicationCopy[l].commSignatureIntro, ml({ area: "experiences" })),
+  field("commEscapeTitle", "home", "title", (l) => communicationCopy[l].commEscapeTitle, { area: "experiences" }),
+  field("commEscapeBody", "home", "text", (l) => communicationCopy[l].commEscapeBody, ml({ area: "experiences" })),
+  field("commCelebrationTitle", "home", "title", (l) => communicationCopy[l].commCelebrationTitle, { area: "experiences" }),
+  field("commCelebrationBody", "home", "text", (l) => communicationCopy[l].commCelebrationBody, ml({ area: "experiences" })),
+  field("commSignatureLink", "home", "link", (l) => communicationCopy[l].commSignatureLink, { area: "experiences" }),
+  field("commCareKicker", "home", "kicker", (l) => communicationCopy[l].commCareKicker, { area: "experiences" }),
+  field("commCareTitle", "home", "title", (l) => communicationCopy[l].commCareTitle, { area: "experiences" }),
+  field("commCare1Title", "home", "title", (l) => communicationCopy[l].commCare1Title, { area: "experiences" }),
+  field("commCare1Body", "home", "text", (l) => communicationCopy[l].commCare1Body, ml({ area: "experiences" })),
+  field("commCare2Title", "home", "title", (l) => communicationCopy[l].commCare2Title, { area: "experiences" }),
+  field("commCare2Body", "home", "text", (l) => communicationCopy[l].commCare2Body, ml({ area: "experiences" })),
+  field("commCare3Title", "home", "title", (l) => communicationCopy[l].commCare3Title, { area: "experiences" }),
+  field("commCare3Body", "home", "text", (l) => communicationCopy[l].commCare3Body, ml({ area: "experiences" })),
+  field("commCareLink", "home", "link", (l) => communicationCopy[l].commCareLink, { area: "experiences" }),
+  field("commClosingTitle", "home", "title", (l) => communicationCopy[l].commClosingTitle, { area: "experiences" }),
+  field("commClosingBody", "home", "text", (l) => communicationCopy[l].commClosingBody, ml({ area: "experiences" })),
+  field("commClosingLink", "home", "link", (l) => communicationCopy[l].commClosingLink, { area: "experiences" }),
+
+  field("homeFactsLabel", "home", "heading", (l) => d(l).home.factsLabel, { area: "facts" }),
+  // Home page: facts band. Blank by default; a fact shows only when both its number and its caption are filled in.
+  field("fact1Value", "home", "title", () => "", { area: "facts", n: 1 }),
+  field("fact1Label", "home", "caption", () => "", { area: "facts", n: 1 }),
+  field("fact2Value", "home", "title", () => "", { area: "facts", n: 2 }),
+  field("fact2Label", "home", "caption", () => "", { area: "facts", n: 2 }),
+  field("fact3Value", "home", "title", () => "", { area: "facts", n: 3 }),
+  field("fact3Label", "home", "caption", () => "", { area: "facts", n: 3 }),
+  field("fact4Value", "home", "title", () => "", { area: "facts", n: 4 }),
+  field("fact4Label", "home", "caption", () => "", { area: "facts", n: 4 }),
+  field("fact5Value", "home", "title", () => "", { area: "facts", n: 5 }),
+  field("fact5Label", "home", "caption", () => "", { area: "facts", n: 5 }),
+  field("fact6Value", "home", "title", () => "", { area: "facts", n: 6 }),
+  field("fact6Label", "home", "caption", () => "", { area: "facts", n: 6 }),
+  field("fact7Value", "home", "title", () => "", { area: "facts", n: 7 }),
+  field("fact7Label", "home", "caption", () => "", { area: "facts", n: 7 }),
+  field("fact8Value", "home", "title", () => "", { area: "facts", n: 8 }),
+  field("fact8Label", "home", "caption", () => "", { area: "facts", n: 8 }),
+
   // Home page
   field("homeTitle", "home", "title", (l) => d(l).home.title, { area: "opening" }),
   field("homeIntro", "home", "intro", (l) => d(l).home.intro, ml({ area: "opening" })),

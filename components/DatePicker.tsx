@@ -145,7 +145,7 @@ export function TimeField({ label, name, value, onChange, locale }: { label: str
       <span className="date-field__label" id={`${id}-label`}>{label}</span>
       <div className="time-field__periods">
         <button type="button" aria-pressed={!value} onClick={() => onChange("")}>{w.flexible}</button>
-        {periods.map(([key]) => <button key={key} type="button" className={period === key ? "is-active" : undefined} onClick={() => setPeriod(key)}>{w[key]}</button>)}
+        {periods.map(([key]) => <button key={key} type="button" className={period === key ? "is-active" : undefined} aria-current={period === key ? "true" : undefined} onClick={() => setPeriod(key)}>{w[key]}</button>)}
       </div>
       <div className="time-field__slots">
         {slots.map((slot) => <button key={slot} type="button" aria-pressed={value === slot} onClick={() => onChange(value === slot ? "" : slot)}>{slot}</button>)}

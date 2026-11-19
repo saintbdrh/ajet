@@ -8,6 +8,7 @@ import { getDestinations, getFleet, getMediaSlots, getSiteText, mediaUrl, slotSt
 import { isLocale, t } from "@/lib/i18n";
 import { getWeather } from "@/lib/weather";
 import { plannerCopy, plannerEnquiry, plannerPlaces } from "@/lib/planner";
+import { getLakeTour, getPublishedRoutes, getReferencePlaces } from "@/lib/routes";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -16,18 +17,18 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function Estimate({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [destinations, fleet, query, cms, slots] = await Promise.all([getDestinations(), getFleet(), searchParams, getSiteText(locale), getMediaSlots()]);
+  const [destinations, fleet, query, cms, slots, referenceBase, lakeTour, routes] = await Promise.all([getDestinations(), getFleet(), searchParams, getSiteText(locale), getMediaSlots(), getReferencePlaces(), getLakeTour(), getPublishedRoutes()]);
   const d = t(locale);
   const dest = destinations;
   const fallbackPhotos = variedSlots(slots, Math.max(dest.length, 1));
   const wx = await Promise.all(dest.map((p) => getWeather(p.lat, p.lng)));
-  const places = plannerPlaces(locale, destinations);
+  const places = plannerPlaces(locale, destinations, referenceBase);
   const aircraft = fleet.filter((a) => !a.placeholder && a.seats && a.seats > 0).map((a) => ({ name: a.name, seats: Math.min(a.seats!, 20), image: "/img/ajet/ec145-rooftop.webp" }));
   const parsed = plannerEnquiry(query, locale, fleet.filter(a => !a.placeholder));
   const initialJourney = parsed ? {
     from: { id: "custom-from", name: parsed.from, lat: Number(query.fromLat), lng: Number(query.fromLng) },
     to: { id: "custom-to", name: parsed.to, lat: Number(query.toLat), lng: Number(query.toLng) },
-    roundTrip: parsed.roundTrip, pax: parsed.pax, date: parsed.date, waiting: String(query.waiting), aircraft: parsed.aircraft,
+    roundTrip: parsed.roundTrip, pax: parsed.pax, date: parsed.date, waiting: parsed.waiting, aircraft: parsed.aircraft,
   } : undefined;
   if(initialJourney) {
     for(const target of ["from","to"] as const) {
@@ -37,8 +38,8 @@ export default async function Estimate({ params, searchParams }: { params: Promi
     }
   }
   return <>
-    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} cms={pickText(cms, ["plannerTitle"])} />
-    <LakeTour locale={locale} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
+    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} routes={routes.map((route) => ({ id: route.id, name: locale === "mn" ? route.nameMn : route.nameEn, from: route.from.id, to: route.to.id, minutes: route.minutes, note: locale === "mn" ? route.noteMn : route.noteEn, price: route.priceLabel }))} cms={pickText(cms, ["plannerTitle"])} />
+    <LakeTour locale={locale} tour={lakeTour} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
       <section className="section section--alt" id="places" aria-labelledby="places-title">
         <div className="wrap">
           <div className="section__head"><div><p className="eyebrow">{cms.destKicker}</p><h2 id="places-title">{cms.destTitle}</h2></div></div>
@@ -75,7 +76,7 @@ export default async function Estimate({ params, searchParams }: { params: Promi
                           dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar",
                         }).format(new Date(wx[index].observedAt))}
                       </time>
-                      {Date.now() - Date.parse(wx[index].observedAt) > 2 * 60 * 60 * 1000 && ` · ${d.dest.wxStale}`}
+                      {wx[index].stale && ` · ${d.dest.wxStale}`}
                     </p>
                   )}
                   {wx[index]?.status === "unavailable" && <p className="note">{d.dest.wxUnavailable}</p>}

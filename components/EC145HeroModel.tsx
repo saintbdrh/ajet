@@ -22,10 +22,13 @@ export default function EC145HeroModel({
   const reducedMotionRef = useRef(reducedMotion);
   const onReadyRef = useRef(onReady);
   const onErrorRef = useRef(onError);
-  progressRef.current = progress;
-  reducedMotionRef.current = reducedMotion;
-  onReadyRef.current = onReady;
-  onErrorRef.current = onError;
+  // Keep the latest props reachable from the animation loop without restarting it.
+  useEffect(() => {
+    progressRef.current = progress;
+    reducedMotionRef.current = reducedMotion;
+    onReadyRef.current = onReady;
+    onErrorRef.current = onError;
+  }, [progress, reducedMotion, onReady, onError]);
 
   useEffect(() => {
     const host = hostRef.current;

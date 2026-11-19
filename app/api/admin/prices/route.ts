@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 import { z } from "zod";
 import { getDatabase } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
@@ -105,6 +106,7 @@ export async function PUT(request: Request) {
         return NextResponse.json({ ok: false, error: "Could not reorder prices." }, { status: 500 });
       }
     }
+    revalidatePublicContent();
     revalidatePath("/[locale]", "page");
     revalidatePath("/[locale]/estimate", "page");
     return NextResponse.json({ ok: true });
@@ -160,6 +162,7 @@ export async function PUT(request: Request) {
     console.error("[admin] Could not save price and its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not save this price." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]", "page");
   revalidatePath("/[locale]/estimate", "page");
   return NextResponse.json({ ok: true, id: item.id, page: "/mn" });

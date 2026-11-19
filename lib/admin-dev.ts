@@ -4,7 +4,7 @@
 // Docker and Cloudflare Workers all run with NODE_ENV=production, where it is ignored, so a
 // stray ADMIN_DEV_EMAIL in a production environment can never open the admin.
 
-export const adminRoles = ["owner", "dispatcher", "content_editor"] as const;
+export const adminRoles = ["owner", "dispatcher", "content_editor", "hr"] as const;
 export type AdminRole = (typeof adminRoles)[number];
 
 export const isAdminRole = (value: unknown): value is AdminRole =>

@@ -3,8 +3,10 @@ import { z } from "zod";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { normalizeEmail, parseSettingsAccess, planUserChange, settingsRole, type StoredUser } from "@/lib/admin-access";
 import { adminRoles, isAdminRole } from "@/lib/admin-dev";
+import { loadProfiles, profileFields, saveProfileStatement } from "@/lib/admin-profile";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
+import { sendStaffMail, welcomeEmail } from "@/lib/staff-mail";
 
 // Staff accounts (owners only). Accounts from the server settings are listed read-only.
 export const runtime = "nodejs";
@@ -14,6 +16,10 @@ const changeSchema = z.object({
   email: z.string().trim().min(3).max(254),
   role: z.enum(adminRoles),
   active: z.boolean(),
+  /** Present when the person is added or edited as a whole; role and active toggles in the table leave them out. */
+  profile: profileFields.optional(),
+  /** Send the welcome email to a newly added person. */
+  welcome: z.boolean().optional(),
 });
 
 type Row = { email: string; role: string; active: number; updated_by: string; updated_at: string };
@@ -36,13 +42,15 @@ export async function GET(request: Request) {
     const events = await db.prepare(
       "SELECT email, action, role, actor, created_at FROM admin_user_events ORDER BY created_at DESC, id DESC LIMIT 30",
     ).all<{ email: string; action: string; role: string; actor: string; created_at: string }>();
+    const profiles = await loadProfiles(db);
+    const withProfile = <T extends { email: string }>(user: T) => ({ ...user, name: profiles.get(user.email)?.name ?? "", phone: profiles.get(user.email)?.phone ?? "", locale: profiles.get(user.email)?.locale ?? "mn" });
     const fromSettings = [...access.allowed]
       .map((email) => ({ email, role: settingsRole(access, email) }))
       .filter((user) => user.role)
-      .map((user) => ({ ...user, active: true, source: "settings" as const, updatedBy: null, updatedAt: null }));
+      .map((user) => withProfile({ ...user, active: true, source: "settings" as const, updatedBy: null, updatedAt: null }));
     const stored = rows.results
       .filter((row) => !settingsRole(access, row.email))
-      .map((row) => ({ email: row.email, role: row.role, active: row.active === 1, source: "admin" as const, updatedBy: row.updated_by, updatedAt: row.updated_at }));
+      .map((row) => withProfile({ email: row.email, role: row.role, active: row.active === 1, source: "admin" as const, updatedBy: row.updated_by, updatedAt: row.updated_at }));
     return NextResponse.json({ ok: true, me: authorization.email, items: [...fromSettings, ...stored], events: events.results }, { headers: privateHeaders });
   } catch (error) {
     console.error("[admin] Could not load admin users.", error);
@@ -54,13 +62,18 @@ export async function PUT(request: Request) {
   const authorization = await requireAdmin(request, ["owner"]);
   if (isAdminResponse(authorization)) return authorization;
   const parsed = changeSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ ok: false, error: "Enter an email, a role and whether the account is active." }, { status: 400, headers: privateHeaders });
+  if (!parsed.success) return NextResponse.json({ ok: false, error: parsed.error.issues.find((issue) => issue.path[0] === "profile")?.message ?? "Enter an email, a role and whether the account is active." }, { status: 400, headers: privateHeaders });
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
   const access = await settingsAccess();
   if ("error" in access) return NextResponse.json({ ok: false, error: access.error }, { status: 503, headers: privateHeaders });
 
   const change = { ...parsed.data, email: normalizeEmail(parsed.data.email) };
+  // An account set in the server settings, or the owner's own account, keeps its role; but its name, phone and language can be edited.
+  if (change.profile && (settingsRole(access, change.email) || change.email === normalizeEmail(authorization.email))) {
+    await saveProfileStatement(db, change.email, change.profile, authorization.email).run();
+    return NextResponse.json({ ok: true, action: null, welcome: "skipped" }, { headers: privateHeaders });
+  }
   try {
     const outcome = await db.transaction(async (tx) => {
       // Lock the table so two owners can't remove the last owner at the same time.
@@ -69,7 +82,12 @@ export async function PUT(request: Request) {
       const stored: StoredUser[] = rows.results.filter((row) => isAdminRole(row.role))
         .map((row) => ({ email: row.email, role: row.role as StoredUser["role"], active: row.active === 1 }));
       const plan = planUserChange(authorization.email, change, stored, access);
-      if ("error" in plan || plan.action === null) return plan;
+      if ("error" in plan) return plan;
+      if (plan.action === null) {
+        // Nothing about access changed; the details (name, phone, language) may still have.
+        if (change.profile) await saveProfileStatement(tx, change.email, change.profile, authorization.email).run();
+        return plan;
+      }
       await tx.prepare(
         `INSERT INTO admin_users (email, role, active, created_by, updated_by) VALUES (?, ?, ?, ?, ?)
          ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, active = EXCLUDED.active,
@@ -77,10 +95,22 @@ export async function PUT(request: Request) {
       ).bind(change.email, change.role, change.active ? 1 : 0, authorization.email, authorization.email).run();
       await tx.prepare("INSERT INTO admin_user_events (email, action, role, actor) VALUES (?, ?, ?, ?)")
         .bind(change.email, plan.action, change.role, authorization.email).run();
+      if (change.profile) await saveProfileStatement(tx, change.email, change.profile, authorization.email).run();
       return plan;
     });
     if ("error" in outcome) return NextResponse.json({ ok: false, error: outcome.error }, { status: 409, headers: privateHeaders });
-    return NextResponse.json({ ok: true, action: outcome.action }, { headers: privateHeaders });
+    // The welcome email goes out after the account is saved; if it cannot be sent the account still exists and the owner is told.
+    let welcome: "sent" | "failed" | "skipped" = "skipped";
+    if (change.welcome && change.profile && outcome.action === "added") {
+      const owner = await db.prepare("SELECT full_name FROM admin_profiles WHERE email = ?").bind(authorization.email).first<{ full_name: string }>();
+      const text = welcomeEmail(change.profile.locale, { name: change.profile.name, role: change.role, staff: owner?.full_name.trim() || authorization.email, siteUrl: (await getSettings()).PUBLIC_SITE_URL });
+      const sent = await sendStaffMail(db, await getSettings(), {
+        target: { kind: "customer", refId: change.email, email: change.email, name: change.profile.name, locale: change.profile.locale, vars: {} },
+        locale: change.profile.locale, subject: text.subject, body: text.body, sentBy: authorization.email, replyTo: authorization.email, log: false,
+      });
+      welcome = sent.ok ? "sent" : "failed";
+    }
+    return NextResponse.json({ ok: true, action: outcome.action, welcome }, { headers: privateHeaders });
   } catch (error) {
     console.error("[admin] Could not save admin user.", error);
     return NextResponse.json({ ok: false, error: "Could not save the account." }, { status: 500, headers: privateHeaders });

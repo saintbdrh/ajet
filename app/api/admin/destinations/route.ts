@@ -5,6 +5,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { contentRevisionStatement } from "@/lib/content-revisions";
 import { usableMediaKind } from "@/lib/media-assets";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 
 export const runtime = "nodejs";
 
@@ -152,6 +153,7 @@ async function saveDestination(request: Request) {
     console.error("[admin] Could not save destination and its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not save destination." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]/estimate", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true, id: item.id });
@@ -191,6 +193,7 @@ export async function DELETE(request: Request) {
     console.error("[admin] Could not delete destination and record its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not delete destination." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]/estimate", "page");
   revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true });

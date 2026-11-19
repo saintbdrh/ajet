@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { revalidatePublicContent } from "@/lib/content-cache";
 import { z } from "zod";
 import { getDatabase } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
@@ -7,11 +8,12 @@ import { defaultMediaSlots } from "@/lib/content";
 import { contentRevisionStatement } from "@/lib/content-revisions";
 import { usableMediaKind } from "@/lib/media-assets";
 import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
+import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
 export const runtime = "nodejs";
 
 const photoSchema = z.object({
-  key: z.string().regex(/^(hero|membership|corporate|journey-0[1-7])$/),
+  key: z.string().regex(SLOT_KEY_PATTERN),
   imageKey: z.string().max(240).refine((key) => STATIC_IMAGE_PATTERN.test(key) || UPLOAD_KEY_PATTERN.test(key)),
   posterKey: z.string().max(240).refine((key) => STATIC_IMAGE_PATTERN.test(key) || UPLOAD_KEY_PATTERN.test(key)).nullable().default(null),
   focalX: z.number().int().min(0).max(100),
@@ -68,7 +70,10 @@ export async function GET(request: Request) {
       previousRevisionId: revision?.id ?? null,
     };
   }));
-  return NextResponse.json({ ok: true, items });
+  // Photos nobody has changed yet are not in the table: list them with their built-in picture.
+  const saved = new Set(items.map((item) => item.key));
+  const untouched = defaultMediaSlots.filter((slot) => !saved.has(slot.key)).map((slot) => ({ ...slot, updatedAt: null, previous: null, previousRevisionId: null }));
+  return NextResponse.json({ ok: true, items: [...items, ...untouched] });
 }
 
 export async function PUT(request: Request) {
@@ -124,6 +129,7 @@ export async function PUT(request: Request) {
     console.error("[admin] Could not save photo and its revision.", results);
     return NextResponse.json({ ok: false, error: "Could not save this photo." }, { status: 500 });
   }
+  revalidatePublicContent();
   revalidatePath("/[locale]", "page");
   revalidatePath("/[locale]/fleet", "page");
   revalidatePath("/[locale]/estimate", "page");

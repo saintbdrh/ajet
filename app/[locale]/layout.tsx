@@ -3,12 +3,18 @@ import JsonLd from "@/components/JsonLd";
 import { OG_IMAGE, ogLocale, organizationJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { displayStandIn, manrope } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollMotion from "@/components/ScrollMotion";
+import SiteEditor from "@/components/editor/SiteEditor";
+import { authorizeAdmin } from "@/lib/admin";
+import { editorFields, editorPageGroups, editorPages, type EditorSlot } from "@/lib/editor-fields";
+import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
+import { mediaUrl } from "@/lib/media";
 import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
 import { placePhotoCredits } from "@/lib/place-photos";
@@ -50,6 +56,40 @@ export default async function RootLayout({ children, params }: { children: React
   const phone = isReal(rawPhone) ? rawPhone : undefined;
   const email = isReal(rawEmail) ? rawEmail : undefined;
 
+  // The editor renders only for a verified admin who turned edit mode on from the dashboard.
+  // Reading the cookie is cheap; the Access check runs only when the cookie is present.
+  let editor: ReactNode = null;
+  if ((await cookies()).get(EDIT_MODE_COOKIE)?.value === "1") {
+    const authorization = await authorizeAdmin(await headers());
+    if ("email" in authorization) {
+      const canEdit = authorization.role === "owner" || authorization.role === "content_editor";
+      const editorSlots: EditorSlot[] = slots.map((slot) => ({
+        key: slot.key,
+        imageKey: slot.imageKey,
+        path: mediaUrl(slot.imageKey),
+        posterKey: slot.posterKey,
+        posterPath: slot.posterKey ? mediaUrl(slot.posterKey) : null,
+        focalX: slot.focalX,
+        focalY: slot.focalY,
+        altMn: slot.alt.mn,
+        altEn: slot.alt.en,
+        creditText: slot.creditText,
+        creditUrl: slot.creditUrl,
+      }));
+      editor = (
+        <SiteEditor
+          locale={locale}
+          email={authorization.email}
+          readOnly={!canEdit}
+          fields={editorFields(locale, cms)}
+          slots={editorSlots}
+          pages={editorPages(locale)}
+          pageGroups={editorPageGroups}
+        />
+      );
+    }
+  }
+
   return (
     <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable}`}>
       <body className="site">
@@ -66,6 +106,7 @@ export default async function RootLayout({ children, params }: { children: React
         />
         <main id="main-content">{children}</main>
         <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
+        {editor}
       </body>
     </html>
   );

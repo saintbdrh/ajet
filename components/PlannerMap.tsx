@@ -52,16 +52,20 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
   },[ready,theme]);
   function fit() {
     void import("leaflet").then(({default:L})=>{const m=map.current;if(!m)return;
+      try{
       const mobile=window.matchMedia("(max-width: 760px)").matches;
-      if(to)m.fitBounds(L.latLngBounds([[from.lat,from.lng],[to.lat,to.lng]]),{paddingTopLeft:[mobile?35:90,mobile?115:145],paddingBottomRight:[mobile?45:85,mobile?190:200],maxZoom:10,animate:false});
+      if(to)m.fitBounds(L.latLngBounds([[from.lat,from.lng],[to.lat,to.lng]]),{paddingTopLeft:[mobile?35:120,mobile?115:225],paddingBottomRight:[mobile?45:110,mobile?190:265],maxZoom:10,animate:false});
       else m.setView([47.4,103.6],5,{animate:false});
+      }catch{/* the map was torn down while this ran (page change or React's double mount in development) */}
     });
   }
   useEffect(()=>{resizeFit.current=fit;});
   useEffect(()=>{
     if(!ready)return;let disposed=false;
     void import("leaflet").then(({default:L})=>{
-      const m=map.current,group=layer.current;if(disposed||!m||!group)return;group.clearLayers();
+      const m=map.current,group=layer.current;if(disposed||!m||!group)return;
+      try{
+      group.clearLayers();
       if(!to)places.filter(p=>p.id!==from.id).forEach(p=>{
         const marker=L.circleMarker([p.lat,p.lng],{radius:5,color:"#fff6df",fillColor:"#ddb690",fillOpacity:1,weight:1,bubblingMouseEvents:false});
         const title=document.createElement("span");title.textContent=p.name;
@@ -78,6 +82,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
         L.marker(points[32],{interactive:false,keyboard:false,alt:"",icon:L.divIcon({className:"atlas-route-aircraft",html:'<svg viewBox="0 0 32 32" fill="none"><path d="M4 12h24M16 5v5m-5 7c0-5 10-5 10 0v4H11zm5 4v6m-6 0h12M8 8h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',iconSize:[36,36],iconAnchor:[18,18]})}).addTo(group);
       }
       // Selecting a point frames the route; highlighting a target must not reset a user's map view.
+      }catch{/* the map was torn down while this ran */}
     });return()=>{disposed=true;};
   },[from,to,active,ready,places,locale]);
   useEffect(()=>{if(ready)fit();},[from,to,ready]); // eslint-disable-line react-hooks/exhaustive-deps

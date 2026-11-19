@@ -44,3 +44,44 @@
 .admin-users-history ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.875rem; }
 .admin-users-history small { margin-right: 0.5rem; opacity: 0.7; }
 @media (max-width: 760px) { .admin-users-add { grid-template-columns: 1fr; } }
+
+/* Entry point for the on-site editor (components/editor). It is the header's primary action, so it
+   stays visible on phones where the other header links collapse. */
+.admin-workspace .admin-edit-cta {
+  background: #e4b89b;
+  color: #002739 !important;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.admin-workspace .admin-edit-cta:hover { background: #f0cdb8; }
+@media (max-width: 700px) {
+  .admin-workspace .admin-top .admin-user > .admin-edit-cta { display: inline-flex; }
+}
+
+/* Sub-tabs inside an admin section (for example Human resources: Applications, Job postings, Staff). */
+.admin-subtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 1rem 0 1.25rem; }
+.admin-subtabs button { min-height: 40px; }
+
+/* Sidebar sections, the Today page and the email form (components/TodayPanel.tsx, components/EmailComposer.tsx) */
+.admin-workspace .admin-nav-section { margin-bottom: 0.75rem; }
+.admin-workspace .admin-nav-section .admin-side-label { margin: 1rem 0 0.25rem; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.admin-today-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
+.admin-today-list button { width: 100%; min-height: 96px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.25rem 1rem; text-align: left; padding: 1rem 1.25rem; background: #fff; border: 1px solid #e4d4c4; border-radius: 8px; color: #022636; cursor: pointer; }
+.admin-today-list button:hover { border-color: #022636; }
+.admin-today-list strong { grid-row: span 2; font-size: 2rem; font-weight: 600; min-width: 2.5ch; text-align: center; }
+.admin-today-list span { font-size: 14px; line-height: 1.4; }
+.admin-today-list small { color: #715133; }
+.admin-today-list .needs-action button { background: #fff4e9; border-color: #022636; }
+.email-composer { margin-top: 0.75rem; padding: 1rem; border: 1px solid #e4d4c4; border-radius: 8px; background: #fff; }
+.email-composer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+.email-composer-help { font-size: 13px; margin: 0 0 0.5rem; }
+.email-open { margin-top: 0.75rem; }
+.email-history ul { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.75rem; }
+.email-history li { display: grid; gap: 0.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e4d4c4; }
+.email-history pre { white-space: pre-wrap; font: inherit; margin: 0.5rem 0 0; }
+.admin-form-title { margin: 0 0 0.5rem; }
+@media (max-width: 700px) { .admin-today-list { grid-template-columns: 1fr; } }
+.email-history .admin-empty { min-height: 0; padding: 0.5rem 0; background: none; border: 0; }

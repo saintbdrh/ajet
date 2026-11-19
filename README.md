@@ -36,6 +36,14 @@ npm run storage:setup  # create the media bucket (first time only)
 npm run dev
 ```
 
+Before pushing, run the same checks CI runs:
+
+```bash
+npm run lint        # ESLint + jsx-a11y (eslint.config.mjs)
+npm run typecheck
+npm test
+```
+
 If `DATABASE_URL` is empty, public pages fall back to clearly marked sample fleet and destination data. The admin at `/admin` requires a Cloudflare Access session and configured Worker bindings.
 
 ## Cloudflare resources
@@ -79,6 +87,7 @@ The Cloudflare account, production database, buckets, Access policy, domain, and
 
 ## Admin features
 
+- **Edit the site in place.** The **Edit the site** button in the dashboard header opens the real public page with an editing bar at the bottom. Click any text to rewrite it, or any named photo to replace the file and drag the focal point; changes are saved through the same admin APIs, so validation, permissions and revision history apply as usual. Everything a visitor sees is unchanged — the editing layer is only rendered for a signed-in admin who turned edit mode on.
 - Manage the website in Mongolian by default, with an English switch.
 - Edit the public website text on the **Text** screen: 180 fields grouped by page (home, three steps, services, individual service pages, fleet, about, safety, FAQ, helipads, tour itineraries, Airport Express, lounges, careers, journey planner, request page, shared call to action, menu, footer and contact, search description). Each field shows Mongolian and English side by side with the original text under each box, marks edited values, and can be reset to the original. A blank field shows the original text. Every field changes the live site; `npm test` fails if one does not. Legal text, form labels, prices and specifications, safety claims and credentials are deliberately not editable there; see [docs/cms-text-inventory.md](docs/cms-text-inventory.md) for the full list and reasons.
 - Replace the named homepage and journey photos in the Photos screen. Existing `/img/` files remain the fallback until a photo is saved. Images are resized in the browser, focal position and bilingual alternative text can be edited, and previous versions remain available to restore.
@@ -90,6 +99,53 @@ The Cloudflare account, production database, buckets, Access policy, domain, and
 - A dispatcher can confirm an approved request only after selecting a published, non-placeholder aircraft whose specifications were marked source-checked and have sufficient seats, then recording an operational approval note. This is a human attestation; the application does not verify crew, maintenance, airspace, weather clearance, or aircraft availability.
 - Fleet specifications and destination coordinates stay hidden from the public map/specification view until an editor adds an HTTPS reference and explicitly marks the data checked. The checkbox records a human attestation; it does not independently validate the source or the aircraft's operational status.
 - Quote lifecycle transitions and quote-related dispatcher actions are recorded separately from the website content revision history.
+
+### Editing the site in place
+
+1. Sign in to `/admin` and press **Edit the site** in the header. The public page opens with a bar at the bottom showing the current page, a language switch, a highlight toggle and **Finish editing**.
+2. Click a text and type on the page itself; Enter confirms, Escape cancels, Shift+Enter starts a new line in a paragraph. Shift+click (or a word used by several fields, or a form placeholder) opens the drawer instead, where you can pick the right field, see the built-in text and **Reset to default**. The field belonging to the page you are on comes first.
+3. Click a photo to open its drawer: **Replace photo** uploads a new file, dragging on the preview sets the focal point (the page previews it live), and both alternative texts are required. **Apply** adds it to your draft.
+4. Everything you change is a **draft**: the page you are looking at changes and every edited text or photo gets a green outline, but visitors see nothing yet. The bar's second row has **Undo / Redo** (Ctrl/Cmd+Z, +Shift), **Compare** (shows the published version with the edited items in amber; press again to return), the **n unpublished** list (each change as before and after, with *Show on page* and *Revert this*), **Discard all**, and **Publish (n)**. The draft follows you from page to page; leaving with unpublished changes asks first.
+5. **Arrange cards and sections**: every card or section that can be moved shows a small handle at its top-left corner (drag the grip, or use the arrows; keyboard works too). It covers the home page's five sections and its three card lists, and the services page's cards. The new order is part of the draft (it previews on the page, appears in the review list as before and after, and can be undone, compared or discarded).
+6. **Publish** saves the order, all texts in one call and each photo separately. If something fails it stays in the draft and the rest is published. Texts and photos are recorded in the content history, so they can be restored from the dashboard; a new order is recorded in the audit log with the old order, because the history restores only texts and photos. Use the page menu in the bar to move between pages without leaving edit mode; **Finish editing** clears the edit cookie.
+
+Orders live in `layout_orders` (migration 0012), one row per list; a card the saved order has never heard of keeps its place after the listed ones, so adding a card in code never breaks it. Which lists can be arranged is `layoutScopes` in `lib/layout-order.ts`; to add one, give the list `data-ajet-list="<scope>"` and each item `data-ajet-item="<id>"`, render it through `applyOrder(...)` with the order from `getLayoutOrders()`, and add the scope to `layoutScopes` and its label (`list_<scope>`) to `components/editor/strings.ts`.
+
+The draft logic (what counts as a change, undo, redo, what is left after a partial publish) is `lib/editor-changes.ts`, covered by `tests/editor-changes.test.mjs`.
+
+Only the 180 CMS text fields and the photo slots are editable this way (every fixed photo on the public pages has a slot, listed in `lib/photo-slots.ts`; the destination photos on the Planner page belong to the destination records); legal text, form labels, aircraft/destination records and prices still live on their own dashboard tabs. The header and footer are editable from any page because they are part of every page.
+
+Turning it on: the dashboard button calls `/api/edit-mode?to=/<locale>`, which checks the admin session and sets the `ajet_edit` cookie. `app/[locale]/layout.tsx` re-verifies the session before rendering `components/editor/SiteEditor.tsx`, and every save still goes through `requireAdmin` on `/api/admin/content` and `/api/admin/photos`. A forged cookie therefore shows nothing, and visitors never download the editor's JavaScript.
+
+### Facts band on the home page
+
+A row of up to eight facts, each a big number over a short caption (for example a number of years and "in operation"). Nothing is built in: fill in `fact1Value`/`fact1Label` … `fact8Value`/`fact8Label` on the Text screen (Home page, Key facts) in both languages. A fact appears only when both parts are filled in, and the band is hidden while none are, so no figure is published until you enter a real, checked one. The band is one of the sections that can be arranged in the on-site editor.
+
+### Admin: start page, email and accounts
+
+The admin sidebar is grouped into **Start** (the **Today** page), **Requests & customers**, **Website**, **Team** and **Me**. **Today** is the first screen: plain counts of what needs a person (new requests, requests waiting for the client, approved requests to confirm, confirmed flights in the next 7 days, new applications, licences expiring within 60 days, notifications that failed), each opening the screen where the work is done; each role sees only its own. Code: `lib/today.ts`, `components/TodayPanel.tsx`.
+
+**Writing emails.** On a request (the "Write an email" button), a customer and an application, staff pick a template, choose Mongolian or English, edit the text and send. The address always comes from the record on the server; replies go to the sender (`Reply-To`); every attempt, with who sent it and whether it left, is listed under the form (table `staff_messages`) and is erased with the customer or application. Dispatchers write on requests and customers, HR on applications, owners on all. Built-in templates (both languages, no prices, times or links) are in `lib/email-templates.ts`; owners edit them on the **Email templates** screen (saved in `email_templates`; "restore" brings the built-in text back). Offer emails with the private link are separate and unchanged (`sendOfferEmail`). Code: `lib/staff-mail.ts`, `app/api/admin/mail`, `components/EmailComposer.tsx`.
+
+**Accounts.** Owners add a person with name, email, phone, role and language on the **Users** screen and can send them a welcome email in their language; everyone edits their own name, phone and language under **My profile**. Names and phones are kept in `admin_profiles` and work for accounts from the server settings too. Signing in is still decided by Cloudflare Access, so a new person's email must also be allowed there (the screen reminds the owner). Tests: `tests/email-templates.test.mjs`, `tests/staff-mail.db.test.mjs`.
+
+### Routes
+
+The admin **Маршрут / Routes** tab (content editors and owners) edits what used to be fixed in the code. **Places**: the places the home bar and planner offer (with coordinates) and the city landing sites the airport express offers (no coordinates, because none are verified); each can be hidden or reordered. **Routes**: named routes between two planner places, with an optional flight time and an optional link to a price from the Prices screen; a published route appears in the planner's inspiration cards and fills both ends when tapped, and its price is shown only if you tick "show" and the price is published. **Tours**: the lake tour's stops (with the two starting versions), its package price, currency and party size; the tour's title and notice stay on the Text screen. A change shows on the website at once. Everything started as exactly what was in the code (the seed in migration 0015), and without a database the pages fall back to those built-in values. Code: `lib/route-data.ts`, `lib/routes.ts`, `app/api/admin/{route-places,routes}`; tests: `tests/routes.test.mjs`, `tests/routes.db.test.mjs`.
+
+### Human resources
+
+The admin **Хүний нөөц / Human resources** tab (role `hr`, and owners) has three parts. **Job postings**: write a posting in Mongolian and English, save it as a draft, open it when ready (it appears on the public Careers page at once, until its optional deadline), and close it later; applications are kept. **Applications**: everyone who registers on the Careers page, optionally for a posting and with a CV (PDF, up to 3 MB, checked by its content and kept privately in the database, never the public bucket); HR moves each through new, reviewing, interview, offer, hired or rejected, keeps internal notes, downloads the CV (each download is logged) and can erase an application with its CV. **Staff**: a record per employee or crew member with dates and a licence expiry (anything expired or within 60 days is highlighted). Give someone the HR role on the Users screen. Code: `lib/hr-shared.ts`, `lib/hr.ts`, `app/api/admin/{jobs,applications,staff}`, `app/api/careers`; tests: `tests/hr.test.mjs`, `tests/hr.db.test.mjs`.
+
+### Customers and flight counts
+
+The admin **Customers** tab (owners and dispatchers only) keeps one record per person or company that has asked for a flight. Records appear on their own from requests, matched by phone number and then email, and can be added by hand. Each shows how many times they have flown: completed flights are counted automatically, and staff can add earlier flights by hand (before the system existed). Staff notes live there too. A record can be downloaded in full (JSON) and, by an owner, erased on request: the record, notes and earlier flights are deleted and the name, phone and email are removed from their completed or closed requests, while open requests keep theirs so the team can still answer. Statistics are not affected, because the flights themselves stay. Rules and code: `lib/customer-keys.ts`, `lib/customers.ts`, `app/api/admin/customers/*`; tests: `tests/customers.test.mjs`, `tests/customers.db.test.mjs`.
+
+### Photos and photo slots
+
+Every fixed photo on the public pages is a **photo slot**: the home page's ~12 photos, the three services, careers, airport express, lounges, the fleet gallery, the request form's cards and more (about 40 in all). `lib/photo-slots.ts` lists them with the built-in file, focal point and a Mongolian and English description; nothing changes on the site until an editor replaces a photo. A page shows a slot with `<SlotImage slots={slots} slot="home-hero" locale={locale} />` (or `photoProps(...)` where a component needs the pieces), which adds `data-slot` so the on-site editor knows which slot a photo is. Click a photo in the editor to replace it, move the focal point and change its descriptions; it goes through the same draft, compare, review and publish as text, and `PUT /api/admin/photos` records each change in the content history.
+
+To make another photo editable: add an entry to `siteSlotDefaults` and a name to `photoLabels` in `lib/photo-slots.ts`, then render the photo through its slot. `tests/photo-slots.test.mjs` fails if a slot is malformed, has no editor name, or no page shows it.
 
 ### How to make new text editable
 
