@@ -152,3 +152,19 @@
 @media (max-width: 700px) {
   .flight-calendar__grid { display: none; }
 }
+
+/* Settings */
+.settings-services { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .5rem; }
+.settings-services li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .5rem 1rem; padding: .8rem 1rem; border: 1px solid #e4d4c4; border-radius: 8px; background: #fff; }
+.settings-services li > div { display: grid; gap: .15rem; }
+.settings-services small { color: #715133; font-size: 12px; }
+.settings-services__detail { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.settings-services__state { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.settings-services .is-ready .settings-services__state { color: #022636; }
+.settings-services .is-missing { background: #fbf7f2; }
+.settings-services .is-missing .settings-services__state { color: #715133; }
+.settings-msg--failed { background: #fff4e9; font-weight: 700; }
+.settings-audit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: .75rem; }
+.settings-audit-tools input[type="search"] { min-width: 260px; padding: .55rem .7rem; border: 1px solid #e4d4c4; border-radius: 6px; font: inherit; }
+.settings-audit-detail { display: block; max-width: 36rem; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .settings-services li { grid-template-columns: 1fr; } }
