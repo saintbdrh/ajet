@@ -14,3 +14,12 @@ export const securityHeaders = [
   // Browsers ignore this over plain http, so local development is unaffected.
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ] as const;
+
+/** Only public preview pages may be framed, and only by this same origin.
+ * The admin and APIs retain DENY. This does not authenticate an editor. */
+export const editorPreviewHeaders = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Cache-Control", value: "private, no-store" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+];

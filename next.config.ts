@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
-import { securityHeaders } from "./lib/security-headers";
+import { editorPreviewHeaders, securityHeaders } from "./lib/security-headers";
 
 // NEXT_OUTPUT=standalone builds a self-contained Node server for Docker / VPS (see Dockerfile).
 // The default build stays as it was for Cloudflare Workers (OpenNext) and local development.
@@ -16,7 +16,13 @@ const config: NextConfig = {
   // fails with "Could not resolve pg-cloudflare". Include it explicitly (harmless on Node).
   outputFileTracingIncludes: { "/**": ["./node_modules/pg-cloudflare/**/*"] },
   async headers() {
-    return [{ source: "/:path*", headers: [...securityHeaders] }];
+    return [
+      { source: "/:path*", headers: [...securityHeaders] },
+      { source: "/:locale(mn|en)/:path*", has: [
+        { type: "query", key: "adminPreview", value: "1" },
+        { type: "cookie", key: "ajet_edit", value: "1" },
+      ], headers: editorPreviewHeaders },
+    ];
   },
   async redirects() {
     return [
