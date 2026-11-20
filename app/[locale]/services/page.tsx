@@ -6,7 +6,7 @@ import ServiceCollection from "@/components/ServiceCollection";
 import GroundCare from "@/components/GroundCare";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
-import { getLayoutOrders } from "@/lib/layout";
+import { getHiddenItems, getLayoutOrders } from "@/lib/layout";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -16,9 +16,9 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 }
 export default async function Services({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const cms = await getSiteText(locale);
-  const [orders, slots] = await Promise.all([getLayoutOrders(), getMediaSlots()]);
+  const [orders, slots, hidden] = await Promise.all([getLayoutOrders(), getMediaSlots(), getHiddenItems()]);
   return <div className="services-page"><header className="pagehead"><div className="wrap"><p className="eyebrow">{cms.servicesPageKicker}</p><h1>{cms.servicesPageTitle}</h1><p className="lede">{cms.servicesPageIntro}</p></div></header>
-    <section className="section"><div className="wrap"><ServiceCollection locale={locale} cms={cms} detailed order={orders["services.cards"]} slots={slots} /></div></section>
+    <section className="section"><div className="wrap"><ServiceCollection locale={locale} cms={cms} detailed order={orders["services.cards"]} hidden={hidden["services.cards"]} slots={slots} /></div></section>
     <GroundCare locale={locale} cms={cms} />
     <nav className="wrap about__links" aria-label={cms.navServices}>
       <Link className="link-arrow" href={`/${locale}/airport-express`}>{cms.navAirportExpress}</Link>

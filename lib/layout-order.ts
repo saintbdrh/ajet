@@ -34,7 +34,12 @@ export function normalizeOrder(ids: readonly unknown[]): string[] {
  * The page's items in the saved order. Items the order does not list keep their default order and come
  * after the listed ones; ids in the order that match no item are ignored. Never changes `items`.
  */
-export function applyOrder<T>(items: readonly T[], order: readonly string[] | undefined, idOf: (item: T) => string): T[] {
+export function applyOrder<T>(items: readonly T[], order: readonly string[] | undefined, idOf: (item: T) => string, hidden?: readonly string[]): T[] {
+  // Items the editor hid are left out (an unknown id hides nothing). Without `hidden` every item is kept.
+  if (hidden?.length) {
+    const skip = new Set(hidden);
+    items = items.filter((item) => !skip.has(idOf(item)));
+  }
   if (!order?.length) return [...items];
   const rank = new Map(order.map((id, position) => [id, position]));
   const listed = items.filter((item) => rank.has(idOf(item))).sort((a, b) => rank.get(idOf(a))! - rank.get(idOf(b))!);

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getSiteText } from "@/lib/content";
 import { BRAND, isLocale, type Locale } from "@/lib/i18n";
+import { pageSeoOverride } from "@/lib/page-seo";
 import { publicSiteUrl } from "@/lib/site-url";
 
 /** Default social-share image, shared by the layout and every page. */
@@ -21,8 +22,16 @@ const localePath = (locale: Locale, path: string) => `/${locale}${path}`;
  * robots), so no domain is ever invented. `path` is the page path without the
  * locale prefix, e.g. "/fleet" or "" for the home page.
  */
-export async function withSeo(localeParam: string, path: string, base: Metadata = {}): Promise<Metadata> {
-  if (!isLocale(localeParam) || !publicSiteUrl()) return base;
+export async function withSeo(localeParam: string, path: string, page: Metadata = {}): Promise<Metadata> {
+  if (!isLocale(localeParam)) return page;
+  // A title or description set on the admin SEO screen replaces the page's own (blank keeps it).
+  const override = await pageSeoOverride(localeParam, path);
+  const base: Metadata = {
+    ...page,
+    ...(override?.title ? { title: override.title } : {}),
+    ...(override?.description ? { description: override.description } : {}),
+  };
+  if (!publicSiteUrl()) return base;
   const locale = localeParam;
   const title = typeof base.title === "string" && base.title
     ? `${base.title} | ${BRAND}`

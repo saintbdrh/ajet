@@ -17,7 +17,7 @@ import { getLakeTour, getReferencePlaces } from "@/lib/routes";
 import FactsBand from "@/components/home/FactsBand";
 import PersonalJourneys from "@/components/home/PersonalJourneys";
 import { Fragment, type ReactNode } from "react";
-import { getLayoutOrders } from "@/lib/layout";
+import { getHiddenItems, getLayoutOrders } from "@/lib/layout";
 import { applyOrder } from "@/lib/layout-order";
 
 // Home page, built from the Figma design "Desktop - 10" (November 2026).
@@ -30,7 +30,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
 
   const db = await getDatabase();
-  const [cms, fleet, destinations, stats, orders, slots, referenceBase, lakeTour] = await Promise.all([
+  const [cms, fleet, destinations, stats, orders, slots, referenceBase, lakeTour, hidden] = await Promise.all([
     getSiteText(locale),
     getFleet(),
     getDestinations(),
@@ -39,6 +39,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     getMediaSlots(),
     getReferencePlaces(),
     getLakeTour(),
+    getHiddenItems(),
   ]);
   const h = t(locale).home;
   const mn = locale === "mn";
@@ -104,7 +105,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="fig-wrap">
             <h2 id="why-title" className="fig-title">{cms.homeWhyTitle}</h2>
             <div className="fig-grid fig-grid--3" data-ajet-list="home.why">
-              {applyOrder(why, orders["home.why"], (item) => item.id).map((item) => (
+              {applyOrder(why, orders["home.why"], (item) => item.id, hidden["home.why"]).map((item) => (
                 <article className="fig-photo-card fig-photo-card--why" key={item.id} data-ajet-item={item.id}>
                   <SlotImage slots={slots} slot={item.id.replace("why", "home-why-")} locale={locale} width="1200" height="646" loading="lazy" />
                   <div><h3>{item.title}</h3><p>{item.body}</p></div>
@@ -136,7 +137,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <span className="fig-heading-rule" aria-hidden="true"><img src="/img/brand/ajet-symbol.svg" alt="" width="34" height="24" /></span>
             </div>
             <div className="fig-grid fig-grid--3" data-ajet-list="home.journeys">
-              {applyOrder(journeys, orders["home.journeys"], (item) => item.id).map((item) => (
+              {applyOrder(journeys, orders["home.journeys"], (item) => item.id, hidden["home.journeys"]).map((item) => (
                 <Link className="fig-photo-card fig-photo-card--journey" href={item.href} key={item.id} data-ajet-item={item.id}>
                   <SlotImage slots={slots} slot={item.id.replace("journey", "home-journey-")} locale={locale} width="1400" height="800" loading="lazy" />
                   <div>{"price" in item && item.price && <span className="fig-price">{item.price}</span>}<h3>{item.title}</h3><p>{item.body}</p><span className="fig-more">{cms.homeJourneyLink} <span aria-hidden="true">→</span></span></div>
@@ -154,7 +155,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h2 id="ways-title" className="fig-title">{cms.homeWaysTitle}</h2>
             <p className="fig-lede fig-lede--wide">{cms.homeWaysIntro}</p>
             <div className="fig-grid fig-grid--3" data-ajet-list="home.ways">
-              {applyOrder(ways, orders["home.ways"], (item) => item.id).map((item) => (
+              {applyOrder(ways, orders["home.ways"], (item) => item.id, hidden["home.ways"]).map((item) => (
                 <Link className="fig-card" href={item.href} key={item.id} data-ajet-item={item.id}>
                   <ServiceIcon id={item.id} />
                   <h3>{item.title}</h3>
@@ -166,7 +167,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </section>
         ) },
-        ], orders["home.band"], (item) => item.id).map((item) => <Fragment key={item.id}>{item.node}</Fragment>)}
+        ], orders["home.band"], (item) => item.id, hidden["home.band"]).map((item) => <Fragment key={item.id}>{item.node}</Fragment>)}
       </div>
 
       {/* Plan anywhere: the design's large photo band, with real flight statistics when there are any */}

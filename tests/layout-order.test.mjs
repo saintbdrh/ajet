@@ -42,3 +42,11 @@ test('Only known lists and plain ids are accepted from the browser', () => {
   for (const bad of ['', 'Charter', '-x', 'a b', 'a'.repeat(41), '<script>', "x'--", 7, null]) assert.equal(isItemId(bad), false, String(bad));
   assert.deepEqual(normalizeOrder(['a', 'b', 'a', '<x>', 3, 'c']), ['a', 'b', 'c'], 'duplicates and invalid ids are dropped');
 });
+
+test('Hidden items are left out and come back when shown again', () => {
+  assert.equal(ids(applyOrder(cards, ['c', 'a'], idOf, ['a'])), 'cbd', 'a hidden item is left out of its saved place');
+  assert.equal(ids(applyOrder(cards, undefined, idOf, ['b', 'd'])), 'ac', 'hiding works without a saved order');
+  assert.equal(ids(applyOrder(cards, ['c', 'a'], idOf, ['x'])), 'cabd', 'an unknown id hides nothing');
+  assert.equal(ids(applyOrder(cards, ['c', 'a'], idOf, [])), 'cabd', 'nothing hidden keeps every item');
+  assert.equal(cards.length, 4, 'the page list itself is not changed');
+});

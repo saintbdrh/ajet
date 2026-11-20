@@ -308,6 +308,10 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 `companies` holds company accounts (name, unique ignoring case; registration number, phone, email, address, staff notes). `customers.company_id` links a customer to a company as one of its contacts (set to NULL when the company is deleted). `customers.tags` is a text array limited to `vip`, `corporate`, `agency` and `government` (GIN-indexed for the tag filter).
 
+## Website tools (migration 0018)
+
+`page_seo (path, locale)` holds the search title (≤120) and description (≤320) staff set for a public page; blank keeps the page's own. `site_banner` is a single row (`id = 1`): on/off, text in both languages, an optional link (site path or https) with labels, and optional start and end. `layout_orders.hidden_ids` lists the items of an arrangeable list that are hidden from visitors (the order in `item_ids` is kept).
+
 ## Human resources (migration 0014)
 
 `admin_users.role` and `admin_user_events.role` also accept `hr`. `job_postings` holds the postings (Mongolian and English title, department, location, summary and description; `employment_type`; `status` draft, open or closed; optional `closes_on`): only open postings not past their deadline show on the public Careers page. `career_interests` (the existing applications) gains `job_id` (the posting, set to NULL if the posting is deleted), `status` (new, reviewing, interview, offer, hired, rejected), `hr_notes` and `updated_at`. `career_files` keeps one private CV per application as a PDF of at most 3 MB inside this database (never the public bucket); it is deleted with its application. `staff_members` holds employees and crew with start and end dates and one licence with its expiry date.

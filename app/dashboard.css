@@ -212,3 +212,45 @@
 .admin-reports__funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .admin-reports__funnel li { display: grid; grid-template-columns: minmax(9rem, 1fr) auto 2.5rem 3rem; align-items: center; gap: .5rem; }
 .admin-reports__funnel .admin-bar > span { background: #022636; }
+
+/* Media library (components/MediaLibrary.tsx) */
+.admin-media__grid { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
+.admin-media__item { display: grid; grid-template-rows: auto 1fr; background: #fff; border: 1px solid #e4d4c4; border-radius: 8px; overflow: hidden; }
+.admin-media__thumb { display: block; aspect-ratio: 4 / 3; background: #fbf7f2; }
+.admin-media__thumb img, .admin-media__thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.admin-media__meta { display: grid; gap: .3rem; padding: .7rem .8rem .8rem; font-size: 13px; }
+.admin-media__meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #022636; }
+.admin-media__meta small { color: #715133; }
+.admin-media__meta .admin-link { justify-self: start; }
+
+/* Search titles (components/SeoAdmin.tsx) and the website editor's page list */
+.admin-seo__layout { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 1.5rem; align-items: start; }
+.admin-seo__pages, .admin-seo__pages ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.admin-seo__pages button { width: 100%; display: flex; justify-content: space-between; gap: .5rem; text-align: left; padding: .5rem .7rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #022636; font: inherit; font-size: 14px; cursor: pointer; }
+.admin-seo__pages button:hover { background: #fbf7f2; }
+.admin-seo__pages button[aria-current="page"] { background: #022636; color: #fff4e9; }
+.admin-seo__preview { display: grid; gap: .2rem; padding: .9rem 1rem; background: #fff; border: 1px solid #e4d4c4; border-radius: 8px; font-family: Arial, sans-serif; }
+.admin-seo__preview strong { color: #1a0dab; font-size: 18px; font-weight: 400; }
+.admin-seo__preview p { margin: 0; color: #4d5156; font-size: 14px; line-height: 1.5; }
+.admin-seo__url { color: #4d5156; font-size: 13px; }
+@media (max-width: 900px) { .admin-seo__layout { grid-template-columns: 1fr; } }
+
+/* Announcement (components/BannerAdmin.tsx) */
+.admin-banner__preview { display: grid; gap: .3rem; padding: .8rem 1rem; background: #022636; border-radius: 8px; color: #fff4e9; }
+.admin-banner__preview small { color: #e4d4c4; }
+.admin-banner__preview p { margin: 0; }
+.admin-state.is-live { background: #022636; color: #fff4e9; }
+
+/* Website editor (components/WebsiteEditor.tsx) */
+.admin-site-editor__bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .5rem 0 1rem; }
+.admin-site-editor__bar .admin-filter-chips { margin: 0; }
+.admin-site-editor__layout { display: grid; grid-template-columns: 200px minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
+.admin-site-editor__heading { margin: 0 0 .5rem; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #715133; }
+.admin-site-editor__stage { position: relative; display: flex; justify-content: center; min-height: 78vh; padding: .75rem; background: #fbf7f2; border: 1px solid #e4d4c4; border-radius: 8px; overflow: auto; }
+.admin-site-editor__stage iframe { height: 78vh; max-width: 100%; border: 1px solid #e4d4c4; border-radius: 6px; background: #fff; transition: width .25s ease; }
+.admin-site-editor__loading { position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); padding: .4rem .9rem; background: #022636; color: #fff4e9; border-radius: 999px; font-size: 13px; }
+.admin-site-editor__sections { display: grid; gap: .75rem; }
+.admin-site-editor__list { flex-direction: column; flex-wrap: nowrap; }
+.admin-site-editor__list .admin-tag-picker__option { align-items: flex-start; font-size: 14px; }
+@media (max-width: 1200px) { .admin-site-editor__layout { grid-template-columns: 1fr; } .admin-site-editor__stage { order: -1; } }
+.admin-site-editor__list .admin-tag { margin-left: .4rem; }

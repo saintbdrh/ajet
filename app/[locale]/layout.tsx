@@ -11,6 +11,8 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ScrollMotion from "@/components/ScrollMotion";
 import SiteEditor from "@/components/editor/SiteEditor";
+import SiteBanner from "@/components/SiteBanner";
+import { publicBanner } from "@/lib/site-banner";
 import { authorizeAdmin } from "@/lib/admin";
 import { editorFields, editorPageGroups, editorPages, type EditorSlot } from "@/lib/editor-fields";
 import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
+  const [cms, slots, banner] = await Promise.all([getSiteText(locale), getMediaSlots(), publicBanner(locale)]);
   const d = t(locale);
   const credits: [string, string][] = Array.from(new Map(
     [...slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl] as [string, string]), ...placePhotoCredits],
@@ -106,6 +108,7 @@ export default async function RootLayout({ children, params }: { children: React
         />
         <main id="main-content">{children}</main>
         <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
+        {banner && <SiteBanner {...banner} closeLabel={locale === "mn" ? "Хаах" : "Close"} />}
         {editor}
       </body>
     </html>
