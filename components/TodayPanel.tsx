@@ -40,7 +40,15 @@ const actionWords: Record<string, { mn: string; en: string }> = {
   email_sent: { mn: "имэйл илгээсэн", en: "sent an email" }, email_template_saved: { mn: "имэйлийн загвар зассан", en: "edited an email template" },
   customer_erased: { mn: "үйлчлүүлэгчийн мэдээлэл устгасан", en: "erased a customer" }, layout_order_saved: { mn: "сайтын дарааллыг өөрчилсөн", en: "rearranged the website" },
   application_erased: { mn: "анкет устгасан", en: "erased an application" }, cv_downloaded: { mn: "CV татсан", en: "downloaded a CV" },
+  banner_saved: { mn: "зарлалыг өөрчилсөн", en: "changed the announcement" }, seo_saved: { mn: "хайлтын гарчиг зассан", en: "edited a search title" },
+  layout_visibility_saved: { mn: "сайтын хэсэг нуусан/харуулсан", en: "hid or showed a website section" },
+  company_created: { mn: "байгууллага нэмсэн", en: "added a company" }, company_updated: { mn: "байгууллага зассан", en: "edited a company" },
+  company_deleted: { mn: "байгууллага устгасан", en: "deleted a company" }, customer_created: { mn: "үйлчлүүлэгч нэмсэн", en: "added a customer" },
+  customer_updated: { mn: "үйлчлүүлэгч зассан", en: "edited a customer" }, quote_entered: { mn: "утсаар ирсэн хүсэлт бүртгэсэн", en: "recorded a request by phone" },
+  message_retried: { mn: "мэдэгдлийг дахин илгээсэн", en: "retried a message" },
 };
+// Details stored as JSON (before/after snapshots) are for the audit log, not for this short list.
+const shortDetail = (detail: string) => !detail || /^[[{]/.test(detail.trim()) ? "" : `: ${detail.slice(0, 80)}`;
 
 type Props = {
   locale: Locale;
@@ -139,7 +147,7 @@ export default function TodayPanel({ locale, onOpen, onOpenRequest, onNewRequest
                         </button>
                       ) : (
                         <div>
-                          <span><b>{entry.actor}</b> {actionWords[entry.action]?.[locale] ?? entry.action.replace(/_/g, " ")}{entry.detail && `: ${entry.detail.slice(0, 80)}`}</span>
+                          <span><b>{entry.actor}</b> {actionWords[entry.action]?.[locale] ?? entry.action.replace(/_/g, " ")}{shortDetail(entry.detail)}</span>
                           <small>{when(entry.at)}</small>
                         </div>
                       )}

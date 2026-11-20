@@ -254,3 +254,33 @@
 .admin-site-editor__list .admin-tag-picker__option { align-items: flex-start; font-size: 14px; }
 @media (max-width: 1200px) { .admin-site-editor__layout { grid-template-columns: 1fr; } .admin-site-editor__stage { order: -1; } }
 .admin-site-editor__list .admin-tag { margin-left: .4rem; }
+
+/* Phones: the menu is one row that scrolls sideways (its groups flow into it), and the header tools fit the screen. */
+@media (max-width: 700px) {
+  .admin-workspace .admin-side .admin-nav-section { display: contents; }
+  .admin-workspace .admin-side nav { padding-bottom: 2px; scrollbar-width: thin; }
+  .admin-workspace .admin-side nav button[aria-current="page"] { scroll-margin-inline: 12px; }
+  .admin-top-search input { width: 8rem; }
+  .admin-top-panel { position: fixed; top: 76px; left: 8px; right: 8px; width: auto; max-width: none; max-height: calc(100vh - 96px); }
+  .admin-site-editor__stage { min-height: 70vh; padding: .4rem; }
+  .admin-site-editor__stage iframe { height: 70vh; }
+  .admin-media__grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .admin-reports__funnel li { grid-template-columns: 1fr auto 2rem 2.5rem; }
+  .admin-reports__funnel .admin-bar, .admin-reports__months .admin-bar { width: 64px; }
+}
+@media (max-width: 520px) {
+  .admin-workspace .admin-top .admin-user > .admin-edit-cta { display: none; }
+  .admin-top-search input { width: 6.5rem; }
+}
+@media (max-width: 700px) {
+  .admin-top-search .admin-top-panel, .admin-top-bell .admin-top-panel { left: 8px; right: 8px; }
+}
+.admin-today-activity li, .admin-today-activity span { overflow-wrap: anywhere; min-width: 0; }
+
+/* "How this works" tips under each screen title (components/HelpTips.tsx) */
+.admin-help { margin: 1rem 0 0; padding: .9rem 1.1rem; background: #fff4e9; border: 1px solid #e4d4c4; border-radius: 8px; color: #022636; max-width: 760px; }
+.admin-help__head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.admin-help__head strong { font-size: 14px; }
+.admin-help ol { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .3rem; font-size: 14px; line-height: 1.5; }
+.admin-help__open { margin: .75rem 0 0; padding: .3rem .8rem; border: 1px solid #e4d4c4; border-radius: 999px; background: #fff; color: #715133; font: inherit; font-size: 13px; cursor: pointer; }
+.admin-help__open:hover, .admin-help__open:focus-visible { background: #fff4e9; }

@@ -8,6 +8,7 @@ import FlightCalendar from "@/components/FlightCalendar";
 import SettingsAdmin from "@/components/SettingsAdmin";
 import ReportsAdmin from "@/components/ReportsAdmin";
 import WebsiteEditor from "@/components/WebsiteEditor";
+import HelpTips from "@/components/HelpTips";
 import MediaLibrary from "@/components/MediaLibrary";
 import SeoAdmin from "@/components/SeoAdmin";
 import BannerAdmin from "@/components/BannerAdmin";
@@ -162,6 +163,11 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
   const [detailId, setDetailId] = useState("");
   const [phoneDraft, setPhoneDraft] = useState<PhoneDraft | null>(null);
   const [tab, setTab] = useState<Tab>(!preview ? "today" : role === "content_editor" ? "content" : role === "hr" ? "hr" : "quotes");
+  // On phones the menu is one sideways row: keep the open screen's button in view.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia("(max-width: 700px)").matches) return;
+    document.querySelector(".admin-side nav button[aria-current=\"page\"]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [tab]);
   const [locale, setLocale] = useState<Locale>(preview ? "en" : "mn");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -921,7 +927,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       </aside>
       <main className="admin-main">
         <div className="admin-heading">
-          <div><p className="eyebrow">AJET · {adminText(locale, role)}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p></div>
+          <div><p className="eyebrow">AJET · {adminText(locale, role)}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
           <a href={`/${locale}`} target="_blank" rel="noreferrer" className="btn ghost">{adminText(locale, "viewHome")} ↗</a>
         </div>
         {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
