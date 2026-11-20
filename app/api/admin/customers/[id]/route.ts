@@ -43,9 +43,12 @@ export const PATCH = apiRoute("admin-customer-update", async (request: Request, 
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
   const clash = await db.prepare("SELECT id, full_name FROM customers WHERE id <> ? AND ((phone_key <> '' AND phone_key = ?) OR (email_key <> '' AND email_key = ?))").bind(id.data, keys.phoneKey, keys.emailKey).first<{ full_name: string }>();
   if (clash) return NextResponse.json({ ok: false, error: `This phone number or email already belongs to ${clash.full_name}.` }, { status: 409, headers: privateHeaders });
+  if (parsed.data.companyId && !await db.prepare("SELECT 1 FROM companies WHERE id = ?").bind(parsed.data.companyId).first()) {
+    return NextResponse.json({ ok: false, error: "That company no longer exists." }, { status: 400, headers: privateHeaders });
+  }
   const result = await db.prepare(
-    `UPDATE customers SET full_name = ?, phone = ?, email = ?, organization = ?, phone_key = ?, email_key = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-  ).bind(parsed.data.fullName, parsed.data.phone, parsed.data.email, parsed.data.organization, keys.phoneKey, keys.emailKey, parsed.data.notes, id.data).run();
+    `UPDATE customers SET full_name = ?, phone = ?, email = ?, organization = ?, phone_key = ?, email_key = ?, notes = ?, tags = ?, company_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+  ).bind(parsed.data.fullName, parsed.data.phone, parsed.data.email, parsed.data.organization, keys.phoneKey, keys.emailKey, parsed.data.notes, parsed.data.tags, parsed.data.companyId, id.data).run();
   if (!result.meta.changes) return NextResponse.json({ ok: false, error: "Customer not found." }, { status: 404, headers: privateHeaders });
   await db.prepare("INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, 'customer_updated', 'customer', ?, 'details edited')").bind(authorization.email, id.data).run();
   return NextResponse.json({ ok: true }, { headers: privateHeaders });

@@ -3,7 +3,7 @@
 // A customer is created from a request the first time the admin opens the Customers screen (`syncCustomers`), so the public
 // request form and its workflow are untouched. Requests are matched on the phone number first, then the email.
 import { z } from "zod";
-import { customerKeys, flightsTotal, hasContactKey } from "@/lib/customer-keys";
+import { customerKeys, customerTags, flightsTotal, hasContactKey, type CustomerTag } from "@/lib/customer-keys";
 import type { Database } from "@/lib/db";
 
 /** The fields staff can enter for a customer (validated by the API). */
@@ -13,11 +13,14 @@ export const customerFields = z.object({
   email: z.string().trim().max(254).default(""),
   organization: z.string().trim().max(160).default(""),
   notes: z.string().trim().max(4000).default(""),
+  tags: z.array(z.enum(customerTags)).max(customerTags.length).default([]).transform((tags) => [...new Set(tags)]),
+  companyId: z.string().uuid().nullable().default(null),
 });
 
 export type CustomerSummary = {
   id: string; fullName: string; phone: string; email: string; organization: string; createdAt: string;
   requests: number; systemFlights: number; manualFlights: number; flights: number; lastFlight: string | null;
+  tags: CustomerTag[]; companyId: string | null; companyName: string;
 };
 
 /** Requests that have no customer yet become customers (or join the one with the same phone or email). Returns how many were linked. */
@@ -59,16 +62,20 @@ export async function syncCustomers(db: Database, limit = 500): Promise<number> 
 type SummaryRow = {
   id: string; full_name: string; phone: string; email: string; organization: string; created_at: string;
   requests: number; system_flights: number; manual_flights: number; last_flight: string | null;
+  tags: string[] | null; company_id: string | null; company_name: string | null;
 };
 
 const summary = (row: SummaryRow): CustomerSummary => ({
   id: row.id, fullName: row.full_name, phone: row.phone, email: row.email, organization: row.organization, createdAt: row.created_at,
   requests: row.requests, systemFlights: row.system_flights, manualFlights: row.manual_flights,
   flights: flightsTotal(row.system_flights, row.manual_flights), lastFlight: row.last_flight,
+  tags: (row.tags ?? []).filter((tag): tag is CustomerTag => (customerTags as readonly string[]).includes(tag)),
+  companyId: row.company_id, companyName: row.company_name ?? "",
 });
 
 const summarySelect = `
-  SELECT c.id, c.full_name, c.phone, c.email, c.organization, c.created_at,
+  SELECT c.id, c.full_name, c.phone, c.email, c.organization, c.created_at, c.tags, c.company_id,
+    (SELECT co.name FROM companies co WHERE co.id = c.company_id) AS company_name,
     (SELECT count(*)::int FROM quotes q WHERE q.customer_id = c.id) AS requests,
     (SELECT count(*)::int FROM flight_legs fl JOIN quotes q ON q.id = fl.quote_id WHERE q.customer_id = c.id AND fl.completed_at IS NOT NULL) AS system_flights,
     (SELECT COALESCE(sum(cf.flights), 0)::int FROM customer_flights cf WHERE cf.customer_id = c.id) AS manual_flights,
@@ -78,14 +85,22 @@ const summarySelect = `
     ) AS last_flight
   FROM customers c`;
 
-/** Customers, most flights first. `search` matches name, organization, phone digits or email. */
-export async function listCustomers(db: Database, search = "", limit = 300): Promise<CustomerSummary[]> {
-  const term = search.trim().toLowerCase().replace(/[%_\\]/g, "").slice(0, 80);
-  const like = `%${term}%`;
-  const result = term
-    ? await db.prepare(`${summarySelect} WHERE lower(c.full_name) LIKE ? OR lower(c.organization) LIKE ? OR c.phone_key LIKE ? OR c.email_key LIKE ? ORDER BY c.updated_at DESC LIMIT ?`)
-      .bind(like, like, like, like, limit).all<SummaryRow>()
-    : await db.prepare(`${summarySelect} ORDER BY c.updated_at DESC LIMIT ?`).bind(limit).all<SummaryRow>();
+export type CustomerFilter = { search?: string; tag?: CustomerTag | ""; companyId?: string };
+
+/** Customers, most flights first. `search` matches name, organization, company, phone digits or email; `tag` and `companyId` narrow it. */
+export async function listCustomers(db: Database, filter: CustomerFilter = {}, limit = 300): Promise<CustomerSummary[]> {
+  const term = (filter.search ?? "").trim().toLowerCase().replace(/[%_\\]/g, "").slice(0, 80);
+  const where: string[] = [];
+  const values: unknown[] = [];
+  if (term) {
+    const like = `%${term}%`;
+    where.push("(lower(c.full_name) LIKE ? OR lower(c.organization) LIKE ? OR c.phone_key LIKE ? OR c.email_key LIKE ? OR c.company_id IN (SELECT id FROM companies WHERE lower(name) LIKE ?))");
+    values.push(like, like, like, like, like);
+  }
+  if (filter.tag) { where.push("? = ANY(c.tags)"); values.push(filter.tag); }
+  if (filter.companyId) { where.push("c.company_id = ?"); values.push(filter.companyId); }
+  const result = await db.prepare(`${summarySelect} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY c.updated_at DESC LIMIT ?`)
+    .bind(...values, limit).all<SummaryRow>();
   return result.results.map(summary).sort((a, b) => b.flights - a.flights || b.requests - a.requests);
 }
 

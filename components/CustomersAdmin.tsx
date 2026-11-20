@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import EmailComposer from "@/components/EmailComposer";
+import CompaniesAdmin from "@/components/CompaniesAdmin";
+import type { CompanySummary } from "@/lib/companies";
+import { customerTags, type CustomerTag } from "@/lib/customer-keys";
 import type { CustomerDetail, CustomerSummary } from "@/lib/customers";
 
 // Customers: who has asked for a flight, how many times they have flown, and a place for staff notes.
@@ -20,6 +23,8 @@ const words = {
     eraseConfirm: "Энэ үйлчлүүлэгчийн бүртгэл, тэмдэглэл, өмнөх нислэгийг устгаж, дууссан хүсэлтүүдээс нэр, утас, и-мэйлийг арилгана. Буцаах боломжгүй. Үргэлжлүүлэх үү?",
     erased: "Устгалаа.", openLeft: "Нээлттэй хүсэлтэд холбоо барих мэдээлэл хэвээр үлдсэн (хариулахад хэрэгтэй):", saved: "Хадгаллаа.", added: "Нэмлээ.", removedFlight: "Устгалаа.",
     km: "км", min: "мин", privacy: "Энэ мэдээллийг зөвхөн эзэмшигч, диспетчер харна.", ownerOnly: "Зөвхөн эзэмшигч устгана.",
+    people: "Үйлчлүүлэгчид", companies: "Байгууллагууд", tagsLabel: "Шошго", allTags: "Бүгд", company: "Байгууллагын данс", noCompany: "— Байхгүй —",
+    tags: { vip: "VIP", corporate: "Байгууллага", agency: "Аялал жуулчлалын агент", government: "Төрийн байгууллага" } as Record<CustomerTag, string>,
   },
   en: {
     title: "Customers", intro: "Everyone or every company that has asked for a flight gets one record here. How many times they have flown is counted from completed flights, and earlier flights can be added by hand.",
@@ -31,6 +36,8 @@ const words = {
     eraseConfirm: "This deletes the customer record, notes and earlier flights, and removes the name, phone and email from their finished requests. It cannot be undone. Continue?",
     erased: "Erased.", openLeft: "Open requests keep their contact details (the team needs them to answer):", saved: "Saved.", added: "Added.", removedFlight: "Removed.",
     km: "km", min: "min", privacy: "Only owners and dispatchers can see this.", ownerOnly: "Only an owner can erase.",
+    people: "Customers", companies: "Companies", tagsLabel: "Tags", allTags: "All", company: "Company account", noCompany: "— None —",
+    tags: { vip: "VIP", corporate: "Corporate", agency: "Travel agency", government: "Government" } as Record<CustomerTag, string>,
   },
 };
 
@@ -42,8 +49,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T & Json> {
   return value;
 }
 
-type Draft = { fullName: string; phone: string; email: string; organization: string; notes: string };
-const blank: Draft = { fullName: "", phone: "", email: "", organization: "", notes: "" };
+type Draft = { fullName: string; phone: string; email: string; organization: string; notes: string; tags: CustomerTag[]; companyId: string | null };
+const blank: Draft = { fullName: "", phone: "", email: "", organization: "", notes: "", tags: [], companyId: null };
 
 export default function CustomersAdmin({ locale, role }: { locale: Locale; role: "owner" | "dispatcher" | "content_editor" | "hr" }) {
   const w = words[locale];
@@ -57,10 +64,21 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [view, setView] = useState<"people" | "companies">("people");
+  const [tag, setTag] = useState<CustomerTag | "">("");
+  const [companies, setCompanies] = useState<CompanySummary[]>([]);
 
-  const loadList = useCallback(async (search: string) => {
+  // Companies for the picker on a customer's page (reloaded when switching back from the Companies view).
+  useEffect(() => {
+    if (view !== "people") return;
+    let current = true;
+    call<{ items: CompanySummary[] }>("/api/admin/companies").then((data) => { if (current) setCompanies(data.items); }).catch(() => {});
+    return () => { current = false; };
+  }, [view]);
+
+  const loadList = useCallback(async (search: string, onlyTag: CustomerTag | "" = "") => {
     try {
-      const data = await call<{ items: CustomerSummary[] }>(`/api/admin/customers?q=${encodeURIComponent(search)}`);
+      const data = await call<{ items: CustomerSummary[] }>(`/api/admin/customers?q=${encodeURIComponent(search)}&tag=${onlyTag}`);
       setItems(data.items); setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -71,16 +89,17 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
 
   // The list follows the search box (after a short pause); state is set from the promise, not synchronously here.
   useEffect(() => {
-    const timer = setTimeout(() => { void loadList(query); }, query ? 250 : 0);
+    const timer = setTimeout(() => { void loadList(query, tag); }, query ? 250 : 0);
     return () => clearTimeout(timer);
-  }, [query, loadList]);
+  }, [query, tag, loadList]);
 
   async function open(id: string) {
     setError(""); setNotice(""); setCreating(false);
     try {
       const data = await call<{ customer: CustomerDetail }>(`/api/admin/customers/${id}`);
       setDetail(data.customer);
-      setDraft({ fullName: data.customer.fullName, phone: data.customer.phone, email: data.customer.email, organization: data.customer.organization, notes: data.customer.notes });
+      const c = data.customer;
+      setDraft({ fullName: c.fullName, phone: c.phone, email: c.email, organization: c.organization, notes: c.notes, tags: c.tags, companyId: c.companyId });
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
   }
 
@@ -90,10 +109,10 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
     try {
       if (creating) {
         const made = await call<{ id: string }>("/api/admin/customers", { method: "POST", body: JSON.stringify(draft) });
-        setCreating(false); await loadList(query); await open(made.id);
+        setCreating(false); await loadList(query, tag); await open(made.id);
       } else if (detail) {
         await call(`/api/admin/customers/${detail.id}`, { method: "PATCH", body: JSON.stringify(draft) });
-        await loadList(query); await open(detail.id);
+        await loadList(query, tag); await open(detail.id);
       }
       setNotice(w.saved);
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
@@ -106,7 +125,7 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
     try {
       await call(`/api/admin/customers/${detail.id}/flights`, { method: "POST", body: JSON.stringify({ ...flight, flights: Number(flight.flights) }) });
       setFlight({ flownOn: "", flights: "1", origin: "", destination: "", note: "" });
-      await loadList(query); await open(detail.id); setNotice(w.added);
+      await loadList(query, tag); await open(detail.id); setNotice(w.added);
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
@@ -115,7 +134,7 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
     setBusy(true); setError("");
     try {
       await call(`/api/admin/customers/${detail.id}/flights?flightId=${flightId}`, { method: "DELETE" });
-      await loadList(query); await open(detail.id); setNotice(w.removedFlight);
+      await loadList(query, tag); await open(detail.id); setNotice(w.removedFlight);
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
@@ -126,7 +145,7 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
       const result = await call<{ openRequests: string[] }>(`/api/admin/customers/${detail.id}?confirm=erase`, { method: "DELETE" });
       setDetail(null);
       setNotice(result.openRequests.length ? `${w.erased} ${w.openLeft} ${result.openRequests.join(", ")}` : w.erased);
-      await loadList(query);
+      await loadList(query, tag);
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
@@ -136,16 +155,40 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
   return (
     <section className="admin-panel admin-users">
       <div className="admin-panel-heading"><div><h2>{w.title}</h2><p>{w.intro}</p><p><small>{w.privacy}</small></p></div></div>
+      <div className="admin-subtabs" role="tablist">
+        {(["people", "companies"] as const).map((value) => (
+          <button key={value} type="button" role="tab" aria-selected={view === value} className={view === value ? "btn" : "admin-link"}
+            onClick={() => { setView(value); setDetail(null); setCreating(false); setNotice(""); setError(""); }}>{w[value]}</button>
+        ))}
+      </div>
       {error && <p className="admin-alert error" role="alert">{error}</p>}
       {notice && <p className="admin-alert success" role="status">{notice}</p>}
 
-      {editing ? (
+      {view === "companies" ? (
+        <CompaniesAdmin locale={locale} role={role} onOpenCustomer={(id) => { setView("people"); void open(id); }} />
+      ) : editing ? (
         <div className="admin-users-history">
           <form className="admin-form" onSubmit={saveDetails}>
             <label>{w.name}<input required maxLength={120} value={draft.fullName} onChange={(event) => setDraft({ ...draft, fullName: event.target.value })} /></label>
             <label>{w.phone}<input type="tel" inputMode="tel" maxLength={40} value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} placeholder="+976 9911 2233" /></label>
             <label>{w.email}<input type="email" maxLength={254} value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></label>
             <label>{w.org}<input maxLength={160} value={draft.organization} onChange={(event) => setDraft({ ...draft, organization: event.target.value })} /></label>
+            <label>{w.company}
+              <select value={draft.companyId ?? ""} onChange={(event) => setDraft({ ...draft, companyId: event.target.value || null })}>
+                <option value="">{w.noCompany}</option>
+                {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
+              </select>
+            </label>
+            <fieldset className="admin-tag-picker">
+              <legend>{w.tagsLabel}</legend>
+              {customerTags.map((value) => (
+                <label key={value} className="admin-tag-picker__option">
+                  <input type="checkbox" checked={draft.tags.includes(value)}
+                    onChange={(event) => setDraft({ ...draft, tags: event.target.checked ? [...draft.tags, value] : draft.tags.filter((item) => item !== value) })} />
+                  {w.tags[value]}
+                </label>
+              ))}
+            </fieldset>
             <label>{w.notes}<textarea rows={4} maxLength={4000} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} /></label>
             <button className="btn" type="submit" disabled={busy}>{busy ? w.saving : w.save}</button>
             <button className="admin-link" type="button" onClick={() => { setDetail(null); setCreating(false); }}>{creating ? w.cancel : w.close}</button>
@@ -217,12 +260,21 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
         <>
           <input className="admin-search" type="search" placeholder={w.search} aria-label={w.search} value={query} onChange={(event) => setQuery(event.target.value)} />
           <button className="btn" type="button" onClick={() => { setCreating(true); setDetail(null); setDraft(blank); setNotice(""); }}>{w.add}</button>
+          <div className="admin-filter-chips" role="group" aria-label={w.tagsLabel}>
+            {(["", ...customerTags] as const).map((value) => (
+              <button key={value || "all"} type="button" aria-pressed={tag === value} className={tag === value ? "is-active" : undefined} onClick={() => setTag(value)}>
+                {value ? w.tags[value] : w.allTags}
+              </button>
+            ))}
+          </div>
           {loading ? <div className="admin-empty">{w.loading}</div> : items.length === 0 ? <div className="admin-empty">{w.empty}</div> : (
             <div className="admin-table-wrap"><table className="admin-table">
               <thead><tr><th>{w.name}</th><th>{w.phone}</th><th>{w.requests}</th><th>{w.flights}</th><th>{w.lastFlight}</th></tr></thead>
               <tbody>{items.map((customer) => (
                 <tr key={customer.id}>
-                  <td data-label={w.name}><button type="button" className="admin-link" onClick={() => void open(customer.id)}><strong>{customer.fullName}</strong></button>{customer.organization && <small>{customer.organization}</small>}</td>
+                  <td data-label={w.name}><button type="button" className="admin-link" onClick={() => void open(customer.id)}><strong>{customer.fullName}</strong></button>
+                    {(customer.companyName || customer.organization) && <small>{customer.companyName || customer.organization}</small>}
+                    {customer.tags.length > 0 && <span className="admin-tag-list">{customer.tags.map((value) => <span key={value} className={`admin-tag admin-tag--${value}`}>{w.tags[value]}</span>)}</span>}</td>
                   <td data-label={w.phone}>{customer.phone || "—"}{customer.email && <small>{customer.email}</small>}</td>
                   <td data-label={w.requests}>{customer.requests}</td>
                   <td data-label={w.flights}><strong>{customer.flights}</strong>{customer.manualFlights > 0 && <small>{customer.systemFlights} + {customer.manualFlights}</small>}</td>

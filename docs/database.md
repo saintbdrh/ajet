@@ -304,6 +304,10 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 `customers` holds one record per person or company that has asked for a flight: name, phone, email, organization, staff notes, and two match keys (`phone_key`: the digits of the number with `+976` removed; `email_key`: lower-case email), each unique when set. `quotes.customer_id` links a request to its customer (set to NULL when the customer is erased). `customer_flights` holds earlier flights staff enter by hand (date optional, number of flights, route, note). Flights flown = completed `flight_legs` of the customer's requests + the sum of `customer_flights`. Only owners and dispatchers can read this data; every change, export and erase is written to `admin_audit_log`.
 
+## Customer tags and companies (migration 0017)
+
+`companies` holds company accounts (name, unique ignoring case; registration number, phone, email, address, staff notes). `customers.company_id` links a customer to a company as one of its contacts (set to NULL when the company is deleted). `customers.tags` is a text array limited to `vip`, `corporate`, `agency` and `government` (GIN-indexed for the tag filter).
+
 ## Human resources (migration 0014)
 
 `admin_users.role` and `admin_user_events.role` also accept `hr`. `job_postings` holds the postings (Mongolian and English title, department, location, summary and description; `employment_type`; `status` draft, open or closed; optional `closes_on`): only open postings not past their deadline show on the public Careers page. `career_interests` (the existing applications) gains `job_id` (the posting, set to NULL if the posting is deleted), `status` (new, reviewing, interview, offer, hired, rejected), `hr_notes` and `updated_at`. `career_files` keeps one private CV per application as a PDF of at most 3 MB inside this database (never the public bucket); it is deleted with its application. `staff_members` holds employees and crew with start and end dates and one licence with its expiry date.

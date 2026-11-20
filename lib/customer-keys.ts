@@ -29,5 +29,9 @@ export const customerKeys = (phone: string, email: string): CustomerKeys => ({ p
 /** A customer needs at least one way to be recognised again. */
 export const hasContactKey = (keys: CustomerKeys): boolean => keys.phoneKey !== "" || keys.emailKey !== "";
 
+/** The tags a customer can carry (migration 0017 allows exactly these). */
+export const customerTags = ["vip", "corporate", "agency", "government"] as const;
+export type CustomerTag = (typeof customerTags)[number];
+
 /** Flights flown: those completed through the system plus those staff entered by hand. */
 export const flightsTotal = (systemFlights: number, manualFlights: number): number => Math.max(0, systemFlights) + Math.max(0, manualFlights);
