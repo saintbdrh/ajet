@@ -41,3 +41,44 @@ export async function todayItems(db: Database, role: AdminRole): Promise<TodayIt
   }
   return items;
 }
+
+export type UpcomingFlight = {
+  id: string; date: string; time: string; origin: string; destination: string; name: string; passengers: number; status: string; service: string;
+};
+
+/** Flights coming up in the next `days` days that are confirmed or waiting to be confirmed (dispatchers and owners). */
+export async function upcomingFlights(db: Database, role: AdminRole, days = 7): Promise<UpcomingFlight[]> {
+  if (role !== "owner" && role !== "dispatcher") return [];
+  const today = ulaanbaatarToday();
+  const rows = await db.prepare(
+    `SELECT id, flight_date AS date, flight_time AS time, origin, destination, name, passengers, status, coalesce(service, 'charter') AS service
+     FROM quotes WHERE status IN ('approved', 'confirmed') AND flight_date >= ? AND flight_date <= to_char(?::date + ?::int, 'YYYY-MM-DD')
+     ORDER BY flight_date, flight_time, id LIMIT 20`,
+  ).bind(today, today, days).all<UpcomingFlight>();
+  return rows.results;
+}
+
+export type ActivityEntry =
+  | { kind: "status"; at: string; actor: string; ref: string; name: string; from: string | null; to: string }
+  | { kind: "audit"; at: string; actor: string; action: string; entity: string; ref: string; detail: string };
+
+/** The latest things that happened, newest first: request status changes for dispatchers, everything for owners. */
+export async function recentActivity(db: Database, role: AdminRole, limit = 12): Promise<ActivityEntry[]> {
+  const entries: ActivityEntry[] = [];
+  if (role === "owner" || role === "dispatcher") {
+    const rows = await db.prepare(
+      `SELECT h.created_at AS at, h.actor, h.quote_id AS ref, q.name, h.from_status AS "from", h.to_status AS "to"
+       FROM quote_status_history h JOIN quotes q ON q.id = h.quote_id ORDER BY h.created_at DESC, h.id DESC LIMIT ?`,
+    ).bind(limit).all<{ at: string; actor: string; ref: string; name: string; from: string | null; to: string }>();
+    entries.push(...rows.results.map((row) => ({ kind: "status" as const, ...row })));
+  }
+  if (role === "owner") {
+    // Actions people took; the database triggers' own records (INSERT, UPDATE, …) are left out.
+    const rows = await db.prepare(
+      `SELECT created_at AS at, actor, action, entity, entity_id AS ref, detail FROM admin_audit_log
+       WHERE action NOT LIKE 'quote%' AND action ~ '^[a-z][a-z_]*$' ORDER BY created_at DESC, id DESC LIMIT ?`,
+    ).bind(limit).all<{ at: string; actor: string; action: string; entity: string; ref: string; detail: string }>();
+    entries.push(...rows.results.map((row) => ({ kind: "audit" as const, ...row })));
+  }
+  return entries.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
+}

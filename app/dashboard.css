@@ -117,3 +117,38 @@
 .request-timeline small { color: #715133; }
 .request-timeline p { margin: .2rem 0 0; font-size: 13px; white-space: pre-line; }
 @media (max-width: 900px) { .request-page__grid { grid-template-columns: 1fr; } }
+
+/* Today: quick actions, upcoming flights and the latest activity */
+.admin-today-quick { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.admin-today-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.admin-today-box { padding: 1rem 1.25rem; border: 1px solid #e4d4c4; border-radius: 8px; background: #fff; }
+.admin-today-box h3 { margin: 0 0 .75rem; font-size: 15px; }
+.admin-today-flights, .admin-today-activity { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.admin-today-flights button, .admin-today-activity button, .admin-today-activity li > div { display: grid; gap: .1rem; width: 100%; padding: .55rem .7rem; text-align: left; border: 0; border-radius: 6px; background: #fff4e9; color: #022636; font: inherit; cursor: pointer; }
+.admin-today-activity li > div { background: none; cursor: default; padding-left: 0; }
+.admin-today-flights button:hover, .admin-today-activity button:hover { background: #f3e2cf; }
+.admin-today-flights small, .admin-today-activity small { color: #715133; font-size: 12px; }
+
+/* Flight calendar */
+.flight-calendar__nav { display: flex; align-items: center; gap: .6rem; }
+.flight-calendar__nav strong { min-width: 10rem; text-align: center; text-transform: capitalize; }
+.flight-calendar__legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .5rem 0 1rem; padding: 0; list-style: none; font-size: 12px; }
+.flight-calendar__legend li::before { content: ""; display: inline-block; width: .9rem; height: .9rem; margin-right: .35rem; vertical-align: -2px; border-radius: 3px; }
+.flight-calendar__legend .is-confirmed::before, .flight-calendar__flight.is-confirmed { background: #022636; color: #fff; border: 1px solid #022636; }
+.flight-calendar__legend .is-approved::before, .flight-calendar__flight.is-approved { background: #fff4e9; color: #022636; border: 2px solid #022636; }
+.flight-calendar__legend .is-pending::before, .flight-calendar__flight.is-pending { background: #fff; color: #022636; border: 1px dashed #715133; }
+.flight-calendar__legend .is-completed::before, .flight-calendar__flight.is-completed { background: #e4d4c4; color: #022636; border: 1px solid #e4d4c4; }
+.flight-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #e4d4c4; border-left: 1px solid #e4d4c4; }
+.flight-calendar__dow { padding: .4rem; font-size: 12px; font-weight: 600; color: #715133; border-right: 1px solid #e4d4c4; border-bottom: 1px solid #e4d4c4; background: #fff4e9; }
+.flight-calendar__day { min-height: 96px; padding: .3rem; display: flex; flex-direction: column; gap: .25rem; border-right: 1px solid #e4d4c4; border-bottom: 1px solid #e4d4c4; background: #fff; min-width: 0; }
+.flight-calendar__day.is-outside { background: #fbf7f2; }
+.flight-calendar__day.is-outside .flight-calendar__date { opacity: .45; }
+.flight-calendar__day.is-today .flight-calendar__date { background: #022636; color: #fff; border-radius: 999px; padding: 0 .4rem; }
+.flight-calendar__date { align-self: flex-start; font-size: 12px; font-weight: 600; }
+.flight-calendar__flight { display: block; width: 100%; padding: .2rem .35rem; border-radius: 4px; font: inherit; font-size: 11px; line-height: 1.3; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.flight-calendar__list-title { margin: 1.5rem 0 .5rem; font-size: 15px; }
+.flight-calendar__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.flight-calendar__list .flight-calendar__flight { font-size: 13px; padding: .5rem .7rem; white-space: normal; }
+@media (max-width: 700px) {
+  .flight-calendar__grid { display: none; }
+}
