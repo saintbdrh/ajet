@@ -6,6 +6,7 @@ import MyProfile from "@/components/MyProfile";
 import TodayPanel from "@/components/TodayPanel";
 import FlightCalendar from "@/components/FlightCalendar";
 import SettingsAdmin from "@/components/SettingsAdmin";
+import AdminTopTools from "@/components/AdminTopTools";
 import RequestWorkspace from "@/components/RequestWorkspace";
 import { serviceName } from "@/lib/journey";
 
@@ -870,6 +871,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       <header className="admin-top">
         <Link className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></Link>
         <div className="admin-user">
+          {!preview && <AdminTopTools locale={locale} screens={tabs.map((item) => ({ id: item.id, label: adminText(locale, item.label) }))} onOpen={(target) => { openTab(target.tab as Tab); if (target.requestId) setDetailId(target.requestId); }} />}
           <span>{email}</span>
         <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
         {role === "owner" && <Link href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</Link>}

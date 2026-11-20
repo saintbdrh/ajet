@@ -168,3 +168,22 @@
 .settings-audit-tools input[type="search"] { min-width: 260px; padding: .55rem .7rem; border: 1px solid #e4d4c4; border-radius: 6px; font: inherit; }
 .settings-audit-detail { display: block; max-width: 36rem; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .settings-services li { grid-template-columns: 1fr; } }
+
+/* Header: search and the notification bell */
+.admin-top-tools { display: flex; align-items: center; gap: .6rem; position: relative; }
+.admin-top-search { position: relative; }
+.admin-top-search input { width: 15rem; max-width: 40vw; padding: .5rem .75rem; border: 1px solid #e4d4c4; border-radius: 999px; background: #fff; color: #022636; font: inherit; font-size: 13px; }
+.admin-top-bell { position: relative; }
+.admin-top-bell__button { position: relative; width: 2.4rem; height: 2.4rem; border: 1px solid #e4d4c4; border-radius: 50%; background: #fff; cursor: pointer; font-size: 16px; line-height: 1; }
+.admin-top-bell__count { position: absolute; top: -4px; right: -4px; min-width: 1.2rem; height: 1.2rem; padding: 0 .25rem; border-radius: 999px; background: #022636; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.2rem; text-align: center; }
+.admin-top-panel { position: absolute; top: calc(100% + .4rem); right: 0; z-index: 50; width: min(26rem, 90vw); max-height: 70vh; overflow: auto; padding: .4rem; border: 1px solid #e4d4c4; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgb(2 38 54 / 18%); text-align: left; }
+.admin-top-search .admin-top-panel { left: 0; right: auto; }
+.admin-top-panel button { display: grid; gap: .1rem; width: 100%; padding: .55rem .65rem; border: 0; border-radius: 6px; background: none; color: #022636; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.admin-top-panel button:hover, .admin-top-panel button:focus-visible { background: #fff4e9; }
+.admin-top-panel button.is-unread { background: #fff4e9; }
+.admin-top-panel small { color: #715133; font-size: 12px; }
+.admin-top-panel__kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #715133; }
+.admin-top-panel__group { margin: .3rem .65rem; font-size: 11px; font-weight: 700; color: #715133; text-transform: uppercase; }
+.admin-top-panel__empty { margin: .6rem .65rem; color: #715133; font-size: 13px; }
+.admin-top-panel__head { display: flex; justify-content: space-between; align-items: center; padding: .4rem .65rem; }
+@media (max-width: 900px) { .admin-top-search input { width: 9rem; } }

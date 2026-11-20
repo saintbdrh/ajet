@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
+import { adminRoles } from "@/lib/admin-dev";
+import { apiRoute } from "@/lib/api-route";
+import { getDatabase } from "@/lib/db";
+
+// The bell in the admin header: what happened in the last 14 days that the signed-in person should know about. New requests
+// and the client's answers for dispatchers, new applications for HR, failed messages for owners. The browser remembers what
+// was already seen; nothing is stored here.
+export const runtime = "nodejs";
+const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
+
+type Item = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string };
+
+export const GET = apiRoute("admin-bell", async (request: Request) => {
+  const authorization = await requireAdmin(request, [...adminRoles]);
+  if (isAdminResponse(authorization)) return authorization;
+  const db = await getDatabase();
+  if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
+  const role = authorization.role;
+  const items: Item[] = [];
+  if (role === "owner" || role === "dispatcher") {
+    const rows = await db.prepare(
+      `SELECT h.id, h.created_at AS at, h.to_status, h.quote_id AS ref, q.name, q.origin, q.destination
+       FROM quote_status_history h JOIN quotes q ON q.id = h.quote_id
+       WHERE h.created_at > CURRENT_TIMESTAMP - interval '14 days'
+         AND ((h.from_status IS NULL AND h.to_status = 'requested') OR h.to_status IN ('approved', 'declined'))
+       ORDER BY h.created_at DESC LIMIT 30`,
+    ).all<{ id: number; at: string; to_status: string; ref: string; name: string; origin: string; destination: string }>();
+    items.push(...rows.results.map((row) => ({
+      key: `q${row.id}`, at: row.at, ref: row.ref, title: `${row.name} · ${row.origin} → ${row.destination}`,
+      kind: (row.to_status === "approved" ? "client_approved" : row.to_status === "declined" ? "client_declined" : "new_request") as Item["kind"],
+    })));
+  }
+  if (role === "owner" || role === "hr") {
+    const rows = await db.prepare(
+      "SELECT id::text AS id, created_at AS at, full_name FROM career_interests WHERE created_at > CURRENT_TIMESTAMP - interval '14 days' ORDER BY created_at DESC LIMIT 20",
+    ).all<{ id: string; at: string; full_name: string }>();
+    items.push(...rows.results.map((row) => ({ key: `a${row.id}`, kind: "application" as const, at: row.at, ref: row.id, title: row.full_name })));
+  }
+  if (role === "owner") {
+    const rows = await db.prepare(
+      "SELECT id, created_at AS at, channel, recipient FROM notification_outbox WHERE status = 'failed' AND created_at > CURRENT_TIMESTAMP - interval '14 days' ORDER BY created_at DESC LIMIT 20",
+    ).all<{ id: number; at: string; channel: string; recipient: string }>();
+    items.push(...rows.results.map((row) => ({ key: `m${row.id}`, kind: "failed_message" as const, at: row.at, ref: String(row.id), title: `${row.channel.toUpperCase()} · ${row.recipient}` })));
+  }
+  items.sort((a, b) => b.at.localeCompare(a.at));
+  return NextResponse.json({ ok: true, items: items.slice(0, 40) }, { headers: privateHeaders });
+});
