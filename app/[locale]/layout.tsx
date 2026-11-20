@@ -14,6 +14,7 @@ import SiteEditor from "@/components/editor/SiteEditor";
 import SiteBanner from "@/components/SiteBanner";
 import { publicBanner } from "@/lib/site-banner";
 import { authorizeAdmin } from "@/lib/admin";
+import { hasRole } from "@/lib/admin-dev";
 import { editorFields, editorPageGroups, editorPages, type EditorSlot } from "@/lib/editor-fields";
 import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
 import { mediaUrl } from "@/lib/media";
@@ -64,7 +65,7 @@ export default async function RootLayout({ children, params }: { children: React
   if ((await cookies()).get(EDIT_MODE_COOKIE)?.value === "1") {
     const authorization = await authorizeAdmin(await headers());
     if ("email" in authorization) {
-      const canEdit = authorization.role === "owner" || authorization.role === "content_editor";
+      const canEdit = hasRole(authorization, "content_editor");
       const editorSlots: EditorSlot[] = slots.map((slot) => ({
         key: slot.key,
         imageKey: slot.imageKey,

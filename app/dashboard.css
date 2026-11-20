@@ -284,3 +284,4 @@
 .admin-help ol { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .3rem; font-size: 14px; line-height: 1.5; }
 .admin-help__open { margin: .75rem 0 0; padding: .3rem .8rem; border: 1px solid #e4d4c4; border-radius: 999px; background: #fff; color: #715133; font: inherit; font-size: 13px; cursor: pointer; }
 .admin-help__open:hover, .admin-help__open:focus-visible { background: #fff4e9; }
+.admin-users-extras { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-top: .4rem; font-size: 13px; }

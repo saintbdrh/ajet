@@ -1,7 +1,10 @@
 // What needs a person's attention today, for the admin start page. Every number is a plain count that links to the screen
 // where the work is done; which ones a person sees depends on their role. Read-only.
 import type { Database } from "@/lib/db";
-import type { AdminRole } from "@/lib/admin-dev";
+import { hasRole, type AdminRole } from "@/lib/admin-dev";
+
+/** The signed-in person: main role plus any combined (extra) roles. */
+type Who = { role: AdminRole; extraRoles?: readonly AdminRole[] };
 import { ulaanbaatarToday } from "@/lib/hr";
 
 export type TodayItem = {
@@ -16,10 +19,13 @@ export type TodayItem = {
 
 const count = async (db: Database, sql: string, ...values: unknown[]) => (await db.prepare(sql).bind(...values).first<{ n: number }>())?.n ?? 0;
 
-export async function todayItems(db: Database, role: AdminRole): Promise<TodayItem[]> {
+export async function todayItems(db: Database, who: Who): Promise<TodayItem[]> {
+  const role = who.role;
+  const dispatcher = hasRole(who, "dispatcher");
+  const hr = hasRole(who, "hr");
   const today = ulaanbaatarToday();
   const items: TodayItem[] = [];
-  if (role === "owner" || role === "dispatcher") {
+  if (dispatcher) {
     const byStatus = new Map((await db.prepare("SELECT status, count(*)::int AS n FROM quotes WHERE status IN ('requested', 'in_review', 'quoted', 'approved') GROUP BY status").all<{ status: string; n: number }>()).results.map((row) => [row.status, row.n]));
     const soon = await count(db, "SELECT count(*)::int AS n FROM quotes WHERE status = 'confirmed' AND flight_date >= ? AND flight_date <= to_char(?::date + 7, 'YYYY-MM-DD')", today, today);
     items.push(
@@ -30,7 +36,7 @@ export async function todayItems(db: Database, role: AdminRole): Promise<TodayIt
       { id: "flights_soon", count: soon, tab: "quotes", filter: "confirmed", urgent: false },
     );
   }
-  if (role === "owner" || role === "hr") {
+  if (hr) {
     items.push(
       { id: "new_applications", count: await count(db, "SELECT count(*)::int AS n FROM career_interests WHERE status = 'new'"), tab: "hr", urgent: true },
       { id: "licences", count: await count(db, "SELECT count(*)::int AS n FROM staff_members WHERE (ended_on IS NULL OR ended_on >= ?::date) AND licence_expires_on IS NOT NULL AND licence_expires_on <= ?::date + 60", today, today), tab: "hr", urgent: true },
@@ -47,8 +53,8 @@ export type UpcomingFlight = {
 };
 
 /** Flights coming up in the next `days` days that are confirmed or waiting to be confirmed (dispatchers and owners). */
-export async function upcomingFlights(db: Database, role: AdminRole, days = 7): Promise<UpcomingFlight[]> {
-  if (role !== "owner" && role !== "dispatcher") return [];
+export async function upcomingFlights(db: Database, who: Who, days = 7): Promise<UpcomingFlight[]> {
+  if (!hasRole(who, "dispatcher")) return [];
   const today = ulaanbaatarToday();
   const rows = await db.prepare(
     `SELECT id, flight_date AS date, flight_time AS time, origin, destination, name, passengers, status, coalesce(service, 'charter') AS service
@@ -63,9 +69,10 @@ export type ActivityEntry =
   | { kind: "audit"; at: string; actor: string; action: string; entity: string; ref: string; detail: string };
 
 /** The latest things that happened, newest first: request status changes for dispatchers, everything for owners. */
-export async function recentActivity(db: Database, role: AdminRole, limit = 12): Promise<ActivityEntry[]> {
+export async function recentActivity(db: Database, who: Who, limit = 12): Promise<ActivityEntry[]> {
+  const role = who.role;
   const entries: ActivityEntry[] = [];
-  if (role === "owner" || role === "dispatcher") {
+  if (hasRole(who, "dispatcher")) {
     const rows = await db.prepare(
       `SELECT h.created_at AS at, h.actor, h.quote_id AS ref, q.name, h.from_status AS "from", h.to_status AS "to"
        FROM quote_status_history h JOIN quotes q ON q.id = h.quote_id ORDER BY h.created_at DESC, h.id DESC LIMIT ?`,

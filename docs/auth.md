@@ -62,6 +62,9 @@ flowchart TD
 | `owner` | Everything, including permanent delete of aircraft/destinations |
 | `content_editor` | Text, photos, uploads, aircraft, destinations, prices, history/restore |
 | `dispatcher` | Flight requests: review, send quotes, confirm, close |
+| `hr` | Jobs, applications, staff |
+
+**Combined roles.** An account on the Users screen keeps one main role and can also be given `dispatcher`, `content_editor` and/or `hr` as extras (`admin_users.extra_roles`, migration 0019). `requireAdmin(request, roles)` passes when the main role or any extra is allowed (`hasRole` in `lib/admin-dev.ts`); owner is never an extra and owner-only checks look at the main role only. Unknown values in the column are ignored. Database row security sees `dispatcher` for someone who has it as an extra (`lib/staff-db.ts`). Accounts from the settings have no extras.
 
 Config example:
 
@@ -140,7 +143,7 @@ sequenceDiagram
 
 ```bash
 ADMIN_DEV_EMAIL=you@example.com
-ADMIN_DEV_ROLE=owner        # owner | dispatcher | content_editor (default owner)
+ADMIN_DEV_ROLE=owner        # owner | dispatcher | content_editor | hr (default owner); extras after a comma, e.g. content_editor,dispatcher
 ```
 
 `/admin` then opens as that person, with a "Development sign-in" banner across the top. All other checks stay on: the same-origin rule for changes, role checks, validation and revision history.

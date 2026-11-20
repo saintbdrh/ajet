@@ -137,9 +137,11 @@ suite('Today counts what needs attention, and only what the role is responsible 
   await pool.query(`INSERT INTO notification_outbox (event, audience, channel, recipient, body, idempotency_key, status) VALUES ('new_request', 'staff', 'email', 'a@b.co', 'x', 'k1', 'failed')`);
   await pool.query(`INSERT INTO staff_members (full_name, role_title, licence_name, licence_expires_on, created_by) VALUES ('Pilot', 'Pilot', 'ATPL', current_date + 10, 'owner@example.com')`);
   const byId = (items) => Object.fromEntries(items.map((item) => [item.id, item.count]));
-  const owner = byId(await todayItems(db, 'owner'));
+  const owner = byId(await todayItems(db, { role: 'owner' }));
   assert.deepEqual(owner, { new_requests: 2, in_review: 1, waiting_client: 1, awaiting_confirmation: 1, flights_soon: 0, new_applications: 1, licences: 1, failed_messages: 1 });
-  assert.deepEqual(Object.keys(byId(await todayItems(db, 'dispatcher'))), ['new_requests', 'in_review', 'waiting_client', 'awaiting_confirmation', 'flights_soon']);
-  assert.deepEqual(Object.keys(byId(await todayItems(db, 'hr'))), ['new_applications', 'licences']);
-  assert.deepEqual(await todayItems(db, 'content_editor'), []);
+  assert.deepEqual(Object.keys(byId(await todayItems(db, { role: 'dispatcher' }))), ['new_requests', 'in_review', 'waiting_client', 'awaiting_confirmation', 'flights_soon']);
+  assert.deepEqual(Object.keys(byId(await todayItems(db, { role: 'hr' }))), ['new_applications', 'licences']);
+  assert.deepEqual(await todayItems(db, { role: 'content_editor' }), []);
+  // Combined roles: a content editor who is also a dispatcher sees the dispatcher's items, and nothing of HR's.
+  assert.deepEqual(Object.keys(byId(await todayItems(db, { role: 'content_editor', extraRoles: ['dispatcher'] }))), ['new_requests', 'in_review', 'waiting_client', 'awaiting_confirmation', 'flights_soon']);
 });

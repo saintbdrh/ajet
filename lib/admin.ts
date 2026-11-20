@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
-import { devAdmin, isAdminRole, type AdminRole } from "@/lib/admin-dev";
+import { cleanExtraRoles, devAdmin, isAdminRole, type AdminRole } from "@/lib/admin-dev";
 import { parseSettingsAccess, settingsRole } from "@/lib/admin-access";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
@@ -8,7 +8,7 @@ export type { AdminRole };
 
 /** `dev` is true only for the local-development sign-in (lib/admin-dev.ts). */
 export type AdminAuthorization =
-  | { email: string; role: AdminRole; dev?: boolean }
+  | { email: string; role: AdminRole; extraRoles?: AdminRole[]; dev?: boolean }
   | { status: 401 | 403 | 503; error: string };
 
 let devNoticeShown = false;
@@ -64,8 +64,12 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
   if (fromSettings) return { email, role: fromSettings };
   try {
     const db = await getDatabase();
-    const row = db ? await db.prepare("SELECT role FROM admin_users WHERE email = ? AND active = 1").bind(email).first<{ role: string }>() : null;
-    if (row && isAdminRole(row.role)) return { email, role: row.role };
+    const row = db ? await db.prepare("SELECT role, extra_roles FROM admin_users WHERE email = ? AND active = 1").bind(email).first<{ role: string; extra_roles: string[] | null }>() : null;
+    if (row && isAdminRole(row.role)) {
+      // Combined roles: only known extras are taken, never owner (lib/admin-dev.ts).
+      const extraRoles = cleanExtraRoles(row.role, row.extra_roles);
+      return extraRoles.length ? { email, role: row.role, extraRoles } : { email, role: row.role };
+    }
   } catch (error) {
     console.error("[admin] Could not read admin users.", error);
     return { status: 503, error: "Authentication is temporarily unavailable." };

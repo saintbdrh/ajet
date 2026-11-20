@@ -78,3 +78,24 @@ test('Visitor address comes only from the configured proxy header', () => {
   // With x-forwarded-for, a visitor can prepend anything; only the entry added by our proxy (last) counts.
   assert.equal(clientIp(request({ 'x-forwarded-for': '6.6.6.6, 198.51.100.9' }), { CLIENT_IP_HEADER: 'x-forwarded-for' }), '198.51.100.9');
 });
+
+test('Combined roles only add the listed roles, never owner', async () => {
+  const { hasRole, cleanExtraRoles } = await import('../lib/admin-dev.ts');
+  const both = { role: 'dispatcher', extraRoles: ['content_editor'] };
+  assert.ok(hasRole(both, 'dispatcher') && hasRole(both, 'content_editor'));
+  assert.ok(!hasRole(both, 'hr') && !hasRole(both, 'owner'), 'nothing beyond the main role and its extras');
+  assert.ok(['dispatcher', 'content_editor', 'hr', 'owner'].every((role) => hasRole({ role: 'owner' }, role)), 'owners pass every check');
+  assert.ok(!hasRole({ role: 'hr' }, 'dispatcher'), 'no extras means the main role only');
+  assert.deepEqual(cleanExtraRoles('dispatcher', ['owner', 'dispatcher', 'hr', 'hr', 'superuser', 7, null]), ['hr'], 'owner, the main role, repeats and unknown values are dropped');
+  assert.deepEqual(cleanExtraRoles('owner', ['hr']), [], 'an owner has no extras');
+  assert.deepEqual(cleanExtraRoles('hr', null), []);
+});
+
+test('Development sign-in can try combined roles', () => {
+  const dev = (role) => devAdmin({ ADMIN_DEV_EMAIL: 'a@b.mn', ADMIN_DEV_ROLE: role }, 'development');
+  assert.deepEqual(dev('dispatcher,content_editor'), { email: 'a@b.mn', role: 'dispatcher', extraRoles: ['content_editor'] });
+  assert.deepEqual(dev('dispatcher, hr ,content_editor'), { email: 'a@b.mn', role: 'dispatcher', extraRoles: ['hr', 'content_editor'] });
+  assert.equal(dev('dispatcher,owner'), null, 'owner can never be an extra');
+  assert.equal(dev('dispatcher,superuser'), null);
+  assert.deepEqual(dev('owner,hr'), { email: 'a@b.mn', role: 'owner' }, 'an owner needs no extras');
+});

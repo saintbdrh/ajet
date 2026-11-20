@@ -25,7 +25,7 @@ export default async function AdminPage() {
   }
 
   if (authorization.dev) {
-    return <AdminDashboard email={authorization.email} role={authorization.role} logoutUrl="/mn" devSignIn />;
+    return <AdminDashboard email={authorization.email} role={authorization.role} extraRoles={authorization.extraRoles} logoutUrl="/mn" devSignIn />;
   }
   const settings = await getSettings();
   const teamDomain = settings.CF_ACCESS_TEAM_DOMAIN?.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -34,6 +34,7 @@ export default async function AdminPage() {
     <AdminDashboard
       email={authorization.email}
       role={authorization.role}
+      extraRoles={authorization.extraRoles}
       logoutUrl={`https://${teamDomain}/cdn-cgi/access/logout`}
     />
   );

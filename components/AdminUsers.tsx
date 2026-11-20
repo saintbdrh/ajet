@@ -4,11 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 
 type Role = "owner" | "dispatcher" | "content_editor" | "hr";
-type Account = { email: string; role: Role; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: Locale };
-type Event = { email: string; action: string; role: Role; actor: string; created_at: string };
-type Draft = { name: string; email: string; phone: string; role: Role; locale: Locale; welcome: boolean };
+type Account = { email: string; role: Role; extraRoles: Role[]; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: Locale };
+type Event = { email: string; action: string; role: Role; extra_roles?: Role[]; actor: string; created_at: string };
+type Draft = { name: string; email: string; phone: string; role: Role; extraRoles: Role[]; locale: Locale; welcome: boolean };
 
-const blank = (role: Role, locale: Locale): Draft => ({ name: "", email: "", phone: "", role, locale, welcome: true });
+const blank = (role: Role, locale: Locale): Draft => ({ name: "", email: "", phone: "", role, extraRoles: [], locale, welcome: true });
+/** Roles that can be added on top of a main role (never owner; an owner already has everything). */
+const extraChoices: Role[] = ["dispatcher", "content_editor", "hr"];
+const extrasFor = (role: Role) => role === "owner" ? [] : extraChoices.filter((extra) => extra !== role);
 
 const words = {
   mn: {
@@ -24,6 +27,7 @@ const words = {
     phoneHelp: "8 оронтой дугаар", optional: "заавал биш",
     roleHelp: { owner: "Бүх зүйл, хэрэглэгч нэмэх", dispatcher: "Хүсэлт, үйлчлүүлэгчид", content_editor: "Вэбийн текст, зураг, үнэ", hr: "Ажлын байр, анкет, ажилтнууд" } as Record<Role, string>,
     roles: { owner: "Эзэмшигч", dispatcher: "Диспетчер", content_editor: "Контент засварлагч", hr: "Хүний нөөц" } as Record<Role, string>,
+    also: "Мөн хийж болно", alsoHelp: "Үндсэн эрх дээр нэмэх эрх (жишээ нь диспетчер + контент засварлагч).",
     actions: { added: "нэмсэн", role_changed: "эрх өөрчилсөн", deactivated: "идэвхгүй болгосон", reactivated: "идэвхжүүлсэн" } as Record<string, string>,
     languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
   },
@@ -40,6 +44,7 @@ const words = {
     phoneHelp: "8-digit number", optional: "optional",
     roleHelp: { owner: "Everything, and adding users", dispatcher: "Requests and customers", content_editor: "Website text, photos, prices", hr: "Jobs, applications, staff" } as Record<Role, string>,
     roles: { owner: "Owner", dispatcher: "Dispatcher", content_editor: "Content editor", hr: "Human resources" } as Record<Role, string>,
+    also: "Also allowed", alsoHelp: "Roles added on top of the main one (for example dispatcher + content editor).",
     actions: { added: "added", role_changed: "changed the role of", deactivated: "deactivated", reactivated: "reactivated" } as Record<string, string>,
     languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
   },
@@ -78,7 +83,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
   }
   useEffect(() => { void load(); }, []);
 
-  async function save(change: { email: string; role: Role; active: boolean; profile?: { name: string; phone: string; locale: Locale }; welcome?: boolean }) {
+  async function save(change: { email: string; role: Role; active: boolean; extraRoles?: Role[]; profile?: { name: string; phone: string; locale: Locale }; welcome?: boolean }) {
     setBusy(true); setError(""); setNotice(""); setReminder("");
     try {
       const result = await call<{ action: string | null; welcome?: "sent" | "failed" | "skipped" }>({ method: "PUT", body: JSON.stringify(change) });
@@ -102,12 +107,12 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
       if (account && await save({ email: account.email, role: account.role, active: account.active, profile })) { setEditing(""); setDraft(blank(draft.role, locale)); }
       return;
     }
-    if (await save({ email: draft.email, role: draft.role, active: true, profile, welcome: draft.welcome })) setDraft(blank(draft.role, locale));
+    if (await save({ email: draft.email, role: draft.role, active: true, extraRoles: draft.extraRoles.filter((extra) => extrasFor(draft.role).includes(extra)), profile, welcome: draft.welcome })) setDraft(blank(draft.role, locale));
   }
 
   function startEdit(account: Account) {
     setEditing(account.email); setNotice(""); setError(""); setReminder("");
-    setDraft({ name: account.name, email: account.email, phone: account.phone, role: account.role, locale: account.locale, welcome: false });
+    setDraft({ name: account.name, email: account.email, phone: account.phone, role: account.role, extraRoles: account.extraRoles, locale: account.locale, welcome: false });
   }
   function cancelEdit() { setEditing(""); setDraft(blank(draft.role, locale)); }
 
@@ -131,6 +136,18 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
         {!editing && <label>{w.role}<select value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as Role })}>
           {(Object.keys(w.roles) as Role[]).map((role) => <option key={role} value={role}>{w.roles[role]} — {w.roleHelp[role]}</option>)}
         </select></label>}
+        {!editing && extrasFor(draft.role).length > 0 && (
+          <fieldset className="admin-tag-picker">
+            <legend>{w.also} <small>{w.alsoHelp}</small></legend>
+            {extrasFor(draft.role).map((extra) => (
+              <label key={extra} className="admin-tag-picker__option">
+                <input type="checkbox" checked={draft.extraRoles.includes(extra)}
+                  onChange={(event) => setDraft({ ...draft, extraRoles: event.target.checked ? [...draft.extraRoles, extra] : draft.extraRoles.filter((item) => item !== extra) })} />
+                {w.roles[extra]}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {!editing && <label className="check"><input type="checkbox" checked={draft.welcome} onChange={(event) => setDraft({ ...draft, welcome: event.target.checked })} /> {w.welcome}</label>}
         <div className="admin-form-actions">
           <button className="btn" type="submit" disabled={busy}>{busy ? w.saving : editing ? w.saveDetails : w.add}</button>
@@ -149,12 +166,26 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
                   <small>{account.email} · {w.languages[account.locale]}</small>
                   {account.source === "settings" ? <small>{w.settings}</small> : account.updatedAt && <small>{account.updatedBy} · {date(account.updatedAt)}</small>}</td>
                 <td data-label={w.phone}>{account.phone || "—"}</td>
-                <td data-label={w.role}>{locked ? w.roles[account.role] : (
+                <td data-label={w.role}>{locked ? <>{w.roles[account.role]}{account.extraRoles.length > 0 && <small>+ {account.extraRoles.map((extra) => w.roles[extra]).join(", ")}</small>}</> : (
                   <select aria-label={`${w.role}: ${account.email}`} value={account.role} disabled={busy || !account.active}
                     onChange={(event) => void save({ email: account.email, role: event.target.value as Role, active: account.active })}>
                     {(Object.keys(w.roles) as Role[]).map((role) => <option key={role} value={role}>{w.roles[role]}</option>)}
                   </select>
-                )}{account.source === "settings" && <small>{w.settingsHelp}</small>}</td>
+                )}
+                {!locked && extrasFor(account.role).length > 0 && (
+                  <span className="admin-users-extras" role="group" aria-label={`${w.also}: ${account.email}`}>
+                    <small>{w.also}:</small>
+                    {extrasFor(account.role).map((extra) => (
+                      <label key={extra} className="admin-tag-picker__option">
+                        <input type="checkbox" checked={account.extraRoles.includes(extra)} disabled={busy || !account.active}
+                          onChange={(event) => void save({ email: account.email, role: account.role, active: account.active,
+                            extraRoles: event.target.checked ? [...account.extraRoles, extra] : account.extraRoles.filter((item) => item !== extra) })} />
+                        {w.roles[extra]}
+                      </label>
+                    ))}
+                  </span>
+                )}
+                {account.source === "settings" && <small>{w.settingsHelp}</small>}</td>
                 <td data-label={w.status}><span className="admin-state">{account.active ? w.active : w.inactive}</span></td>
                 <td>
                   <button type="button" className="admin-link" disabled={busy} onClick={() => startEdit(account)}>{w.edit}</button>
@@ -172,7 +203,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
 
       {events.length > 0 && <div className="admin-users-history">
         <h3>{w.history}</h3>
-        <ul>{events.map((event, index) => <li key={index}><small>{date(event.created_at)}</small> {event.actor} {w.actions[event.action] ?? event.action} <strong>{event.email}</strong> ({w.roles[event.role]})</li>)}</ul>
+        <ul>{events.map((event, index) => <li key={index}><small>{date(event.created_at)}</small> {event.actor} {w.actions[event.action] ?? event.action} <strong>{event.email}</strong> ({[event.role, ...(event.extra_roles ?? [])].map((value) => w.roles[value] ?? value).join(" + ")})</li>)}</ul>
       </div>}
     </section>
   );

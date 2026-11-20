@@ -143,7 +143,10 @@ function formatAmount(minor: number, currency: string, locale: string) {
     .format(minor / (10 ** digits));
 }
 
-export default function AdminDashboard({ email, role, logoutUrl, preview = false, devSignIn = false }: { email: string; role: AdminRole; logoutUrl: string; preview?: boolean; devSignIn?: boolean }) {
+export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl, preview = false, devSignIn = false }: { email: string; role: AdminRole; extraRoles?: AdminRole[]; logoutUrl: string; preview?: boolean; devSignIn?: boolean }) {
+  // What this person may do: owners everything, others their main role plus any combined (extra) roles. The server
+  // checks the same rules on every request (lib/admin-api.ts); this only decides which screens to show.
+  const can = (wanted: AdminRole) => role === "owner" || role === wanted || extraRoles.includes(wanted);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [serviceFilter, setServiceFilter] = useState("all");
@@ -636,12 +639,12 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
     // The start page, the profile and the email templates need the live server, so they are not in the design preview.
     if (item.id === "today" || item.id === "profile") return !preview;
     if (item.id === "templates" || item.id === "settings") return !preview && role === "owner";
-    if (item.id === "calendar" || item.id === "reports") return !preview && (role === "owner" || role === "dispatcher");
-    if (item.id === "website" || item.id === "media" || item.id === "seo" || item.id === "banner") return !preview && (role === "owner" || role === "content_editor");
+    if (item.id === "calendar" || item.id === "reports") return !preview && can("dispatcher");
+    if (item.id === "website" || item.id === "media" || item.id === "seo" || item.id === "banner") return !preview && can("content_editor");
     return (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "customers" && item.id !== "hr" && item.id !== "users" && item.id !== "notifications"))) ||
-      (!preview && role === "hr" && item.id === "hr") ||
-      (!preview && role === "dispatcher" && (item.id === "quotes" || item.id === "flights" || item.id === "customers")) ||
-      (role === "content_editor" && item.id !== "quotes" && item.id !== "customers" && item.id !== "hr" && item.id !== "flights" && item.id !== "users" && item.id !== "notifications");
+      (!preview && can("hr") && item.id === "hr") ||
+      (!preview && can("dispatcher") && (item.id === "quotes" || item.id === "flights" || item.id === "customers")) ||
+      (can("content_editor") && item.id !== "quotes" && item.id !== "customers" && item.id !== "hr" && item.id !== "flights" && item.id !== "users" && item.id !== "notifications");
   });
   const searchable = ["quotes", "content", "photos", "prices", "aircraft", "destinations"].includes(tab);
   const orderedPhotos = [...photos].sort((left, right) =>
@@ -902,7 +905,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
           <span>{email}</span>
         <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
         {role === "owner" && <Link href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</Link>}
-        {!preview && (role === "owner" || role === "content_editor" || role === "dispatcher") && (
+        {!preview && (can("content_editor") || can("dispatcher")) && (
           <a className="admin-edit-cta" href={`/api/edit-mode?to=/${locale}`}>
             {locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}
           </a>
@@ -927,7 +930,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
       </aside>
       <main className="admin-main">
         <div className="admin-heading">
-          <div><p className="eyebrow">AJET · {adminText(locale, role)}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
+          <div><p className="eyebrow">AJET · {[role, ...extraRoles].map((value) => adminText(locale, value)).join(" + ")}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
           <a href={`/${locale}`} target="_blank" rel="noreferrer" className="btn ghost">{adminText(locale, "viewHome")} ↗</a>
         </div>
         {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
@@ -1213,14 +1216,14 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
               {role === "owner" && <FlightBaselineEditor locale={locale} />}
             </div>
           )}
-          {tab === "customers" && (role === "owner" || role === "dispatcher") && <CustomersAdmin locale={locale} role={role} />}
-          {tab === "routes" && (role === "owner" || role === "content_editor") && <RoutesAdmin locale={locale} />}
-          {tab === "hr" && (role === "owner" || role === "hr") && <HrAdmin locale={locale} />}
+          {tab === "customers" && can("dispatcher") && <CustomersAdmin locale={locale} role={role} />}
+          {tab === "routes" && can("content_editor") && <RoutesAdmin locale={locale} />}
+          {tab === "hr" && can("hr") && <HrAdmin locale={locale} />}
           {tab === "users" && role === "owner" && <AdminUsers locale={locale} />}
-          {tab === "today" && !preview && <TodayPanel locale={locale} onOpen={(next, filter) => openTab(next, filter)} onOpenRequest={(id) => { openTab("quotes"); setDetailId(id); }} onNewRequest={(role === "owner" || role === "dispatcher") ? () => { openTab("quotes"); setDetailId(""); setPhoneDraft(blankPhoneDraft()); } : undefined} onCalendar={(role === "owner" || role === "dispatcher") ? () => openTab("calendar") : undefined} onAddCustomer={(role === "owner" || role === "dispatcher") ? () => openTab("customers") : undefined} editSiteHref={role !== "hr" ? `/api/edit-mode?to=/${locale}` : undefined} />}
+          {tab === "today" && !preview && <TodayPanel locale={locale} onOpen={(next, filter) => openTab(next, filter)} onOpenRequest={(id) => { openTab("quotes"); setDetailId(id); }} onNewRequest={can("dispatcher") ? () => { openTab("quotes"); setDetailId(""); setPhoneDraft(blankPhoneDraft()); } : undefined} onCalendar={can("dispatcher") ? () => openTab("calendar") : undefined} onAddCustomer={can("dispatcher") ? () => openTab("customers") : undefined} editSiteHref={can("content_editor") || can("dispatcher") ? `/api/edit-mode?to=/${locale}` : undefined} />}
           {tab === "settings" && !preview && role === "owner" && <SettingsAdmin locale={locale} />}
-          {tab === "reports" && !preview && (role === "owner" || role === "dispatcher") && <ReportsAdmin locale={locale} />}
-          {!preview && (role === "owner" || role === "content_editor") && (
+          {tab === "reports" && !preview && can("dispatcher") && <ReportsAdmin locale={locale} />}
+          {!preview && can("content_editor") && (
             <>
               {tab === "website" && <WebsiteEditor locale={locale} />}
               {tab === "media" && <MediaLibrary locale={locale} />}
@@ -1228,7 +1231,7 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
               {tab === "banner" && <BannerAdmin locale={locale} />}
             </>
           )}
-          {tab === "calendar" && !preview && (role === "owner" || role === "dispatcher") && <FlightCalendar locale={locale} onOpen={(id) => { openTab("quotes"); setDetailId(id); }} />}
+          {tab === "calendar" && !preview && can("dispatcher") && <FlightCalendar locale={locale} onOpen={(id) => { openTab("quotes"); setDetailId(id); }} />}
           {tab === "templates" && role === "owner" && !preview && <EmailTemplatesAdmin locale={locale} />}
           {tab === "profile" && !preview && <MyProfile locale={locale} />}
           {tab === "notifications" && role === "owner" && <NotificationsAdmin locale={locale} />}

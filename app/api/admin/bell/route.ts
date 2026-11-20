@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
-import { adminRoles } from "@/lib/admin-dev";
+import { adminRoles, hasRole } from "@/lib/admin-dev";
 import { apiRoute } from "@/lib/api-route";
 import { getDatabase } from "@/lib/db";
 
@@ -19,7 +19,7 @@ export const GET = apiRoute("admin-bell", async (request: Request) => {
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
   const role = authorization.role;
   const items: Item[] = [];
-  if (role === "owner" || role === "dispatcher") {
+  if (hasRole(authorization, "dispatcher")) {
     const rows = await db.prepare(
       `SELECT h.id, h.created_at AS at, h.to_status, h.quote_id AS ref, q.name, q.origin, q.destination
        FROM quote_status_history h JOIN quotes q ON q.id = h.quote_id
@@ -32,7 +32,7 @@ export const GET = apiRoute("admin-bell", async (request: Request) => {
       kind: (row.to_status === "approved" ? "client_approved" : row.to_status === "declined" ? "client_declined" : "new_request") as Item["kind"],
     })));
   }
-  if (role === "owner" || role === "hr") {
+  if (hasRole(authorization, "hr")) {
     const rows = await db.prepare(
       "SELECT id::text AS id, created_at AS at, full_name FROM career_interests WHERE created_at > CURRENT_TIMESTAMP - interval '14 days' ORDER BY created_at DESC LIMIT 20",
     ).all<{ id: string; at: string; full_name: string }>();

@@ -14,6 +14,6 @@ export const GET = apiRoute("admin-today", async (request: Request) => {
   if (isAdminResponse(authorization)) return authorization;
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
-  const [items, upcoming, activity] = await Promise.all([todayItems(db, authorization.role), upcomingFlights(db, authorization.role), recentActivity(db, authorization.role)]);
+  const [items, upcoming, activity] = await Promise.all([todayItems(db, authorization), upcomingFlights(db, authorization), recentActivity(db, authorization)]);
   return NextResponse.json({ ok: true, items, upcoming, activity }, { headers: privateHeaders });
 });
