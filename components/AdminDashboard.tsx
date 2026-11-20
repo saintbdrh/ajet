@@ -41,6 +41,15 @@ type QuotePriceSuggestion = {
   destination_id: string | null; destination_mn: string | null; destination_en: string | null;
 };
 
+/** A request taken by phone, as typed into the admin before it is saved. */
+type PhoneDraft = {
+  locale: Locale; service: "charter" | "catering" | "photography" | "vehicle"; name: string; phone: string; email: string; org: string;
+  from: string; to: string; roundTrip: boolean; date: string; time: string; pax: string; notes: string;
+};
+const blankPhoneDraft = (): PhoneDraft => ({ locale: "mn", service: "charter", name: "", phone: "", email: "", org: "", from: "", to: "", roundTrip: false, date: "", time: "", pax: "1", notes: "" });
+/** The steps a request normally goes through, in order (declined, expired and closed end it early). */
+const requestSteps = ["requested", "in_review", "quoted", "approved", "confirmed", "completed"] as const;
+
 const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
   { id: "today", label: "today" },
   { id: "content", label: "content" },
@@ -134,6 +143,9 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
   }
   /** The request whose email form is open. */
   const [mailQuoteId, setMailQuoteId] = useState("");
+  /** The request shown on its own page (empty: the list). */
+  const [detailId, setDetailId] = useState("");
+  const [phoneDraft, setPhoneDraft] = useState<PhoneDraft | null>(null);
   const [tab, setTab] = useState<Tab>(!preview ? "today" : role === "content_editor" ? "content" : role === "hr" ? "hr" : "quotes");
   const [locale, setLocale] = useState<Locale>(preview ? "en" : "mn");
   const [loading, setLoading] = useState(true);
@@ -626,6 +638,202 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
 
   const matchesQuery = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
+  // The workflow buttons and forms of one request, used both in the list and on its own page.
+  const workflowActions = (item: AdminQuote) => {
+    const confirm = confirmation[item.id] ?? { aircraftId: "", note: "", approved: false };
+    return (
+      <>
+        <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>
+        {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
+        {item.status === "requested" && <button type="button" className="admin-link" disabled={busy} onClick={() => void quoteAction({ action: "review", id: item.id })}>{adminText(locale, "startReview")}</button>}
+        {(item.status === "in_review" || item.status === "quoted") && (
+          <button type="button" className="admin-link" onClick={() => startQuote(item)}>
+            {item.status === "quoted" ? adminText(locale, "issueRevision") : adminText(locale, "prepareQuote")}
+          </button>
+        )}
+        {item.status === "approved" && (
+          <div className="admin-workflow-actions">
+            {(!item.service || item.service === "charter") && <label>{adminText(locale, "assignAircraft")}
+              <select value={confirm.aircraftId} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, aircraftId: event.target.value } }))}>
+                <option value="">{adminText(locale, "selectVerifiedAircraft")}</option>
+                {dispatchAircraft.filter((aircraftItem) => aircraftItem.seats !== null && aircraftItem.seats >= item.passengers).map((aircraftItem) =>
+                  <option value={aircraftItem.id} key={aircraftItem.id}>{aircraftItem.name} · {aircraftItem.seats} {adminText(locale, "seatsUnit")}</option>)}
+              </select>
+            </label>
+            }
+            <label>{adminText(locale, "operationalNote")}
+              <textarea required minLength={10} maxLength={500} value={confirm.note} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, note: event.target.value } }))} />
+            </label>
+            <label className="admin-check"><input type="checkbox" checked={confirm.approved} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, approved: event.target.checked } }))} />
+              {!item.service || item.service === "charter" ? adminText(locale, "clientApproved") : (locale === "mn" ? "Үйлчилгээний хүрээ, багийн боломжийг баталгаажууллаа." : "Service scope and team availability are confirmed.")}
+            </label>
+            <button type="button" className="btn sm" disabled={busy || ((!item.service || item.service === "charter") && !confirm.aircraftId) || !confirm.approved || confirm.note.trim().length < 10} onClick={() => void quoteAction({ action: "confirm", id: item.id, aircraftId: (!item.service || item.service === "charter") ? confirm.aircraftId : undefined, operationalApproval: true, note: confirm.note })}>{!item.service || item.service === "charter" ? adminText(locale, "confirmFlight") : (locale === "mn" ? "Үйлчилгээ баталгаажуулах" : "Confirm service")}</button>
+          </div>
+        )}
+        {item.status === "confirmed" && <small>{adminText(locale, "operationallyApproved")} {item.operational_approved_by ?? adminText(locale, "dispatcher")}{item.assigned_aircraft_id ? ` · ${dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? ""}` : ""}</small>}
+        {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") })}>{adminText(locale, "closeRequest")}</button>}
+      </>
+    );
+  };
+  async function savePhoneRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!phoneDraft) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await adminRequest<{ id: string }>("/api/admin/quotes/manual", {
+        method: "POST",
+        body: JSON.stringify({ ...phoneDraft, pax: Number(phoneDraft.pax) }),
+      });
+      setPhoneDraft(null);
+      setNotice(locale === "mn" ? "Хүсэлтийг бүртгэлээ." : "The request is saved.");
+      setRevisionRefresh((value) => value + 1);
+      setDetailId(response.id);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** The requests on screen (after search and filters) as a spreadsheet file that opens in Excel with Mongolian letters intact. */
+  function exportRequests() {
+    const header = ["ID", "Created", "Status", "Service", "Name", "Phone", "Email", "Organisation", "From", "To", "Date", "Time", "Return", "Passengers", "Notes"];
+    const cell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const rows = visibleQuotes.map((item) => [item.id, item.created_at, adminStatusText(locale, item.status), serviceName(locale, item.service ?? "charter"), item.name, item.phone, item.email, item.organization, item.origin, item.destination, item.flight_date, item.flight_time, item.round_trip ? "yes" : "no", item.passengers, item.notes]);
+    const csv = "\ufeff" + [header, ...rows].map((row) => row.map(cell).join(",")).join("\r\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    link.download = `ajet-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  const when = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+
+  /** One request on its own page: where it stands, everything about it, the next step, and what happened so far. */
+  const requestDetail = (item: AdminQuote) => {
+    const step = requestSteps.indexOf(item.status as (typeof requestSteps)[number]);
+    const ended = step < 0;
+    const quoteRevisions = revisions.filter((revision) => revision.quote_id === item.id);
+    const timeline = [
+      ...history.filter((entry) => entry.quote_id === item.id).map((entry) => ({
+        key: `h${entry.id}`, at: entry.created_at, who: entry.actor, note: entry.note,
+        title: entry.from_status ? `${adminStatusText(locale, entry.from_status)} → ${adminStatusText(locale, entry.to_status)}` : (locale === "mn" ? "Хүсэлт ирсэн" : "Request received"),
+      })),
+      ...quoteRevisions.filter((revision) => revision.sent_at).map((revision) => ({
+        key: `r${revision.id}`, at: revision.sent_at!, who: "", note: revision.terms,
+        title: `${locale === "mn" ? "Санал" : "Offer"} ${revision.revision} · ${formatAmount(revision.amount_minor, revision.currency, item.locale)} · ${adminStatusText(locale, revision.status)}`,
+      })),
+    ].sort((a, b) => b.at.localeCompare(a.at));
+    const charter = !item.service || item.service === "charter";
+    return (
+      <section className="admin-panel request-page">
+        <button type="button" className="admin-link request-page__back" onClick={() => { setDetailId(""); setQuoteFormId(""); setMailQuoteId(""); }}>← {locale === "mn" ? "Бүх хүсэлт" : "All requests"}</button>
+        <div className="request-page__head">
+          <div>
+            <h2>{item.name}</h2>
+            <p>{item.id} · {when(item.created_at)}</p>
+          </div>
+          <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>
+        </div>
+        <ol className="request-steps" aria-label={locale === "mn" ? "Хүсэлтийн явц" : "Progress"}>
+          {requestSteps.map((status, index) => (
+            <li key={status} className={!ended && index < step ? "is-done" : !ended && index === step ? "is-now" : undefined}>{adminStatusText(locale, status)}</li>
+          ))}
+          {ended && <li className="is-ended">{adminStatusText(locale, item.status)}</li>}
+        </ol>
+        <div className="request-page__grid">
+          <div className="request-page__main">
+            <div className="request-card">
+              <h3>{locale === "mn" ? "Дараагийн алхам" : "Next step"}</h3>
+              <div className="request-card__actions">{workflowActions(item)}</div>
+              {workflowDetails(item)}
+            </div>
+            <div className="request-card">
+              <h3>{locale === "mn" ? "Аялал" : "Trip"}</h3>
+              <dl className="request-facts">
+                <div><dt>{locale === "mn" ? "Үйлчилгээ" : "Service"}</dt><dd>{serviceName(locale, item.service ?? "charter")}</dd></div>
+                <div><dt>{adminText(locale, "routeAndDate")}</dt><dd>{item.origin} → {item.destination}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</dd></div>
+                <div><dt>{locale === "mn" ? "Огноо" : "Date"}</dt><dd>{item.flight_date}{item.flight_time && ` · ${item.flight_time}`}</dd></div>
+                <div><dt>{charter ? (locale === "mn" ? "Зорчигч" : "Passengers") : (locale === "mn" ? "Зочин" : "Guests")}</dt><dd>{item.passengers}</dd></div>
+                {item.assigned_aircraft_id && <div><dt>{adminText(locale, "assignAircraft")}</dt><dd>{dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? item.assigned_aircraft_id}</dd></div>}
+              </dl>
+              {item.notes && <p className="request-notes">{item.notes}</p>}
+            </div>
+            <div className="request-card">
+              <h3>{adminText(locale, "contact")}</h3>
+              <dl className="request-facts">
+                <div><dt>{locale === "mn" ? "Нэр" : "Name"}</dt><dd>{item.name}</dd></div>
+                <div><dt>{locale === "mn" ? "Утас" : "Phone"}</dt><dd><a href={`tel:${item.phone}`}>{item.phone}</a></dd></div>
+                {item.email && <div><dt>{locale === "mn" ? "Имэйл" : "Email"}</dt><dd><a href={`mailto:${item.email}`}>{item.email}</a></dd></div>}
+                {item.organization && <div><dt>{locale === "mn" ? "Байгууллага" : "Organisation"}</dt><dd>{item.organization}</dd></div>}
+                <div><dt>{locale === "mn" ? "Хэл" : "Language"}</dt><dd>{item.locale === "en" ? "English" : "Монгол"}</dd></div>
+              </dl>
+            </div>
+            <div className="request-card"><RequestWorkspace id={item.id} locale={locale} preview={preview} email={email} /></div>
+          </div>
+          <aside className="request-card request-timeline">
+            <h3>{locale === "mn" ? "Түүх" : "Timeline"}</h3>
+            {timeline.length === 0 ? <p className="admin-empty">{locale === "mn" ? "Одоогоор түүх алга." : "Nothing has happened yet."}</p> : (
+              <ol>{timeline.map((entry) => (
+                <li key={entry.key}>
+                  <strong>{entry.title}</strong>
+                  <small>{when(entry.at)}{entry.who && ` · ${entry.who}`}</small>
+                  {entry.note && <p>{entry.note}</p>}
+                </li>
+              ))}</ol>
+            )}
+          </aside>
+        </div>
+      </section>
+    );
+  };
+
+  const workflowDetails = (item: AdminQuote) => {
+    const quoteRevisions = revisions.filter((revision) => revision.quote_id === item.id);
+    const quoteHistory = history.filter((entry) => entry.quote_id === item.id);
+    return (
+      <>
+        {mailQuoteId === item.id && <EmailComposer kind="quote" id={item.id} locale={locale} startOpen onClose={() => setMailQuoteId("")} />}
+        {quoteFormId === item.id && (
+          <form className="admin-form admin-workflow-form" onSubmit={(event) => void issueQuote(event, item.id)}>
+            <h3>{adminText(locale, "quoteFor")}</h3>
+            <p>{adminText(locale, "quoteDeliveryHelp")}</p>
+            {matchingPrice(item) && <p className="price-suggestion">
+              {adminText(locale, "quoteSuggestion")
+                .replace("{label}", locale === "mn" ? matchingPrice(item)!.label_mn : matchingPrice(item)!.label_en)
+                .replace("{amount}", formatAmount(matchingPrice(item)!.amount_minor, matchingPrice(item)!.currency, item.locale))}
+            </p>}
+            <div className="admin-two">
+              <label>{adminText(locale, "amount")}<input required inputMode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" value={quoteAmount} onChange={(event) => setQuoteAmount(event.target.value)} /></label>
+              <label>{adminText(locale, "currencyCode")}<input required minLength={3} maxLength={3} pattern="[A-Za-z]{3}" value={quoteCurrency} onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())} /></label>
+              <label>{adminText(locale, "expires")}<input required type="datetime-local" value={quoteExpiry} onChange={(event) => setQuoteExpiry(event.target.value)} /></label>
+              <label>{adminText(locale, "terms")}<textarea required minLength={4} maxLength={3000} rows={3} value={quoteTerms} onChange={(event) => setQuoteTerms(event.target.value)} /></label>
+            </div>
+            <div className="admin-form-actions admin-save-bar"><button className="btn" type="submit" disabled={busy || !item.email}>{busy ? adminText(locale, "sending") : adminText(locale, "sendQuote")}</button><button type="button" className="admin-link" onClick={() => setQuoteFormId("")}>{adminText(locale, "cancel")}</button></div>
+            {!item.email && <p className="admin-alert error">{adminText(locale, "clientEmailRequired")}</p>}
+          </form>
+        )}
+        {quoteRevisions.length > 0 && <details className="admin-workflow-details">
+          <summary>{adminText(locale, "quoteRevisions")} ({quoteRevisions.length})</summary>
+          <ol>{quoteRevisions.map((revision) => <li key={revision.id}>
+            <strong>Revision {revision.revision} · {formatAmount(revision.amount_minor, revision.currency, item.locale)}</strong>
+            <span>{adminStatusText(locale, revision.status)} · {adminText(locale, "expires")} {revision.expires_at}</span>
+            <p>{revision.terms}</p>
+          </li>)}</ol>
+        </details>}
+        {quoteHistory.length > 0 && <details className="admin-workflow-details">
+          <summary>{adminText(locale, "statusHistory")} ({quoteHistory.length})</summary>
+          <ol>{quoteHistory.map((entry) => <li key={entry.id}>
+            <strong>{adminStatusText(locale, entry.from_status ?? "received")} → {adminStatusText(locale, entry.to_status)}</strong>
+            <span>{entry.actor} · {entry.created_at}</span>
+            {entry.note && <p>{entry.note}</p>}
+          </li>)}</ol>
+        </details>}
+      </>
+    );
+  };
+
   const visibleFields = cmsFields.filter((field) => matchesQuery([field.key, cmsFieldText(locale, field), cmsSectionText(locale, field.group), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" ")));
   const tabDescriptions: Record<Tab, string> = locale === "mn" ? {
     today: "Өнөөдөр танаас юу хүлээж байгааг эндээс хараарай.", templates: "Ажилтнуудын илгээдэг имэйлийн бэлэн загварыг Монгол, Англи хэлээр засах.", profile: "Таны нэр, утас, хэл. Имэйл дээр таны нэр гарын үсэг болно.",
@@ -890,9 +1098,35 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
               </form>}
             </section>
           )}
-          {tab === "quotes" && (
+          {tab === "quotes" && detailId && quotes.some((item) => item.id === detailId) && requestDetail(quotes.find((item) => item.id === detailId)!)}
+          {tab === "quotes" && !(detailId && quotes.some((item) => item.id === detailId)) && (
             <section className="admin-panel dashboard-requests">
-              <div className="admin-panel-heading"><div><h2>{adminText(locale, "quotes")}</h2><p>{adminText(locale, "manageRequests")}</p></div><span className="admin-count">{quotes.length} {adminText(locale, "recentRequests")}</span></div>
+              <div className="admin-panel-heading"><div><h2>{adminText(locale, "quotes")}</h2><p>{adminText(locale, "manageRequests")}</p></div><div className="request-tools">
+                <span className="admin-count">{quotes.length} {adminText(locale, "recentRequests")}</span>
+                {!preview && <button type="button" className="btn" onClick={() => setPhoneDraft(phoneDraft ? null : blankPhoneDraft())}>＋ {locale === "mn" ? "Утсаар ирсэн хүсэлт" : "Request by phone"}</button>}
+                <button type="button" className="admin-link" disabled={visibleQuotes.length === 0} onClick={exportRequests}>⇩ {locale === "mn" ? "Excel-д татах" : "Export to Excel"}</button>
+              </div></div>
+              {phoneDraft && (
+                <form className="admin-form request-phone" onSubmit={(event) => void savePhoneRequest(event)}>
+                  <h3>{locale === "mn" ? "Утсаар ирсэн хүсэлт бүртгэх" : "Enter a request taken by phone"}</h3>
+                  <div className="admin-two">
+                    <label>{locale === "mn" ? "Нэр" : "Name"}<input required minLength={2} maxLength={80} value={phoneDraft.name} onChange={(event) => setPhoneDraft({ ...phoneDraft, name: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Утас" : "Phone"}<input required type="tel" maxLength={30} value={phoneDraft.phone} onChange={(event) => setPhoneDraft({ ...phoneDraft, phone: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Имэйл (заавал биш)" : "Email (optional)"}<input type="email" maxLength={120} value={phoneDraft.email} onChange={(event) => setPhoneDraft({ ...phoneDraft, email: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Байгууллага (заавал биш)" : "Organisation (optional)"}<input maxLength={120} value={phoneDraft.org} onChange={(event) => setPhoneDraft({ ...phoneDraft, org: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Үйлчилгээ" : "Service"}<select value={phoneDraft.service} onChange={(event) => setPhoneDraft({ ...phoneDraft, service: event.target.value as PhoneDraft["service"] })}>{(["charter", "catering", "photography", "vehicle"] as const).map((id) => <option key={id} value={id}>{serviceName(locale, id)}</option>)}</select></label>
+                    <label>{locale === "mn" ? "Харилцах хэл" : "Client's language"}<select value={phoneDraft.locale} onChange={(event) => setPhoneDraft({ ...phoneDraft, locale: event.target.value as Locale })}><option value="mn">Монгол</option><option value="en">English</option></select></label>
+                    <label>{locale === "mn" ? "Хаанаас" : "From"}<input required minLength={2} maxLength={120} value={phoneDraft.from} onChange={(event) => setPhoneDraft({ ...phoneDraft, from: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Хаашаа" : "To"}<input required minLength={2} maxLength={120} value={phoneDraft.to} onChange={(event) => setPhoneDraft({ ...phoneDraft, to: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Огноо" : "Date"}<input required type="date" value={phoneDraft.date} onChange={(event) => setPhoneDraft({ ...phoneDraft, date: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Цаг (заавал биш)" : "Time (optional)"}<input type="time" value={phoneDraft.time} onChange={(event) => setPhoneDraft({ ...phoneDraft, time: event.target.value })} /></label>
+                    <label>{locale === "mn" ? "Хүний тоо" : "People"}<input required type="number" min={1} max={500} value={phoneDraft.pax} onChange={(event) => setPhoneDraft({ ...phoneDraft, pax: event.target.value })} /></label>
+                    {phoneDraft.service === "charter" && <label className="admin-check"><input type="checkbox" checked={phoneDraft.roundTrip} onChange={(event) => setPhoneDraft({ ...phoneDraft, roundTrip: event.target.checked })} /> {adminText(locale, "return")}</label>}
+                    <label>{locale === "mn" ? "Тэмдэглэл" : "Notes"}<textarea rows={3} maxLength={1000} value={phoneDraft.notes} onChange={(event) => setPhoneDraft({ ...phoneDraft, notes: event.target.value })} /></label>
+                  </div>
+                  <div className="admin-form-actions"><button className="btn" type="submit" disabled={busy}>{busy ? adminText(locale, "saving") : (locale === "mn" ? "Хүсэлт бүртгэх" : "Save the request")}</button><button type="button" className="admin-link" onClick={() => setPhoneDraft(null)}>{adminText(locale, "cancel")}</button></div>
+                </form>
+              )}
               <div className="request-summary">{[
                 ["requested", locale === "mn" ? "Шинэ хүсэлт" : "New requests"],
                 ["in_review", locale === "mn" ? "Хянаж байна" : "In review"],
@@ -913,84 +1147,20 @@ export default function AdminDashboard({ email, role, logoutUrl, preview = false
                 <tbody>{visibleQuotes.map((item) => {
                   const quoteRevisions = revisions.filter((revision) => revision.quote_id === item.id);
                   const quoteHistory = history.filter((entry) => entry.quote_id === item.id);
-                  const confirm = confirmation[item.id] ?? { aircraftId: "", note: "", approved: false };
                   return (
                     <Fragment key={item.id}>
                       <tr>
-                        <td data-label={adminText(locale, "request")}><strong>{item.name}</strong><small>{item.id}</small><small>{new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(item.created_at))}</small>{item.notes && <p>{item.notes}</p>}<RequestWorkspace id={item.id} locale={locale} preview={preview} email={email}/></td>
+                        <td data-label={adminText(locale, "request")}><button type="button" className="admin-link request-open" onClick={() => setDetailId(item.id)}><strong>{item.name}</strong></button><small>{item.id}</small><small>{new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(item.created_at))}</small>{item.notes && <p>{item.notes}</p>}<RequestWorkspace id={item.id} locale={locale} preview={preview} email={email}/></td>
                         <td data-label={adminText(locale, "routeAndDate")}>{item.origin} → {item.destination}<small>{item.flight_date}{item.flight_time && ` · ${item.flight_time}`}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</small></td>
                         <td data-label={adminText(locale, "contact")}>{item.name}<small><a href={`tel:${item.phone}`}>{item.phone}</a></small>{item.email && <small><a href={`mailto:${item.email}`}>{item.email}</a></small>}</td>
                         <td data-label={adminText(locale, "passengers")}><small>{serviceName(locale, item.service ?? "charter")}</small>{item.passengers}<small>{item.service === "charter" || !item.service ? (locale === "mn" ? "зорчигч" : "passengers") : (locale === "mn" ? "зочин / оролцогч" : "guests / participants")}</small></td>
                         <td data-label={adminText(locale, "workflow")}>
-                          <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>
-                          {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
-                          {item.status === "requested" && <button type="button" className="admin-link" disabled={busy} onClick={() => void quoteAction({ action: "review", id: item.id })}>{adminText(locale, "startReview")}</button>}
-                          {(item.status === "in_review" || item.status === "quoted") && (
-                            <button type="button" className="admin-link" onClick={() => startQuote(item)}>
-                              {item.status === "quoted" ? adminText(locale, "issueRevision") : adminText(locale, "prepareQuote")}
-                            </button>
-                          )}
-                          {item.status === "approved" && (
-                            <div className="admin-workflow-actions">
-                              {(!item.service || item.service === "charter") && <label>{adminText(locale, "assignAircraft")}
-                                <select value={confirm.aircraftId} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, aircraftId: event.target.value } }))}>
-                                  <option value="">{adminText(locale, "selectVerifiedAircraft")}</option>
-                                  {dispatchAircraft.filter((aircraftItem) => aircraftItem.seats !== null && aircraftItem.seats >= item.passengers).map((aircraftItem) =>
-                                    <option value={aircraftItem.id} key={aircraftItem.id}>{aircraftItem.name} · {aircraftItem.seats} {adminText(locale, "seatsUnit")}</option>)}
-                                </select>
-                              </label>
-                              }
-                              <label>{adminText(locale, "operationalNote")}
-                                <textarea required minLength={10} maxLength={500} value={confirm.note} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, note: event.target.value } }))} />
-                              </label>
-                              <label className="admin-check"><input type="checkbox" checked={confirm.approved} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, approved: event.target.checked } }))} />
-                                {!item.service || item.service === "charter" ? adminText(locale, "clientApproved") : (locale === "mn" ? "Үйлчилгээний хүрээ, багийн боломжийг баталгаажууллаа." : "Service scope and team availability are confirmed.")}
-                              </label>
-                              <button type="button" className="btn sm" disabled={busy || ((!item.service || item.service === "charter") && !confirm.aircraftId) || !confirm.approved || confirm.note.trim().length < 10} onClick={() => void quoteAction({ action: "confirm", id: item.id, aircraftId: (!item.service || item.service === "charter") ? confirm.aircraftId : undefined, operationalApproval: true, note: confirm.note })}>{!item.service || item.service === "charter" ? adminText(locale, "confirmFlight") : (locale === "mn" ? "Үйлчилгээ баталгаажуулах" : "Confirm service")}</button>
-                            </div>
-                          )}
-                          {item.status === "confirmed" && <small>{adminText(locale, "operationallyApproved")} {item.operational_approved_by ?? adminText(locale, "dispatcher")}{item.assigned_aircraft_id ? ` · ${dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? ""}` : ""}</small>}
-                          {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") })}>{adminText(locale, "closeRequest")}</button>}
+                          {workflowActions(item)}
                         </td>
                       </tr>
                       {(quoteFormId === item.id || mailQuoteId === item.id || quoteRevisions.length > 0 || quoteHistory.length > 0) && (
                         <tr className="admin-workflow-row"><td colSpan={5}>
-                          {mailQuoteId === item.id && <EmailComposer kind="quote" id={item.id} locale={locale} startOpen onClose={() => setMailQuoteId("")} />}
-                          {quoteFormId === item.id && (
-                            <form className="admin-form admin-workflow-form" onSubmit={(event) => void issueQuote(event, item.id)}>
-                              <h3>{adminText(locale, "quoteFor")}</h3>
-                              <p>{adminText(locale, "quoteDeliveryHelp")}</p>
-                              {matchingPrice(item) && <p className="price-suggestion">
-                                {adminText(locale, "quoteSuggestion")
-                                  .replace("{label}", locale === "mn" ? matchingPrice(item)!.label_mn : matchingPrice(item)!.label_en)
-                                  .replace("{amount}", formatAmount(matchingPrice(item)!.amount_minor, matchingPrice(item)!.currency, item.locale))}
-                              </p>}
-                              <div className="admin-two">
-                                <label>{adminText(locale, "amount")}<input required inputMode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" value={quoteAmount} onChange={(event) => setQuoteAmount(event.target.value)} /></label>
-                                <label>{adminText(locale, "currencyCode")}<input required minLength={3} maxLength={3} pattern="[A-Za-z]{3}" value={quoteCurrency} onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())} /></label>
-                                <label>{adminText(locale, "expires")}<input required type="datetime-local" value={quoteExpiry} onChange={(event) => setQuoteExpiry(event.target.value)} /></label>
-                                <label>{adminText(locale, "terms")}<textarea required minLength={4} maxLength={3000} rows={3} value={quoteTerms} onChange={(event) => setQuoteTerms(event.target.value)} /></label>
-                              </div>
-                              <div className="admin-form-actions admin-save-bar"><button className="btn" type="submit" disabled={busy || !item.email}>{busy ? adminText(locale, "sending") : adminText(locale, "sendQuote")}</button><button type="button" className="admin-link" onClick={() => setQuoteFormId("")}>{adminText(locale, "cancel")}</button></div>
-                              {!item.email && <p className="admin-alert error">{adminText(locale, "clientEmailRequired")}</p>}
-                            </form>
-                          )}
-                          {quoteRevisions.length > 0 && <details className="admin-workflow-details">
-                            <summary>{adminText(locale, "quoteRevisions")} ({quoteRevisions.length})</summary>
-                            <ol>{quoteRevisions.map((revision) => <li key={revision.id}>
-                              <strong>Revision {revision.revision} · {formatAmount(revision.amount_minor, revision.currency, item.locale)}</strong>
-                              <span>{adminStatusText(locale, revision.status)} · {adminText(locale, "expires")} {revision.expires_at}</span>
-                              <p>{revision.terms}</p>
-                            </li>)}</ol>
-                          </details>}
-                          {quoteHistory.length > 0 && <details className="admin-workflow-details">
-                            <summary>{adminText(locale, "statusHistory")} ({quoteHistory.length})</summary>
-                            <ol>{quoteHistory.map((entry) => <li key={entry.id}>
-                              <strong>{adminStatusText(locale, entry.from_status ?? "received")} → {adminStatusText(locale, entry.to_status)}</strong>
-                              <span>{entry.actor} · {entry.created_at}</span>
-                              {entry.note && <p>{entry.note}</p>}
-                            </li>)}</ol>
-                          </details>}
+                          {workflowDetails(item)}
                         </td></tr>
                       )}
                     </Fragment>
