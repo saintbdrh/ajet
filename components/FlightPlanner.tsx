@@ -6,6 +6,7 @@ import { DateField, formatDate } from "@/components/DatePicker";
 import { distanceKm, plannerCopy, plannerEnquiry, validCoordinates, type PlannerPoint } from "@/lib/planner";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
+import { readTrip, saveTrip } from "@/lib/trip-memory";
 
 type AircraftOption = { name: string; seats: number; image?: string };
 export type PlannerJourney = { from: PlannerPoint; to: PlannerPoint; roundTrip: boolean; pax: string; waiting: string; date: string; aircraft: string };
@@ -63,6 +64,22 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
       setTo(restorePoint(saved.to,Number(query.toLat),Number(query.toLng),"to"));
       setPax(saved.pax);setWaiting(saved.waiting);setDate(saved.date);setRoundTrip(saved.roundTrip);
       setAircraftIndex(Math.max(0,aircraft.findIndex(a=>a.name===saved.aircraft)));
+    } else {
+      // No journey in the link: continue with what the visitor already chose in this tab (home search bar, an earlier request).
+      const memory = readTrip();
+      const known = (name: string | undefined, lat: number | undefined, lng: number | undefined, target: string): PlannerPoint | null => {
+        if (!name) return null;
+        const byName = places.find(p => p.name === name);
+        if (byName) return byName;
+        return lat !== undefined && lng !== undefined && validCoordinates(lat, lng) ? { id: `custom-${target}`, name, lat, lng } : null;
+      };
+      const rememberedFrom = known(memory.from, memory.fromLat, memory.fromLng, "from");
+      const rememberedTo = known(memory.to, memory.toLat, memory.toLng, "to");
+      if (rememberedFrom) setFrom(rememberedFrom);
+      if (rememberedTo && (!rememberedFrom || distanceKm(rememberedFrom, rememberedTo) >= .1)) { setTo(rememberedTo); setCoords({ lat: String(rememberedTo.lat), lng: String(rememberedTo.lng) }); }
+      if (memory.date) setDate(memory.date);
+      if (memory.pax && Number(memory.pax) <= aircraft[0].seats) setPax(memory.pax);
+      if (memory.roundTrip !== undefined) setRoundTrip(memory.roundTrip);
     }
     setRestored(true);
   },[]); // Restore the URL when browser history remounts a cached page.
@@ -107,6 +124,8 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   useEffect(() => {
     if(!restored)return;
     setShareStatus(""); setShareFallback("");
+    // Keep the choice for the next request in this tab; a cleared destination is forgotten too.
+    saveTrip({ from: from.name, fromLat: from.lat, fromLng: from.lng, to: to?.name, toLat: to?.lat, toLng: to?.lng, date: date || undefined, pax, roundTrip });
     if(valid)window.history.replaceState(null,"",`/${locale}/estimate?${serializedQuery}`);
     else if(window.location.search)window.history.replaceState(null,"",`/${locale}/estimate`); // never leave a stale journey in the link
   },[serializedQuery,valid,locale,hasDestination,restored]);

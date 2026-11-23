@@ -332,7 +332,7 @@ export const cmsFields = [
   field("footerContactLink", "footer", "link", (l) => d(l).nav.contact, { area: "links", n: 3 }),
   field("footerContactHeading", "footer", "heading", (l) => d(l).foot.contact, { area: "contact" }),
   field("footerAddress", "footer", "address", (l) => d(l).foot.address, { area: "contact" }),
-  field("contactPhone", "footer", "phone", () => "", { area: "contact", input: "tel" }),
+  field("contactPhone", "footer", "phone", () => "+976 7272 5598, +976 7272 5499", { area: "contact", input: "tel" }),
   field("contactEmail", "footer", "email", () => "", { area: "contact", input: "email" }),
 
   // Search engines and link previews

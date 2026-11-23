@@ -10,6 +10,7 @@ import { expressItinerary, experienceCopy } from "@/lib/experiences";
 import { getDestinations, getFleet, getMediaSlots, getSiteText } from "@/lib/content";
 import { photoProps } from "@/lib/photos";
 import { isLocale, t } from "@/lib/i18n";
+import { contactPhones } from "@/lib/phone";
 import { journeyEnquiry } from "@/lib/communication";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -58,7 +59,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
             {showPhone && phone && (
               <p className="quote__phone">
                 <span>{cms.heroPhone}</span>
-                <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>
+                {contactPhones(phone).map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
               </p>
             )}
           </aside>

@@ -12,6 +12,7 @@ import { photoProps } from "@/lib/photos";
 import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale, t } from "@/lib/i18n";
+import { contactPhones } from "@/lib/phone";
 import { plannerPlaces } from "@/lib/planner";
 import { tourPriceLabel } from "@/lib/route-data";
 import { getLakeTour, getReferencePlaces } from "@/lib/routes";
@@ -86,7 +87,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <p className="fig-hero__intro">{cms.homeIntro}</p>
           <div className="fig-hero__actions">
             <Link className="fig-button fig-button--navy" href={`/${locale}/quote`}>{cms.heroCta}</Link>
-            {phone && <a className="fig-button fig-button--outline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+            {phone && contactPhones(phone)[0] && <a className="fig-button fig-button--outline" href={contactPhones(phone)[0].href}>{contactPhones(phone)[0].label}</a>}
           </div>
           <QuoteBar locale={locale} places={places} aircraft={barAircraft ? { name: barAircraft.name, seats: barAircraft.seats! } : null} text={h.bar} />
         </div>
@@ -247,10 +248,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
           </>
         ) },
+        { id: "closing", node: <PersonalJourneys locale={locale} cms={cms} section="closing" /> },
         ], orders["home.page"], (item) => item.id, hidden["home.page"]).map((item) => <div key={item.id} className="fig-home__part" data-ajet-item={item.id}>{item.node}</div>)}
       </div>
-
-      <PersonalJourneys locale={locale} cms={cms} section="closing" />
     </div>
   );
 }

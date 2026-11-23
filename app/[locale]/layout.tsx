@@ -1,4 +1,5 @@
 import { publicSiteUrl } from "@/lib/site-url";
+import { contactPhones } from "@/lib/phone";
 import JsonLd from "@/components/JsonLd";
 import { OG_IMAGE, ogLocale, organizationJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -97,7 +98,7 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable}`}>
       <body className="site">
         <div id="top" />
-        <JsonLd data={organizationJsonLd(locale, { phone, email })} />
+        <JsonLd data={organizationJsonLd(locale, { phone: contactPhones(phone)[0]?.label, email })} />
         <a className="skip-link" href="#main-content">{locale === "mn" ? "Үндсэн агуулга руу" : "Skip to content"}</a>
         <ScrollMotion />
         <SiteHeader

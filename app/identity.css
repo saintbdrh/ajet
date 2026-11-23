@@ -651,8 +651,8 @@
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.site .site-pathways__grid a:hover .site-pathways__media img {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .site .site-pathways__grid a:hover .site-pathways__media img { transform: scale(1.03); }
 }
 
 .site .site-pathways__grid a:has(.site-pathways__media) h3 {
@@ -1085,7 +1085,7 @@
   text-decoration: none;
   cursor: pointer;
   opacity: 1;
-  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.16s ease-out;
 }
 
 .site :is(.link-arrow, .signature-link):not(.link-arrow--back)::after,
@@ -1410,7 +1410,7 @@
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.16s ease-out;
 }
 
 .site .fig-button:hover { opacity: 0.88; }
@@ -1932,29 +1932,16 @@
   color: var(--fig-text);
 }
 
-.site .fig-foot__brand { display: flex; align-items: center; gap: clamp(24px, 4vw, 58px); }
-.site .fig-foot__logo img { width: clamp(120px, 11.1vw, 160px); height: auto; }
-.site .fig-foot__rule { flex: 1; border-top: 1px solid rgb(0 127 176 / 50%); }
-.site .fig-foot__tagline { margin: 20px 0 0; color: var(--fig-muted); font-size: var(--fig-body); }
-
-.site .fig-foot__cols {
+.site .fig-foot__main {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px 24px;
-  margin-top: clamp(48px, 6vw, 96px);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px clamp(24px, 4vw, 64px);
+  align-items: start;
 }
+.site .fig-foot__logo img { width: clamp(120px, 11.1vw, 160px); height: auto; }
+.site .fig-foot__tagline { max-width: 34ch; margin: 20px 0 0; color: var(--fig-muted); font-size: var(--fig-body); line-height: 1.5; }
 
-.site .fig-foot__col h4 {
-  margin: 0 0 clamp(20px, 2.4vw, 34px);
-  color: var(--fig-muted);
-  font-family: var(--ajet-font-body);
-  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.5rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.site .fig-foot__col ul { display: grid; gap: clamp(12px, 1.4vw, 20px); margin: 0; padding: 0; list-style: none; }
+.site .fig-foot__col ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .site .fig-foot__col :is(a, li) { color: var(--fig-text); font-size: var(--fig-body); text-decoration: none; }
 .site .fig-foot__col a:hover { color: var(--ajet-gold); }
 .site .fig-foot__address { color: var(--fig-muted); }
@@ -1964,17 +1951,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 32px;
-  margin-top: clamp(48px, 6vw, 96px);
+  margin-top: clamp(40px, 5vw, 64px);
+  padding-top: 24px;
+  border-top: 1px solid rgb(0 127 176 / 35%);
   color: var(--fig-muted);
-  font-size: var(--fig-body);
+  font-size: 0.9375rem;
 }
 
-.site .fig-foot__bottom a { margin-left: auto; color: var(--fig-muted); text-decoration: none; }
+.site .fig-foot__bottom a { color: var(--fig-muted); text-decoration: none; }
+.site .fig-foot__bottom a:hover { color: var(--ajet-gold); }
+.site .fig-foot__bottom .fig-foot__top { margin-left: auto; }
 .site .fig-foot__note { margin: 16px 0 0; color: var(--fig-muted); font-size: 0.875rem; line-height: 1.5; }
-.site .fig-foot__note a { color: inherit; }
+.site .fig-foot__credits { margin-top: 16px; color: var(--fig-muted); font-size: 0.8125rem; line-height: 1.5; }
+.site .fig-foot__credits summary { cursor: pointer; width: fit-content; }
+.site .fig-foot__credits p { margin: 8px 0 0; }
+.site .fig-foot__credits a { color: inherit; }
 
-@media (max-width: 1024px) { .site .fig-foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .site .fig-foot__cols { grid-template-columns: 1fr; } .site .fig-hdr__menu span { display: none; } }
+@media (max-width: 860px) { .site .fig-foot__main { grid-template-columns: 1fr 1fr; } .site .fig-foot__intro { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .site .fig-foot__main { grid-template-columns: 1fr; } .site .fig-hdr__menu span { display: none; } }
 
 /* ==========================================================================
    Other pages in the Figma style: black-to-navy background, wide display
@@ -2217,7 +2211,7 @@
   overflow-wrap: anywhere;
 }
 .site :is(.fig-grid, .fig-split__inner, .personal-heading, .personal-paths__grid,
-  .personal-signatures__grid, .personal-care__steps, .fig-foot__cols) > * {
+  .personal-signatures__grid, .personal-care__steps, .fig-foot__main) > * {
   min-width: 0;
 }
 .site .personal-heading { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
@@ -2340,7 +2334,8 @@
   background: color-mix(in srgb, currentColor 5%, transparent);
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.site .choice:hover { border-color: var(--ajet-sky); transform: translateY(-2px); }
+.site .choice:hover { border-color: var(--ajet-sky); }
+@media (hover: hover) { .site .choice:hover { transform: translateY(-2px); } }
 .site .choice input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .site .choice__photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; filter: saturate(0.85); transition: filter 0.2s; }
 .site .choice__body { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; }
@@ -2435,3 +2430,9 @@
 /* Home page sections as one arrangeable list (home.page): a plain column, so the editor can preview a new order. */
 .site .fig-home__parts { display: flex; flex-direction: column; }
 .site .fig-home__part { min-width: 0; }
+
+/* Polish: a press feedback on buttons and links that act like buttons (160ms, transform only), off for reduced motion. */
+.site :is(.fig-button, .btn, .quote-bar__submit, .link-arrow, .signature-link):not(:disabled):active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .site :is(.fig-button, .btn, .quote-bar__submit, .link-arrow, .signature-link):active { transform: none; }
+}

@@ -13,10 +13,10 @@ export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
 
 /**
  * Sections hidden until an editor shows them (website editor -> Sections). The home page starts minimal: how it works,
- * the facts, the services, the aircraft and planning; the rest of the original page is one tick away.
+ * the facts, the services and the aircraft; the rest of the original page is one tick away.
  */
 export const defaultHidden: LayoutOrders = {
-  "home.page": ["audience", "sites"],
+  "home.page": ["plan", "audience", "sites", "closing"],
   "home.band": ["why", "more", "journeys", "signature"],
 };
 

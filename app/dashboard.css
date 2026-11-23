@@ -363,3 +363,8 @@
 .admin-top-panel__head strong { color: var(--ajet-space); font-size: 14px; }
 .request-filter-count { display: inline-block; min-width: 1.4em; margin-left: .3rem; padding: 0 .35rem; border-radius: 999px; background: rgb(0 39 57 / 8%); font-size: 12px; text-align: center; }
 .request-filters button[aria-pressed="true"] .request-filter-count { background: rgb(255 255 255 / 22%); }
+
+/* Polish: press feedback on admin buttons (160ms, transform only), off for reduced motion. */
+.admin-workspace :is(.btn, .admin-side nav button, .request-filters button, .dashboard-queue button) { transition: transform .16s ease-out, background-color .15s, border-color .15s, color .15s; }
+.admin-workspace :is(.btn, .admin-side nav button, .request-filters button, .dashboard-queue button):not(:disabled):active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .admin-workspace :is(.btn, .admin-side nav button, .request-filters button, .dashboard-queue button) { transition: none; } .admin-workspace :is(.btn, .admin-side nav button, .request-filters button, .dashboard-queue button):active { transform: none; } }

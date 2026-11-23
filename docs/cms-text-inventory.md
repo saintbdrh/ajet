@@ -374,7 +374,7 @@ Shown on: every page — `SiteFooter`, `/quote`
 | `footerContactLink` | Links · Link 3 | Contact | i18n.ts |
 | `footerContactHeading` | Contact · Subheading | Contact | i18n.ts |
 | `footerAddress` | Contact · Address | Ulaanbaatar, Mongolia | i18n.ts |
-| `contactPhone` | Contact · Phone |  | — |
+| `contactPhone` | Contact · Phone | +976 7272 5598, +976 7272 5499 | Several numbers: separate with commas |
 | `contactEmail` | Contact · Email |  | — |
 
 ### Search engines (1)

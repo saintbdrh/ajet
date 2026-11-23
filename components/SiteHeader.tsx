@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import LangSwitch from "@/components/LangSwitch";
 import type { SiteText } from "@/lib/cms-fields";
+import { contactPhones } from "@/lib/phone";
 
 type HeaderText = Pick<SiteText,
   | "navEstimate" | "navFleet" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
@@ -96,7 +97,7 @@ export default function SiteHeader({
           ))}
         </nav>
         <div className="hdr__actions fig-hdr__desktop">
-          {phone && <a className="hdr__phone" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+          {contactPhones(phone).map((item) => <a key={item.href} className="hdr__phone" href={item.href}>{item.label}</a>)}
           <LangSwitch locale={locale} />
           <Link href={`/${locale}/quote`} className="btn btn--sm hdr__cta">{cms.navQuote}</Link>
         </div>
@@ -137,7 +138,7 @@ export default function SiteHeader({
           </ul>
           <div className="fig-hdr__actions">
             <Link className="fig-button fig-button--light" href={`/${locale}/quote`} onClick={close}>{cms.navQuote}</Link>
-            {phone && <a className="fig-button fig-button--outline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+            {contactPhones(phone).map((item) => <a key={item.href} className="fig-button fig-button--outline" href={item.href}>{item.label}</a>)}
           </div>
         </div>
       </nav>

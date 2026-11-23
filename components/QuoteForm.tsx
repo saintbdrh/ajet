@@ -1,7 +1,8 @@
 "use client";
 import { requestId as createRequestId } from "@/lib/request-id";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { forgetTrip, readTrip, saveTrip } from "@/lib/trip-memory";
 import RequestChallenge from "@/components/RequestChallenge";
 import { DateField, TimeField, formatDate } from "@/components/DatePicker";
 import { requestFeedback } from "@/lib/request-feedback";
@@ -141,6 +142,39 @@ export default function QuoteForm({
     { id: "vehicle", name: vehicleRentalName[locale] },
   ];
   const flight = values.service === "charter";
+  const [memoryReady, setMemoryReady] = useState(false);
+  // Fill what the visitor already told us in this tab (the home search bar, the planner, an earlier request), but never over
+  // a route that arrived with the link. Their own contact details come back for any service.
+  useEffect(() => {
+    const memory = readTrip();
+    setValues((current) => {
+      const trip = current.service === "charter";
+      const fresh = trip && !current.from && !current.to;
+      return {
+        ...current,
+        name: current.name || memory.name || "", phone: current.phone || memory.phone || "",
+        email: current.email || memory.email || "", org: current.org || memory.org || "",
+        ...(trip ? {
+          from: current.from || memory.from || "", to: current.to || memory.to || "", date: current.date || memory.date || "",
+          pax: current.pax === "1" && memory.pax ? memory.pax : current.pax,
+          roundTrip: fresh && memory.roundTrip !== undefined ? memory.roundTrip : current.roundTrip,
+        } : {}),
+      };
+    });
+    setMemoryReady(true);
+  }, []);
+  useEffect(() => {
+    if (!memoryReady || state === "ok") return;
+    const contact = { name: values.name || undefined, phone: values.phone || undefined, email: values.email || undefined, org: values.org || undefined };
+    if (!flight) { saveTrip(contact); return; }
+    const known = readTrip();
+    saveTrip({
+      ...contact, from: values.from || undefined, to: values.to || undefined, date: values.date || undefined, pax: values.pax || undefined,
+      // Coordinates belong to the place they were saved with; a name typed here has none.
+      ...(known.from !== (values.from || undefined) ? { fromLat: undefined, fromLng: undefined } : {}),
+      ...(known.to !== (values.to || undefined) ? { toLat: undefined, toLng: undefined } : {}),
+    });
+  }, [values, flight, state, memoryReady]);
   const vehicle = values.service === "vehicle";
   const fromLabel = flight ? copy.from : vehicle ? (locale === "mn" ? "Авах байршил" : "Pick-up location") : (locale === "mn" ? "Үйлчилгээний байршил" : "Service location");
   const toLabel = flight ? copy.to : vehicle ? (locale === "mn" ? "Очих газар / зорилго" : "Destination / purpose") : (locale === "mn" ? "Арга хэмжээ / төслийн товч" : "Occasion / project");
@@ -256,6 +290,7 @@ export default function QuoteForm({
       if (response.ok && result.ok) {
         setRef(result.id ?? "");
         setState("ok");
+        forgetTrip(); // This trip is sent; the visitor's own details stay for the next request in this tab.
       } else {
         setErrorMessage(requestFeedback(result.error, result.id, locale));
         setChallengeAttempt((attempt) => attempt + 1);

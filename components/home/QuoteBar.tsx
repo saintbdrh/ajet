@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DateField } from "@/components/DatePicker";
+import { readTrip, saveTrip } from "@/lib/trip-memory";
 import type { Locale } from "@/lib/i18n";
 import type { PlannerPoint } from "@/lib/planner";
 
@@ -28,6 +29,27 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
   const toSelect = useRef<HTMLSelectElement>(null);
   const maxSeats = aircraft?.seats ?? 8;
 
+  // Pick up what the visitor already chose in this tab (another request, the planner), once the page is on screen.
+  useEffect(() => {
+    const memory = readTrip();
+    const from = places.find((place) => place.name === memory.from);
+    const to = places.find((place) => place.name === memory.to && place.id !== from?.id);
+    if (from) setFromId(from.id);
+    if (to) setToId(to.id);
+    if (memory.date) setDate(memory.date);
+    if (memory.pax) setPax(String(Math.min(Number(memory.pax), maxSeats)));
+  }, [places, maxSeats]);
+
+  /** Writes the current choice to the shared note, with the change that just happened applied. */
+  function remember(next: { fromId?: string; toId?: string; date?: string; pax?: string }) {
+    const from = places.find((place) => place.id === (next.fromId ?? fromId));
+    const to = places.find((place) => place.id === (next.toId ?? toId));
+    saveTrip({
+      from: from?.name, fromLat: from?.lat, fromLng: from?.lng, to: to?.name, toLat: to?.lat, toLng: to?.lng,
+      date: (next.date ?? date) || undefined, pax: (next.pax ?? pax) || undefined,
+    });
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     const from = places.find((p) => p.id === fromId);
@@ -51,23 +73,23 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
     <form className="quote-bar" onSubmit={submit} aria-label={text.label}>
       <label className="quote-bar__field">
         <span>{text.from}</span>
-        <select value={fromId} onChange={(event) => { setFromId(event.target.value); if (event.target.value === toId) setToId(""); }}>
+        <select value={fromId} onChange={(event) => { setFromId(event.target.value); const sameAsTo = event.target.value === toId; if (sameAsTo) setToId(""); remember({ fromId: event.target.value, toId: sameAsTo ? "" : toId }); }}>
           {places.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
         </select>
       </label>
       <label className="quote-bar__field">
         <span>{text.to}</span>
-        <select ref={toSelect} value={toId} onChange={(event) => { setToId(event.target.value); setMissing(false); }} className={toId ? undefined : "is-empty"} aria-invalid={missing || undefined} aria-describedby={missing ? "quote-bar-error" : undefined}>
+        <select ref={toSelect} value={toId} onChange={(event) => { setToId(event.target.value); setMissing(false); remember({ toId: event.target.value }); }} className={toId ? undefined : "is-empty"} aria-invalid={missing || undefined} aria-describedby={missing ? "quote-bar-error" : undefined}>
           <option value="">{missing ? text.toRequired : text.toPlaceholder}</option>
           {places.filter((place) => place.id !== fromId).map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
         </select>
       </label>
       <div className="quote-bar__field quote-bar__field--date">
-        <DateField compact label={text.when} placeholder={text.whenPlaceholder} value={date} onChange={setDate} locale={locale} />
+        <DateField compact label={text.when} placeholder={text.whenPlaceholder} value={date} onChange={(value) => { setDate(value); remember({ date: value }); }} locale={locale} />
       </div>
       <label className="quote-bar__field">
         <span>{text.persons}</span>
-        <input type="number" inputMode="numeric" min={1} max={maxSeats} step={1} placeholder={text.personsPlaceholder} value={pax} onChange={(event) => setPax(event.target.value)} />
+        <input type="number" inputMode="numeric" min={1} max={maxSeats} step={1} placeholder={text.personsPlaceholder} value={pax} onChange={(event) => { setPax(event.target.value); remember({ pax: event.target.value }); }} />
       </label>
       {/* The visible hint is the destination box itself; this says it in full to screen readers when it appears. */}
       <span className="sr-only" id="quote-bar-error" role="alert">{missing ? text.toRequired : ""}</span>
