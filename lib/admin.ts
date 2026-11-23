@@ -31,9 +31,10 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
     return { ...dev, dev: true };
   }
 
-  // Client demo (ADMIN_DEMO_MODE=1, set only on the preview with test data): visitors without an Access sign-in are let
-  // in as owner, and lib/notification-channels.ts sends no email, SMS or Telegram. Never set it on the real site.
-  if (demoMode(env) && !headers.get("cf-access-jwt-assertion")) return { email: "demo@preview", role: "owner", demo: true };
+  // Client demo (ADMIN_DEMO_MODE=1, set only on the preview with test data): every visitor is let in as owner (whether or
+  // not a Cloudflare Access login sits in front), and lib/notification-channels.ts sends no email, SMS or Telegram.
+  // Never set it on the real site.
+  if (demoMode(env)) return { email: "demo@preview", role: "owner", demo: true };
 
   const teamDomain = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const audience = env.CF_ACCESS_AUD?.trim();
