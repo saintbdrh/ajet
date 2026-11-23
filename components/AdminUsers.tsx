@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { formatShortMoment } from "@/lib/format";
 
 type Role = "owner" | "dispatcher" | "content_editor" | "hr";
 type Account = { email: string; role: Role; extraRoles: Role[]; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: Locale };
@@ -116,7 +117,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
   }
   function cancelEdit() { setEditing(""); setDraft(blank(draft.role, locale)); }
 
-  const date = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const date = (value: string) => formatShortMoment(value, locale);
 
   return (
     <section className="admin-panel admin-users">

@@ -34,3 +34,49 @@ export function formatMoment(value: string | Date, locale: FormatLocale): string
   const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ulaanbaatar" }).format(date);
   return `${day}, ${time} (Ulaanbaatar time)`;
 }
+
+// Compact forms for admin lists and tables. Browsers have no Mongolian month names (Intl "mn-MN" falls back to English
+// "Nov 20, 2026"), so Mongolian is written by hand: "2026.11.20 18:17", "Бям 11.21", "2026 оны 11-р сар".
+
+const TZ = "Asia/Ulaanbaatar";
+const mnShortWeekdays: Record<string, string> = { Mon: "Дав", Tue: "Мяг", Wed: "Лха", Thu: "Пүр", Fri: "Баа", Sat: "Бям", Sun: "Ням" };
+
+/** The parts of a moment in Ulaanbaatar, or of a bare YYYY-MM-DD calendar day (read in UTC so it never shifts). */
+function dateParts(value: string | Date) {
+  const bare = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = typeof value === "string" ? new Date(bare ? `${value}T00:00:00Z` : value) : value;
+  const zone = bare ? "UTC" : TZ;
+  const map = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23",
+  }).formatToParts(Number.isNaN(date.valueOf()) ? new Date(0) : date).map((part) => [part.type, part.value]));
+  return { valid: !Number.isNaN(date.valueOf()), date, zone, ...map } as { valid: boolean; date: Date; zone: string; year: string; month: string; day: string; hour: string; minute: string; weekday: string };
+}
+
+/** "2026.11.20" / "20 Nov 2026". Empty gives "—"; anything that is not a date is returned as it is. */
+export function formatShortDay(value: string | Date | null | undefined, locale: FormatLocale): string {
+  if (!value) return "—";
+  const p = dateParts(value);
+  if (!p.valid) return String(value);
+  return locale === "mn" ? `${p.year}.${p.month}.${p.day}` : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: p.zone }).format(p.date);
+}
+
+/** "2026.11.20 18:17" / "20 Nov 2026, 18:17", in Ulaanbaatar time. */
+export function formatShortMoment(value: string | Date | null | undefined, locale: FormatLocale): string {
+  if (!value) return "—";
+  const p = dateParts(value);
+  if (!p.valid) return String(value);
+  return locale === "mn" ? `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}` : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }).format(p.date);
+}
+
+/** "Бям 11.21" / "Sat 21 Nov". */
+export function formatShortWeekday(value: string, locale: FormatLocale): string {
+  const p = dateParts(value);
+  if (!p.valid) return value;
+  return locale === "mn" ? `${mnShortWeekdays[p.weekday] ?? p.weekday} ${p.month}.${p.day}` : new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: p.zone }).format(p.date);
+}
+
+/** "2026 оны 11-р сар" / "November 2026"; `short`: "2026.11" / "Nov 2026". */
+export function formatMonthName(year: number, month: number, locale: FormatLocale, short = false): string {
+  if (locale === "mn") return short ? `${year}.${String(month).padStart(2, "0")}` : `${year} оны ${month}-р сар`;
+  return new Intl.DateTimeFormat("en-GB", { month: short ? "short" : "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+}

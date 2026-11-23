@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { adminStatusText } from "@/lib/admin-dictionary";
 import type { Locale } from "@/lib/i18n";
 import type { ActivityEntry, TodayItem, UpcomingFlight } from "@/lib/today";
+import { formatShortMoment, formatShortWeekday } from "@/lib/format";
 
 const words = {
   mn: {
-    title: "Өнөөдөр хийх зүйл", intro: "Дарахад тухайн хэсэг нээгдэнэ. Тоо 0 бол тэр хэсэгт хийх зүйл алга.", open: "Нээх", refresh: "Шинэчлэх",
+    title: "Өнөөдөр хийх зүйл", intro: "Хийх зүйл байгаа хэсгүүд л харагдана. Дарахад нээгдэнэ.", open: "Нээх", refresh: "Шинэчлэх",
     loading: "Ачаалж байна…", clear: "Одоогоор хийх шаардлагатай зүйл алга. Сайн ажиллаалаа!", failed: "Мэдээллийг ачаалж чадсангүй.",
     items: {
       new_requests: "шинэ хүсэлт, хэн ч хараахан үзээгүй", in_review: "хянаж байгаа хүсэлт",
@@ -20,7 +21,7 @@ const words = {
     activity: "Сүүлийн үйл ажиллагаа", noActivity: "Одоогоор үйл ажиллагаа алга.", received: "Хүсэлт ирсэн",
   },
   en: {
-    title: "What to do today", intro: "Click one to open that screen. A 0 means there is nothing to do there.", open: "Open", refresh: "Refresh",
+    title: "What to do today", intro: "Only what has something waiting is shown. Click to open it.", open: "Open", refresh: "Refresh",
     loading: "Loading…", clear: "Nothing needs your attention right now. Nice work!", failed: "Could not load this.",
     items: {
       new_requests: "new requests nobody has looked at yet", in_review: "requests being reviewed",
@@ -82,8 +83,8 @@ export default function TodayPanel({ locale, onOpen, onOpenRequest, onNewRequest
     return () => { cancelled = true; };
   }, [round, w.failed]);
 
-  const when = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
-  const day = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+  const when = (value: string) => formatShortMoment(value, locale);
+  const day = (value: string) => formatShortWeekday(value, locale);
   const allClear = items !== null && items.every((item) => item.count === 0 || !item.urgent);
   const showsFlights = items?.some((item) => item.id === "flights_soon") ?? false;
 
@@ -103,7 +104,7 @@ export default function TodayPanel({ locale, onOpen, onOpenRequest, onNewRequest
       {error && <p className="admin-alert error" role="alert">{error}</p>}
       {!items && !error && <div className="admin-empty">{w.loading}</div>}
       {items && allClear && <p className="admin-alert success" role="status">{w.clear}</p>}
-      {items && <ul className="admin-today-list">{items.map((item) => (
+      {items && items.some((item) => item.count > 0) && <ul className="admin-today-list">{items.filter((item) => item.count > 0).map((item) => (
         <li key={item.id} className={item.count > 0 && item.urgent ? "needs-action" : undefined}>
           <button type="button" onClick={() => onOpen(item.tab, item.filter)}>
             <strong>{item.count}</strong>

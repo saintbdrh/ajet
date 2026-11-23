@@ -10,7 +10,9 @@ import { getDatabase } from "@/lib/db";
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
-type Item = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string };
+// `status` is where the request stands now; `handled` marks one that has moved on since (for example a "new request" that
+// is already being reviewed or was closed), so it is not counted as unread.
+type Item = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string; status?: string; handled?: boolean };
 
 export const GET = apiRoute("admin-bell", async (request: Request) => {
   const authorization = await requireAdmin(request, [...adminRoles]);
@@ -21,14 +23,15 @@ export const GET = apiRoute("admin-bell", async (request: Request) => {
   const items: Item[] = [];
   if (hasRole(authorization, "dispatcher")) {
     const rows = await db.prepare(
-      `SELECT h.id, h.created_at AS at, h.to_status, h.quote_id AS ref, q.name, q.origin, q.destination
+      `SELECT h.id, h.created_at AS at, h.to_status, h.quote_id AS ref, q.name, q.origin, q.destination, q.status
        FROM quote_status_history h JOIN quotes q ON q.id = h.quote_id
        WHERE h.created_at > CURRENT_TIMESTAMP - interval '14 days'
          AND ((h.from_status IS NULL AND h.to_status = 'requested') OR h.to_status IN ('approved', 'declined'))
        ORDER BY h.created_at DESC LIMIT 30`,
-    ).all<{ id: number; at: string; to_status: string; ref: string; name: string; origin: string; destination: string }>();
+    ).all<{ id: number; at: string; to_status: string; ref: string; name: string; origin: string; destination: string; status: string }>();
     items.push(...rows.results.map((row) => ({
-      key: `q${row.id}`, at: row.at, ref: row.ref, title: `${row.name} · ${row.origin} → ${row.destination}`,
+      key: `q${row.id}`, at: row.at, ref: row.ref, title: `${row.name} · ${row.origin} → ${row.destination}`, status: row.status,
+      handled: row.status !== row.to_status,
       kind: (row.to_status === "approved" ? "client_approved" : row.to_status === "declined" ? "client_declined" : "new_request") as Item["kind"],
     })));
   }

@@ -57,7 +57,7 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
       </label>
       <label className="quote-bar__field">
         <span>{text.to}</span>
-        <select ref={toSelect} value={toId} onChange={(event) => { setToId(event.target.value); setMissing(false); }} className={toId ? undefined : "is-empty"} aria-invalid={missing || undefined}>
+        <select ref={toSelect} value={toId} onChange={(event) => { setToId(event.target.value); setMissing(false); }} className={toId ? undefined : "is-empty"} aria-invalid={missing || undefined} aria-describedby={missing ? "quote-bar-error" : undefined}>
           <option value="">{missing ? text.toRequired : text.toPlaceholder}</option>
           {places.filter((place) => place.id !== fromId).map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
         </select>
@@ -69,6 +69,8 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
         <span>{text.persons}</span>
         <input type="number" inputMode="numeric" min={1} max={maxSeats} step={1} placeholder={text.personsPlaceholder} value={pax} onChange={(event) => setPax(event.target.value)} />
       </label>
+      {/* The visible hint is the destination box itself; this says it in full to screen readers when it appears. */}
+      <span className="sr-only" id="quote-bar-error" role="alert">{missing ? text.toRequired : ""}</span>
       <button className="quote-bar__submit" type="submit">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path d="M5 3v11h14m0 0-4-4m4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         {text.submit}

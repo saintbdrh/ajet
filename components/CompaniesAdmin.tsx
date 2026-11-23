@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { CompanySummary } from "@/lib/companies";
 import type { CustomerSummary } from "@/lib/customers";
+import { formatShortDay } from "@/lib/format";
 
 // Company accounts: a company groups the customers who fly for it (its contacts). Shown inside the Customers screen.
 
@@ -96,7 +97,7 @@ export default function CompaniesAdmin({ locale, role, onOpenCustomer }: { local
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
-  const day = (value: string | null) => value ? new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value)) : "—";
+  const day = (value: string | null) => value ? formatShortDay(value, locale) : "—";
   const field = (key: keyof Draft, label: string, props: Record<string, unknown> = {}) => (
     <label>{label}<input value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} {...props} /></label>
   );

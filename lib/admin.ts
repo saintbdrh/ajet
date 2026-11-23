@@ -8,10 +8,13 @@ export type { AdminRole };
 
 /** `dev` is true only for the local-development sign-in (lib/admin-dev.ts). */
 export type AdminAuthorization =
-  | { email: string; role: AdminRole; extraRoles?: AdminRole[]; dev?: boolean }
+  | { email: string; role: AdminRole; extraRoles?: AdminRole[]; dev?: boolean; demo?: boolean }
   | { status: 401 | 403 | 503; error: string };
 
 let devNoticeShown = false;
+
+/** The client-demo switch (see authorizeAdmin). Off unless the setting is exactly "1". */
+export const demoMode = (env: { ADMIN_DEMO_MODE?: string }) => env.ADMIN_DEMO_MODE?.trim() === "1";
 
 const jwksByIssuer = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
@@ -27,6 +30,10 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
     }
     return { ...dev, dev: true };
   }
+
+  // Client demo (ADMIN_DEMO_MODE=1, set only on the preview with test data): visitors without an Access sign-in are let
+  // in as owner, and lib/notification-channels.ts sends no email, SMS or Telegram. Never set it on the real site.
+  if (demoMode(env) && !headers.get("cf-access-jwt-assertion")) return { email: "demo@preview", role: "owner", demo: true };
 
   const teamDomain = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const audience = env.CF_ACCESS_AUD?.trim();

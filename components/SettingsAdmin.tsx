@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { formatShortMoment } from "@/lib/format";
 
 type View = "company" | "integrations" | "messages" | "audit";
 type Service = { ready: boolean; detail: string };
@@ -18,7 +19,7 @@ const words = {
     loading: "Ачаалж байна…", failed: "Ачаалж чадсангүй.", ready: "Холбогдсон", missing: "Тохируулаагүй", test: "Туршилт илгээх", testing: "Илгээж байна…",
     testSent: (to: string) => `Туршилтын мессеж илгээлээ: ${to}`,
     services: {
-      database: ["Өгөгдлийн сан", "Хүсэлт, агуулга хадгалагдана. Дэлгэрэнгүй: хэрэглэсэн migration-ийн тоо."],
+      database: ["Өгөгдлийн сан", "Хүсэлт, агуулга хадгалагдана. Дэлгэрэнгүй: өгөгдлийн сангийн хувилбар."],
       email: ["Имэйл (Resend)", "Санал, мэдэгдэл, ажилтны имэйл илгээнэ."],
       sms: ["SMS", "Ажилтанд SMS мэдэгдэл илгээнэ. Операторын мэдээлэл ирэх хүртэл туршилтын горимд."],
       telegram: ["Telegram", "Хуучин мэдэгдлийн суваг, SMS баталгаажих хүртэл ажиллана."],
@@ -41,7 +42,7 @@ const words = {
     loading: "Loading…", failed: "Could not load.", ready: "Connected", missing: "Not set up", test: "Send a test", testing: "Sending…",
     testSent: (to: string) => `Test message sent to ${to}`,
     services: {
-      database: ["Database", "Requests and content are stored here. Detail: how many migrations are applied."],
+      database: ["Database", "Requests and content are stored here. Detail: the database version."],
       email: ["Email (Resend)", "Sends offers, notifications and staff emails."],
       sms: ["SMS", "Sends SMS alerts to staff. In test mode until the operator's details arrive."],
       telegram: ["Telegram", "The previous alert channel; stays until SMS is verified."],
@@ -103,7 +104,7 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
     return () => { current = false; };
   }, [view, failedOnly, query, showAll, round, w.failed]);
 
-  const when = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const when = (value: string) => formatShortMoment(value, locale);
 
   async function run(key: string, action: () => Promise<void>) {
     setBusy(key); setError(""); setNotice("");

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { SiteBanner } from "@/lib/site-banner";
+import { formatShortMoment } from "@/lib/format";
 
 // The announcement banner: a short message in both languages shown at the bottom of every public page while it is on
 // (and between its start and end, if set). Visitors can close it; changing the text shows it to them again.
@@ -86,7 +87,7 @@ export default function BannerAdmin({ locale }: { locale: Locale }) {
     <section className="admin-panel admin-users admin-banner">
       <div className="admin-panel-heading"><div><h2>{w.title}</h2><p>{w.intro}</p></div></div>
       <p><span className={`admin-state${state === w.stateOn ? " is-live" : ""}`}>{state}</span>
-        {saved.updatedAt && <small> · {w.lastSaved}: {saved.updatedBy} · {new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(saved.updatedAt))}</small>}</p>
+        {saved.updatedAt && <small> · {w.lastSaved}: {saved.updatedBy} · {formatShortMoment(saved.updatedAt, locale)}</small>}</p>
       {error && <p className="admin-alert error" role="alert">{error}</p>}
       {notice && <p className="admin-alert success" role="status">{notice}</p>}
       <form className="admin-form" onSubmit={save}>

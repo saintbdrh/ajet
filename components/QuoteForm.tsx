@@ -68,30 +68,32 @@ const mainServiceIds: RequestServiceId[] = ["charter", "photography"];
 
 const stepCopy = {
   en: {
-    eyebrow: ["01 / YOUR JOURNEY", "02 / YOUR SCHEDULE", "03 / SERVICES", "04 / YOUR REQUIREMENTS", "05 / YOUR DETAILS"],
-    title: ["Where are you travelling?", "When would you like to fly?", "Do you have an aircraft preference?", "Who is travelling, and what do you need?", "How can we contact you?"],
-    description: ["Choose your departure and destination.", "Share a preferred date and, if known, departure time.", "An aircraft preference is optional. Availability is confirmed by our team.", "Tell us about your party and any special requirements.", "Review your plans, then send a private service enquiry."],
+    eyebrow: ["01 / YOUR TRIP", "02 / YOUR NEEDS", "03 / YOUR DETAILS"],
+    title: ["Where and when would you like to fly?", "Who is coming, and what do you need?", "How can we reach you?"],
+    description: ["Choose the service, the route and the day.", "The number of people, any extras, and anything we should know.", "Check your request, then send it."],
     from: "Departure", to: "Destination", date: "Preferred date", time: "Preferred departure time",
     select: "Select aircraft (optional)", noPreference: "No preference", noAircraft: "Send us your route. Our team will advise on suitable aircraft after reviewing availability and flight requirements.",
     round: "Return journey", pax: "Passengers", notes: "Luggage or other requirements (optional)",
     name: "Full name", phone: "Phone", email: "Email (optional)", org: "Company (optional)",
     review: "Your journey", reviewAircraft: "Aircraft preference", reviewRound: "Return journey", yes: "Yes", no: "No",
-    back: "Back", continue: "Continue", submit: "Send service enquiry", sending: "Sending request…",
+    back: "Back", continue: "Continue", submit: "Send request", sending: "Sending request…",
     successTitle: "We have received your request", reference: "Reference", successBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.",
-    stepOf: "of", progress: "Request progress", chosen: "Your choice", bonus: "Bonus", flexibleTime: "Flexible time", noDate: "No date chosen yet",
+    copyReference: "Copy the reference", copied: "Copied", home: "Back to the home page",
+    stepOf: "of", progress: "Request progress", chosen: "Your choice", bonus: "Add-on", flexibleTime: "Flexible time", noDate: "No date chosen yet",
   },
   mn: {
-    eyebrow: ["01 / ТАНЫ АЯЛАЛ", "02 / ХУВААРЬ", "03 / ҮЙЛЧИЛГЭЭ", "04 / ТУСГАЙ ХҮСЭЛТ", "05 / ТАНЫ МЭДЭЭЛЭЛ"],
-    title: ["Хаанаас хаашаа нисэх вэ?", "Хэзээ нисэхийг хүсэж байна вэ?", "Аль нисдэг тэргийг сонгох вэ?", "Хэдэн хүн аялах вэ?", "Тантай хэрхэн холбогдох вэ?"],
-    description: ["Хөөрөх болон очих газраа оруулна уу.", "Нисэх өдрөө, боломжтой бол хүссэн цагаа оруулна уу.", "Нисдэг тэрэг заавал сонгох шаардлагагүй. Тохирох нисдэг тэрэг болон тухайн өдрийн боломжийг манай баг мэдэгдэнэ.", "Зорчигчдын тоо, ачаа болон нэмэлт хэрэгцээгээ бичнэ үү.", "Аяллын мэдээллээ шалгаж, холбоо барих мэдээллээ оруулаад хүсэлтээ илгээнэ үү."],
+    eyebrow: ["01 / АЯЛАЛ", "02 / ХЭРЭГЦЭЭ", "03 / ХОЛБОО БАРИХ"],
+    title: ["Хаашаа, хэзээ нисэх вэ?", "Хэдэн хүн, юу хэрэгтэй вэ?", "Тантай хэрхэн холбогдох вэ?"],
+    description: ["Үйлчилгээ, чиглэл, өдрөө сонгоно уу.", "Хүний тоо, нэмэлт үйлчилгээ, бусад хүсэлтээ бичнэ үү.", "Хүсэлтээ шалгаад илгээнэ үү."],
     from: "Хаанаас", to: "Хаашаа", date: "Нисэх өдөр", time: "Нисэх цаг",
     select: "Нисдэг тэрэг сонгох (заавал биш)", noPreference: "Багийн зөвлөгөө авна", noAircraft: "Чиглэлээ илгээгээрэй. Манай баг нислэгийн шаардлага, тухайн өдрийн боломжийг шалгаад тохирох нисдэг тэрэгний талаар мэдээлэл өгнө.",
     round: "Буцах нислэгтэй", pax: "Зорчигчдын тоо", notes: "Ачаа болон бусад хүсэлт (заавал биш)",
     name: "Овог нэр", phone: "Утас", email: "И-мэйл (заавал биш)", org: "Байгууллага (заавал биш)",
     review: "Аяллын мэдээлэл", reviewAircraft: "Сонгосон нисдэг тэрэг", reviewRound: "Буцах нислэг", yes: "Тийм", no: "Үгүй",
-    back: "Буцах", continue: "Үргэлжлүүлэх", submit: "Үйлчилгээний хүсэлт илгээх", sending: "Хүсэлт илгээж байна...",
+    back: "Буцах", continue: "Үргэлжлүүлэх", submit: "Хүсэлт илгээх", sending: "Хүсэлт илгээж байна...",
     successTitle: "Таны хүсэлтийг хүлээн авлаа", reference: "Дугаар", successBody: "Манай баг хүсэлтийг хянаад тантай холбогдоно. Үйлчилгээний боломж болон захиалгыг тусад нь баталгаажуулна.",
-    stepOf: "/", progress: "Хүсэлтийн явц", chosen: "Таны сонголт", bonus: "Бонус", flexibleTime: "Уян хатан цаг", noDate: "Огноо сонгоогүй байна",
+    copyReference: "Дугаарыг хуулах", copied: "Хууллаа", home: "Нүүр хуудас руу буцах",
+    stepOf: "/", progress: "Хүсэлтийн явц", chosen: "Таны сонголт", bonus: "Нэмэлт", flexibleTime: "Уян хатан цаг", noDate: "Огноо сонгоогүй байна",
   },
 } as const;
 
@@ -105,6 +107,7 @@ export default function QuoteForm({
   initialExtras = [],
   serviceNames,
   photos,
+  replyTime = "",
 }: {
   d: Dict["form"];
   locale: Locale;
@@ -117,7 +120,10 @@ export default function QuoteForm({
   serviceNames?: Record<ServiceId, string>;
   /** Photos of the choice cards, from the editable photo slots. */
   photos: ChoicePhotos;
+  /** When and how the team answers (Text screen, "quoteReplyTime"); shown before sending and after. */
+  replyTime?: string;
 }) {
+  const [copied, setCopied] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<QuoteValues>({ ...initialValues, ...initialRoute, service: initialService, extras: initialExtras });
@@ -141,8 +147,8 @@ export default function QuoteForm({
   const dateLabel = flight ? copy.date : vehicle ? (locale === "mn" ? "Түрээслэх өдөр" : "Rental date") : (locale === "mn" ? "Үйлчилгээний огноо" : "Preferred date");
   const timeLabel = flight ? copy.time : (locale === "mn" ? "Хүссэн цаг" : "Preferred time");
   const partyLabel = flight ? copy.pax : vehicle ? (locale === "mn" ? "Зорчигчийн тоо" : "Passengers") : (locale === "mn" ? "Зочин / оролцогчдын тоо" : "Guests / participants");
-  const stepTitles = [flight ? copy.title[0] : (locale === "mn" ? "Юу төлөвлөж байна вэ?" : "What are you planning?"), flight ? copy.title[1] : (locale === "mn" ? "Үйлчилгээг хэзээ авах вэ?" : "When do you need the service?"), locale === "mn" ? "Нэмэлт үйлчилгээ хэрэгтэй юу?" : "What else may we arrange?", copy.title[3], copy.title[4]];
-  const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Үйлчилгээ авах байршил болон арга хэмжээ, төслийнхөө талаар товч бичээрэй." : "Tell us the location and briefly describe your event or project."), (flight ? copy.description[1] : (locale === "mn" ? "Үйлчилгээ авах өдөр, хүссэн цагаа оруулна уу." : "Enter the preferred date and time for your service.")), journey.extrasNote, copy.description[3], copy.description[4]];
+  const stepTitles = [flight ? copy.title[0] : (locale === "mn" ? "Юу, хэзээ төлөвлөж байна вэ?" : "What are you planning, and when?"), copy.title[1], copy.title[2]];
+  const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Үйлчилгээ, байршил, өдрөө сонгоно уу." : "Choose the service, the place and the day."), copy.description[1], copy.description[2]];
   function toggleExtra(id: ExtraId) { updateValue("extras", values.extras.includes(id) ? values.extras.filter((item) => item !== id) : [...values.extras, id]); }
 
   function updateValue<Key extends keyof QuoteValues>(key: Key, value: QuoteValues[Key]) {
@@ -164,22 +170,48 @@ export default function QuoteForm({
       currentStep.querySelector<HTMLElement>(".date-field__quick button, .date-calendar__grid button[tabindex='0']")?.focus();
       return false;
     }
-    setStepError("");
-    invalidField.reportValidity();
+    // Our own wording in the page's language (the browser's message follows its own language, not the page's).
+    const label = invalidField.closest("label")?.firstChild?.textContent?.trim() ?? "";
+    const v = invalidField.validity;
+    const mn = locale === "mn";
+    setStepError(
+      v.valueMissing ? (mn ? `"${label}" талбарыг бөглөнө үү.` : `Please fill in "${label}".`)
+        : v.typeMismatch ? (mn ? "И-мэйл хаягаа зөв бичнэ үү (жишээ: name@example.com)." : "Please enter a valid email (for example name@example.com).")
+          : v.patternMismatch ? (mn ? "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233)." : "Please enter a valid phone number (for example 9911 2233).")
+            : v.tooShort ? (mn ? `"${label}" хэт богино байна.` : `"${label}" is too short.`)
+              : v.rangeUnderflow || v.rangeOverflow ? (mn ? `"${label}" зөвшөөрөгдөх хязгаараас гарсан байна.` : `"${label}" is outside the allowed range.`)
+                : invalidField.validationMessage,
+    );
+    invalidField.setAttribute("aria-invalid", "true");
+    invalidField.setAttribute("aria-describedby", "quote-step-error");
     invalidField.focus();
     return false;
+  }
+
+  /** Puts the new step's title at the top of the screen (below the fixed header) and moves focus to it. */
+  function revealStep() {
+    requestAnimationFrame(() => {
+      const heading = headingRef.current;
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      const top = heading.getBoundingClientRect().top;
+      if (top < 96 || top > window.innerHeight * 0.6) {
+        const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(0, top + window.scrollY - 112), behavior: smooth ? "smooth" : "auto" });
+      }
+    });
   }
 
   function nextStep() {
     if (!validateStep(step)) return;
     setStep((current) => Math.min(current + 1, copy.title.length - 1));
-    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+    revealStep();
   }
 
   function previousStep() {
     setStepError("");
     setStep((current) => Math.max(0, current - 1));
-    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+    revealStep();
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -241,7 +273,14 @@ export default function QuoteForm({
       <section className="concierge-success" role="status" aria-live="polite">
         <p className="eyebrow">{copy.successTitle}</p>
         <h2>{copy.reference} {ref}</h2>
+        {replyTime && <p><strong>{replyTime}</strong></p>}
         <p>{copy.successBody}</p>
+        <p className="concierge-success__next">
+          <button type="button" className="link-arrow" onClick={() => { void navigator.clipboard?.writeText(ref).then(() => setCopied(true)).catch(() => {}); }}>
+            {copied ? copy.copied : copy.copyReference}
+          </button>
+          <a className="link-arrow" href={`/${locale}`}>{copy.home}</a>
+        </p>
       </section>
     );
   }
@@ -258,32 +297,28 @@ export default function QuoteForm({
       <datalist id="places">{places.map((place) => <option key={place} value={place} />)}</datalist>
       <label>{fromLabel}<input name="from" list="places" value={values.from} onChange={(event) => updateValue("from", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
       <label>{toLabel}<input name="to" list="places" value={values.to} onChange={(event) => updateValue("to", event.target.value)} required minLength={2} maxLength={120} autoComplete="off" /></label>
-    </>,
-    <>
       <div className="concierge-full"><DateField inline label={dateLabel} name="date" value={values.date} onChange={(value) => updateValue("date", value)} locale={locale} required /></div>
       <div className="concierge-full"><TimeField label={timeLabel} name="time" value={values.time} onChange={(value) => updateValue("time", value)} locale={locale} /></div>
       <p className="choice-summary concierge-full" aria-live="polite"><span>{copy.chosen}</span><strong>{values.date ? formatDate(values.date, locale) : copy.noDate} · {values.time || copy.flexibleTime}</strong></p>
+      {flight && <label className="check concierge-full"><input name="roundTrip" type="checkbox" checked={values.roundTrip} onChange={(event) => updateValue("roundTrip", event.target.checked)} />{copy.round}</label>}
     </>,
     <>
-      {flight && aircraft.length > 0 ? (
+      <label>{partyLabel}<input name="pax" type="number" min={1} max={flight ? 20 : 500} value={values.pax} onChange={(event) => updateValue("pax", event.target.value)} required /></label>
+      <label className="concierge-full">{copy.notes}<textarea name="notes" maxLength={600} rows={4} value={values.notes} onChange={(event) => updateValue("notes", event.target.value)} /></label>
+      {flight && aircraft.length > 1 ? (
         <label className="concierge-full">{copy.select}
           <select name="aircraft" value={values.aircraft} onChange={(event) => updateValue("aircraft", event.target.value)}>
             <option value="">{copy.noPreference}</option>
             {aircraft.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
-      ) : flight ? <p className="concierge-guidance concierge-full">{copy.noAircraft}</p> : null}
+      ) : flight && aircraft.length === 0 ? <p className="concierge-guidance concierge-full">{copy.noAircraft}</p> : null}
       {vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Машин түрээсийн боломж, нөхцөлийг манай баг таны хүсэлтээр баталгаажуулна." : "Vehicle availability and terms are confirmed by our team with your request."}</p>}
       {!flight && !vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Энэ хүсэлтэд нислэг автоматаар орохгүй. Агаарын зураг авалт хийх бол нисдэг тэрэгний үйлчилгээг үндсэн сонголт болгож, зураг авалтыг нэмэлтээр сонгоорой." : "A flight is not automatically included. For an aerial shoot, choose helicopter charter as your main service and add photography."}</p>}
       <div className="concierge-full service-extras" role="group" aria-label={journey.extrasLabel}>
         <p className="choice-label">{journey.extrasLabel}</p>
         <div className="choice-grid choice-grid--extras">{extraIds.filter((id) => id !== values.service).map((id) => <ChoiceCard key={id} type="checkbox" name={`extra-${id}`} label={journey[id]} photo={photos[id]} badge={copy.bonus} checked={values.extras.includes(id)} onChange={() => toggleExtra(id)} />)}</div>
       </div>
-    </>,
-    <>
-      {flight && <label className="check concierge-full"><input name="roundTrip" type="checkbox" checked={values.roundTrip} onChange={(event) => updateValue("roundTrip", event.target.checked)} />{copy.round}</label>}
-      <label>{partyLabel}<input name="pax" type="number" min={1} max={flight ? 20 : 500} value={values.pax} onChange={(event) => updateValue("pax", event.target.value)} required /></label>
-      <label className="concierge-full">{copy.notes}<textarea name="notes" maxLength={600} rows={4} value={values.notes} onChange={(event) => updateValue("notes", event.target.value)} /></label>
     </>,
     <>
       <label>{copy.name}<input name="name" value={values.name} onChange={(event) => updateValue("name", event.target.value)} required minLength={2} maxLength={80} autoComplete="name" /></label>
@@ -304,14 +339,18 @@ export default function QuoteForm({
           {values.org && <div><dt>{copy.org}</dt><dd>{values.org}</dd></div>}
           {values.notes && <div><dt>{copy.notes}</dt><dd>{values.notes}</dd></div>}
         </dl>
-        <div className="concierge-review-edit">{[0,1,2,3].map(index=><button key={index} type="button" onClick={()=>{setStep(index);requestAnimationFrame(()=>headingRef.current?.focus());}}>{locale === "mn" ? "Засах" : "Edit"}: {copy.eyebrow[index].split(" / ")[1]}</button>)}</div>
+        <div className="concierge-review-edit">{[0,1].map(index=><button key={index} type="button" onClick={()=>{setStep(index);revealStep();}}>{locale === "mn" ? "Засах" : "Edit"}: {copy.eyebrow[index].split(" / ")[1]}</button>)}</div>
         <p className="note note--block">{locale === "mn" ? "Таны мэдээллийг хүсэлтийг хянаж, тантай холбогдоход ашиглана." : "Your details are used to review this enquiry and contact you."} <Link href={`/${locale}/privacy`}>{locale === "mn" ? "Мэдээллийн нууцлал" : "About your information"}</Link></p>
       </div>
     </>,
   ];
 
   return (
-    <form onSubmit={onSubmit} className="form concierge-form">
+    <form onSubmit={onSubmit} className="form concierge-form" onInput={(event) => {
+      // Typing in a field marked invalid clears the mark; the step is checked again on Continue.
+      const field = event.target as HTMLElement;
+      if (field.getAttribute("aria-invalid")) { field.removeAttribute("aria-invalid"); field.removeAttribute("aria-describedby"); }
+    }}>
       <div className="concierge-progress" aria-label={copy.progress}>
         {copy.eyebrow.map((label, index) => (
           <span className={`concierge-progress-step${index === step ? " active" : ""}${index < step ? " complete" : ""}`} aria-current={index === step ? "step" : undefined} key={label}>
@@ -324,7 +363,6 @@ export default function QuoteForm({
           <legend className="visually-hidden">{copy.eyebrow[index]}</legend>
           {index === step && (
             <div className="concierge-step-heading">
-              <p className="eyebrow">{copy.eyebrow[index]}</p>
               <h2 ref={headingRef} tabIndex={-1}>{stepTitles[index]}</h2>
               <p>{stepDescriptions[index]}</p>
             </div>
@@ -334,7 +372,7 @@ export default function QuoteForm({
       ))}
       {SITE_KEY && step === copy.title.length - 1 && <RequestChallenge key={challengeAttempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      {stepError && <p className="notice err concierge-full" role="alert">{stepError}</p>}
+      {stepError && <p className="notice err concierge-full" role="alert" id="quote-step-error">{stepError}</p>}
       {state === "error" && <p className="notice err concierge-full" role="alert">{errorMessage || d.err}</p>}
       <div className="concierge-actions concierge-full">
         {step > 0 && <button className="concierge-back" type="button" onClick={previousStep} disabled={state === "sending"}>← {copy.back}</button>}
@@ -345,6 +383,7 @@ export default function QuoteForm({
           <button className="btn" type="submit" disabled={state === "sending"}>{state === "sending" ? copy.sending : copy.submit}<span aria-hidden="true">→</span></button>
         )}
       </div>
+      {step === copy.title.length - 1 && replyTime && <p className="concierge-full concierge-reply">{replyTime}</p>}
     </form>
   );
 }

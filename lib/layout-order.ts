@@ -7,9 +7,28 @@
 // page already renders: an id that no longer exists is ignored, and a new item the order has never heard of
 // keeps its default place after the ones that are listed, so adding a card in code never breaks a saved order.
 
-export const layoutScopes = ["home.band", "home.why", "home.journeys", "home.ways", "services.cards"] as const;
+export const layoutScopes = ["home.page", "home.band", "home.why", "home.journeys", "home.ways", "services.cards"] as const;
 export type LayoutScope = (typeof layoutScopes)[number];
 export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
+
+/**
+ * Sections hidden until an editor shows them (website editor -> Sections). The home page starts minimal: how it works,
+ * the facts, the services, the aircraft and planning; the rest of the original page is one tick away.
+ */
+export const defaultHidden: LayoutOrders = {
+  "home.page": ["audience", "sites"],
+  "home.band": ["why", "more", "journeys", "signature"],
+};
+
+/** What is hidden in each list: an editor's choice where there is one (even "nothing"), otherwise the default. */
+export function effectiveHidden(chosen: LayoutOrders): LayoutOrders {
+  const result: LayoutOrders = {};
+  for (const scope of layoutScopes) {
+    const list = chosen[scope] ?? defaultHidden[scope];
+    if (list?.length) result[scope] = list;
+  }
+  return result;
+}
 
 export const isLayoutScope = (value: unknown): value is LayoutScope =>
   typeof value === "string" && (layoutScopes as readonly string[]).includes(value);

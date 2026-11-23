@@ -99,3 +99,17 @@ test('Development sign-in can try combined roles', () => {
   assert.equal(dev('dispatcher,superuser'), null);
   assert.deepEqual(dev('owner,hr'), { email: 'a@b.mn', role: 'owner' }, 'an owner needs no extras');
 });
+
+test('Client demo mode sends no email, SMS or Telegram, and is off unless set to "1"', async () => {
+  const { channelAdapters } = await import('../lib/notification-channels.ts');
+  const adapters = channelAdapters();
+  const demo = { ADMIN_DEMO_MODE: '1', RESEND_API_KEY: 'test-key', QUOTE_FROM_EMAIL: 'team@example.com' };
+  for (const channel of ['email', 'sms', 'telegram']) {
+    assert.equal(adapters[channel].configured(demo), false, `${channel} reports not set up in demo`);
+    const result = await adapters[channel].send({ to: 'client@example.com', subject: 'Offer', body: 'Test' }, demo);
+    assert.equal(result.ok, false, `${channel} sends nothing in demo`);
+    assert.equal(result.retryable, false);
+  }
+  assert.equal(adapters.email.configured({ ...demo, ADMIN_DEMO_MODE: '' }), true, 'without the switch, email works as before');
+  assert.equal(adapters.email.configured({ ...demo, ADMIN_DEMO_MODE: 'true' }), true, 'only the exact value "1" switches demo on');
+});

@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 212 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 214 editable fields. Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (Airport Express, lounges, careers) `lib/lake-tour.ts` and `lib/communication.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, airport express, planner) receive only the keys they render, via `pickText()`.
@@ -329,6 +329,7 @@ Shown on: `/quote`
 | --- | --- | --- | --- |
 | `quoteTitle` | Heading | Service request | i18n.ts |
 | `heroPhone` | Phone number label | Speak to us | i18n.ts |
+| `quoteReplyTime` | Note | We reply within 2 working hours, by the phone or email you gave us. (shown before sending and after) | i18n.ts |
 
 ### Call to action (5)
 
@@ -382,5 +383,6 @@ Shown on: `<meta name="description">`, Open Graph fallback — `layout.tsx`, `li
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
+| `siteTitle` | Heading | Private Helicopter Charter in Mongolia (default browser and search title, after "Ajet —") | i18n.ts |
 | `siteDescription` | Description | Private helicopter charter in Mongolia, VIP catering with Sparrow, photography and video. Personal travel arrangements, confirmed by the A-JET team. | i18n.ts |
 | `smsRequestReceived`, `smsClientApproved`, `smsClientDeclined`, `smsFlightConfirmed` | Staff alerts (SMS) · one text per event | e.g. "A-JET: New request {id}. {name} {phone}, {date}." | notification-templates.ts (sent by the server; not shown on any page) |

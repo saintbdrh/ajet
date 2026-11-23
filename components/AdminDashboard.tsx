@@ -1,38 +1,44 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import AdminIcon from "@/components/AdminIcon";
 import EmailComposer from "@/components/EmailComposer";
-import EmailTemplatesAdmin from "@/components/EmailTemplatesAdmin";
-import MyProfile from "@/components/MyProfile";
 import TodayPanel from "@/components/TodayPanel";
-import FlightCalendar from "@/components/FlightCalendar";
-import SettingsAdmin from "@/components/SettingsAdmin";
-import ReportsAdmin from "@/components/ReportsAdmin";
-import WebsiteEditor from "@/components/WebsiteEditor";
 import HelpTips from "@/components/HelpTips";
-import MediaLibrary from "@/components/MediaLibrary";
-import SeoAdmin from "@/components/SeoAdmin";
-import BannerAdmin from "@/components/BannerAdmin";
 import AdminTopTools from "@/components/AdminTopTools";
 import RequestWorkspace from "@/components/RequestWorkspace";
 import { serviceName } from "@/lib/journey";
 
-import { Fragment, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { previewCopy, previewQuotes } from "@/lib/admin-preview";
 import { cmsFields } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionHelp, cmsSectionText } from "@/lib/admin-dictionary";
 import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
-import AdminUsers from "@/components/AdminUsers";
-import NotificationsAdmin from "@/components/NotificationsAdmin";
-import CustomersAdmin from "@/components/CustomersAdmin";
-import HrAdmin from "@/components/HrAdmin";
-import RoutesAdmin from "@/components/RoutesAdmin";
 import { FlightBaselineEditor, FlightCompletionScreen } from "@/components/FlightOperationsAdmin";
 import { defaultMediaSlots, mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
 import { minorToMajor } from "@/lib/money";
 import type { AdminAircraft, AdminDestination, AdminQuote, DispatchAircraft, QuoteHistory, QuoteRevision } from "@/lib/admin-types";
 import type { AdminRole } from "@/lib/admin";
+import { formatShortDay, formatShortMoment } from "@/lib/format";
+
+// Screens other than Today and the requests are loaded when first opened, so a phone on mobile data downloads only
+// what it shows.
+const EmailTemplatesAdmin = dynamic(() => import("@/components/EmailTemplatesAdmin"));
+const MyProfile = dynamic(() => import("@/components/MyProfile"));
+const FlightCalendar = dynamic(() => import("@/components/FlightCalendar"));
+const SettingsAdmin = dynamic(() => import("@/components/SettingsAdmin"));
+const ReportsAdmin = dynamic(() => import("@/components/ReportsAdmin"));
+const WebsiteEditor = dynamic(() => import("@/components/WebsiteEditor"));
+const MediaLibrary = dynamic(() => import("@/components/MediaLibrary"));
+const SeoAdmin = dynamic(() => import("@/components/SeoAdmin"));
+const BannerAdmin = dynamic(() => import("@/components/BannerAdmin"));
+const AdminUsers = dynamic(() => import("@/components/AdminUsers"));
+const NotificationsAdmin = dynamic(() => import("@/components/NotificationsAdmin"));
+const CustomersAdmin = dynamic(() => import("@/components/CustomersAdmin"));
+const HrAdmin = dynamic(() => import("@/components/HrAdmin"));
+const RoutesAdmin = dynamic(() => import("@/components/RoutesAdmin"));
 
 type Tab = "today" | "calendar" | "reports" | "website" | "media" | "seo" | "banner" | "content" | "photos" | "prices" | "aircraft" | "destinations" | "routes" | "quotes" | "customers" | "hr" | "flights" | "users" | "notifications" | "templates" | "settings" | "profile";
 type CopyResponse = { values: Record<Locale, Record<string, string>> };
@@ -87,10 +93,17 @@ const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
 const tabSections: { id: string; label: { mn: string; en: string }; tabs: Tab[] }[] = [
   { id: "start", label: { mn: "Эхлэл", en: "Start" }, tabs: ["today"] },
   { id: "requests", label: { mn: "Хүсэлт ба үйлчлүүлэгч", en: "Requests & customers" }, tabs: ["quotes", "calendar", "customers", "flights", "reports"] },
-  { id: "website", label: { mn: "Вэбсайт", en: "Website" }, tabs: ["website", "content", "photos", "media", "aircraft", "destinations", "routes", "prices", "seo", "banner"] },
+  { id: "website", label: { mn: "Вэбсайт", en: "Website" }, tabs: ["website", "content", "photos", "media", "seo", "banner"] },
+  { id: "catalog", label: { mn: "Нисдэг тэрэг ба үнэ", en: "Fleet & prices" }, tabs: ["aircraft", "destinations", "routes", "prices"] },
   { id: "team", label: { mn: "Баг", en: "Team" }, tabs: ["hr", "users", "notifications", "templates", "settings"] },
   { id: "me", label: { mn: "Би", en: "Me" }, tabs: ["profile"] },
 ];
+/** Offers expire at the end of a day: the local date `days` from now at 23:59, as the datetime-local input expects. */
+function expiryIn(days: number): string {
+  const date = new Date(Date.now() + days * 86_400_000);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T23:59`;
+}
 const photoLabels = ["photoHero", "photoMembership", "photoCorporate", "photoJourney1", "photoJourney2", "photoJourney3", "photoJourney4", "photoJourney5", "photoJourney6", "photoJourney7"] as const;
 const blankAircraft = (orderIndex: number): AdminAircraft => ({
   id: "", name: "", descriptionMn: "", descriptionEn: "", seats: null,
@@ -143,7 +156,7 @@ function formatAmount(minor: number, currency: string, locale: string) {
     .format(minor / (10 ** digits));
 }
 
-export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl, preview = false, devSignIn = false }: { email: string; role: AdminRole; extraRoles?: AdminRole[]; logoutUrl: string; preview?: boolean; devSignIn?: boolean }) {
+export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl, preview = false, devSignIn = false, demo = false }: { email: string; role: AdminRole; extraRoles?: AdminRole[]; logoutUrl: string; preview?: boolean; devSignIn?: boolean; demo?: boolean }) {
   // What this person may do: owners everything, others their main role plus any combined (extra) roles. The server
   // checks the same rules on every request (lib/admin-api.ts); this only decides which screens to show.
   const can = (wanted: AdminRole) => role === "owner" || role === wanted || extraRoles.includes(wanted);
@@ -166,12 +179,69 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [detailId, setDetailId] = useState("");
   const [phoneDraft, setPhoneDraft] = useState<PhoneDraft | null>(null);
   const [tab, setTab] = useState<Tab>(!preview ? "today" : role === "content_editor" ? "content" : role === "hr" ? "hr" : "quotes");
-  // On phones the menu is one sideways row: keep the open screen's button in view.
+  /** Phones: the menu opens as a sheet over the page. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  /** Menu groups the person closed (remembered in this browser); the group of the open screen is always shown. */
+  // Less-used groups start closed so the menu reads as a short list; what the person opens or closes is remembered.
+  const [closedGroups, setClosedGroups] = useState<string[]>(["catalog", "team"]);
   useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia("(max-width: 700px)").matches) return;
-    document.querySelector(".admin-side nav button[aria-current=\"page\"]")?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [tab]);
+    const timer = setTimeout(() => { try { const saved = localStorage.getItem("ajet-admin-closed-groups"); if (saved) setClosedGroups(JSON.parse(saved) as string[]); } catch { /* storage blocked */ } }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+  const toggleGroup = (id: string) => setClosedGroups((current) => {
+    const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+    try { localStorage.setItem("ajet-admin-closed-groups", JSON.stringify(next)); } catch { /* storage blocked */ }
+    return next;
+  });
   const [locale, setLocale] = useState<Locale>(preview ? "en" : "mn");
+  /** Today's date in Ulaanbaatar (YYYY-MM-DD), to flag requests whose flight date has passed. */
+  const todayInUlaanbaatar = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar" }).format(new Date());
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstView = useRef(true);
+  /** Becomes true once the address has been read, so the first render cannot overwrite a link someone opened. */
+  const urlRead = useRef(false);
+
+  // The open screen and request live in the address (?view=quotes&request=Q-...), so Back, refresh, bookmarks and a link
+  // sent to a colleague all land on the same place. Read on arrival and on Back/Forward, then written on every change.
+  useEffect(() => {
+    if (preview) return;
+    const read = () => {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get("view");
+      setTab(allTabs.some((item) => item.id === view) ? view as Tab : "today");
+      setDetailId(params.get("request") ?? "");
+      setMenuOpen(false);
+      urlRead.current = true;
+    };
+    const timer = setTimeout(read, 0);
+    window.addEventListener("popstate", read);
+    return () => { clearTimeout(timer); window.removeEventListener("popstate", read); };
+  }, [preview]);
+  useEffect(() => {
+    if (preview || !urlRead.current) return;
+    const params = new URLSearchParams(window.location.search);
+    if (tab === "today") params.delete("view"); else params.set("view", tab);
+    if (tab === "quotes" && detailId) params.set("request", detailId); else params.delete("request");
+    const query = params.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    if (next !== `${window.location.pathname}${window.location.search}`) window.history.pushState(null, "", next);
+    // A new screen or request starts at the top, with focus on its title for keyboard and screen-reader users.
+    if (firstView.current) { firstView.current = false; return; }
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [tab, detailId, preview]);
+  // The page language follows the language switch (the browser tab title is the <title> rendered below).
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+  // The phone menu: focus moves into it on opening, and Escape closes it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.querySelector<HTMLElement>("#admin-menu [aria-current=\"page\"], #admin-menu button")?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -197,6 +267,10 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [quoteCurrency, setQuoteCurrency] = useState("");
   const [quoteTerms, setQuoteTerms] = useState("");
   const [quoteExpiry, setQuoteExpiry] = useState("");
+  /** Offers can only go out when the email service is set up (from the quotes API); the form says so up front. */
+  const [emailReady, setEmailReady] = useState(true);
+  /** The offer form's second step: the staff member reads the offer as the client will get it, then sends. */
+  const [quoteReview, setQuoteReview] = useState(false);
   const [confirmation, setConfirmation] = useState<Record<string, { aircraftId: string; note: string; approved: boolean }>>({});
   const [aircraftForm, setAircraftForm] = useState<AdminAircraft | null>(null);
   const [destinationForm, setDestinationForm] = useState<AdminDestination | null>(null);
@@ -238,6 +312,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
             history: QuoteHistory[];
             aircraft: DispatchAircraft[];
             publishedPrices: QuotePriceSuggestion[];
+            emailReady?: boolean;
           }>("/api/admin/quotes");
           if (active) {
             setQuotes(response.items);
@@ -245,6 +320,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
             setHistory(response.history);
             setDispatchAircraft(response.aircraft);
             setPublishedPrices(response.publishedPrices);
+            setEmailReady(response.emailReady !== false);
           }
         }
       } catch (cause) {
@@ -571,6 +647,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
 
   async function issueQuote(event: FormEvent<HTMLFormElement>, id: string) {
     event.preventDefault();
+    if (!quoteReview) { setQuoteReview(true); return; }
     setError("");
     setNotice("");
     setBusy(true);
@@ -587,6 +664,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         }),
       });
       setQuoteFormId("");
+      setQuoteReview(false);
       setQuoteAmount("");
       setQuoteCurrency("");
       setQuoteTerms("");
@@ -622,11 +700,13 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
 
   function startQuote(item: AdminQuote) {
       const suggestion = matchingPrice(item);
+      setQuoteReview(false);
       setQuoteFormId(quoteFormId === item.id ? "" : item.id);
+      if (quoteFormId !== item.id && !quoteExpiry) setQuoteExpiry(expiryIn(7));
       if (quoteFormId === item.id) return;
       if (!suggestion) {
         setQuoteAmount("");
-        setQuoteCurrency("");
+        setQuoteCurrency("MNT");
         return;
       }
       const digits = new Intl.NumberFormat("en", { style: "currency", currency: suggestion.currency })
@@ -659,21 +739,21 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   /** Opens a screen; `filter` is the request status to show first (used by the Today page). */
   function openTab(next: Tab, filter = "all") {
     if (tab === "content" && hasUnsavedCopy && !window.confirm(adminText(locale, "contentUnsaved"))) return;
-    setTab(next); setQuery(""); setStatusFilter(filter); setServiceFilter("all"); setNotice("");
+    setTab(next); setQuery(""); setStatusFilter(filter); setServiceFilter("all"); setNotice(""); setMenuOpen(false);
+    if (next !== "quotes") setDetailId("");
   }
 
   const matchesQuery = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
   // The workflow buttons and forms of one request, used both in the list and on its own page.
-  const workflowActions = (item: AdminQuote) => {
+  const workflowActions = (item: AdminQuote, showStatus = true) => {
     const confirm = confirmation[item.id] ?? { aircraftId: "", note: "", approved: false };
     return (
       <>
-        <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>
-        {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
-        {item.status === "requested" && <button type="button" className="admin-link" disabled={busy} onClick={() => void quoteAction({ action: "review", id: item.id })}>{adminText(locale, "startReview")}</button>}
+        {showStatus && <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>}
+        {item.status === "requested" && <button type="button" className="btn sm" disabled={busy} onClick={() => void quoteAction({ action: "review", id: item.id })}>{adminText(locale, "startReview")}</button>}
         {(item.status === "in_review" || item.status === "quoted") && (
-          <button type="button" className="admin-link" onClick={() => startQuote(item)}>
+          <button type="button" className={item.status === "in_review" ? "btn sm" : "admin-link"} aria-expanded={quoteFormId === item.id} onClick={() => startQuote(item)}>
             {item.status === "quoted" ? adminText(locale, "issueRevision") : adminText(locale, "prepareQuote")}
           </button>
         )}
@@ -696,8 +776,9 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
             <button type="button" className="btn sm" disabled={busy || ((!item.service || item.service === "charter") && !confirm.aircraftId) || !confirm.approved || confirm.note.trim().length < 10} onClick={() => void quoteAction({ action: "confirm", id: item.id, aircraftId: (!item.service || item.service === "charter") ? confirm.aircraftId : undefined, operationalApproval: true, note: confirm.note })}>{!item.service || item.service === "charter" ? adminText(locale, "confirmFlight") : (locale === "mn" ? "Үйлчилгээ баталгаажуулах" : "Confirm service")}</button>
           </div>
         )}
+        {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
         {item.status === "confirmed" && <small>{adminText(locale, "operationallyApproved")} {item.operational_approved_by ?? adminText(locale, "dispatcher")}{item.assigned_aircraft_id ? ` · ${dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? ""}` : ""}</small>}
-        {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") })}>{adminText(locale, "closeRequest")}</button>}
+        {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => { if (window.confirm(locale === "mn" ? `${item.name}-ийн хүсэлтийг хаах уу? Хаасан хүсэлтийг дахин нээх боломжгүй.` : `Close ${item.name}'s request? A closed request cannot be reopened.`)) void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") }); }}>{adminText(locale, "closeRequest")}</button>}
       </>
     );
   };
@@ -734,7 +815,13 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     URL.revokeObjectURL(link.href);
   }
 
-  const when = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const when = (value: string) => formatShortMoment(value, locale);
+  /** A request still waiting for a step although its flight date has passed. */
+  const isOverdue = (item: AdminQuote) => ["requested", "in_review", "quoted", "approved"].includes(item.status) && Boolean(item.flight_date) && item.flight_date < todayInUlaanbaatar;
+  /** Request notes are saved with English labels by the public form; staff read them in their language. */
+  const noteText = (notes: string) => locale === "mn"
+    ? notes.replace(/^Request received\.$/, "Хүсэлт ирсэн.").replace(/^Dispatcher started review\.$/, "Диспетчер хянаж эхэлсэн.").replace(/^Entered by staff\.$/, "Ажилтан бүртгэсэн.").replace(/^Quote expired\.$/, "Саналын хугацаа дууссан.").replace(/^Closed by/, "Хаасан").replace(/^Service: /gm, "Үйлчилгээ: ").replace(/Additional services: /g, "Нэмэлт үйлчилгээ: ").replace(/^Entered by (.+?) \(phone or in person\)\.?/gm, "$1 утсаар/биечлэн бүртгэсэн.")
+    : notes;
 
   /** One request on its own page: where it stands, everything about it, the next step, and what happened so far. */
   const requestDetail = (item: AdminQuote) => {
@@ -764,7 +851,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         </div>
         <ol className="request-steps" aria-label={locale === "mn" ? "Хүсэлтийн явц" : "Progress"}>
           {requestSteps.map((status, index) => (
-            <li key={status} className={!ended && index < step ? "is-done" : !ended && index === step ? "is-now" : undefined}>{adminStatusText(locale, status)}</li>
+            <li key={status} className={!ended && index < step ? "is-done" : !ended && index === step ? "is-now" : undefined} aria-current={!ended && index === step ? "step" : undefined}>{adminStatusText(locale, status)}</li>
           ))}
           {ended && <li className="is-ended">{adminStatusText(locale, item.status)}</li>}
         </ol>
@@ -772,7 +859,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
           <div className="request-page__main">
             <div className="request-card">
               <h3>{locale === "mn" ? "Дараагийн алхам" : "Next step"}</h3>
-              <div className="request-card__actions">{workflowActions(item)}</div>
+              <div className="request-card__actions">{workflowActions(item, false)}</div>
               {workflowDetails(item)}
             </div>
             <div className="request-card">
@@ -784,7 +871,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
                 <div><dt>{charter ? (locale === "mn" ? "Зорчигч" : "Passengers") : (locale === "mn" ? "Зочин" : "Guests")}</dt><dd>{item.passengers}</dd></div>
                 {item.assigned_aircraft_id && <div><dt>{adminText(locale, "assignAircraft")}</dt><dd>{dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? item.assigned_aircraft_id}</dd></div>}
               </dl>
-              {item.notes && <p className="request-notes">{item.notes}</p>}
+              {item.notes && <p className="request-notes">{noteText(item.notes)}</p>}
             </div>
             <div className="request-card">
               <h3>{adminText(locale, "contact")}</h3>
@@ -805,7 +892,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
                 <li key={entry.key}>
                   <strong>{entry.title}</strong>
                   <small>{when(entry.at)}{entry.who && ` · ${entry.who}`}</small>
-                  {entry.note && <p>{entry.note}</p>}
+                  {entry.note && <p>{noteText(entry.note)}</p>}
                 </li>
               ))}</ol>
             )}
@@ -824,6 +911,13 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         {quoteFormId === item.id && (
           <form className="admin-form admin-workflow-form" onSubmit={(event) => void issueQuote(event, item.id)}>
             <h3>{adminText(locale, "quoteFor")}</h3>
+            <p className="quote-trip" aria-label={locale === "mn" ? "Аялал" : "Trip"}>
+              <strong>{item.origin} → {item.destination}</strong>
+              <span>{formatShortDay(item.flight_date, locale)}{item.flight_time && ` · ${item.flight_time}`}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</span>
+              <span>{item.passengers} {(!item.service || item.service === "charter") ? (locale === "mn" ? "зорчигч" : "passengers") : (locale === "mn" ? "зочин" : "guests")} · {serviceName(locale, item.service ?? "charter")}</span>
+              {item.notes && <span>{noteText(item.notes)}</span>}
+            </p>
+            {!emailReady && <p className="admin-alert error" role="alert">{locale === "mn" ? "И-мэйл үйлчилгээ тохируулаагүй тул санал илгээгдэхгүй. Эзэмшигч \"Тохиргоо → Холболтууд\"-аас тохируулна." : "Email is not set up, so the offer cannot be sent. An owner can set it up in Settings → Connections."}</p>}
             <p>{adminText(locale, "quoteDeliveryHelp")}</p>
             {matchingPrice(item) && <p className="price-suggestion">
               {adminText(locale, "quoteSuggestion")
@@ -832,11 +926,35 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
             </p>}
             <div className="admin-two">
               <label>{adminText(locale, "amount")}<input required inputMode="decimal" pattern="[0-9]+([.][0-9]{1,4})?" value={quoteAmount} onChange={(event) => setQuoteAmount(event.target.value)} /></label>
-              <label>{adminText(locale, "currencyCode")}<input required minLength={3} maxLength={3} pattern="[A-Za-z]{3}" value={quoteCurrency} onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())} /></label>
-              <label>{adminText(locale, "expires")}<input required type="datetime-local" value={quoteExpiry} onChange={(event) => setQuoteExpiry(event.target.value)} /></label>
+              <label>{adminText(locale, "currencyCode")}<select required value={quoteCurrency} onChange={(event) => setQuoteCurrency(event.target.value)}>
+                <option value="">—</option>
+                {[...new Set(["MNT", "USD", "EUR", ...(quoteCurrency ? [quoteCurrency] : [])])].map((code) => <option key={code} value={code}>{code}</option>)}
+              </select></label>
+              <div className="quote-expiry">
+                <label>{adminText(locale, "expires")}<input required type="datetime-local" value={quoteExpiry} onChange={(event) => setQuoteExpiry(event.target.value)} /></label>
+                <div className="quote-expiry__presets" role="group" aria-label={locale === "mn" ? "Хүчинтэй хугацаа" : "Valid for"}>
+                  {[3, 7, 14].map((days) => <button type="button" key={days} className="admin-chip" onClick={() => setQuoteExpiry(expiryIn(days))}>+{days} {locale === "mn" ? "хоног" : "days"}</button>)}
+                </div>
+              </div>
               <label>{adminText(locale, "terms")}<textarea required minLength={4} maxLength={3000} rows={3} value={quoteTerms} onChange={(event) => setQuoteTerms(event.target.value)} /></label>
             </div>
-            <div className="admin-form-actions admin-save-bar"><button className="btn" type="submit" disabled={busy || !item.email}>{busy ? adminText(locale, "sending") : adminText(locale, "sendQuote")}</button><button type="button" className="admin-link" onClick={() => setQuoteFormId("")}>{adminText(locale, "cancel")}</button></div>
+            {quoteReview && (
+              <div className="quote-review" role="region" aria-label={locale === "mn" ? "Илгээхийн өмнө шалгах" : "Check before sending"}>
+                <h4>{locale === "mn" ? "Үйлчлүүлэгч ийм санал авна" : "The client will receive"}</h4>
+                <dl className="request-facts">
+                  <div><dt>{locale === "mn" ? "Хэнд" : "To"}</dt><dd>{item.name} · {item.email}</dd></div>
+                  <div><dt>{adminText(locale, "amount")}</dt><dd>{quoteAmount && quoteCurrency ? `${quoteAmount} ${quoteCurrency}` : "—"}</dd></div>
+                  <div><dt>{adminText(locale, "expires")}</dt><dd>{quoteExpiry ? formatShortMoment(new Date(quoteExpiry), locale) : "—"}</dd></div>
+                  <div><dt>{adminText(locale, "terms")}</dt><dd>{quoteTerms}</dd></div>
+                </dl>
+                <p>{locale === "mn" ? "Илгээсний дараа үйлчлүүлэгч и-мэйлээр зөвшөөрөх эсвэл татгалзах холбоос авна. Өөрчлөх бол шинэ хувилбар илгээнэ." : "Once sent, the client gets an email link to approve or decline. To change it, send a new revision."}</p>
+              </div>
+            )}
+            <div className="admin-form-actions admin-save-bar">
+              <button className="btn" type="submit" disabled={busy || !item.email || !emailReady}>{busy ? adminText(locale, "sending") : quoteReview ? adminText(locale, "sendQuote") : (locale === "mn" ? "Шалгах →" : "Review →")}</button>
+              {quoteReview && <button type="button" className="admin-link" onClick={() => setQuoteReview(false)}>{locale === "mn" ? "Засах" : "Edit"}</button>}
+              <button type="button" className="admin-link" onClick={() => { setQuoteFormId(""); setQuoteReview(false); }}>{adminText(locale, "cancel")}</button>
+            </div>
             {!item.email && <p className="admin-alert error">{adminText(locale, "clientEmailRequired")}</p>}
           </form>
         )}
@@ -853,7 +971,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
           <ol>{quoteHistory.map((entry) => <li key={entry.id}>
             <strong>{adminStatusText(locale, entry.from_status ?? "received")} → {adminStatusText(locale, entry.to_status)}</strong>
             <span>{entry.actor} · {entry.created_at}</span>
-            {entry.note && <p>{entry.note}</p>}
+            {entry.note && <p>{noteText(entry.note)}</p>}
           </li>)}</ol>
         </details>}
       </>
@@ -897,8 +1015,13 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     notifications: "Who is told about new requests and answers, and by SMS or email.",
   };
   return (
-    <div className="admin-shell admin-workspace">
+    <div className={`admin-shell admin-workspace${menuOpen ? " is-menu-open" : ""}`}>
+      <title>{`${adminText(locale, tab)} · ${locale === "mn" ? "Удирдлага" : "Admin"} | Ajet`}</title>
+      <a className="admin-skip" href="#admin-main">{locale === "mn" ? "Үндсэн хэсэг рүү алгасах" : "Skip to content"}</a>
       <header className="admin-top">
+        <button type="button" className="admin-menu-toggle" aria-expanded={menuOpen} aria-controls="admin-menu" onClick={() => setMenuOpen((open) => !open)}>
+          <AdminIcon name={menuOpen ? "close" : "menu"} /><span>{locale === "mn" ? "Цэс" : "Menu"}</span>
+        </button>
         <Link className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></Link>
         <div className="admin-user">
           {!preview && <AdminTopTools locale={locale} screens={tabs.map((item) => ({ id: item.id, label: adminText(locale, item.label) }))} onOpen={(target) => { openTab(target.tab as Tab); if (target.requestId) setDetailId(target.requestId); }} />}
@@ -913,27 +1036,44 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         <a href={logoutUrl}>{adminText(locale, "logout")}</a>
         </div>
       </header>
-      <aside className="admin-side">
+      <aside className="admin-side" id="admin-menu">
         <nav aria-label={adminText(locale, "admin")}>
           {tabSections.map((section) => {
             const sectionTabs = tabs.filter((item) => section.tabs.includes(item.id));
             if (sectionTabs.length === 0) return null;
+            const holdsOpenScreen = sectionTabs.some((item) => item.id === tab);
+            const open = holdsOpenScreen || !closedGroups.includes(section.id);
+            // A group with one screen needs no heading of its own.
+            if (sectionTabs.length === 1) {
+              const item = sectionTabs[0];
+              return (
+                <div className="admin-nav-section admin-nav-section--single" key={section.id}>
+                  <button type="button" className="admin-nav-item" aria-current={tab === item.id ? "page" : undefined} onClick={() => openTab(item.id)}><AdminIcon name={item.id} />{adminText(locale, item.label)}</button>
+                </div>
+              );
+            }
             return (
               <div className="admin-nav-section" key={section.id}>
-                <p className="admin-side-label">{section.label[locale]}</p>
-                {sectionTabs.map((item) => <button type="button" key={item.id} aria-current={tab === item.id ? "page" : undefined} onClick={() => openTab(item.id)}><span className="admin-nav-icon" aria-hidden="true">{({ today: "◉", quotes: "↗", calendar: "▦", reports: "▤", website: "✐", media: "▣", seo: "⌕", banner: "⚑", settings: "⚙", content: "Aa", photos: "▧", prices: "₮", aircraft: "✧", destinations: "◎", routes: "⇄", customers: "♟", hr: "☷", flights: "⌁", users: "☺", notifications: "✉", templates: "✎", profile: "◔" })[item.id]}</span>{adminText(locale, item.label)}<span className="admin-nav-arrow" aria-hidden="true">›</span></button>)}
+                <button type="button" className="admin-nav-group" aria-expanded={open} aria-controls={`admin-nav-${section.id}`} disabled={holdsOpenScreen} onClick={() => toggleGroup(section.id)}>
+                  {section.label[locale]}<AdminIcon name="chevron" size={16} />
+                </button>
+                <div id={`admin-nav-${section.id}`} className="admin-nav-items" hidden={!open}>
+                  {sectionTabs.map((item) => <button type="button" className="admin-nav-item" key={item.id} aria-current={tab === item.id ? "page" : undefined} onClick={() => openTab(item.id)}><AdminIcon name={item.id} />{adminText(locale, item.label)}</button>)}
+                </div>
               </div>
             );
           })}
         </nav>
-        <div className="admin-side-bottom"><span className="live-dot" />{adminText(locale, role)}<p>AJET · {locale === "mn" ? "Удирдлагын систем" : "Website & operations"}</p><a href={`/${locale}`} target="_blank" rel="noreferrer">{adminText(locale, "viewHome")} ↗</a></div>
+        <div className="admin-side-bottom"><span className="live-dot" />{[role, ...extraRoles].map((value) => adminText(locale, value)).join(" + ")}<p>AJET · {locale === "mn" ? "Удирдлагын систем" : "Website & operations"}</p><a href={`/${locale}`} target="_blank" rel="noreferrer">{adminText(locale, "viewHome")} ↗</a></div>
       </aside>
-      <main className="admin-main">
+      {menuOpen && <button type="button" className="admin-menu-scrim" aria-label={locale === "mn" ? "Цэс хаах" : "Close menu"} onClick={() => setMenuOpen(false)} />}
+      <main className="admin-main" id="admin-main">
         <div className="admin-heading">
-          <div><p className="eyebrow">AJET · {[role, ...extraRoles].map((value) => adminText(locale, value)).join(" + ")}</p><h1>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
+          <div><h1 ref={headingRef} tabIndex={-1}>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
           <a href={`/${locale}`} target="_blank" rel="noreferrer" className="btn ghost">{adminText(locale, "viewHome")} ↗</a>
         </div>
         {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
+        {demo && <p className="admin-preview-banner" role="note">{locale === "mn" ? "ДЕМО · Туршилтын өгөгдөл. Чөлөөтэй туршина уу: имэйл, SMS илгээгдэхгүй." : "DEMO · Test data. Try anything: no email or SMS is sent."}</p>}
         {preview && <p className="admin-preview-banner">{locale === "mn" ? "ЗАГВАРЫН УРЬДЧИЛСАН ХАРАХ · Жишээ өгөгдөл. Өөрчлөлт хадгалагдахгүй." : "DESIGN PREVIEW · Illustrative data. Changes are disabled; no live records are connected."}</p>}
         {searchable && <div className="admin-toolbar">
           <label className="admin-search"><span aria-hidden="true">⌕</span><span className="sr-only">{locale === "mn" ? "Хайх" : "Search"}</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={locale === "mn" ? "Энэ хэсэгт хайх…" : "Search this section…"} /></label>
@@ -1142,7 +1282,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
           {tab === "quotes" && detailId && quotes.some((item) => item.id === detailId) && requestDetail(quotes.find((item) => item.id === detailId)!)}
           {tab === "quotes" && !(detailId && quotes.some((item) => item.id === detailId)) && (
             <section className="admin-panel dashboard-requests">
-              <div className="admin-panel-heading"><div><h2>{adminText(locale, "quotes")}</h2><p>{adminText(locale, "manageRequests")}</p></div><div className="request-tools">
+              <div className="admin-panel-heading"><h2 className="sr-only">{adminText(locale, "quotes")}</h2><div className="request-tools">
                 <span className="admin-count">{quotes.length} {adminText(locale, "recentRequests")}</span>
                 {!preview && <button type="button" className="btn" onClick={() => setPhoneDraft(phoneDraft ? null : blankPhoneDraft())}>＋ {locale === "mn" ? "Утсаар ирсэн хүсэлт" : "Request by phone"}</button>}
                 <button type="button" className="admin-link" disabled={visibleQuotes.length === 0} onClick={exportRequests}>⇩ {locale === "mn" ? "Excel-д татах" : "Export to Excel"}</button>
@@ -1168,39 +1308,27 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
                   <div className="admin-form-actions"><button className="btn" type="submit" disabled={busy}>{busy ? adminText(locale, "saving") : (locale === "mn" ? "Хүсэлт бүртгэх" : "Save the request")}</button><button type="button" className="admin-link" onClick={() => setPhoneDraft(null)}>{adminText(locale, "cancel")}</button></div>
                 </form>
               )}
-              <div className="request-summary">{[
-                ["requested", locale === "mn" ? "Шинэ хүсэлт" : "New requests"],
-                ["in_review", locale === "mn" ? "Хянаж байна" : "In review"],
-                ["quoted", locale === "mn" ? "Санал илгээсэн" : "Proposals sent"],
-                ["approved", locale === "mn" ? "Зөвшөөрсөн" : "Client approved"],
-              ].map(([status, label]) => <button type="button" key={status} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)}><span>{label}</span><strong>{quotes.filter((item) => item.status === status).length.toString().padStart(2, "0")}</strong><span className="summary-arrow" aria-hidden="true">↗</span></button>)}</div>
-              <div className="dashboard-queue">
-                <div><span>{locale === "mn" ? "Дараагийн алхам" : "NEXT ACTION"}</span><h3>{locale === "mn" ? "Хүлээгдэж буй хүсэлтүүд" : "Keep every journey moving."}</h3><p>{locale === "mn" ? "Шинэ хүсэлтийг хянаж, зөвшөөрсөн саналыг баталгаажуулна." : "Review new enquiries and arrange confirmation for client-approved proposals."}</p></div>
-                <button type="button" onClick={() => {setQuery(""); setServiceFilter("all"); setStatusFilter(quotes.some(item => item.status === "requested") ? "requested" : "approved");}}>
-                  {locale === "mn" ? "Анхаарах хүсэлтүүд" : "View requests needing attention"} <span aria-hidden="true">↗</span>
-                </button>
-              </div>
-              <div className="request-filters" role="group" aria-label={locale === "mn" ? "Төлөвөөр шүүх" : "Filter by status"}>{["all", "requested", "in_review", "quoted", "approved", "confirmed", "completed", "declined", "expired", "closed"].map((status) => <button type="button" key={status} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(status)}>{status === "all" ? (locale === "mn" ? "Бүгд" : "All requests") : adminStatusText(locale, status)}</button>)}</div>
+              <div className="request-filters" role="group" aria-label={locale === "mn" ? "Төлөвөөр шүүх" : "Filter by status"}>{["all", "requested", "in_review", "quoted", "approved", "confirmed", "completed", "declined", "expired", "closed"].map((status) => <button type="button" key={status} aria-pressed={statusFilter === status} onClick={() => setStatusFilter(status)}>{status === "all" ? (locale === "mn" ? "Бүгд" : "All requests") : adminStatusText(locale, status)} <span className="request-filter-count">{status === "all" ? quotes.length : quotes.filter((item) => item.status === status).length}</span></button>)}</div>
               <label className="request-service-filter">{locale === "mn" ? "Үйлчилгээгээр шүүх" : "Filter by service"}<select value={serviceFilter} onChange={e=>setServiceFilter(e.target.value)}><option value="all">{locale === "mn" ? "Бүх үйлчилгээ" : "All services"}</option>{(["charter","catering","photography","vehicle"] as const).map(id=><option key={id} value={id}>{serviceName(locale,id)}</option>)}</select><span role="status">{visibleQuotes.length} / {quotes.length}</span></label>
               {(query || statusFilter !== "all" || serviceFilter !== "all") && <button className="admin-link dashboard-clear" type="button" onClick={() => {setQuery("");setStatusFilter("all");setServiceFilter("all");}}>{locale === "mn" ? "Шүүлтүүр цэвэрлэх" : "Clear filters"}</button>}
-              {visibleQuotes.length === 0 ? <div className="admin-empty">{query || statusFilter !== "all" || serviceFilter !== "all" ? (locale === "mn" ? "Тохирох хүсэлт олдсонгүй. Хайлтаа өөрчилнө үү." : "No matching requests. Try another search or status.") : adminText(locale, "noRequests")}</div> : <div className="admin-table-wrap"><table className="admin-table">
-                <thead><tr><th>{adminText(locale, "request")}</th><th>{adminText(locale, "routeAndDate")}</th><th>{adminText(locale, "contact")}</th><th>{adminText(locale, "passengers")}</th><th>{adminText(locale, "workflow")}</th></tr></thead>
-                <tbody>{visibleQuotes.map((item) => {
+              {visibleQuotes.length === 0 ? <div className="admin-empty">{query || statusFilter !== "all" || serviceFilter !== "all" ? (locale === "mn" ? "Тохирох хүсэлт олдсонгүй. Хайлтаа өөрчилнө үү." : "No matching requests. Try another search or status.") : adminText(locale, "noRequests")}</div> : <div className="admin-table-wrap"><table className="admin-table" role="table">
+                <thead role="rowgroup"><tr role="row"><th role="columnheader">{adminText(locale, "request")}</th><th role="columnheader">{adminText(locale, "routeAndDate")}</th><th role="columnheader">{adminText(locale, "contact")}</th><th role="columnheader">{adminText(locale, "passengers")}</th><th role="columnheader">{adminText(locale, "workflow")}</th></tr></thead>
+                <tbody role="rowgroup">{visibleQuotes.map((item) => {
                   const quoteRevisions = revisions.filter((revision) => revision.quote_id === item.id);
                   const quoteHistory = history.filter((entry) => entry.quote_id === item.id);
                   return (
                     <Fragment key={item.id}>
-                      <tr>
-                        <td data-label={adminText(locale, "request")}><button type="button" className="admin-link request-open" onClick={() => setDetailId(item.id)}><strong>{item.name}</strong></button><small>{item.id}</small><small>{new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(item.created_at))}</small>{item.notes && <p>{item.notes}</p>}<RequestWorkspace id={item.id} locale={locale} preview={preview} email={email}/></td>
-                        <td data-label={adminText(locale, "routeAndDate")}>{item.origin} → {item.destination}<small>{item.flight_date}{item.flight_time && ` · ${item.flight_time}`}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</small></td>
-                        <td data-label={adminText(locale, "contact")}>{item.name}<small><a href={`tel:${item.phone}`}>{item.phone}</a></small>{item.email && <small><a href={`mailto:${item.email}`}>{item.email}</a></small>}</td>
-                        <td data-label={adminText(locale, "passengers")}><small>{serviceName(locale, item.service ?? "charter")}</small>{item.passengers}<small>{item.service === "charter" || !item.service ? (locale === "mn" ? "зорчигч" : "passengers") : (locale === "mn" ? "зочин / оролцогч" : "guests / participants")}</small></td>
-                        <td data-label={adminText(locale, "workflow")}>
+                      <tr role="row" className={isOverdue(item) ? "is-overdue" : undefined}>
+                        <td role="cell" data-label={adminText(locale, "request")}><button type="button" className="admin-link request-open" onClick={() => setDetailId(item.id)}><strong>{item.name}</strong></button><small>{item.id}</small><small>{formatShortDay(item.created_at, locale)}</small>{item.notes && <p className="request-note-line">{noteText(item.notes)}</p>}</td>
+                        <td role="cell" data-label={adminText(locale, "routeAndDate")}>{item.origin} → {item.destination}<small>{isOverdue(item) && <b className="request-overdue">{locale === "mn" ? "Огноо өнгөрсөн · " : "Date passed · "}</b>}{formatShortDay(item.flight_date, locale)}{item.flight_time && ` · ${item.flight_time}`}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</small></td>
+                        <td role="cell" data-label={adminText(locale, "contact")}>{item.name}<small><a href={`tel:${item.phone}`}>{item.phone}</a></small>{item.email && <small><a href={`mailto:${item.email}`}>{item.email}</a></small>}</td>
+                        <td role="cell" data-label={adminText(locale, "passengers")}><small>{serviceName(locale, item.service ?? "charter")}</small>{item.passengers}<small>{item.service === "charter" || !item.service ? (locale === "mn" ? "зорчигч" : "passengers") : (locale === "mn" ? "зочин / оролцогч" : "guests / participants")}</small></td>
+                        <td role="cell" data-label={adminText(locale, "workflow")}>
                           {workflowActions(item)}
                         </td>
                       </tr>
                       {(quoteFormId === item.id || mailQuoteId === item.id || quoteRevisions.length > 0 || quoteHistory.length > 0) && (
-                        <tr className="admin-workflow-row"><td colSpan={5}>
+                        <tr className="admin-workflow-row" role="row"><td role="cell" colSpan={5}>
                           {workflowDetails(item)}
                         </td></tr>
                       )}

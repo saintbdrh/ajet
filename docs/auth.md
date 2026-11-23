@@ -137,6 +137,10 @@ sequenceDiagram
 | Size limit | 16 KB body |
 | Idempotency | Same `idempotencyKey` returns the same quote; different data → 409 |
 
+## Client demo mode
+
+For a client preview only, `ADMIN_DEMO_MODE=1` lets visitors without a Cloudflare Access sign-in into the admin as owner (`demo@preview`, with a "DEMO" banner), and every message channel reports "not set up" and sends nothing (`lib/notification-channels.ts`), so test data never reaches a real person. Anything other than exactly `1` leaves it off. Use it only on a preview with its own test database; never on the real site.
+
 ## Local development sign-in
 
 `next dev` has no Cloudflare Access in front of it, so the admin can't be opened locally. To click through it with your local data, set these before `npm run dev` (in `.env.local` or the shell):

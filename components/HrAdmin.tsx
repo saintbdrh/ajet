@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import EmailComposer from "@/components/EmailComposer";
 import type { Application, Job, StaffMember } from "@/lib/hr";
 import { applicationStatuses, daysUntil, employmentTypes, jobStatuses, licenceNeedsAttention } from "@/lib/hr-shared";
+import { formatShortDay } from "@/lib/format";
 
 // Хүний нөөц (HR): applications (with private CVs and a status flow), job postings shown on the Careers page, and staff records.
 // HR and owners only.
@@ -103,7 +104,7 @@ export default function HrAdmin({ locale }: { locale: Locale }) {
     return () => clearTimeout(timer);
   }, [filter, loadApplications]);
 
-  const day = (value: string | null) => value ? new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value.length === 10 ? `${value}T00:00:00Z` : value)) : "—";
+  const day = (value: string | null) => value ? formatShortDay(value.length === 10 ? `${value}T00:00:00Z` : value, locale) : "—";
 
   async function run(action: () => Promise<void>, done = w.saved) {
     setBusy(true); setError(""); setNotice("");

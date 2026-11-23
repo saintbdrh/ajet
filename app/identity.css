@@ -2414,3 +2414,24 @@
   cursor: pointer;
 }
 .site .site-banner button:focus-visible, .site .site-banner a:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+
+/* Keyboard focus on the light surfaces (audience paths, home quote bar): the default gold ring is too faint on light grey,
+   so anything without its own ring there gets the navy one. Only the focus state changes; resting styles are untouched. */
+.site :is(.personal-paths, .quote-bar) :focus-visible { outline-color: var(--ajet-space); }
+
+/* Home quote bar on phones: a taller tap area for each field (padding offset by negative margin, so nothing moves). */
+@media (max-width: 760px) {
+  .site .quote-bar select,
+  .site .quote-bar input,
+  .site .quote-bar .date-field__trigger { padding-block: 12px; margin-block: -12px; }
+}
+
+/* Home hero clouds (components/home/HeroClouds.tsx): a WebGL layer over the photo and under the darkening gradient
+   (same layer as the photo, later in the page, so it paints above it). Fades in once drawn; absent with reduced motion. */
+.site .fig-hero__clouds { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: 0; transition: opacity 1.2s ease-out; }
+.site .fig-hero__clouds.is-ready { opacity: .6; }
+.site .fig-hero__clouds canvas { display: block; width: 100%; height: 100%; }
+
+/* Home page sections as one arrangeable list (home.page): a plain column, so the editor can preview a new order. */
+.site .fig-home__parts { display: flex; flex-direction: column; }
+.site .fig-home__part { min-width: 0; }

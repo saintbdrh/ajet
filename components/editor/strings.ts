@@ -68,6 +68,7 @@ export const editorStrings = {
     list_home_journeys: "Home page: journey cards",
     list_home_ways: "Home page: ways to fly cards",
     list_services_cards: "Services page: order of the services",
+    list_home_page: "Home page: sections",
   },
   mn: {
     editing: "Сайтыг засаж байна",
@@ -132,6 +133,7 @@ export const editorStrings = {
     list_home_journeys: "Нүүр хуудас: аяллын картууд",
     list_home_ways: "Нүүр хуудас: нисэх аргуудын картууд",
     list_services_cards: "Үйлчилгээний хуудас: үйлчилгээний дараалал",
+    list_home_page: "Нүүр хуудас: хэсгүүд",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

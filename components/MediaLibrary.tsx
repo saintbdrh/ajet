@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { imageTypes, inspectVideo, optimizedImage, uploadFile, videoTypes } from "@/lib/media-upload";
 import { photoLabels } from "@/lib/photo-slots";
+import { formatShortDay } from "@/lib/format";
 
 // The media library: every photo and video uploaded to the site, where each is used, and uploading new ones.
 // Files are placed on pages from the Photos screen or the website editor; this screen does not delete anything.
@@ -17,7 +18,7 @@ type Filter = "all" | "image" | "video" | "unused";
 
 const words = {
   mn: {
-    title: "Зургийн сан", intro: "Сайтад байршуулсан бүх зураг, бичлэг. Хаана ашиглагдаж байгааг харж, шинээр байршуулна. Хуудсанд байрлуулахдаа \"Зураг\" хэсэг эсвэл вэбсайт засварлагчийг ашиглана.",
+    title: "Файлын сан", intro: "Сайтад байршуулсан бүх зураг, бичлэг. Хаана ашиглагдаж байгааг харж, шинээр байршуулна. Хуудсанд байрлуулахдаа \"Сайтын зураг\" хэсэг эсвэл вэбсайт засварлагчийг ашиглана.",
     upload: "＋ Файл байршуулах", uploading: "Байршуулж байна…", uploaded: "Байршууллаа.", loading: "Ачаалж байна…", empty: "Файл алга.",
     filters: { all: "Бүгд", image: "Зураг", video: "Бичлэг", unused: "Ашиглагдаагүй" } as Record<Filter, string>,
     search: "Файлын нэрээр хайх", usedIn: "Ашигласан", unused: "Ашиглагдаагүй", copy: "Холбоос хуулах", copied: "Хуулсан", open: "Нээх",
@@ -25,7 +26,7 @@ const words = {
     hint: "JPEG, PNG, WebP зураг (автоматаар шахна) эсвэл MP4/WebM бичлэг.", total: (n: number, size: string) => size ? `${n} файл · ${size}` : `${n} файл`,
   },
   en: {
-    title: "Media library", intro: "Every photo and video uploaded to the site, where each one is used, and uploading new ones. To place a file on a page, use the Photos screen or the website editor.",
+    title: "File library", intro: "Every photo and video uploaded to the site, where each one is used, and uploading new ones. To place a file on a page, use Site photos or the website editor.",
     upload: "＋ Upload a file", uploading: "Uploading…", uploaded: "Uploaded.", loading: "Loading…", empty: "No files.",
     filters: { all: "All", image: "Photos", video: "Videos", unused: "Not used" } as Record<Filter, string>,
     search: "Search by file name", usedIn: "Used in", unused: "Not used anywhere", copy: "Copy link", copied: "Copied", open: "Open",
@@ -84,7 +85,7 @@ export default function MediaLibrary({ locale }: { locale: Locale }) {
     navigator.clipboard?.writeText(url).then(() => { setCopied(item.id); setTimeout(() => setCopied(""), 1500); }).catch(() => {});
   }
 
-  const day = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const day = (value: string) => formatShortDay(value, locale);
   const term = query.trim().toLowerCase();
   const shown = (items ?? []).filter((item) =>
     (filter === "all" || (filter === "unused" ? item.usedIn.length === 0 : item.kind === filter)) && (!term || item.key.toLowerCase().includes(term)));

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listLabel } from "@/components/editor/strings";
 import type { Locale } from "@/lib/i18n";
+import { pageName } from "@/lib/page-names";
 import { sitemapPaths } from "@/lib/sitemap-paths";
 
 // The website editor inside the admin: the real page in a frame with the on-site editor switched on (click a text or a
@@ -24,7 +25,6 @@ const words = {
     noSections: "Энэ хуудсанд нуух боломжтой хэсэг алга. Текст, зургийг хуудсан дээр засна.", reload: "↻ Шинэчлэх", newTab: "Шинэ цонхонд нээх ↗",
     devices: { desktop: "Компьютер", tablet: "Таблет", phone: "Утас" } as Record<Device, string>, language: "Хэл", loading: "Хуудсыг ачаалж байна…",
     saved: "Хадгаллаа. Сайт шинэчлэгдлээ.", hiddenTag: "нуусан", home: "Нүүр", frameTitle: "Засварлах хуудас",
-    names: { "": "Нүүр", "/fleet": "Нисдэг тэрэг", "/services": "Үйлчилгээ", "/services/charter": "Үйлчилгээ — чартер", "/services/catering": "Үйлчилгээ — хоол", "/services/photography": "Үйлчилгээ — зураг авалт", "/services/transfers": "Үйлчилгээ — тээвэр", "/airport-express": "Нисэх буудлын экспресс", "/helipads": "Буух талбай", "/lounges": "Амралтын танхим", "/careers": "Ажлын байр", "/about": "Бидний тухай", "/safety": "Аюулгүй ажиллагаа", "/privacy": "Нууцлал", "/estimate": "Аялал төлөвлөх", "/faq": "Түгээмэл асуулт", "/quote": "Хүсэлт илгээх" } as Record<string, string>,
   },
   en: {
     title: "Website editor", intro: "Edit pages right here: click a text or photo to change it, then press Publish in the bar at the bottom of the page. Hide or show sections on the right.",
@@ -32,7 +32,6 @@ const words = {
     noSections: "This page has no sections that can be hidden. Edit its text and photos on the page.", reload: "↻ Reload", newTab: "Open in a new tab ↗",
     devices: { desktop: "Desktop", tablet: "Tablet", phone: "Phone" } as Record<Device, string>, language: "Language", loading: "Loading the page…",
     saved: "Saved. The site is updated.", hiddenTag: "hidden", home: "Home", frameTitle: "Page being edited",
-    names: { "": "Home", "/fleet": "Fleet", "/services": "Services", "/services/charter": "Services — charter", "/services/catering": "Services — catering", "/services/photography": "Services — photography", "/services/transfers": "Services — transfers", "/airport-express": "Airport express", "/helipads": "Helipads", "/lounges": "Lounges", "/careers": "Careers", "/about": "About", "/safety": "Safety", "/privacy": "Privacy", "/estimate": "Plan a trip", "/faq": "FAQ", "/quote": "Request a flight" } as Record<string, string>,
   },
 };
 
@@ -40,8 +39,13 @@ const words = {
 // what allows this admin page to frame it (next.config.ts). Both are required; neither grants any access by itself.
 const previewUrl = (lang: string, path: string) => `/api/edit-mode?to=${encodeURIComponent(`/${lang}${path}?adminPreview=1`)}`;
 
+/** Names for sections that have no heading of their own on the page. */
+const sectionNames: Record<string, Record<Locale, string>> = {
+  facts: { mn: "Тоон баримтын зурвас", en: "Key facts strip" },
+};
+
 /** Lists the frame's arrangeable lists and their items (the same markers the on-site editor uses). */
-function readLists(doc: Document): List[] {
+function readLists(doc: Document, lang: Locale): List[] {
   return Array.from(doc.querySelectorAll<HTMLElement>("[data-ajet-list]")).map((list) => ({
     scope: list.getAttribute("data-ajet-list") ?? "",
     items: Array.from(list.querySelectorAll<HTMLElement>("[data-ajet-item]"))
@@ -49,7 +53,7 @@ function readLists(doc: Document): List[] {
       .map((item) => {
         const heading = item.querySelector("h1, h2, h3, h4")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
         const id = item.getAttribute("data-ajet-item") ?? "";
-        return { id, label: heading ? (heading.length > 56 ? `${heading.slice(0, 55)}…` : heading) : id };
+        return { id, label: heading ? (heading.length > 56 ? `${heading.slice(0, 55)}…` : heading) : (sectionNames[id]?.[lang] ?? id) };
       }).filter((item) => item.id),
   })).filter((list) => list.scope && list.items.length);
 }
@@ -108,7 +112,7 @@ export default function WebsiteEditor({ locale }: { locale: Locale }) {
     setLoading(false);
     const doc = frame.current?.contentDocument;
     if (!doc) return;
-    setLists(readLists(doc));
+    setLists(readLists(doc, locale));
     paintHidden(hidden);
     // Links inside the frame keep the preview flag, so moving between pages stays inside the editor.
     doc.addEventListener("click", (event) => {
@@ -163,7 +167,7 @@ export default function WebsiteEditor({ locale }: { locale: Locale }) {
           <ul>
             {pagePaths.map((value) => (
               <li key={value || "home"}>
-                <button type="button" aria-current={path === value ? "page" : undefined} onClick={() => { setPath(value); open(lang, value); }}>{w.names[value] ?? value}</button>
+                <button type="button" aria-current={path === value ? "page" : undefined} onClick={() => { setPath(value); open(lang, value); }}>{pageName(locale, value)}</button>
               </li>
             ))}
           </ul>

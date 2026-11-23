@@ -316,6 +316,10 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 `admin_users.extra_roles` (text array, only `dispatcher`, `content_editor`, `hr`) holds roles an account has on top of its main role; `admin_user_events.extra_roles` records them at each change.
 
+## Default hidden sections (migration 0020)
+
+`layout_orders.hidden_ids` may be NULL: nobody chose yet, so the defaults in `lib/layout-order.ts` (`defaultHidden`) apply, which keep the home page minimal. An array, even an empty one, is what an editor chose in the website editor.
+
 ## Human resources (migration 0014)
 
 `admin_users.role` and `admin_user_events.role` also accept `hr`. `job_postings` holds the postings (Mongolian and English title, department, location, summary and description; `employment_type`; `status` draft, open or closed; optional `closes_on`): only open postings not past their deadline show on the public Careers page. `career_interests` (the existing applications) gains `job_id` (the posting, set to NULL if the posting is deleted), `status` (new, reviewing, interview, offer, hired, rejected), `hr_notes` and `updated_at`. `career_files` keeps one private CV per application as a PDF of at most 3 MB inside this database (never the public bucket); it is deleted with its application. `staff_members` holds employees and crew with start and end dates and one licence with its expiry date.

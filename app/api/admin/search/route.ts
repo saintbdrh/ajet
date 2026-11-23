@@ -9,7 +9,7 @@ import { getDatabase } from "@/lib/db";
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
-type Hit = { kind: "request" | "customer" | "application" | "staff" | "aircraft" | "destination"; id: string; title: string; detail: string };
+type Hit = { kind: "request" | "customer" | "application" | "staff" | "aircraft" | "destination"; id: string; title: string; detail: string; status?: string };
 
 export const GET = apiRoute("admin-search", async (request: Request) => {
   const authorization = await requireAdmin(request, [...adminRoles]);
@@ -24,12 +24,12 @@ export const GET = apiRoute("admin-search", async (request: Request) => {
   const phoneLike = digits.length >= 4 ? `%${digits}%` : "x";
   const hits: Hit[] = [];
   const add = async (kind: Hit["kind"], sql: string, values: unknown[]) => {
-    const rows = await db.prepare(sql).bind(...values).all<{ id: string; title: string; detail: string }>();
+    const rows = await db.prepare(sql).bind(...values).all<{ id: string; title: string; detail: string; status?: string }>();
     hits.push(...rows.results.map((row) => ({ kind, ...row })));
   };
   if (hasRole(authorization, "dispatcher")) {
     await add("request",
-      `SELECT id, name AS title, origin || ' → ' || destination || ' · ' || flight_date AS detail FROM quotes
+      `SELECT id, name AS title, origin || ' → ' || destination || ' · ' || flight_date AS detail, status FROM quotes
        WHERE lower(id) LIKE ? OR lower(name) LIKE ? OR lower(email) LIKE ? OR regexp_replace(phone, '\\D', '', 'g') LIKE ? OR lower(origin) LIKE ? OR lower(destination) LIKE ? OR lower(organization) LIKE ?
        ORDER BY created_at DESC LIMIT 6`, [like, like, like, phoneLike, like, like, like]);
     await add("customer",

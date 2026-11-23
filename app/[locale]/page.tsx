@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AircraftSlider, { type SlideAircraft } from "@/components/home/AircraftSlider";
 import QuoteBar from "@/components/home/QuoteBar";
+import HeroClouds from "@/components/home/HeroClouds";
 import ServiceIcon from "@/components/home/ServiceIcon";
 import { serviceCards } from "@/lib/service-text";
 import { getDestinations, getFleet, getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
@@ -79,6 +80,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Hero */}
       <section className="fig-hero" aria-labelledby="hero-title">
         <SlotImage className="fig-hero__photo" slots={slots} slot="home-hero" locale={locale} width="2400" height="1614" fetchPriority="high" />
+        <HeroClouds />
         <div className="fig-wrap fig-hero__copy">
           <h1 id="hero-title">{cms.homeTitle}</h1>
           <p className="fig-hero__intro">{cms.homeIntro}</p>
@@ -90,12 +92,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <PersonalJourneys locale={locale} cms={cms} section="audience" />
-
-      {/* Aircraft */}
-      <AircraftSlider photo={photoProps(slots, "home-aircraft", locale)} aircraft={slides} bookLabel={cms.homeAircraftBook} quoteHref={`/${locale}/quote`} prevLabel={h.aircraftPrev} nextLabel={h.aircraftNext} />
-
-      <div className="fig-band" data-ajet-list="home.band">
+      {/* The page's sections, in one arrangeable list (home.page): how it works first, then the facts and services, the
+          aircraft and planning. Some start hidden for a minimal page (lib/layout-order.ts defaultHidden); an editor can
+          show them again from the website editor. */}
+      <div className="fig-home__parts" data-ajet-list="home.page">
+        {applyOrder<{ id: string; node: ReactNode }>([
+        { id: "care", node: (
+          <>
+<PersonalJourneys locale={locale} cms={cms} section="care" />
+          </>
+        ) },
+        { id: "band", node: (
+          <>
+<div className="fig-band" data-ajet-list="home.band">
         {/* The sections of the band can be arranged in the editor (home.band); each is one entry below. */}
         {applyOrder<{ id: string; node: ReactNode }>([
         { id: "facts", node: <FactsBand cms={cms} /> },
@@ -169,8 +178,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         ) },
         ], orders["home.band"], (item) => item.id, hidden["home.band"]).map((item) => <Fragment key={item.id}>{item.node}</Fragment>)}
       </div>
-
-      {/* Plan anywhere: the design's large photo band, with real flight statistics when there are any */}
+          </>
+        ) },
+        { id: "aircraft", node: (
+          <>
+{/* Aircraft */}
+      <AircraftSlider photo={photoProps(slots, "home-aircraft", locale)} aircraft={slides} bookLabel={cms.homeAircraftBook} quoteHref={`/${locale}/quote`} prevLabel={h.aircraftPrev} nextLabel={h.aircraftNext} />
+          </>
+        ) },
+        { id: "plan", node: (
+          <>
+{/* Plan anywhere: the design's large photo band, with real flight statistics when there are any */}
       <section className="fig-feature" aria-labelledby="plan-title">
         <SlotImage className="fig-feature__photo" slots={slots} slot="home-plan" locale={locale} width="2400" height="2347" loading="lazy" />
         <div className="fig-wrap fig-feature__copy">
@@ -188,8 +206,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </div>
       </section>
-
-      {/* Where we can set you down */}
+          </>
+        ) },
+        { id: "audience", node: (
+          <>
+<PersonalJourneys locale={locale} cms={cms} section="audience" />
+          </>
+        ) },
+        { id: "sites", node: (
+          <>
+{/* Where we can set you down */}
       <section className="fig-section fig-sites" aria-labelledby="sites-title">
         <div className="fig-wrap">
           <h2 id="sites-title" className="fig-title fig-title--gold">{cms.homeSitesTitle}</h2>
@@ -219,7 +245,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           )}
         </div>
       </section>
-      <PersonalJourneys locale={locale} cms={cms} section="care" />
+          </>
+        ) },
+        ], orders["home.page"], (item) => item.id, hidden["home.page"]).map((item) => <div key={item.id} className="fig-home__part" data-ajet-item={item.id}>{item.node}</div>)}
+      </div>
+
+      <PersonalJourneys locale={locale} cms={cms} section="closing" />
     </div>
   );
 }

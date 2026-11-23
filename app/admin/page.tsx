@@ -24,6 +24,9 @@ export default async function AdminPage() {
     );
   }
 
+  if (authorization.demo) {
+    return <AdminDashboard email={authorization.email} role={authorization.role} logoutUrl="/mn" demo />;
+  }
   if (authorization.dev) {
     return <AdminDashboard email={authorization.email} role={authorization.role} extraRoles={authorization.extraRoles} logoutUrl="/mn" devSignIn />;
   }

@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) return {};
   const cms = await getSiteText(locale);
   return {
-    title: { default: `${BRAND} — Private Helicopter Charter in Mongolia`, template: `%s | ${BRAND}` },
+    title: { default: `${BRAND} — ${cms.siteTitle}`, template: `%s | ${BRAND}` },
     description: cms.siteDescription,
     ...(publicSiteUrl() ? { metadataBase: publicSiteUrl()! } : { robots: { index: false, follow: false } }),
     openGraph: { type: "website", siteName: "A-JET Aviation", locale: ogLocale(locale), images: [OG_IMAGE] },

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { formatShortMoment } from "@/lib/format";
 
 type Kind = "quote" | "customer" | "application";
 type Filled = { subject: string; body: string; custom: boolean };
@@ -87,7 +88,7 @@ export default function EmailComposer({ kind, id, locale, startOpen = false, onC
     }
   }
 
-  const date = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const date = (value: string) => formatShortMoment(value, locale);
 
   if (!open) return onClose ? null : <button type="button" className="btn secondary email-open" onClick={() => setOpen(true)}>{w.open}</button>;
   return (

@@ -146,6 +146,14 @@ export function smsAdapter(transport?: SmsTransport): ChannelAdapter {
   };
 }
 
+/** Client demo (ADMIN_DEMO_MODE=1): every channel reports "not set up" and sends nothing, so test data never reaches anyone. */
+const demoOff = (adapter: ChannelAdapter): ChannelAdapter => ({
+  configured: (env) => env.ADMIN_DEMO_MODE?.trim() !== "1" && adapter.configured(env),
+  send: (message, env) => env.ADMIN_DEMO_MODE?.trim() === "1"
+    ? Promise.resolve({ ok: false, error: "Demo mode: messages are not sent.", retryable: false })
+    : adapter.send(message, env),
+});
+
 export function channelAdapters(overrides: Partial<ChannelAdapters> = {}): ChannelAdapters {
-  return { email: emailAdapter, telegram: telegramAdapter, sms: smsAdapter(), ...overrides };
+  return { email: demoOff(emailAdapter), telegram: demoOff(telegramAdapter), sms: demoOff(smsAdapter()), ...overrides };
 }

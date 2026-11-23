@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { pageName } from "@/lib/page-names";
 
 // Search titles and descriptions per page: what Google and link previews show. The page's current title and description
 // are read from the live page, so staff see what they would replace; blank keeps the page's own text.
@@ -15,14 +16,14 @@ const words = {
     page: "Хуудас", language: "Хэл", current: "Одоогийн", newTitle: "Гарчиг", newDescription: "Тайлбар", save: "Хадгалах", saving: "Хадгалж байна…", saved: "Хадгаллаа. Хуудас шинэчлэгдлээ.",
     reset: "Хуудасны өөрийн текст рүү буцаах", preview: "Google-д ингэж харагдана", custom: "Өөрчилсөн", loading: "Ачаалж байна…",
     titleHint: "50–60 тэмдэгт хамгийн тохиромжтой", descriptionHint: "120–160 тэмдэгт хамгийн тохиромжтой", home: "Нүүр",
-    note: "Сайтын хаяг (PUBLIC_SITE_URL) тохируулаагүй үед хайлтын системд индексжүүлэхгүй, гэхдээ гарчиг одоо ч хөтөч дээр харагдана.",
+    note: "Сайтын хаягийг сервер дээр тохируулаагүй үед хайлтын системд индексжүүлэхгүй, гэхдээ гарчиг одоо ч хөтөч дээр харагдана.",
   },
   en: {
     title: "Search (SEO)", intro: "The title and description each page shows on Google and when a link is shared. Leave blank to use the page's own text.",
     page: "Page", language: "Language", current: "Now", newTitle: "Title", newDescription: "Description", save: "Save", saving: "Saving…", saved: "Saved. The page is updated.",
     reset: "Go back to the page's own text", preview: "How it looks on Google", custom: "Changed", loading: "Loading…",
     titleHint: "50–60 characters works best", descriptionHint: "120–160 characters works best", home: "Home",
-    note: "Until the site address (PUBLIC_SITE_URL) is set, search engines are told not to index the site, but the title already shows in the browser.",
+    note: "Until the site address is set on the server, search engines are told not to index the site, but the title already shows in the browser.",
   },
 };
 
@@ -75,7 +76,7 @@ export default function SeoAdmin({ locale }: { locale: Locale }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
-  const label = (value: string) => value || `/ (${w.home})`;
+  const label = (value: string) => pageName(locale, value);
   const shownTitle = draft.title ? `${draft.title} | A-JET` : live?.title ?? "";
   const shownDescription = draft.description || live?.description || "";
 

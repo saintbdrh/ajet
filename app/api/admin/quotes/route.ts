@@ -8,6 +8,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { formatDay, formatMoment } from "@/lib/format";
 import { currencyFractionDigits, majorToMinor } from "@/lib/money";
 import { notifyClient, notifyStaff, processOutbox, sendOfferEmail } from "@/lib/notifications";
+import { channelAdapters } from "@/lib/notification-channels";
 import {
   applyDispatcherAction, createRevisionDraft, discardDraft, expireDueQuotes, finalizeRevision, hashToken,
 } from "@/lib/quote-workflow";
@@ -95,6 +96,8 @@ export const GET = apiRoute("admin-quotes-list", async (request: Request) => {
     history: history.results,
     aircraft: aircraft.results,
     publishedPrices: publishedPrices.results,
+    // Whether offer emails can go out at all, so the request page can say so before staff press Send (no secrets, a yes/no).
+    emailReady: await getSettings().then((env) => channelAdapters().email.configured(env)).catch(() => false),
   }, { headers: privateHeaders });
 });
 

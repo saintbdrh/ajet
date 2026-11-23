@@ -5,7 +5,7 @@ import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 import type { MediaSlot } from "@/lib/media";
 
-export default function PersonalJourneys({ locale, cms, section, slots = [] }: { locale: Locale; cms: SiteText; section: "audience" | "signature" | "care"; slots?: readonly MediaSlot[] }) {
+export default function PersonalJourneys({ locale, cms, section, slots = [] }: { locale: Locale; cms: SiteText; section: "audience" | "signature" | "care" | "closing"; slots?: readonly MediaSlot[] }) {
   const enquiry = (journey: string) => `/${locale}/quote?service=charter&journey=${journey}`;
 
   if (section === "audience") {
@@ -53,6 +53,13 @@ export default function PersonalJourneys({ locale, cms, section, slots = [] }: {
     </section>
   );
 
+  // The closing call to action stands on its own, so "how it works" can move up the page without taking it along.
+  if (section === "closing") return (
+    <section className="personal-closing" aria-labelledby="closing-title">
+      <div className="fig-wrap"><h2 className="fig-title" id="closing-title">{cms.commClosingTitle}</h2><p>{cms.commClosingBody}</p><Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{cms.commClosingLink}<ArrowIcon /></Link></div>
+    </section>
+  );
+
   return (
     <>
       <section className="personal-care fig-section" aria-labelledby="care-title">
@@ -67,9 +74,6 @@ export default function PersonalJourneys({ locale, cms, section, slots = [] }: {
             ].map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.body}</p></li>)}
           </ol>
         </div>
-      </section>
-      <section className="personal-closing" aria-labelledby="closing-title">
-        <div className="fig-wrap"><h2 className="fig-title" id="closing-title">{cms.commClosingTitle}</h2><p>{cms.commClosingBody}</p><Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{cms.commClosingLink}<ArrowIcon /></Link></div>
       </section>
     </>
   );

@@ -33,12 +33,13 @@ export async function withSeo(localeParam: string, path: string, page: Metadata 
   };
   if (!publicSiteUrl()) return base;
   const locale = localeParam;
+  const site = await getSiteText(locale);
   const title = typeof base.title === "string" && base.title
     ? `${base.title} | ${BRAND}`
-    : `${BRAND} \u2014 Private Helicopter Charter in Mongolia`;
+    : `${BRAND} \u2014 ${site.siteTitle}`;
   const description = typeof base.description === "string" && base.description
     ? base.description
-    : (await getSiteText(locale)).siteDescription;
+    : site.siteDescription;
   return {
     ...base,
     alternates: {

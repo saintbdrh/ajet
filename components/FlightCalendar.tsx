@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { serviceName } from "@/lib/journey";
+import { formatMonthName } from "@/lib/format";
 
 type Entry = { id: string; date: string; time: string; origin: string; destination: string; name: string; passengers: number; status: string; service: string };
 
@@ -60,7 +61,7 @@ export default function FlightCalendar({ locale, onOpen }: { locale: Locale; onO
     setMonth(iso(next).slice(0, 7));
   };
   const today = todayIso();
-  const title = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+  const title = formatMonthName(first.getUTCFullYear(), first.getUTCMonth() + 1, locale);
   const thisMonth = (entries ?? []).filter((entry) => entry.date.startsWith(month));
 
   return (
@@ -91,7 +92,7 @@ export default function FlightCalendar({ locale, onOpen }: { locale: Locale; onO
                   <span className="flight-calendar__date">{cell.getUTCDate()}</span>
                   {items.map((entry) => (
                     <button key={entry.id} type="button" className={`flight-calendar__flight is-${tone(entry.status)}`} onClick={() => onOpen(entry.id)} title={`${entry.name} · ${entry.origin} → ${entry.destination}`}>
-                      {entry.time && <b>{entry.time}</b>} {entry.origin} → {entry.destination}
+                      {entry.time && <b>{entry.time}</b>} → {entry.destination} · {entry.passengers}
                     </button>
                   ))}
                 </div>

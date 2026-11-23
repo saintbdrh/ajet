@@ -62,7 +62,7 @@ const tips: Tips = {
     en: ["Give a new colleague access by email and choose their role.", "Deactivate people rather than deleting them; their history is kept."],
   },
   settings: {
-    mn: ["\"Холболтууд\" хэсэгт и-мэйл, SMS, Telegram ажиллаж байгааг шалгаж, туршилтын мессеж илгээнэ.", "\"Илгээсэн мессеж\"-ээс илгээгдээгүйг дахин илгээнэ.", "\"Үйлдлийн бүртгэл\" хэн юу өөрчилснийг харуулна."],
+    mn: ["\"Холболтууд\" хэсэгт и-мэйл, SMS, Telegram ажиллаж байгааг шалгаж, туршилтын мессеж илгээнэ.", "\"Илгээсэн мессеж\"-ээс илгээгдээгүйг дахин илгээнэ.", "\"Өөрчлөлтийн бүртгэл\" хэн юу өөрчилснийг харуулна."],
     en: ["\"Integrations\" checks email, SMS and Telegram and can send a test.", "\"Sent messages\" lets you retry one that failed.", "\"Audit log\" shows who changed what."],
   },
 };

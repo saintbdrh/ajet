@@ -70,6 +70,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
               d={d.form}
               serviceNames={{ charter: cms.serviceCharterName, catering: cms.serviceCateringName, photography: cms.servicePhotographyName }}
               locale={locale}
+              replyTime={cms.quoteReplyTime}
               initialRoute={route ? { ...route, notes: experienceCopy[locale].expressName } : lake ?? plannedRoute ?? (destinationRoute ? { ...journey, ...destinationRoute } : journey)}
               places={[...new Set([...dest.map((p) => p.name[locale]), experienceCopy[locale].airport, ...sites.map((p) => p[locale])])]}
               aircraft={fleet.filter((item) => !item.placeholder).map((item) => item.name)}

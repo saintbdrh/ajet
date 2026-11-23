@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { formatMinorAmount } from "@/lib/money";
+import { formatMonthName } from "@/lib/format";
 
 // Reports: requests and how many became flights, flights flown, busiest routes and services, offer values and the most
 // frequent customers. Only counted from what is stored; offer values are the amounts staff entered on offers.
@@ -25,7 +26,7 @@ const words = {
     byMonth: "Сараар", month: "Сар", funnel: "Хүсэлтээс нислэг хүртэл", offered: "Үнийн санал илгээсэн", approved: "Үйлчлүүлэгч зөвшөөрсөн", confirmed: "Баталгаажсан", completed: "Дууссан", lost: "Татгалзсан / хугацаа дууссан",
     routes: "Их хүсэлттэй чиглэл", route: "Чиглэл", services: "Үйлчилгээ", service: "Төрөл", offers: "Үнийн санал", currency: "Валют", sent: "Илгээсэн", approvedValue: "Зөвшөөрсөн",
     customers: "Байнгын үйлчлүүлэгч", name: "Нэр", none: "Мэдээлэл алга.", download: "⇩ Excel-д татах",
-    serviceNames: { charter: "Чартер нислэг", catering: "Хоол, үйлчилгээ", photography: "Агаарын зураг авалт", vehicle: "Машин түрээс" } as Record<string, string>,
+    serviceNames: { charter: "Захиалгат нислэг", catering: "Хоол, үйлчилгээ", photography: "Агаарын зураг авалт", vehicle: "Машин түрээс" } as Record<string, string>,
   },
   en: {
     title: "Reports", intro: "Requests, flights, routes and offers. Only what is recorded in the system is counted; offer values come from the amounts staff entered.",
@@ -57,7 +58,7 @@ export default function ReportsAdmin({ locale }: { locale: Locale }) {
 
   const monthName = (key: string) => {
     const [year, month] = key.split("-").map(Number);
-    return new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+    return formatMonthName(year, month, locale, true);
   };
   const number = (value: number) => new Intl.NumberFormat(locale === "mn" ? "mn-MN" : "en-GB").format(value);
 

@@ -302,6 +302,7 @@ export const cmsFields = [
   // Request page (/quote)
   field("quoteTitle", "request", "title", (l) => d(l).form.title),
   field("heroPhone", "request", "phoneLabel", (l) => d(l).hero.phone),
+  field("quoteReplyTime", "request", "note", (l) => d(l).form.replyTime, ml()),
 
   // Shared call to action at the end of the fleet, about, safety, helipads and tour pages
   field("ctaKicker", "callToAction", "kicker", (l) => d(l).cta.kicker),
@@ -335,6 +336,7 @@ export const cmsFields = [
   field("contactEmail", "footer", "email", () => "", { area: "contact", input: "email" }),
 
   // Search engines and link previews
+  field("siteTitle", "search", "title", (l) => d(l).siteTitle),
   field("siteDescription", "search", "description", (l) => d(l).desc, ml()),
 
   // Staff alerts by SMS. Not shown on the public site: lib/notifications.ts reads them from site_copy.

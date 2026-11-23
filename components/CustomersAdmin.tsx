@@ -7,6 +7,7 @@ import CompaniesAdmin from "@/components/CompaniesAdmin";
 import type { CompanySummary } from "@/lib/companies";
 import { customerTags, type CustomerTag } from "@/lib/customer-keys";
 import type { CustomerDetail, CustomerSummary } from "@/lib/customers";
+import { formatShortDay } from "@/lib/format";
 
 // Customers: who has asked for a flight, how many times they have flown, and a place for staff notes.
 // Owners and dispatchers only. Customers are created from requests; flights are counted from completed legs plus
@@ -149,7 +150,7 @@ export default function CustomersAdmin({ locale, role }: { locale: Locale; role:
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
   }
 
-  const day = (value: string | null) => value ? new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value)) : "—";
+  const day = (value: string | null) => value ? formatShortDay(value, locale) : "—";
   const editing = creating || detail;
 
   return (

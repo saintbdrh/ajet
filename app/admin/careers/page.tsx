@@ -6,6 +6,7 @@ import { getDatabase } from "@/lib/db";
 import { experienceCopy } from "@/lib/experiences";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Хүний нөөц · Удирдлага | Ajet" };
 export default async function Recruitment() {
   const auth = await authorizeAdmin(await headers());
   if ("status" in auth || auth.role !== "owner") notFound();

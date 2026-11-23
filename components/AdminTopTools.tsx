@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { adminStatusText } from "@/lib/admin-dictionary";
 import type { Locale } from "@/lib/i18n";
+import { formatShortMoment } from "@/lib/format";
 
 export type TopTarget = { tab: string; requestId?: string };
-type Hit = { kind: "request" | "customer" | "application" | "staff" | "aircraft" | "destination"; id: string; title: string; detail: string };
-type BellItem = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string };
+type Hit = { kind: "request" | "customer" | "application" | "staff" | "aircraft" | "destination"; id: string; title: string; detail: string; status?: string };
+type BellItem = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string; status?: string; handled?: boolean };
 
 const words = {
   mn: {
-    search: "Хайх… (/)", searchLabel: "Админд хайх", none: "Олдсонгүй.", screens: "Хэсгүүд", bell: "Мэдэгдэл", nothing: "Шинэ зүйл алга.", markRead: "Бүгдийг уншсан",
+    now: "одоо", search: "Хайх… (/)", searchLabel: "Админд хайх", none: "Олдсонгүй.", screens: "Хэсгүүд", bell: "Мэдэгдэл", nothing: "Шинэ зүйл алга.", markRead: "Бүгдийг уншсан",
     kinds: { request: "Хүсэлт", customer: "Үйлчлүүлэгч", application: "Анкет", staff: "Ажилтан", aircraft: "Нисдэг тэрэг", destination: "Чиглэл" } as Record<Hit["kind"], string>,
     bellKinds: { new_request: "Шинэ хүсэлт", client_approved: "Үйлчлүүлэгч зөвшөөрсөн", client_declined: "Үйлчлүүлэгч татгалзсан", application: "Шинэ анкет", failed_message: "Илгээгдээгүй мэдэгдэл" } as Record<BellItem["kind"], string>,
   },
   en: {
-    search: "Search… (/)", searchLabel: "Search the admin", none: "Nothing found.", screens: "Screens", bell: "Notifications", nothing: "Nothing new.", markRead: "Mark all as read",
+    now: "now", search: "Search… (/)", searchLabel: "Search the admin", none: "Nothing found.", screens: "Screens", bell: "Notifications", nothing: "Nothing new.", markRead: "Mark all as read",
     kinds: { request: "Request", customer: "Customer", application: "Application", staff: "Staff", aircraft: "Aircraft", destination: "Destination" } as Record<Hit["kind"], string>,
     bellKinds: { new_request: "New request", client_approved: "Client approved", client_declined: "Client declined", application: "New application", failed_message: "Message not delivered" } as Record<BellItem["kind"], string>,
   },
@@ -40,6 +42,8 @@ export default function AdminTopTools({ locale, screens, onOpen }: { locale: Loc
   const [searchOpen, setSearchOpen] = useState(false);
   const [bell, setBell] = useState<BellItem[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
+  /** The highlighted search result (arrow keys), announced to screen readers through aria-activedescendant. */
+  const [active, setActive] = useState(-1);
   const [seen, setSeen] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -86,44 +90,64 @@ export default function AdminTopTools({ locale, screens, onOpen }: { locale: Loc
   const term = query.trim().toLowerCase();
   const screenHits = term.length >= 1 ? screens.filter((screen) => screen.label.toLowerCase().includes(term)).slice(0, 5) : [];
   const shownHits = term.length >= 2 ? hits : [];
-  const unread = bell.filter((item) => item.at > seen).length;
-  const go = (target: TopTarget) => { setSearchOpen(false); setBellOpen(false); setQuery(""); setHits([]); onOpen(target); };
-  const when = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  // Something that has already been dealt with (a "new request" now in review or closed) is shown but not counted.
+  const unread = bell.filter((item) => item.at > seen && !item.handled).length;
+  const options = [
+    ...screenHits.map((screen) => ({ key: `s-${screen.id}`, target: { tab: screen.id } as TopTarget })),
+    ...shownHits.map((hit) => ({ key: `${hit.kind}-${hit.id}`, target: hitTarget(hit) })),
+  ];
+  const optionId = (index: number) => `admin-search-option-${index}`;
+  const go = (target: TopTarget) => { setSearchOpen(false); setBellOpen(false); setQuery(""); setHits([]); setActive(-1); onOpen(target); };
+  const when = (value: string) => formatShortMoment(value, locale);
   const markRead = () => { const latest = bell[0]?.at ?? new Date().toISOString(); writeSeen(latest); setSeen(latest); };
 
   return (
     <div className="admin-top-tools" ref={box}>
       <div className="admin-top-search">
         <input ref={input} type="search" value={query} placeholder={w.search} aria-label={w.searchLabel}
-          onFocus={() => setSearchOpen(true)} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); }}
+          role="combobox" aria-autocomplete="list" aria-expanded={searchOpen && term.length >= 1} aria-controls="admin-search-results"
+          aria-activedescendant={active >= 0 && active < options.length ? optionId(active) : undefined}
+          onFocus={() => setSearchOpen(true)} onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); setActive(-1); }}
           onKeyDown={(event) => {
+            // Arrow keys move through the results; Enter opens the highlighted one (or the first).
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              if (!options.length) return;
+              event.preventDefault();
+              setSearchOpen(true);
+              setActive((current) => event.key === "ArrowDown" ? (current + 1) % options.length : (current <= 0 ? options.length - 1 : current - 1));
+              return;
+            }
             if (event.key !== "Enter") return;
-            const first = shownHits[0] ? hitTarget(shownHits[0]) : screenHits[0] ? { tab: screenHits[0].id } : null;
-            if (first) go(first);
+            const chosen = options[active >= 0 ? active : 0];
+            if (chosen) go(chosen.target);
           }} />
         {searchOpen && term.length >= 1 && (
-          <div className="admin-top-panel" role="listbox" aria-label={w.searchLabel}>
-            {screenHits.length > 0 && <p className="admin-top-panel__group">{w.screens}</p>}
-            {screenHits.map((screen) => <button key={`s-${screen.id}`} type="button" role="option" aria-selected="false" onClick={() => go({ tab: screen.id })}><b>{screen.label}</b></button>)}
-            {shownHits.map((hit) => (
-              <button key={`${hit.kind}-${hit.id}`} type="button" role="option" aria-selected="false" onClick={() => go(hitTarget(hit))}>
-                <span className="admin-top-panel__kind">{w.kinds[hit.kind]}</span><b>{hit.title}</b>{hit.detail && <small>{hit.detail}</small>}
-              </button>
-            ))}
+          <div className="admin-top-panel" id="admin-search-results" role="listbox" aria-label={w.searchLabel}>
+            {screenHits.length > 0 && <p className="admin-top-panel__group" role="presentation">{w.screens}</p>}
+            {screenHits.map((screen, index) => <button key={`s-${screen.id}`} id={optionId(index)} type="button" role="option" tabIndex={-1} aria-selected={active === index} className={active === index ? "is-active" : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => go({ tab: screen.id })}><b>{screen.label}</b></button>)}
+            {shownHits.map((hit, position) => {
+              const index = screenHits.length + position;
+              return (
+                <button key={`${hit.kind}-${hit.id}`} id={optionId(index)} type="button" role="option" tabIndex={-1} aria-selected={active === index} className={active === index ? "is-active" : undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => go(hitTarget(hit))}>
+                  <span className="admin-top-panel__kind">{w.kinds[hit.kind]}{hit.status && ` · ${adminStatusText(locale, hit.status)}`}</span><b>{hit.title}</b>
+                  {(hit.detail || hit.kind === "request") && <small>{[hit.kind === "request" ? hit.id : "", hit.detail].filter(Boolean).join(" · ")}</small>}
+                </button>
+              );
+            })}
             {screenHits.length === 0 && shownHits.length === 0 && <p className="admin-top-panel__empty">{w.none}</p>}
           </div>
         )}
       </div>
       <div className="admin-top-bell">
-        <button type="button" className="admin-top-bell__button" aria-label={`${w.bell}${unread ? ` (${unread})` : ""}`} aria-expanded={bellOpen} onClick={() => setBellOpen((open) => !open)}>
+        <button type="button" className="admin-top-bell__button" aria-label={`${w.bell}${unread ? ` (${unread})` : ""}`} aria-expanded={bellOpen} aria-controls="admin-bell-panel" onClick={() => setBellOpen((open) => !open)}>
           🔔{unread > 0 && <span className="admin-top-bell__count">{unread > 9 ? "9+" : unread}</span>}
         </button>
         {bellOpen && (
-          <div className="admin-top-panel admin-top-panel--bell" role="dialog" aria-label={w.bell}>
+          <div className="admin-top-panel admin-top-panel--bell" id="admin-bell-panel" role="region" aria-label={w.bell}>
             <div className="admin-top-panel__head"><strong>{w.bell}</strong>{unread > 0 && <button type="button" className="admin-link" onClick={markRead}>{w.markRead}</button>}</div>
             {bell.length === 0 ? <p className="admin-top-panel__empty">{w.nothing}</p> : bell.map((item) => (
-              <button key={item.key} type="button" className={item.at > seen ? "is-unread" : undefined} onClick={() => { markRead(); go(bellTarget(item)); }}>
-                <span className="admin-top-panel__kind">{w.bellKinds[item.kind]}</span><b>{item.title}</b><small>{when(item.at)}</small>
+              <button key={item.key} type="button" className={item.handled ? "is-handled" : item.at > seen ? "is-unread" : undefined} onClick={() => { markRead(); go(bellTarget(item)); }}>
+                <span className="admin-top-panel__kind">{w.bellKinds[item.kind]}{item.handled && item.status && ` · ${w.now}: ${adminStatusText(locale, item.status)}`}</span><b>{item.title}</b><small>{when(item.at)}</small>
               </button>
             ))}
           </div>

@@ -4,7 +4,7 @@ import { authorizeAdmin } from "@/lib/admin";
 import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
-import { isLayoutScope, normalizeOrder, type LayoutOrders } from "@/lib/layout-order";
+import { effectiveHidden, isLayoutScope, normalizeOrder, type LayoutOrders } from "@/lib/layout-order";
 
 /**
  * The saved order of every reorderable list, read once per cache window like the other public content
@@ -26,7 +26,7 @@ export const getLayoutOrders = unstable_cache(async (): Promise<LayoutOrders> =>
 export const getLayoutHidden = unstable_cache(async (): Promise<LayoutOrders> => {
   const db = await getDatabase();
   if (!db) return {};
-  const result = await db.prepare("SELECT scope, hidden_ids FROM layout_orders WHERE jsonb_array_length(hidden_ids) > 0").all<{ scope: string; hidden_ids: unknown }>();
+  const result = await db.prepare("SELECT scope, hidden_ids FROM layout_orders WHERE hidden_ids IS NOT NULL").all<{ scope: string; hidden_ids: unknown }>();
   const hidden: LayoutOrders = {};
   for (const row of result.results) {
     if (isLayoutScope(row.scope) && Array.isArray(row.hidden_ids)) hidden[row.scope] = normalizeOrder(row.hidden_ids);
@@ -41,9 +41,9 @@ export const getLayoutHidden = unstable_cache(async (): Promise<LayoutOrders> =>
 export async function getHiddenItems(): Promise<LayoutOrders> {
   try {
     if ((await cookies()).get(EDIT_MODE_COOKIE)?.value === "1" && "email" in await authorizeAdmin(await headers())) return {};
-    return await getLayoutHidden();
+    return effectiveHidden(await getLayoutHidden());
   } catch (error) {
     console.error("[layout] Hidden sections unavailable", error);
-    return {};
+    return effectiveHidden({});
   }
 }

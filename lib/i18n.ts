@@ -16,6 +16,7 @@ const dict = {
       about: "Бидний тухай", helipads: "Буух талбай", destinations: "Чиглэлүүд",
       quote: "Үнийн санал авах", estimate: "Аяллаа төлөвлөх", contact: "Холбогдох",
     },
+    siteTitle: "Монгол дахь хувийн нисдэг тэрэгний үйлчилгээ",
     desc: "Монгол дахь хувийн нисдэг тэрэгний үйлчилгээ, Sparrow-тай хамтарсан VIP кейтеринг, гэрэл зураг, видео. Аяллын зохицуулалтыг A-JET-ийн баг баталгаажуулна.",
     hero: { cta: "Үнийн санал авах", phone: "Утсаар холбогдох" },
     home: {
@@ -202,6 +203,7 @@ const dict = {
       date: "Огноо", time: "Цаг (заавал биш)", pax: "Зорчигчийн тоо",
       notes: "Нэмэлт мэдээлэл (ачаа гэх мэт)", submit: "Хүсэлт илгээх",
       sending: "Илгээж байна...", ok: "Хүсэлт хүлээн авлаа. Дугаар:", okTail: "Диспетчер тантай холбогдоно.",
+      replyTime: "Бид ажлын 2 цагийн дотор таны өгсөн утас эсвэл и-мэйлээр холбогдоно.",
       err: "Илгээж чадсангүй. Дахин оролдоно уу, эсвэл утсаар холбогдоно уу.",
     },
     foot: {
@@ -222,6 +224,7 @@ const dict = {
       about: "About", helipads: "Helipads", destinations: "Destinations",
       quote: "Request a quote", estimate: "Plan your journey", contact: "Contact",
     },
+    siteTitle: "Private Helicopter Charter in Mongolia",
     desc: "Private helicopter charter in Mongolia, VIP catering with Sparrow, photography and video. Personal travel arrangements, confirmed by the A-JET team.",
     hero: { cta: "Request a quote", phone: "Speak to us" },
     home: {
@@ -408,6 +411,7 @@ const dict = {
       date: "Date", time: "Time (optional)", pax: "Passengers",
       notes: "Anything else we should know? (optional)", submit: "Send request",
       sending: "Sending request...", ok: "Request received. Reference:", okTail: "Our dispatcher will contact you.",
+      replyTime: "We reply within 2 working hours, by the phone or email you gave us.",
       err: "Could not send. Please try again or contact us by phone.",
     },
     foot: {

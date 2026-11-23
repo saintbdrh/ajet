@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { formatShortMoment } from "@/lib/format";
 
 // Who is told about what, and a list of the latest messages with their status (owners only).
 // SMS texts are edited on the Text screen, group "Staff alerts".
@@ -101,7 +102,7 @@ export default function NotificationsAdmin({ locale }: { locale: Locale }) {
     }
   }
 
-  const date = (value: string) => new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ulaanbaatar" }).format(new Date(value));
+  const date = (value: string) => formatShortMoment(value, locale);
   const toggleEvent = (name: EventName) => draft && setDraft({ ...draft, events: draft.events.includes(name) ? draft.events.filter((item) => item !== name) : [...draft.events, name] });
   const smsLine = channels?.sms === "operator" ? w.smsOperator : channels?.sms === "mock" ? w.smsMock : w.smsOff;
 
