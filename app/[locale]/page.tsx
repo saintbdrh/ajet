@@ -1,9 +1,10 @@
+import ShopSection from "@/components/sections/ShopSection";
+import LoungeSection from "@/components/sections/LoungeSection";
 import SlotImage from "@/components/SlotImage";
 import { withSeo } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AircraftSlider, { type SlideAircraft } from "@/components/home/AircraftSlider";
-import QuoteBar from "@/components/home/QuoteBar";
 import HeroClouds from "@/components/home/HeroClouds";
 import ServiceIcon from "@/components/home/ServiceIcon";
 import { serviceCards } from "@/lib/service-text";
@@ -18,9 +19,14 @@ import { tourPriceLabel } from "@/lib/route-data";
 import { getLakeTour, getReferencePlaces } from "@/lib/routes";
 import FactsBand from "@/components/home/FactsBand";
 import PersonalJourneys from "@/components/home/PersonalJourneys";
+import HashScroll from "@/components/home/HashScroll";
+import QuoteBar from "@/components/home/QuoteBar";
+import CharterSection from "@/components/sections/CharterSection";
+import FleetShowcase from "@/components/sections/FleetShowcase";
+import PopularTours from "@/components/sections/PopularTours";
 import { Fragment, type ReactNode } from "react";
 import { getHiddenItems, getLayoutOrders } from "@/lib/layout";
-import { applyOrder } from "@/lib/layout-order";
+import { applyOrder, defaultOrder } from "@/lib/layout-order";
 
 // Home page, built from the Figma design "Desktop - 10" (November 2026).
 // Layout and type follow the design; content and links are the site's own features.
@@ -52,8 +58,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     : [{ id: "ec145", name: "Airbus EC145", desc: mn
       ? "EC145 нисдэг тэрэгний тохиргоо болон боломжийг хүсэлт бүрээр баталгаажуулна."
       : "The EC145 cabin and aircraft availability are confirmed for every request." }];
-  const barAircraft = realAircraft.find((item) => item.seats) ?? null;
-  const places = plannerPlaces(locale, destinations, referenceBase);
   const phone = isRealPhone(cms.contactPhone) ? cms.contactPhone.trim() : null;
 
   const ways = [
@@ -72,26 +76,32 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { id: "journey2", title: cms.homeJourney2Title, body: cms.homeJourney2Text, href: `/${locale}/services/photography` },
     { id: "journey3", title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, price: tourPriceLabel(lakeTour, locale) },
   ];
+  const places = plannerPlaces(locale, destinations, referenceBase);
   const sites = destinations.slice(0, 3);
   const showStats = !!stats && stats.total_flights > 0;
   const number = (value: number) => new Intl.NumberFormat(mn ? "mn-MN" : "en-US", { maximumFractionDigits: 0 }).format(value);
 
   return (
     <div className="fig-home">
+      <HashScroll />
+      <div id="home" className="onepage-section">
       {/* Hero */}
       <section className="fig-hero" aria-labelledby="hero-title">
         <SlotImage className="fig-hero__photo" slots={slots} slot="home-hero" locale={locale} width="2400" height="1614" fetchPriority="high" />
         <HeroClouds />
         <div className="fig-wrap fig-hero__copy">
           <h1 id="hero-title">{cms.homeTitle}</h1>
-          <p className="fig-hero__intro">{cms.homeIntro}</p>
           <div className="fig-hero__actions">
-            <Link className="fig-button fig-button--navy" href={`/${locale}/quote`}>{cms.heroCta}</Link>
-            {phone && contactPhones(phone)[0] && <a className="fig-button fig-button--outline" href={contactPhones(phone)[0].href}>{contactPhones(phone)[0].label}</a>}
+            <Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{mn ? "Үнийн санал авах" : "Request a quote"}</Link>
+            <a className="fig-button fig-button--outline" href="#charter">{mn ? "Дэлгэрэнгүй" : "Learn more"}</a>
           </div>
-          <QuoteBar locale={locale} places={places} aircraft={barAircraft ? { name: barAircraft.name, seats: barAircraft.seats! } : null} text={h.bar} />
+          <QuoteBar locale={locale} places={places} text={h.bar} />
         </div>
       </section>
+
+      {/* The company's key numbers: each counts up when it scrolls into view. Only supplied numbers show; the flight hours come from the
+          recorded flights, and appear once there are any. */}
+
 
       {/* The page's sections, in one arrangeable list (home.page): how it works first, then the facts and services, the
           aircraft and planning. Some start hidden for a minimal page (lib/layout-order.ts defaultHidden); an editor can
@@ -181,6 +191,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
           </>
         ) },
+        { id: "tours", node: <PopularTours locale={locale} /> },
         { id: "aircraft", node: (
           <>
 {/* Aircraft */}
@@ -249,8 +260,35 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </>
         ) },
         { id: "closing", node: <PersonalJourneys locale={locale} cms={cms} section="closing" /> },
-        ], orders["home.page"], (item) => item.id, hidden["home.page"]).map((item) => <div key={item.id} className="fig-home__part" data-ajet-item={item.id}>{item.node}</div>)}
+        ], orders["home.page"] ?? defaultOrder["home.page"], (item) => item.id, hidden["home.page"]).map((item) => <div key={item.id} className="fig-home__part" data-ajet-item={item.id}>{item.node}</div>)}
       </div>
+
+      </div>
+
+      {/* The page in menu order. Each section also keeps its own page where it has one. */}
+      <CharterSection locale={locale} />
+      <FleetShowcase locale={locale} />
+      <ShopSection locale={locale} />
+      <section className="fig-section enquiry-steps" aria-labelledby="enquiry-title">
+        <div className="fig-wrap">
+          <p className="eyebrow">{mn ? "НИСЛЭГЭЭ ТӨЛӨВЛӨЕ" : "LET’S PLAN YOUR FLIGHT"}</p>
+          <h2 className="fig-title" id="enquiry-title">{mn ? "Газардах мөч хүртэл\nгуравхан алхам." : "Three steps to\nthe moment you land."}</h2>
+          <ol className="enquiry-steps__grid">
+            {(mn ? [
+              ["Мөчөө хэлээрэй", "Хаашаа, хэзээ, хэдүүлээ нисэх вэ. Эхлэхэд ойролцоо төлөвлөгөө ч хангалттай."],
+              ["Бид нислэгийг төлөвлөнө", "Манай баг чиглэл, цаг агаар, буух талбайг нягталж, үнийн саналыг бичгээр илгээнэ."],
+              ["Та зүгээр л ирээрэй", "Баталгаажуулсны дараа газардах хүртэл бүх зүйлийг бид хариуцна."],
+            ] : [
+              ["Tell us the moment", "Where, when and who is flying. A rough plan is enough to begin."],
+              ["We plan the flight", "Our team checks the route, the weather and the landing site, then sends a clear written quote."],
+              ["You simply arrive", "Once you confirm, everything until touchdown is ours to take care of."],
+            ]).map(([title, body], i) => <li key={title}><span>0{i + 1}</span><h3>{title}</h3><p>{body}</p></li>)}
+          </ol>
+          <Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{mn ? "Үнийн санал авах" : "Request a quote"} <span aria-hidden="true">↗</span></Link>
+          <p className="enquiry-steps__note">{mn ? "Хүсэлт илгээх нь захиалга баталгаажуулсан гэсэн үг биш." : "Sending an enquiry does not confirm a booking."}</p>
+        </div>
+      </section>
+      <LoungeSection locale={locale} />
     </div>
   );
 }

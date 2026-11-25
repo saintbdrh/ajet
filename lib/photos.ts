@@ -9,6 +9,12 @@ import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import { defaultMediaSlots, mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
 
+/** The fleet gallery's photo slots, in the order they are shown (Fleet page and the home Fleet section). */
+export const fleetGallerySlots = [
+  "fleet-gallery-1", "fleet-gallery-2", "fleet-gallery-3", "fleet-gallery-4", "fleet-gallery-5",
+  "fleet-gallery-6", "fleet-gallery-7", "fleet-gallery-8", "fleet-gallery-9",
+] as const;
+
 /** The saved slot, else the built-in one. An unknown key is a coding mistake and fails loudly. */
 export function photoOf(slots: readonly MediaSlot[], key: string): MediaSlot {
   const found = slots.find((slot) => slot.key === key) ?? defaultMediaSlots.find((slot) => slot.key === key);

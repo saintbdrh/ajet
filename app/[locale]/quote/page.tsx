@@ -2,9 +2,10 @@ import SlotImage from "@/components/SlotImage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { tourEnquiry } from "@/lib/route-data";
-import { getLakeTour, getLandingSites } from "@/lib/routes";
-import { plannerEnquiry } from "@/lib/planner";
+import { getLakeTour, getLandingSites, getReferencePlaces } from "@/lib/routes";
+import { plannerEnquiry, plannerPlaces } from "@/lib/planner";
 import { isRequestServiceId } from "@/lib/journey";
+import BookingPage from "@/components/booking/BookingPage";
 import QuoteForm, { type ChoicePhoto } from "@/components/QuoteForm";
 import { expressItinerary, experienceCopy } from "@/lib/experiences";
 import { getDestinations, getFleet, getMediaSlots, getSiteText } from "@/lib/content";
@@ -21,11 +22,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Quote({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, dest, fleet, slots, sites, lakeTour] = await Promise.all([getSiteText(locale), getDestinations(), getFleet(), getMediaSlots(), getLandingSites(), getLakeTour()]);
+  const [cms, dest, fleet, slots, sites, lakeTour, referenceBase] = await Promise.all([getSiteText(locale), getDestinations(), getFleet(), getMediaSlots(), getLandingSites(), getLakeTour(), getReferencePlaces()]);
+  const places = plannerPlaces(locale, dest, referenceBase);
   const d = t(locale);
   const query = await searchParams;
   const route = query.service === "airport-express" ? expressItinerary(locale, typeof query.site === "string" ? query.site : "", typeof query.direction === "string" ? query.direction : "", sites) : undefined;
-  const plannedRoute = query.service === "charter" ? plannerEnquiry(query, locale, fleet.filter((a) => !a.placeholder)) : undefined;
+  const plannedBase = query.service === "charter" ? plannerEnquiry(query, locale, fleet.filter((a) => !a.placeholder)) : undefined;
+  // The booking bar adds its extra choices (time of day, return date, children, bags) as one short note.
+  const extraNote = typeof query.extra === "string" ? query.extra.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 300) : "";
+  const plannedRoute = plannedBase && extraNote ? { ...plannedBase, notes: `${plannedBase.notes}\n${extraNote}` } : plannedBase;
   const lake = query.tour === lakeTour.id && query.service === "charter" ? tourEnquiry(lakeTour, locale, cms.lakeTitle, query.via) : undefined;
   const requestedDestination = typeof query.destination === "string"
     ? query.destination.replace(/[\u0000-\u001f]/g, "").trim()
@@ -40,6 +45,17 @@ export default async function Quote({ params, searchParams }: { params: Promise<
   const phone = cms.contactPhone.trim();
   const showPhone = !!phone && !phone.includes("[");
 
+  // A plain charter request uses the booking page from the Claude Design canvas (booking bar, your details, trip summary). The other
+  // services, the airport express, the lake tour and the audience journeys keep the step form, which asks their own questions; so does a
+  // planner route whose points are not in the place list (a custom map point), so nothing chosen on the map is lost.
+  const knownPlace = (name?: string) => !name || places.some((place) => place.name === name);
+  const bookingInitial = plannedRoute
+    ? { from: plannedRoute.from, to: plannedRoute.to, date: plannedRoute.date, roundTrip: plannedRoute.roundTrip, pax: Number(plannedRoute.pax) || undefined }
+    : destinationRoute ? { to: destinationRoute.to } : undefined;
+  const useBookingPage = initialService === "charter" && !route && !lake && !journey && initialExtras.length === 0
+    && (!plannedRoute || (knownPlace(plannedRoute.from) && knownPlace(plannedRoute.to)))
+    && (!destinationRoute || knownPlace(destinationRoute.to));
+
   return (
     <>
       <header className="pagehead pagehead--quote" id="estimate">
@@ -50,6 +66,13 @@ export default async function Quote({ params, searchParams }: { params: Promise<
         </div>
       </header>
 
+      {useBookingPage ? (
+        <section className="section section--booking">
+          <div className="wrap">
+            <BookingPage locale={locale} places={places} initial={bookingInitial} replyTime={cms.quoteReplyTime} phone={showPhone ? contactPhones(phone)[0] ?? null : null} />
+          </div>
+        </section>
+      ) : (
       <section className="section">
         <div className="wrap quote__grid">
           <aside className="quote__aside">
@@ -81,6 +104,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

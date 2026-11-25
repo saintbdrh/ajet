@@ -55,6 +55,11 @@ flowchart LR
 | GET | `/{locale}/quote/response#{token}` | client with link | Review and approve/decline a quote |
 | POST | `/api/quote` | public | Submit a flight request |
 | POST | `/api/quote/decision` | client with token | View, approve or decline a quote |
+| GET | `/{locale}` | public | The one-page site, in this order: hero (booking bar), animated numbers, Charter Services (`#charter`, six photo cards), About us (`#about`), Fleet and team (`#fleet`, `#team`), Shop (`#shop`, products to call about, no cart), Lounge (`#lounge`). The earlier Figma sections (Airbus EC145 band, Why choose us, journeys, Six ways, hangar band, helipads) start hidden and can be shown from the Sections screen. Book Now opens `/{locale}/quote` |
+| GET | `/{locale}/work` | public | Work With Us page: Job Seekers (`#job-seekers`, `?job=<id>` preselects a position), Partners (`#partners`), Investors (`#investors`) |
+| GET | `/{locale}/shop`, `/{locale}/shop/{slug}`, `/{locale}/shop/cart` | public | Product list, product page with add-to-cart, and the full cart page (not indexed) |
+| POST | `/api/shop/order` | public | Send a shop order REQUEST (no payment, nothing confirmed). Prices are taken from the database, never from the request |
+| POST | `/api/inquiry` | public | Send a partner or investor enquiry from Work With Us |
 | GET | `/media/uploads/{file}` | public | Uploaded file via proxy (fallback when no public media URL) |
 | GET | `/admin` | staff | Admin dashboard |
 | GET | `/api/admin/content` | content_editor | All saved text overrides |
@@ -151,6 +156,14 @@ Body: `{ token, action }` where `token` is the 72-char value from the email link
 ### `GET /media/uploads/{file}`
 
 Fallback proxy, used only when `NEXT_PUBLIC_MEDIA_BASE_URL` is empty (production serves files straight from the bucket's public URL). Only keys under `uploads/` with safe characters. Supports `Range` (206) for video seeking. Returns `Cache-Control: public, max-age=31536000, immutable` and `X-Content-Type-Options: nosniff`. 404 if missing, 503 if storage is not configured.
+
+### `POST /api/shop/order` — shop order request
+
+Body: `{ idempotencyKey (uuid), locale, name, phone, email?, address?, note?, lines: [{ productId, variant?, qty }], token? }`. Same protections as `/api/quote`: 5 requests per 10 minutes per visitor, 16 KB limit, hidden `website` field, Turnstile (required in production), idempotency key (the same key returns the same order, never a second one). The server re-prices the cart from `shop_products`: an unpublished or missing product, an unknown option, or a quantity above the tracked stock returns `409 items_changed` so the visitor sees the current cart; products in different currencies return `400 mixed_currency`. A product with no price is stored with a `null` unit price and the order total is `null` ("price on request"). Stock is not reduced when an order is requested; the team confirms and adjusts stock. Responds `{ ok, id }` (`S-YYYYMMDD-XXXXXXXX`).
+
+### `POST /api/inquiry` — partner or investor enquiry
+
+Body: `{ idempotencyKey (uuid), kind: "partner" | "investor", locale, name, organization?, email, phone?, interest?, message, consent: true, token? }`. Same protections as the other public forms. Stored in `business_inquiries` (migration 0022) with status `new`; nothing is answered automatically. Responds `{ ok, id }` (`P-…` or `I-…`).
 
 ---
 

@@ -7,6 +7,7 @@ import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { getDatabase } from "@/lib/db";
 import { notifyStaff, processOutbox } from "@/lib/notifications";
 import { createPlannedLegs } from "@/lib/flight-stats";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export const runtime = "nodejs";
 
@@ -37,21 +38,6 @@ const schema = z.object({
   message: "Departure and destination must be different.",
 }).transform((data) => ({ ...data, extras: data.extras.filter((id) => id !== data.service), roundTrip: data.service === "charter" ? data.roundTrip : false }));
 
-
-async function verifyTurnstile(token: string | undefined, ip: string, secret?: string): Promise<boolean | null> {
-  if (!secret) return process.env.NODE_ENV === "production" ? null : true;
-  if (!token) return false;
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-      signal: AbortSignal.timeout(5000),
-    });
-    return ((await response.json()) as { success?: boolean }).success === true;
-  } catch {
-    return false;
-  }
-}
 
 export const POST = apiRoute("quote-request", async (request: Request) => {
   // 5 requests per 10 minutes per visitor, shared across all app instances.

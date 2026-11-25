@@ -25,7 +25,7 @@ import { placePhotoCredits } from "@/lib/place-photos";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 
 const headerTextKeys = [
-  "navEstimate", "navFleet", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
+  "navEstimate", "navFleet", "navLounges", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
 ] as const;
 
 export const dynamicParams = false;

@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n";
 
 export const experienceCopy = {
   en: {
-    express: "Airport Express", lounges: "Lounges", careers: "Careers", company: "Explore A-JET",
+    express: "Airport Express", lounges: "Lounge", careers: "Careers", company: "Explore A-JET",
     expressTitle: "Fly between the airport and the city.",
     expressName: "Airport Helicopter Express Service",
     expressIntro: "A direct helicopter connection between Chinggis Khaan International Airport and Ulaanbaatar. Choose your city landing site; our team will coordinate your transfer.",
@@ -11,7 +11,7 @@ export const experienceCopy = {
     toCity: "Airport → City", toAirport: "City → Airport", citySite: "Your city landing site",
     pickup: "The exact airport meeting point will be confirmed by our team.",
     request: "Plan this transfer", flightNote: "Flight time excludes ground transfers. Weather, landing permissions and aircraft availability are confirmed for each request. Pricing will be provided in your written quote.",
-    loungeKicker: "A-JET LOUNGE", loungeTitle: "A place to relax before your flight.",
+    loungeKicker: "A-JET LOUNGE", loungeTitle: "Arrive early.\nUnwind before you fly.",
     loungeIntro: "A place to pause, prepare and feel at ease. We are planning a dedicated A-JET lounge experience for 2027.",
     loungeStatus: "Planned for 2027", concept: "Brand design concept · not an operational facility",
     loungeImages: ["A space to unwind", "Comfort, considered", "Care in the details"],
@@ -43,7 +43,7 @@ export const experienceCopy = {
     toCity: "Нисэх буудлаас хот руу", toAirport: "Хотоос нисэх буудал руу", citySite: "Хот дахь буух талбай",
     pickup: "Нисэх буудалд хаана, хэдэн цагт уулзахыг манай баг урьдчилан мэдэгдэнэ.",
     request: "Нислэгийн хүсэлт илгээх", flightNote: "Дээрх хугацаа нь зөвхөн агаарт нисэх хугацаа бөгөөд автомашинаар зорчих хугацаа ороогүй. Цаг агаар, буух зөвшөөрөл, нисдэг тэрэгний бэлэн байдлыг хүсэлт бүрээр шалгана. Үнийг бичгээр өгөх саналд тусгана.",
-    loungeKicker: "A-JET ЛАУНЖ", loungeTitle: "Нислэгийн өмнө тухлан амрах орчин.",
+    loungeKicker: "A-JET ЛАУНЖ", loungeTitle: "Эрт ирж,\nнислэгийн өмнө амсхийгээрэй.",
     loungeIntro: "Түр амсхийж, аялалдаа бэлтгэх тав тухтай орчин. Бид A-JET-ийн лаунж үйлчилгээг 2027 онд нээхээр төлөвлөж байна.",
     loungeStatus: "2027 онд нээхээр төлөвлөж байна", concept: "Загвар зураг · үйл ажиллагаа эхлээгүй",
     loungeImages: ["Амрах хэсэг", "Суудлын тохижилт", "Дотоод засал"],

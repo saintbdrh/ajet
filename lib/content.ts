@@ -83,7 +83,7 @@ export type PricingItem = {
 const seedFleet: Aircraft[] = [
   { id: "client-ec145", name: "Airbus EC145", seats: 8,
     desc: { mn: "Хувийн болон бизнес аялалд зориулсан, найм хүртэлх зорчигчтой нислэг. Боломжийг хүсэлт бүрээр баталгаажуулна.", en: "Private and business travel for up to eight passengers, with availability confirmed for each request." },
-    imageKey: "/img/ajet/ec145-rooftop.webp", focalX: 50, focalY: 60,
+    imageKey: "/img/ajet/ec145-forest-pad-side.webp", focalX: 50, focalY: 60,
     alt: { mn: "A-JET EC145 нисдэг тэрэг", en: "A-JET EC145 helicopter" }, specificationsVerified: false, placeholder: false },
 ];
 const seedDest: Destination[] = [

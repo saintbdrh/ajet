@@ -353,7 +353,7 @@ Shown on: every page — `SiteHeader`, `SiteFooter`
 | `navFleet` | Link 2 | Fleet | i18n.ts |
 | `navServices` | Link 3 | Services | i18n.ts |
 | `navAirportExpress` | Link 5 | Airport Express | experiences.ts |
-| `navLounges` | Link 6 | Lounges | experiences.ts |
+| `navLounges` | Link 6 | Lounge | experiences.ts |
 | `navCareers` | Link 7 | Careers | experiences.ts |
 | `navSafety` | Link 8 | Safety | i18n.ts |
 | `navAbout` | Link 9 | About | i18n.ts |

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { publicSiteUrl } from '../lib/site-url.ts';
-import { sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
+import { extraSitemapPaths, sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
 import { securityHeaders } from '../lib/security-headers.ts';
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -31,7 +31,8 @@ test('The site address only counts when it is a real https origin', () => {
 test('Sitemap lists every public page in both languages and leaves the quote form out', () => {
   assert.deepEqual(sitemapEntries(null), []);
   const entries = sitemapEntries(new URL('https://ajet.example'));
-  assert.equal(entries.length, sitemapPaths.length * 2);
+  assert.equal(entries.length, (sitemapPaths.length + extraSitemapPaths.length) * 2);
+  assert.ok(entries.some((entry) => entry.url === 'https://ajet.example/en/work') && entries.some((entry) => entry.url === 'https://ajet.example/mn/shop'));
   assert.ok(entries.some((entry) => entry.url === 'https://ajet.example/mn'));
   assert.ok(entries.every((entry) => !entry.url.includes('/quote') && !entry.url.includes('/admin')));
   const fleet = entries.find((entry) => entry.url === 'https://ajet.example/en/fleet');

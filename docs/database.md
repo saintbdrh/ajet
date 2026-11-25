@@ -331,3 +331,15 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 ## Routes (migration 0015)
 
 `route_places` holds the places the public site offers by name: `planner` places (the home bar and the planner; they need coordinates, both or neither, within range) and `landing_site` places (the airport express's city sites; no coordinates, because none are verified). `routes` holds named routes (`standard`: two planner places, an optional flight time, an optional link to an internal price in `pricing_items` and a flag for whether visitors may see it) and tours (`tour`: a published package price, its currency and party size, and a notice). `route_stops` holds a tour's stops in order; a stop's `variant` marks the stops of one version (for the lake tour: `tuul` or `city`). All of it is seeded from what was in the code, so the site is unchanged until someone edits it. Detailed places with photos stay in `destinations`; the internal price list stays in `pricing_items`.
+
+## Shop (migration 0021)
+
+`shop_products` holds the merchandise: unique `slug` (the product page address), `name` and `description` as `{ "mn", "en" }`, `image_key` (a `/img/...` file or a bucket key), `price_minor` (integer minor units, `NULL` = "price on request"), `currency` (3 letters, default `MNT`), `stock` (`NULL` = not tracked), `variants` (`[{ id, label: { mn, en } }]`), `published`, `placeholder` (starter products stay flagged until real photos, prices and details arrive) and `sort_order`. `shop_orders` holds order REQUESTS: contact details, `items` (a snapshot of names, options, quantities and unit prices at that moment), `total_minor` (`NULL` when some price is unknown), `currency` and a `status` of `requested`, `confirmed`, `fulfilled` or `cancelled`. No payment is taken anywhere. The migration adds three starter products with no prices. Migration 0023 gives the three starter products the company's photos (`public/img/shop`), only where a product has none yet. The shop has no admin screen yet: products are edited in the database until one is built.
+
+## Partner and investor enquiries (migration 0022)
+
+`business_inquiries` holds first-contact enquiries from the Work With Us section: `kind` (`partner` or `investor`), contact fields, `interest`, `message`, `consent` (always 1) and a `status` of `new`, `read` or `closed`. Investor enquiries are confidential business correspondence, so any admin screen for them must be limited to owners. There is no admin screen yet.
+
+## Home facts (migration 0024)
+
+Seeds the first three facts of the home page's numbers band in `site_copy`, in both languages: 25 years of experience, 2 twin-engine helicopters, up to 8 passengers (the figures the company supplied). Existing saved values are kept, and total flight hours is left blank until a verified figure exists. Owners edit them on the Text screen like any other text.

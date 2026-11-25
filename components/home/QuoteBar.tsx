@@ -9,25 +9,24 @@ import type { PlannerPoint } from "@/lib/planner";
 
 export type QuoteBarText = {
   label: string; from: string; to: string; toPlaceholder: string; toRequired: string; when: string; whenPlaceholder: string;
-  persons: string; personsPlaceholder: string; submit: string;
+  submit: string; trip: string; oneWay: string; roundTrip: string;
 };
 
 /**
- * Home hero quote bar (Figma "From · To · When · Persons · Get a price").
- * It opens the journey planner with the route, date and party already filled in
- * (the same query the planner shares), where the distance is shown and the request is sent.
+ * Home hero quote bar (Figma "From · To · When · Get a price", without the passenger count).
+ * It opens the journey planner with the route and date already filled in
+ * (the same query the planner shares), where the distance and the passengers are set and the request is sent.
  */
-export default function QuoteBar({ locale, places, aircraft, text }: {
-  locale: Locale; places: PlannerPoint[]; aircraft: { name: string; seats: number } | null; text: QuoteBarText;
+export default function QuoteBar({ locale, places, text }: {
+  locale: Locale; places: PlannerPoint[]; text: QuoteBarText;
 }) {
   const router = useRouter();
   const [fromId, setFromId] = useState(places[0]?.id ?? "");
   const [toId, setToId] = useState("");
   const [date, setDate] = useState("");
-  const [pax, setPax] = useState("");
   const [missing, setMissing] = useState(false);
+  const [roundTrip, setRoundTrip] = useState(true);
   const toSelect = useRef<HTMLSelectElement>(null);
-  const maxSeats = aircraft?.seats ?? 8;
 
   // Pick up what the visitor already chose in this tab (another request, the planner), once the page is on screen.
   useEffect(() => {
@@ -37,16 +36,15 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
     if (from) setFromId(from.id);
     if (to) setToId(to.id);
     if (memory.date) setDate(memory.date);
-    if (memory.pax) setPax(String(Math.min(Number(memory.pax), maxSeats)));
-  }, [places, maxSeats]);
+  }, [places]);
 
   /** Writes the current choice to the shared note, with the change that just happened applied. */
-  function remember(next: { fromId?: string; toId?: string; date?: string; pax?: string }) {
+  function remember(next: { fromId?: string; toId?: string; date?: string }) {
     const from = places.find((place) => place.id === (next.fromId ?? fromId));
     const to = places.find((place) => place.id === (next.toId ?? toId));
     saveTrip({
       from: from?.name, fromLat: from?.lat, fromLng: from?.lng, to: to?.name, toLat: to?.lat, toLng: to?.lng,
-      date: (next.date ?? date) || undefined, pax: (next.pax ?? pax) || undefined,
+      date: (next.date ?? date) || undefined,
     });
   }
 
@@ -63,14 +61,14 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
     const query = new URLSearchParams({
       service: "charter", planner: "1", from: from.name, to: to.name,
       fromLat: String(from.lat), fromLng: String(from.lng), toLat: String(to.lat), toLng: String(to.lng),
-      roundTrip: "true", pax: String(Math.min(Math.max(Math.round(Number(pax)) || 1, 1), maxSeats)), waiting: "0", date,
-      aircraft: aircraft?.name ?? "",
+      // The number of passengers is chosen in the planner (it carries over from an earlier choice in this tab, else 1).
+      roundTrip: String(roundTrip), pax: String(Math.min(Math.max(Math.round(Number(readTrip().pax)) || 1, 1), 8)), waiting: "0", date,
     });
     router.push(`/${locale}/estimate?${query}`);
   }
 
   return (
-    <form className="quote-bar" onSubmit={submit} aria-label={text.label}>
+    <form className="quote-bar" id="booking" onSubmit={submit} aria-label={text.label}>
       <label className="quote-bar__field">
         <span>{text.from}</span>
         <select value={fromId} onChange={(event) => { setFromId(event.target.value); const sameAsTo = event.target.value === toId; if (sameAsTo) setToId(""); remember({ fromId: event.target.value, toId: sameAsTo ? "" : toId }); }}>
@@ -87,16 +85,17 @@ export default function QuoteBar({ locale, places, aircraft, text }: {
       <div className="quote-bar__field quote-bar__field--date">
         <DateField compact label={text.when} placeholder={text.whenPlaceholder} value={date} onChange={(value) => { setDate(value); remember({ date: value }); }} locale={locale} />
       </div>
-      <label className="quote-bar__field">
-        <span>{text.persons}</span>
-        <input type="number" inputMode="numeric" min={1} max={maxSeats} step={1} placeholder={text.personsPlaceholder} value={pax} onChange={(event) => { setPax(event.target.value); remember({ pax: event.target.value }); }} />
-      </label>
       {/* The visible hint is the destination box itself; this says it in full to screen readers when it appears. */}
       <span className="sr-only" id="quote-bar-error" role="alert">{missing ? text.toRequired : ""}</span>
       <button className="quote-bar__submit" type="submit">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24"><path d="M5 3v11h14m0 0-4-4m4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         {text.submit}
       </button>
+      <fieldset className="quote-bar__field quote-bar__trip">
+        <legend>{text.trip}</legend>
+        <label><input type="radio" name="trip" checked={!roundTrip} onChange={() => setRoundTrip(false)} /> {text.oneWay}</label>
+        <label><input type="radio" name="trip" checked={roundTrip} onChange={() => setRoundTrip(true)} /> {text.roundTrip}</label>
+      </fieldset>
     </form>
   );
 }

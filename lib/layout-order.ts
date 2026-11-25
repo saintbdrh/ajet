@@ -12,12 +12,23 @@ export type LayoutScope = (typeof layoutScopes)[number];
 export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
 
 /**
- * Sections hidden until an editor shows them (website editor -> Sections). The home page starts minimal: how it works,
- * the facts, the services and the aircraft; the rest of the original page is one tick away.
+ * Sections hidden until an editor shows them (website editor -> Sections). The home page shows the designer's Figma sections;
+ * what the design does not have (the how-it-works steps, the popular-tours cards, the audience paths and the closing call) starts
+ * hidden and is one tick away. The reorganized home page (hero, animated numbers, Charter Services, About us, Fleet, Shop, Lounge) starts with
+ * the earlier Figma sections hidden too: the Airbus EC145 band, the band (why, more, journeys, ways), the hangar band and the helipads.
  */
 export const defaultHidden: LayoutOrders = {
-  "home.page": ["plan", "audience", "sites", "closing"],
-  "home.band": ["why", "more", "journeys", "signature"],
+  "home.page": ["care", "aircraft", "band", "plan", "sites", "tours", "audience", "closing"],
+  "home.band": ["why", "signature"],
+};
+
+/**
+ * The home page in the designer's Figma order ("Desktop - 10"): the Airbus EC145 band, then Why choose us, More than the flight,
+ * the journeys and Six ways (the band), the hangar photo (plan), and the helipads (sites). Sections not listed keep their place after
+ * these. An order an editor saved always wins.
+ */
+export const defaultOrder: LayoutOrders = {
+  "home.page": ["aircraft", "band", "plan", "sites"],
 };
 
 /** What is hidden in each list: an editor's choice where there is one (even "nothing"), otherwise the default. */

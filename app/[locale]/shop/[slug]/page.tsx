@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AddToCart, CartLink, ProductImage } from "@/components/shop/ShopClient";
+import { isLocale } from "@/lib/i18n";
+import { withSeo } from "@/lib/seo";
+import { getShopProduct } from "@/lib/shop";
+import { priceLabel, shopText } from "@/lib/shop-types";
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+async function baseMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  const product = await getShopProduct(slug);
+  return product ? { title: product.name[locale], description: product.description[locale] } : {};
+}
+
+export default async function ShopProductPage({ params }: Props) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const product = await getShopProduct(slug);
+  if (!product) notFound();
+  const t = shopText[locale];
+  return (
+    <>
+      <header className="pagehead">
+        <div className="wrap">
+          <p className="eyebrow"><Link href={`/${locale}/shop`}>{t.back}</Link></p>
+          <CartLink locale={locale} />
+        </div>
+      </header>
+      <section className="section">
+        <div className="wrap shop-product">
+          <ProductImage product={product} locale={locale} className="shop-product__image" />
+          <div className="shop-product__body">
+            <h1>{product.name[locale]}</h1>
+            <p className="shop-product__price">{priceLabel(product, locale)}</p>
+            {product.description[locale] && <p className="lede">{product.description[locale]}</p>}
+            {product.placeholder && <p className="note">{t.placeholderNote}</p>}
+            <AddToCart product={product} locale={locale} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export async function generateMetadata(props: Props) {
+  const { locale, slug } = await props.params;
+  return withSeo(locale, `/shop/${slug}`, await baseMetadata(props));
+}

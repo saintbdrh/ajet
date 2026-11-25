@@ -7,13 +7,18 @@ import type { Locale } from "@/lib/i18n";
 import LangSwitch from "@/components/LangSwitch";
 import type { SiteText } from "@/lib/cms-fields";
 import { contactPhones } from "@/lib/phone";
+import { workText } from "@/lib/work-text";
 
 type HeaderText = Pick<SiteText,
-  | "navEstimate" | "navFleet" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
+  | "navEstimate" | "navFleet" | "navLounges" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
 
-// Desktop: logo, four main links, language, request button.
+// One-page site: the six main links scroll to their section of the home page (#home, #charter, #fleet, #lounge, #shop, #work),
+// "Book Now" scrolls to the booking form. From any other page the same links go to /<locale>#<section>.
+// Desktop: logo, six links, language, Book Now.
 // Phones and tablets (960px and below): the Figma header, one box with the language switch and "Menu".
 // Menu opens a full panel: the main four large, About and FAQ small.
+const sectionIds = ["home", "charter", "fleet"];
+
 export default function SiteHeader({
   locale,
   brand,
@@ -29,6 +34,7 @@ export default function SiteHeader({
 }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
   const pathname = usePathname();
   const isHome = pathname === `/${locale}`;
   const mn = locale === "mn";
@@ -52,16 +58,29 @@ export default function SiteHeader({
     };
   }, [pathname]);
 
+  // The section that crosses the middle of the screen is the active one (home page only).
   useEffect(() => {
+    if (pathname !== `/${locale}`) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sectionIds.forEach((id) => { const element = document.getElementById(id); if (element) observer.observe(element); });
+    return () => observer.disconnect();
+  }, [pathname, locale]);
+
+  useEffect(() => {
+    const previousScroll = window.scrollY;
+    if (open) window.scrollTo({ top: 0, behavior: "instant" });
     document.body.classList.toggle("nav-open", open);
     // While the full-screen menu is open, the page behind it cannot be reached with the keyboard or a
     // screen reader (it was possible to Tab through 29 hidden links). Focus starts inside the menu.
     const behind = document.querySelectorAll<HTMLElement>("#main-content, footer");
     behind.forEach((element) => element.toggleAttribute("inert", open));
-    if (open) document.querySelector<HTMLElement>("#site-menu a")?.focus();
+    if (open) document.querySelector<HTMLElement>("#site-menu a")?.focus({ preventScroll: true });
     return () => {
       document.body.classList.remove("nav-open");
       behind.forEach((element) => element.removeAttribute("inert"));
+      if (open) window.scrollTo({ top: previousScroll, behavior: "instant" });
     };
   }, [open]);
 
@@ -69,21 +88,34 @@ export default function SiteHeader({
   // Airport Express, lounges, landing sites and careers are linked from the pages they belong to
   // (services, airport express, about) and from the footer, not from this menu.
   const primary: [string, string][] = [
-    [`/${locale}/estimate`, cms.navEstimate],
-    [`/${locale}/services`, cms.navServices],
-    [`/${locale}/fleet`, cms.navFleet],
-    [`/${locale}/safety`, cms.navSafety],
+    ["home", mn ? "Нүүр" : "Home"],
+    ["charter", cms.navServices],
+    ["fleet", cms.navFleet],
+    ["shop", mn ? "Мерч" : "Merch"],
+    ["lounges", mn ? "Лаунж" : "Lounge"],
+    ["work", workText[locale].title],
   ];
   const secondary: [string, string][] = [
+    [`/${locale}/safety`, cms.navSafety],
     [`/${locale}/about`, cms.navAbout],
     [`/${locale}/faq`, cms.footerFaqLink],
   ];
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
+  // On the home page a plain anchor (native smooth scroll, working back button, hash on load); elsewhere a link to the home page section.
+  const sectionLink = (id: string, label: string, className?: string, onClick?: () => void) => (["work", "shop", "lounges"].includes(id)
+    // Work With Us is its own page, not a section of the home page.
+    ? <Link key={id} href={`/${locale}/${id}`} className={[className, current(`/${locale}/${id}`) ? "is-active" : ""].filter(Boolean).join(" ") || undefined} onClick={onClick} aria-current={current(`/${locale}/${id}`)}>{label}</Link>
+    : isHome
+    ? <a key={id} href={`#${id}`} className={className} onClick={onClick} aria-current={active === id ? "location" : undefined}>{label}</a>
+    : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={onClick}>{label}</Link>);
+  const bookNow = mn ? "Үнийн санал авах" : "Request a quote";
+  // Book Now opens the request page (its own page), not a part of the home page.
+  const bookHref = `/${locale}/quote`;
 
   return (
     <header
       className={`hdr fig-hdr${isHome ? " hdr--over" : ""}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}
-      onKeyDown={(event) => { if (event.key === "Escape" && open) { close(); event.currentTarget.querySelector<HTMLButtonElement>(".fig-hdr__menu")?.focus(); } }}
+      onKeyDown={(event) => { if (event.key === "Escape" && open) { close(); event.currentTarget.querySelector<HTMLButtonElement>(".fig-hdr__menu")?.focus({ preventScroll: true }); } }}
     >
       <div className="fig-hdr__bar">
         <Link href={`/${locale}`} className="hdr__brand" onClick={close} aria-label={`${brand} — ${brandTag}`}>
@@ -92,14 +124,12 @@ export default function SiteHeader({
 
         {/* Desktop (over 960px): the earlier header with the three main links and the request button. */}
         <nav className="hdr__nav fig-hdr__desktop" aria-label={mn ? "Үндсэн цэс" : "Main navigation"}>
-          {primary.map(([href, label]) => (
-            <Link key={href} href={href} aria-current={current(href)} className={current(href) ? "is-active" : undefined}>{label}</Link>
-          ))}
+          {primary.map(([id, label]) => sectionLink(id, label, active === id ? "is-active" : undefined))}
         </nav>
         <div className="hdr__actions fig-hdr__desktop">
-          {contactPhones(phone).map((item) => <a key={item.href} className="hdr__phone" href={item.href}>{item.label}</a>)}
+          {contactPhones(phone).slice(0, 1).map((item) => <a key={item.href} className="hdr__phone" href={item.href}>{item.label}</a>)}
           <LangSwitch locale={locale} />
-          <Link href={`/${locale}/quote`} className="btn btn--sm hdr__cta">{cms.navQuote}</Link>
+          <Link href={bookHref} className="btn btn--sm hdr__cta" title={cms.navQuote}>{bookNow}</Link>
         </div>
 
         {/* Phones and tablets: the designer's box with the language switch and "Menu". */}
@@ -127,9 +157,7 @@ export default function SiteHeader({
       <nav id="site-menu" className="fig-hdr__panel" aria-label={mn ? "Үндсэн цэс" : "Main navigation"} hidden={!open}>
         <div className="fig-wrap fig-hdr__panel-inner">
           <ul className="fig-hdr__primary">
-            {primary.map(([href, label]) => (
-              <li key={href}><Link href={href} onClick={close} aria-current={current(href)}>{label}</Link></li>
-            ))}
+            {primary.map(([id, label]) => <li key={id}>{sectionLink(id, label, undefined, close)}</li>)}
           </ul>
           <ul className="fig-hdr__secondary">
             {secondary.map(([href, label]) => (
@@ -137,7 +165,7 @@ export default function SiteHeader({
             ))}
           </ul>
           <div className="fig-hdr__actions">
-            <Link className="fig-button fig-button--light" href={`/${locale}/quote`} onClick={close}>{cms.navQuote}</Link>
+            <Link className="fig-button fig-button--light" href={bookHref} onClick={close} title={cms.navQuote}>{bookNow}</Link>
             {contactPhones(phone).map((item) => <a key={item.href} className="fig-button fig-button--outline" href={item.href}>{item.label}</a>)}
           </div>
         </div>

@@ -21,13 +21,11 @@ export default function SiteFooter({
   email?: string;
   credits?: [string, string][];
 }) {
-  // A short list: everything else (airport express, lounges, helipads, careers, vehicles) is one click away on Services and About.
+  // Three links, as asked: Safety, FAQ and Contact (the contact block with the phones sits right beside them).
   const links: [string, string][] = [
-    [`/${locale}/services`, cms.navServices],
-    [`/${locale}/fleet`, cms.navFleet],
     [`/${locale}/safety`, cms.navSafety],
-    [`/${locale}/about`, cms.navAbout],
     [`/${locale}/faq`, cms.footerFaqLink],
+    ["#contact", cms.footerContactLink],
   ];
 
   return (
@@ -41,14 +39,13 @@ export default function SiteFooter({
             <p className="fig-foot__tagline">{cms.footerTagline}</p>
           </div>
           <nav className="fig-foot__col" aria-label={cms.footerExplore}>
-            <ul>{links.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+            <ul>{links.map(([href, label]) => <li key={href}>{href.startsWith("#") ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>)}</ul>
           </nav>
           <div className="fig-foot__col" id="contact" role="group" aria-label={cms.footerContactHeading}>
             <ul>
               {contactPhones(phone).map((item) => <li key={item.href}><a href={item.href}>{item.label}</a></li>)}
               {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
               <li className="fig-foot__address">{cms.footerAddress}</li>
-              <li><Link href={`/${locale}/quote`}>{cms.footerContactLink}</Link></li>
             </ul>
           </div>
         </div>

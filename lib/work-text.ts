@@ -1,0 +1,35 @@
+// Wording of the Work With Us section and its partner / investor forms. The job seekers pathway keeps the careers wording
+// (lib/experiences.ts and the Text screen); nothing here promises a reply time, a deal, or any investment terms.
+
+import type { Locale } from "@/lib/i18n";
+
+export const workText = {
+  mn: {
+    kicker: "Хамтрах", title: "Бидэнтэй ажиллах", intro: "Ажил горилогч, түнш байгууллага, хөрөнгө оруулагч бүхэнд зориулсан нэг цэг.",
+    seekers: "Ажил горилогчдод", seekersIntro: "Нээлттэй ажлын байрыг үзэж, анкетаа илгээнэ үү.",
+    partners: "Түнш байгууллагад", partnersIntro: "Хамтын ажиллагааны санал, байгууллагынхаа мэдээллийг илгээнэ үү.",
+    investors: "Хөрөнгө оруулагчдад", investorsIntro: "Хөрөнгө оруулалтын сонирхлоо илгээнэ үү. Мэдээллийг нууцлан үзнэ.",
+    investorNote: "Энэ нь анхны танилцуулга. Нөхцөл, дүнг энд зарлаагүй бөгөөд бид тантай шууд холбогдоно.",
+    name: "Овог нэр", organization: "Байгууллага", email: "И-мэйл", phone: "Утас (заавал биш)",
+    interestPartner: "Хамтын ажиллагааны чиглэл", interestInvestor: "Сонирхол (заавал биш)",
+    message: "Санал, тайлбар", consent: "Миний илгээсэн мэдээллээр надтай холбогдохыг зөвшөөрч байна.",
+    send: "Санал илгээх", sending: "Илгээж байна...", okTitle: "Таны саналыг хүлээн авлаа", reference: "Дугаар",
+    okBody: "Манай баг саналыг хянаад таны өгсөн и-мэйл эсвэл утсаар холбогдоно.",
+    error: "Илгээж чадсангүй. Дахин оролдох эсвэл утсаар холбогдоно уу.",
+  },
+  en: {
+    kicker: "Work with us", title: "Work With Us", intro: "One place for job seekers, partner organisations and investors.",
+    seekers: "For Job Seekers", seekersIntro: "See the open positions and send your details.",
+    partners: "For Partners", partnersIntro: "Tell us about your organisation and how we could work together.",
+    investors: "For Investors", investorsIntro: "Tell us about your interest. Your enquiry is handled in confidence.",
+    investorNote: "This is a first introduction. No terms or figures are published here; we will contact you directly.",
+    name: "Full name", organization: "Organisation", email: "Email", phone: "Phone (optional)",
+    interestPartner: "Area of collaboration", interestInvestor: "Interest (optional)",
+    message: "Your proposal or message", consent: "I agree to be contacted about the information I send.",
+    send: "Send enquiry", sending: "Sending...", okTitle: "We have received your enquiry", reference: "Reference",
+    okBody: "Our team will review it and reply by the email or phone you gave.",
+    error: "Could not send. Please try again or contact us by phone.",
+  },
+} as const;
+
+export type WorkText = (typeof workText)[Locale];
