@@ -17,7 +17,7 @@ type HeaderText = Pick<SiteText,
 // Desktop: logo, six links, language, Book Now.
 // Phones and tablets (960px and below): the Figma header, one box with the language switch and "Menu".
 // Menu opens a full panel: the main four large, About and FAQ small.
-const sectionIds = ["home", "charter", "fleet"];
+const sectionIds = ["home", "charter", "fleet", "lounge", "shop", "work"];
 
 export default function SiteHeader({
   locale,
@@ -87,12 +87,13 @@ export default function SiteHeader({
   // What charter clients look for first: where they can go, what we offer, the aircraft, and safety.
   // Airport Express, lounges, landing sites and careers are linked from the pages they belong to
   // (services, airport express, about) and from the footer, not from this menu.
+  // The six sections of the one-page site, in page order.
   const primary: [string, string][] = [
     ["home", mn ? "Нүүр" : "Home"],
-    ["charter", cms.navServices],
+    ["charter", mn ? "Нислэг" : "Services"],
     ["fleet", cms.navFleet],
-    ["shop", mn ? "Мерч" : "Merch"],
-    ["lounges", mn ? "Лаунж" : "Lounge"],
+    ["lounge", mn ? "Лаунж" : "Lounge"],
+    ["shop", mn ? "Дэлгүүр" : "Shop"],
     ["work", workText[locale].title],
   ];
   const secondary: [string, string][] = [
@@ -102,15 +103,12 @@ export default function SiteHeader({
   ];
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   // On the home page a plain anchor (native smooth scroll, working back button, hash on load); elsewhere a link to the home page section.
-  const sectionLink = (id: string, label: string, className?: string, onClick?: () => void) => (["work", "shop", "lounges"].includes(id)
-    // Work With Us is its own page, not a section of the home page.
-    ? <Link key={id} href={`/${locale}/${id}`} className={[className, current(`/${locale}/${id}`) ? "is-active" : ""].filter(Boolean).join(" ") || undefined} onClick={onClick} aria-current={current(`/${locale}/${id}`)}>{label}</Link>
-    : isHome
+  const sectionLink = (id: string, label: string, className?: string, onClick?: () => void) => (isHome
     ? <a key={id} href={`#${id}`} className={className} onClick={onClick} aria-current={active === id ? "location" : undefined}>{label}</a>
     : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={onClick}>{label}</Link>);
-  const bookNow = mn ? "Үнийн санал авах" : "Request a quote";
-  // Book Now opens the request page (its own page), not a part of the home page.
-  const bookHref = `/${locale}/quote`;
+  const bookNow = mn ? "Захиалах" : "Book Now";
+  // Book Now scrolls to the flight request form at the top of the home page.
+  const bookHref = isHome ? "#booking" : `/${locale}#booking`;
 
   return (
     <header
@@ -118,7 +116,14 @@ export default function SiteHeader({
       onKeyDown={(event) => { if (event.key === "Escape" && open) { close(); event.currentTarget.querySelector<HTMLButtonElement>(".fig-hdr__menu")?.focus({ preventScroll: true }); } }}
     >
       <div className="fig-hdr__bar">
-        <Link href={`/${locale}`} className="hdr__brand" onClick={close} aria-label={`${brand} — ${brandTag}`}>
+        {/* On the home page the logo glides back to the top (and clears any #section); elsewhere it opens the home page. */}
+        <Link href={`/${locale}`} className="hdr__brand" aria-label={`${brand} — ${brandTag}`} onClick={(event) => {
+          close();
+          if (!isHome) return;
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+        }}>
           <img className="brand-logo" src="/img/brand/ajet-logo.svg" width="160" height="48" alt={brand} />
         </Link>
 

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
-import { displayStandIn, manrope } from "@/lib/fonts";
+import { displayStandIn, figureSerif, manrope } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -95,7 +95,7 @@ export default async function RootLayout({ children, params }: { children: React
   }
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable} ${figureSerif.variable}`}>
       <body className="site">
         <div id="top" />
         <JsonLd data={organizationJsonLd(locale, { phone: contactPhones(phone)[0]?.label, email })} />

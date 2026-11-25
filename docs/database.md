@@ -272,6 +272,7 @@ erDiagram
 | `media_slots.slot_key` | `hero`, `membership`, `corporate`, `journey-01` … `journey-07` |
 | `locale` | `mn`, `en` |
 | `quotes.passengers` | 1–20 |
+| `quotes.departure` / `quotes.stops` / `quotes.return_date` | Migration 0027. `departure`: the departure place (JSON object) or NULL for older requests; `stops`: the destinations in flight order (JSON array, at most 8, `[]` for older requests; the round-trip return is never stored); `return_date`: `YYYY-MM-DD`, not before `flight_date`. `origin`/`destination` stay filled for every request (`destination` joins the stops with " → "). Rollback: migrations/rollback/0027_quote_route_stops.sql |
 | `focal_x`, `focal_y` | 0–100 (percent) |
 
 ## Quote lifecycle and notification tables (migrations 0010 and 0011)

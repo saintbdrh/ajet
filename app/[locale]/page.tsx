@@ -14,13 +14,16 @@ import { getDatabase } from "@/lib/db";
 import { getPublicStats } from "@/lib/flight-stats";
 import { isLocale, t } from "@/lib/i18n";
 import { contactPhones } from "@/lib/phone";
-import { plannerPlaces } from "@/lib/planner";
 import { tourPriceLabel } from "@/lib/route-data";
 import { getLakeTour, getReferencePlaces } from "@/lib/routes";
 import FactsBand from "@/components/home/FactsBand";
 import PersonalJourneys from "@/components/home/PersonalJourneys";
 import HashScroll from "@/components/home/HashScroll";
-import QuoteBar from "@/components/home/QuoteBar";
+import AnimatedStats from "@/components/home/AnimatedStats";
+import { BookingSection, LakeFeature, SafetyMaintenance } from "@/components/home/HomeFeatures";
+import { companyStats } from "@/lib/company-stats";
+import WorkSection from "@/components/sections/WorkSection";
+import HeroQuickBook from "@/components/booking/HeroQuickBook";
 import CharterSection from "@/components/sections/CharterSection";
 import FleetShowcase from "@/components/sections/FleetShowcase";
 import PopularTours from "@/components/sections/PopularTours";
@@ -76,7 +79,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { id: "journey2", title: cms.homeJourney2Title, body: cms.homeJourney2Text, href: `/${locale}/services/photography` },
     { id: "journey3", title: cms.homeJourney3Title, body: cms.homeJourney3Text, href: `/${locale}/estimate#khagiin-khar`, price: tourPriceLabel(lakeTour, locale) },
   ];
-  const places = plannerPlaces(locale, destinations, referenceBase);
   const sites = destinations.slice(0, 3);
   const showStats = !!stats && stats.total_flights > 0;
   const number = (value: number) => new Intl.NumberFormat(mn ? "mn-MN" : "en-US", { maximumFractionDigits: 0 }).format(value);
@@ -92,12 +94,19 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="fig-wrap fig-hero__copy">
           <h1 id="hero-title">{cms.homeTitle}</h1>
           <div className="fig-hero__actions">
-            <Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{mn ? "Үнийн санал авах" : "Request a quote"}</Link>
+            <a className="fig-button fig-button--light" href="#booking">{cms.heroCta}</a>
             <a className="fig-button fig-button--outline" href="#charter">{mn ? "Дэлгэрэнгүй" : "Learn more"}</a>
           </div>
-          <QuoteBar locale={locale} places={places} text={h.bar} />
+          {/* The Figma booking bar: it fills in the full flight request below and scrolls to it. */}
+          <HeroQuickBook locale={locale} />
         </div>
       </section>
+
+      {/* Home, in order: the flight request, the company statistics, the featured lake charter, safety and maintenance. */}
+      <BookingSection locale={locale} cms={cms} />
+      <AnimatedStats id="stats" className="company-stats" label={mn ? "A-JET тоогоор" : "A-JET in numbers"} stats={companyStats(cms, locale)} />
+      <LakeFeature locale={locale} />
+      <SafetyMaintenance locale={locale} cms={cms} />
 
       {/* The company's key numbers: each counts up when it scrolls into view. Only supplied numbers show; the flight hours come from the
           recorded flights, and appear once there are any. */}
@@ -265,30 +274,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       </div>
 
-      {/* The page in menu order. Each section also keeps its own page where it has one. */}
+      {/* The other five sections of the one-page site, in menu order: #charter, #fleet, #lounge, #shop, #work. */}
       <CharterSection locale={locale} />
       <FleetShowcase locale={locale} />
-      <ShopSection locale={locale} />
-      <section className="fig-section enquiry-steps" aria-labelledby="enquiry-title">
-        <div className="fig-wrap">
-          <p className="eyebrow">{mn ? "НИСЛЭГЭЭ ТӨЛӨВЛӨЕ" : "LET’S PLAN YOUR FLIGHT"}</p>
-          <h2 className="fig-title" id="enquiry-title">{mn ? "Газардах мөч хүртэл\nгуравхан алхам." : "Three steps to\nthe moment you land."}</h2>
-          <ol className="enquiry-steps__grid">
-            {(mn ? [
-              ["Мөчөө хэлээрэй", "Хаашаа, хэзээ, хэдүүлээ нисэх вэ. Эхлэхэд ойролцоо төлөвлөгөө ч хангалттай."],
-              ["Бид нислэгийг төлөвлөнө", "Манай баг чиглэл, цаг агаар, буух талбайг нягталж, үнийн саналыг бичгээр илгээнэ."],
-              ["Та зүгээр л ирээрэй", "Баталгаажуулсны дараа газардах хүртэл бүх зүйлийг бид хариуцна."],
-            ] : [
-              ["Tell us the moment", "Where, when and who is flying. A rough plan is enough to begin."],
-              ["We plan the flight", "Our team checks the route, the weather and the landing site, then sends a clear written quote."],
-              ["You simply arrive", "Once you confirm, everything until touchdown is ours to take care of."],
-            ]).map(([title, body], i) => <li key={title}><span>0{i + 1}</span><h3>{title}</h3><p>{body}</p></li>)}
-          </ol>
-          <Link className="fig-button fig-button--light" href={`/${locale}/quote`}>{mn ? "Үнийн санал авах" : "Request a quote"} <span aria-hidden="true">↗</span></Link>
-          <p className="enquiry-steps__note">{mn ? "Хүсэлт илгээх нь захиалга баталгаажуулсан гэсэн үг биш." : "Sending an enquiry does not confirm a booking."}</p>
-        </div>
-      </section>
       <LoungeSection locale={locale} />
+      <ShopSection locale={locale} />
+      <WorkSection locale={locale} />
     </div>
   );
 }

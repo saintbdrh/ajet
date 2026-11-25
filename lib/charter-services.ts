@@ -19,6 +19,8 @@ export type CharterService = {
   imagePosition?: string;
   /** A muted, looping video (public/films) shown instead of the photo; the photo stays as its poster. */
   video?: string;
+  /** More photos for the card: it cross-fades through `image` and these on its own (components/sections/TileSlideshow). */
+  gallery?: string[];
   title: L;
   body: L;
   /** Short facts shown as a list: label and value. */
@@ -43,6 +45,7 @@ export const charterServices: CharterService[] = [
     id: "airport-express",
     tagline: { mn: "Түгжрэлд биш, хотын төвд газардана.", en: "Land in the city, not in traffic." },
     image: "/img/ajet/ec145-apron-portrait.webp",
+    gallery: ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-ub-helipad.webp"],
     imageAlt: { mn: "Нисэх буудлын талбайд зогсож буй A-JET EC145", en: "The A-JET EC145 on the airport apron" },
     imagePosition: "50% 62%",
     title: { mn: "Нисэх буудлын шуурхай нислэг", en: "Airport Express" },
@@ -96,6 +99,7 @@ export const charterServices: CharterService[] = [
     id: "photo-film",
     tagline: { mn: "Монголыг цөөхөн хүний харсан өнцгөөс.", en: "Mongolia from an angle few ever see." },
     image: "/img/ajet/ec145-in-flight.webp",
+    gallery: ["/img/ajet/ec145-lakeshore-rocks.webp", "/img/ajet/ec145-snow-expedition.webp"],
     imageAlt: { mn: "Тэнгэрт нисэж буй A-JET EC145", en: "The A-JET EC145 in flight" },
     imagePosition: "55% 50%",
     title: { mn: "Агаарын зураг авалт", en: "Aerial Filming" },
@@ -112,6 +116,7 @@ export const charterServices: CharterService[] = [
     id: "scenic-tour",
     tagline: { mn: "Хагас цаг. Хот, Цонжин болдог, Тэрэлж таны хөл доор.", en: "Half an hour. The city, Tsonjin Boldog and Terelj beneath you." },
     image: "/img/ajet/ec145-rooftop-sun.webp",
+    gallery: ["/img/ajet/ec145-rooftop-clouds.webp", "/img/ajet/ec145-rooftop-snow.webp"],
     imageAlt: { mn: "Улаанбаатар хотын дээврийн буух талбай дахь A-JET EC145", en: "The A-JET EC145 on a rooftop helipad above Ulaanbaatar" },
     imagePosition: "55% 50%",
     title: { mn: "Улаанбаатар дээрээс", en: "Ulaanbaatar from Above" },
@@ -124,7 +129,7 @@ export const charterServices: CharterService[] = [
       { label: { mn: "Чиглэл", en: "Route" }, value: { mn: "Улаанбаатар → Цонжин болдог → Тэрэлж", en: "Ulaanbaatar → Tsonjin Boldog → Terelj" } },
       { label: { mn: "Үнэ", en: "Price" }, value: { mn: "Үнийг лавлана уу", en: "Price on request" } },
     ],
-    note: { mn: "Өдөр, зорчигчдын тоо, цаг агаарын нөхцөлөөс хамаарч баталгаажна.", en: "Confirmed according to the date, passengers and weather." },
+    note: { mn: "Өдөр, зорчигчдын тоо, цаг агаарын нөхцөлөөс хамааран баталгаажуулна.", en: "Confirmed according to the date, passengers and weather." },
     cta: { mn: "Захиалгын хүсэлт", en: "Request this tour" },
     request: { service: "charter", destination: "Terelj" },
   },
@@ -132,6 +137,7 @@ export const charterServices: CharterService[] = [
     id: "special-events",
     tagline: { mn: "Хэн ч мартахгүй ирэлт.", en: "An arrival no one forgets." },
     image: "/img/ajet/ec145-alpine-lake.webp",
+    gallery: ["/img/ajet/ec145-forest-pad.webp", "/img/ajet/ec145-lake-allterrain.webp"],
     imageAlt: { mn: "Уулын нуурын эрэгт буусан A-JET EC145", en: "The A-JET EC145 landed beside a mountain lake" },
     imagePosition: "38% 50%",
     title: { mn: "Онцгой мөчүүд", en: "Celebrations" },
@@ -143,8 +149,8 @@ export const charterServices: CharterService[] = [
     groups: [{
       label: { mn: "Төрөл", en: "Occasions" },
       items: [
-        { mn: "Гэрлэлт", en: "Weddings" },
-        { mn: "Ой ба тэмдэглэлт өдөр", en: "Anniversaries and celebrations" },
+        { mn: "Хурим", en: "Weddings" },
+        { mn: "Ой, тэмдэглэлт өдөр", en: "Anniversaries and celebrations" },
         { mn: "Тансаг хоолны үйлчилгээ", en: "Luxury catering" },
       ],
     }],
@@ -156,11 +162,12 @@ export const charterServices: CharterService[] = [
     id: "resort-transfers",
     tagline: { mn: "Амралт тань хөөрөх мөчөөс эхэлнэ.", en: "Your holiday begins at take-off." },
     image: "/img/ajet/ec145-river-valley.webp",
+    gallery: ["/img/ajet/ec145-forest-pad-side.webp", "/img/ajet/ec145-reindeer-camp.webp"],
     imageAlt: { mn: "Голын хөндий харсан толгод дээр буусан A-JET EC145", en: "The A-JET EC145 on a hilltop above a river valley" },
     imagePosition: "52% 50%",
     title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
     body: {
-      mn: "Урт замыг алгасаарай. Бид таныг амралтын газар, кемпэд шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
+      mn: "Урт замыг алгасаарай. Бид таныг амралтын газар, жуулчны баазад шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
       en: "Skip the long drive. We land you at the resort or camp, so the first hour of your stay is spent there, not on the road.",
     },
     facts: [],

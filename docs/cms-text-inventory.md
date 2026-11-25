@@ -42,7 +42,7 @@ Generated from `lib/cms-fields.ts`. "Default lives in" is the file under `lib/` 
 
 ### Home page (61, plus the 17 facts-band fields below)
 
-Facts band (`homeFactsLabel`, `fact1Value`/`fact1Label` … `fact8Value`/`fact8Label`): blank by default. A fact shows on the home page only when both its number and caption are filled in on the Text screen; with none filled in the band does not appear. It is one of the arrangeable home sections.
+Facts band (`homeFactsLabel`, `fact1Value`/`fact1Label` … `fact8Value`/`fact8Label`): facts 1–4 default to the client's figures (25+ years, 2 twin-engine helicopters, 100% flight record, 2,500+ flight hours), which also feed the company statistics; facts 5–8 are blank. A fact shows on the home page only when both its number and caption are filled in on the Text screen; with none filled in the band does not appear. It is one of the arrangeable home sections.
 
 Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (Figma home design)
 

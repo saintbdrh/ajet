@@ -12,7 +12,7 @@ export type FleetFact = { value: string; label: string };
  * focus is on it and while the page is hidden, and never starts for visitors who prefer reduced motion (they use the arrows and dots).
  */
 export default function FleetSlideshow({ slides, kicker, name, body, facts, note, action, label, prevLabel, nextLabel, intervalMs = 5000 }: {
-  slides: FleetSlide[]; kicker: string; name: string; body: string; facts: FleetFact[]; note: string;
+  slides: FleetSlide[]; kicker?: string; name: string; body?: string; facts: FleetFact[]; note?: string;
   action: { href: string; label: string }; label: string; prevLabel: string; nextLabel: string; intervalMs?: number;
 }) {
   const [index, setIndex] = useState(0);
@@ -89,16 +89,16 @@ export default function FleetSlideshow({ slides, kicker, name, body, facts, note
       </div>
 
       <div className="fleet-show__panel">
-        <p className="fleet-show__kicker">{kicker}</p>
+        {kicker && <p className="fleet-show__kicker">{kicker}</p>}
         <h3>{name}</h3>
-        <p className="fleet-show__body">{body}</p>
+        {body && <p className="fleet-show__body">{body}</p>}
         {facts.length > 0 && (
           <dl className="fleet-show__facts">
             {facts.map((fact) => <div key={fact.label}><dt>{fact.value}</dt><dd>{fact.label}</dd></div>)}
           </dl>
         )}
         <Link className="fig-button fig-button--light" href={action.href}>{action.label}</Link>
-        <p className="fleet-show__note">{note}</p>
+        {note && <p className="fleet-show__note">{note}</p>}
       </div>
 
       {count > 1 && (

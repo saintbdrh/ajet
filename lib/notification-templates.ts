@@ -15,7 +15,7 @@ export type AlertLocale = "mn" | "en";
 export type AlertData = {
   quoteId: string;
   name?: string; phone?: string; email?: string; organization?: string;
-  service?: string; route?: string; date?: string; time?: string; passengers?: number;
+  service?: string; route?: string; date?: string; returnDate?: string; time?: string; passengers?: number;
   notes?: string; requestLocale?: string; revision?: number; aircraft?: string; actor?: string;
 };
 
@@ -53,12 +53,12 @@ const emailCopy = {
   en: {
     subject: { request_received: "Service request {id}", client_approved: "Client approved quote {id}", client_declined: "Client declined quote {id}", flight_confirmed: "Booking {id} confirmed" },
     lead: { request_received: "Service request {id}", client_approved: "Client approved quote {id}, revision {revision}.", client_declined: "Client declined quote {id}, revision {revision}.", flight_confirmed: "{service} {id} confirmed by {actor}." },
-    labels: { name: "Name", phone: "Phone", email: "Email", organization: "Organization", service: "Service", route: "Route / location", date: "Date", passengers: "Passengers / guests", notes: "Notes", requestLocale: "Language", aircraft: "Aircraft" },
+    labels: { name: "Name", phone: "Phone", email: "Email", organization: "Organization", service: "Service", route: "Route / location", date: "Date", returnDate: "Return date", passengers: "Passengers / guests", notes: "Notes", requestLocale: "Language", aircraft: "Aircraft" },
   },
   mn: {
     subject: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналыг зөвшөөрлөө", client_declined: "Үйлчлүүлэгч {id} үнийн саналаас татгалзлаа", flight_confirmed: "{id} захиалга баталгаажлаа" },
     lead: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбарыг зөвшөөрлөө.", client_declined: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбараас татгалзлаа.", flight_confirmed: "{service} {id}-г {actor} баталгаажууллаа." },
-    labels: { name: "Нэр", phone: "Утас", email: "И-мэйл", organization: "Байгууллага", service: "Үйлчилгээ", route: "Чиглэл / байршил", date: "Огноо", passengers: "Зорчигч / зочин", notes: "Тэмдэглэл", requestLocale: "Хэл", aircraft: "Нисдэг тэрэг" },
+    labels: { name: "Нэр", phone: "Утас", email: "И-мэйл", organization: "Байгууллага", service: "Үйлчилгээ", route: "Чиглэл / байршил", date: "Огноо", returnDate: "Буцах өдөр", passengers: "Зорчигч / зочин", notes: "Тэмдэглэл", requestLocale: "Хэл", aircraft: "Нисдэг тэрэг" },
   },
 } as const;
 
@@ -69,7 +69,7 @@ export function staffEmail(event: StaffEvent, locale: AlertLocale, data: AlertDa
   const facts: Array<[keyof typeof copy.labels, string | number | undefined]> = [
     ["name", data.name], ["phone", data.phone], ["email", data.email], ["organization", data.organization],
     ["service", event === "flight_confirmed" ? undefined : data.service], ["route", data.route],
-    ["date", [data.date, data.time].filter(Boolean).join(" ") || undefined], ["passengers", data.passengers],
+    ["date", [data.date, data.time].filter(Boolean).join(" ") || undefined], ["returnDate", data.returnDate], ["passengers", data.passengers],
     ["aircraft", data.aircraft], ["notes", data.notes], ["requestLocale", data.requestLocale],
   ];
   const lines = facts.filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => `${copy.labels[key]}: ${value}`);

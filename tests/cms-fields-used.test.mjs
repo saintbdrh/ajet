@@ -82,7 +82,7 @@ test('Text screen keys are unique, restorable and never reuse retired names', ()
 
 test('Every field has a Mongolian and English default, except contact details and the facts band', () => {
   for (const field of cmsFields) {
-    // The facts band (fact1Value ... fact8Label) is blank until the owner supplies real figures.
+    // Facts 1–4 carry the client's figures; facts 5–8 stay blank until the owner supplies more.
     if (field.key === 'contactPhone' || field.key === 'contactEmail' || /^fact[1-8](Value|Label)$/.test(field.key)) continue;
     assert.ok(field.defaults.mn.trim(), `${field.key}: missing Mongolian default`);
     assert.ok(field.defaults.en.trim(), `${field.key}: missing English default`);
@@ -117,13 +117,22 @@ test('Every field in lib/cms-fields.ts is read by a public page or component', (
   assert.deepEqual(unused, [], `Not shown on the public site (read it as cms.<key> or remove the field): ${unused.join(', ')}\nScanned ${files.length} files, e.g. ${files.slice(0, 3).map((file) => relative(root, file)).join(', ')}`);
 });
 
-test('The facts band ships blank, so no figure is shown before the owner enters one', () => {
+// Facts 1–4 ship with the figures the client supplied (shown on every database, editable on the Text screen); facts 5–8 ship blank,
+// so no other figure is shown before the owner enters one.
+const clientFacts = { fact1Value: '25+', fact2Value: '2', fact3Value: '100%', fact4Value: '2,500+' };
+test('Facts 1–4 ship with the client figures and facts 5–8 ship blank', () => {
   for (let n = 1; n <= 8; n++) {
     for (const part of ['Value', 'Label']) {
-      const field = cmsFields.find((item) => item.key === `fact${n}${part}`);
-      assert.ok(field, `fact${n}${part} exists`);
-      assert.equal(field.defaults.mn, '');
-      assert.equal(field.defaults.en, '');
+      const key = `fact${n}${part}`;
+      const field = cmsFields.find((item) => item.key === key);
+      assert.ok(field, `${key} exists`);
+      if (n <= 4) {
+        assert.ok(field.defaults.mn.trim() && field.defaults.en.trim(), `${key}: client figure or caption in both languages`);
+        if (part === 'Value') assert.deepEqual(field.defaults, { mn: clientFacts[key], en: clientFacts[key] });
+      } else {
+        assert.equal(field.defaults.mn, '');
+        assert.equal(field.defaults.en, '');
+      }
     }
   }
 });

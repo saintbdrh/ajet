@@ -1,0 +1,130 @@
+// Departure and destination places for charter requests (browser-safe; the form and /api/quote share these rules).
+//
+// A place is either one of Mongolia's administrative divisions (lib/mongolia-locations.ts: Ulaanbaatar and its districts, the 21
+// aimags and their soums) or a custom place the visitor types in. Choosing a place never means an approved landing site: the team
+// confirms every departure and landing. Administrative names are always rebuilt from the codes (lib/mongolia-locations.ts), so a
+// request can never store a place name that is not in the list under an administrative code.
+import type { Locale } from "@/lib/i18n";
+import { mongoliaLocations, type LocationArea } from "@/lib/mongolia-locations";
+
+export type FlightLocation = {
+  /** A stable id for this entry in the form (not the place): reordering keeps it, so React and the request keep each stop's identity. */
+  id: string;
+  type: "administrative" | "custom";
+  provinceCode?: string;
+  provinceName?: string;
+  soumCode?: string;
+  soumName?: string;
+  /** What people read: "Улиастай сум, Завхан", "Завхан аймаг", "Улаанбаатар", or the custom name. */
+  locationName: string;
+  /** Custom places only: the area they are in, as typed. */
+  region?: string;
+  /** Custom places only: a description of the landing spot. */
+  landing?: string;
+  notes?: string;
+};
+
+/** Limits shared by the form and the API. */
+export const MAX_STOPS = 8;
+export const MAX_PASSENGERS = 8;
+
+export const areaByCode = new Map(mongoliaLocations.map((area) => [area.code, area]));
+
+const unitWord = { mn: { aimag: "аймаг", sub: "сум", district: "дүүрэг" }, en: { aimag: "Province", sub: "Soum", district: "District" } } as const;
+
+/** The readable name of an area or one of its soums/districts. */
+export function placeName(area: LocationArea, subCode: string | undefined, locale: Locale): string {
+  const sub = subCode ? area.subs.find((item) => item.code === subCode) : undefined;
+  const words = unitWord[locale];
+  if (!sub) return area.kind === "capital" ? area[locale] : `${area[locale]} ${words.aimag}`;
+  const subWord = area.kind === "capital" ? words.district : words.sub;
+  return `${sub[locale]} ${subWord}, ${area[locale]}`;
+}
+
+/** An administrative place from its codes, or null when the codes are not in the list. */
+export function administrativePlace(id: string, provinceCode: string, soumCode: string | undefined, locale: Locale): FlightLocation | null {
+  const area = areaByCode.get(provinceCode);
+  if (!area) return null;
+  const sub = soumCode ? area.subs.find((item) => item.code === soumCode) : undefined;
+  if (soumCode && !sub) return null;
+  return {
+    id, type: "administrative", provinceCode: area.code, provinceName: area.mn, soumCode: sub?.code, soumName: sub?.mn,
+    locationName: placeName(area, sub?.code, locale),
+  };
+}
+
+/** What makes two places the same place (for the round-trip return and for "from" equal to "to"). */
+export function placeKey(place: FlightLocation): string {
+  if (place.type === "administrative") return `a:${place.soumCode ?? place.provinceCode ?? ""}`;
+  return `c:${fold(place.locationName)}`;
+}
+
+/**
+ * Folds spelling for search: lower case, no accents, and the Mongolian letters people often type without their marks
+ * (ө→о, ү→у, й→и, ё→е), so "олгии" finds "Өлгий" and "Ulaanbaatar" finds the Latin name. Spaces and hyphens are ignored.
+ */
+export function fold(text: string): string {
+  return text.toLocaleLowerCase("mn").normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .replace(/ө/g, "о").replace(/ү/g, "у").replace(/й/g, "и").replace(/ё/g, "е").replace(/[\s\-–'’.]/g, "");
+}
+
+export type PlaceOption = { key: string; provinceCode: string; soumCode?: string; label: string; hint: string; area: boolean };
+
+/**
+ * Every selectable place, areas first and then their soums/districts, with its own names folded for search (`names`, Mongolian and
+ * Latin) and the names of its aimag (`within`). Built once per locale.
+ */
+type SearchOption = PlaceOption & { names: string[]; within: string[] };
+const optionCache = new Map<Locale, SearchOption[]>();
+export function placeOptions(locale: Locale): SearchOption[] {
+  const cached = optionCache.get(locale);
+  if (cached) return cached;
+  const options: SearchOption[] = [];
+  for (const area of mongoliaLocations) {
+    const areaNames = [fold(area.mn), fold(area.en)];
+    options.push({ key: area.code, provinceCode: area.code, label: placeName(area, undefined, locale), hint: "", area: true, names: areaNames, within: [] });
+    for (const sub of area.subs) {
+      options.push({
+        key: sub.code, provinceCode: area.code, soumCode: sub.code, label: placeName(area, sub.code, locale), hint: area[locale], area: false,
+        names: [fold(sub.mn), fold(sub.en)], within: areaNames,
+      });
+    }
+  }
+  optionCache.set(locale, options);
+  return options;
+}
+
+/**
+ * Places matching a search, best first: an aimag or the capital whose name matches, then a soum or district whose name is exactly the
+ * text, then names that start with it, then names that contain it. At most `limit`.
+ */
+export function searchPlaces(query: string, locale: Locale, limit = 40): PlaceOption[] {
+  const needle = fold(query.trim());
+  if (!needle) return [];
+  const ranked: Array<[number, PlaceOption]> = [];
+  for (const option of placeOptions(locale)) {
+    const starts = option.names.some((name) => name.startsWith(needle));
+    let rank = -1;
+    if (option.area && starts) rank = 0;
+    else if (option.names.includes(needle)) rank = 1;
+    else if (starts) rank = 2;
+    else if ([...option.names, ...option.within].some((name) => name.includes(needle))) rank = 3;
+    if (rank >= 0) ranked.push([rank, option]);
+  }
+  return ranked.sort((a, b) => a[0] - b[0]).map(([, option]) => option).slice(0, limit);
+}
+
+/**
+ * The flight route as names, in order. Round trip: back to the departure at the end, unless the last stop already is the
+ * departure. The return leg is only added here, never stored as a stop.
+ */
+export function routeNames(departure: FlightLocation | null, stops: FlightLocation[], roundTrip: boolean): string[] {
+  if (!departure) return stops.map((stop) => stop.locationName);
+  const names = [departure.locationName, ...stops.map((stop) => stop.locationName)];
+  const last = stops[stops.length - 1];
+  if (roundTrip && stops.length > 0 && last && placeKey(last) !== placeKey(departure)) names.push(departure.locationName);
+  return names;
+}
+
+/** "Улаанбаатар → Завхан аймаг → Хөвсгөл аймаг → Улаанбаатар" */
+export const routeLine = (departure: FlightLocation | null, stops: FlightLocation[], roundTrip: boolean) => routeNames(departure, stops, roundTrip).join(" → ");

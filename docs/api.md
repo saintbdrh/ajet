@@ -114,12 +114,17 @@ Body:
 | `phone` | string | 6–30 chars of `0-9 + ( ) - space` |
 | `email` | string | optional, valid email or `""` |
 | `org` | string | optional, ≤120 |
-| `from`, `to` | string | 2–120, must differ |
-| `roundTrip` | boolean | optional |
+| `from`, `to` | string | 2–120, must differ. The older forms send these; the home booking form sends `departure` + `stops` instead (one or the other) |
+| `departure` | place | charter only. `{ id, type: "administrative" \| "custom", provinceCode?, soumCode?, locationName, region?, landing?, notes? }` (lib/flight-locations.ts). Administrative names are rebuilt from the codes (lib/mongolia-locations.ts: Ulaanbaatar + 21 aimags and their soums); unknown codes → `400 invalid_location` |
+| `stops` | place[] | charter only, 1–8, in flight order. The round-trip return is derived, never sent as a stop. The first stop may not equal the departure and no place may follow itself → `400 invalid_route` |
+| `roundTrip` / `tripType` | boolean / `"one-way" \| "round-trip"` | optional; `tripType` wins when both are sent |
+| `returnDate` | `YYYY-MM-DD` \| `""` | round trip only, not before `date` |
 | `date` | `YYYY-MM-DD` | today or later (Asia/Ulaanbaatar) |
 | `time` | `HH:MM` | optional |
-| `pax` | number | 1–20 |
+| `pax` | number | 1–20; 1–8 with `stops` |
 | `notes` | string | optional, ≤1000 |
+
+With `departure` + `stops` the request is stored with `origin` = the departure name and `destination` = every stop joined by " → " (so all admin screens and emails show the whole route), plus the structured `departure`, `stops` and `return_date` columns (migration 0027). One planned flight leg is written per hop, including the return. The staff alert's route line is the full route, e.g. `Улаанбаатар → Завхан аймаг → Хөвсгөл аймаг → Улаанбаатар`, and custom places' region, landing description and notes are added to the request notes.
 | `token` | string | Turnstile token |
 | `website` | string | honeypot; if filled, returns fake success `Q-0` |
 

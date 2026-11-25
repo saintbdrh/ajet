@@ -1,4 +1,15 @@
-import { Manrope, Roboto_Flex } from "next/font/google";
+import { Manrope, Noto_Serif, Roboto_Flex } from "next/font/google";
+
+/**
+ * Noto Serif — the elegant serif for the big company figures on the home page (the statistics band), one weight only.
+ * `cyrillic-ext` again for Ө and Ү (the "Аюулгүй байдал" stat is a word, not a number).
+ */
+export const figureSerif = Noto_Serif({
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+  weight: ["400"],
+  variable: "--font-figure",
+  display: "swap",
+});
 
 /**
  * Manrope — secondary typeface (VI p.16).

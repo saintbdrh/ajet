@@ -101,15 +101,16 @@ export const cmsFields = [
   field("commClosingLink", "home", "link", (l) => communicationCopy[l].commClosingLink, { area: "experiences" }),
 
   field("homeFactsLabel", "home", "heading", (l) => d(l).home.factsLabel, { area: "facts" }),
-  // Home page: facts band. Blank by default; a fact shows only when both its number and its caption are filled in.
-  field("fact1Value", "home", "title", () => "", { area: "facts", n: 1 }),
-  field("fact1Label", "home", "caption", () => "", { area: "facts", n: 1 }),
-  field("fact2Value", "home", "title", () => "", { area: "facts", n: 2 }),
-  field("fact2Label", "home", "caption", () => "", { area: "facts", n: 2 }),
-  field("fact3Value", "home", "title", () => "", { area: "facts", n: 3 }),
-  field("fact3Label", "home", "caption", () => "", { area: "facts", n: 3 }),
-  field("fact4Value", "home", "title", () => "", { area: "facts", n: 4 }),
-  field("fact4Label", "home", "caption", () => "", { area: "facts", n: 4 }),
+  // Home page: facts band, also read by the company statistics (lib/company-stats.ts). Facts 1–4 default to the figures the client
+  // supplied, so every database shows them; 5–8 are blank. A fact shows only when both its number and its caption are filled in.
+  field("fact1Value", "home", "title", () => "25+", { area: "facts", n: 1 }),
+  field("fact1Label", "home", "caption", (l) => (l === "mn" ? "жилийн туршлага" : "years of experience"), { area: "facts", n: 1 }),
+  field("fact2Value", "home", "title", () => "2", { area: "facts", n: 2 }),
+  field("fact2Label", "home", "caption", (l) => (l === "mn" ? "хоёр хөдөлгүүртэй нисдэг тэрэг" : "twin-engine helicopters"), { area: "facts", n: 2 }),
+  field("fact3Value", "home", "title", () => "100%", { area: "facts", n: 3 }),
+  field("fact3Label", "home", "caption", (l) => (l === "mn" ? "нислэгийн амжилт" : "flight record"), { area: "facts", n: 3 }),
+  field("fact4Value", "home", "title", () => "2,500+", { area: "facts", n: 4 }),
+  field("fact4Label", "home", "caption", (l) => (l === "mn" ? "нислэгийн цаг" : "flight hours"), { area: "facts", n: 4 }),
   field("fact5Value", "home", "title", () => "", { area: "facts", n: 5 }),
   field("fact5Label", "home", "caption", () => "", { area: "facts", n: 5 }),
   field("fact6Value", "home", "title", () => "", { area: "facts", n: 6 }),

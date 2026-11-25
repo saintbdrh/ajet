@@ -16,7 +16,6 @@ export default async function ShopSection({ locale }: { locale: Locale }) {
     <section id="shop" className="fig-section onepage-section" aria-labelledby="shop-title">
       <div className="fig-wrap">
         <h2 id="shop-title" className="fig-title">{t.title}</h2>
-        <p className="fig-lede fig-lede--wide">{t.intro}</p>
         {products.length === 0 ? <p className="note">{t.empty}</p> : <ShopCarousel products={products} locale={locale} phone={phone ?? null} />}
       </div>
     </section>

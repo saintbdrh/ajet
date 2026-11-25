@@ -16,6 +16,7 @@ export const workText = {
     send: "Санал илгээх", sending: "Илгээж байна...", okTitle: "Таны саналыг хүлээн авлаа", reference: "Дугаар",
     okBody: "Манай баг саналыг хянаад таны өгсөн и-мэйл эсвэл утсаар холбогдоно.",
     error: "Илгээж чадсангүй. Дахин оролдох эсвэл утсаар холбогдоно уу.",
+    openSeekers: "Ажлын байр үзэх", openPartners: "Санал илгээх", openInvestors: "Холбогдох", close: "Хаах",
   },
   en: {
     kicker: "Work with us", title: "Work With Us", intro: "One place for job seekers, partner organisations and investors.",
@@ -29,6 +30,7 @@ export const workText = {
     send: "Send enquiry", sending: "Sending...", okTitle: "We have received your enquiry", reference: "Reference",
     okBody: "Our team will review it and reply by the email or phone you gave.",
     error: "Could not send. Please try again or contact us by phone.",
+    openSeekers: "See open positions", openPartners: "Send a proposal", openInvestors: "Get in touch", close: "Close",
   },
 } as const;
 

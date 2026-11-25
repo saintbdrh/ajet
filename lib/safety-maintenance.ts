@@ -1,0 +1,60 @@
+// Safety & Maintenance content for the home page (Аюулгүй ажиллагаа), in one place so it can be filled in as the operator confirms it.
+//
+// RULES: publish only what the operator (Anu) has confirmed. Nothing here may invent a partnership, an approval, a certificate, an
+// interval or a capability. An entry with `status: "pending"` is shown clearly marked "to be confirmed" and without detail; it gets
+// its text, logo and `status: "confirmed"` only once the operator supplies them in writing (and permission to use the logo).
+//
+// STILL TO BE SUPPLIED BY ANU:
+// - the exact name of the international maintenance partner, its logo and permission to use it
+// - the official MIAT logo file and permission to use it; a description of the work MIAT performs
+// - maintenance schedules and inspection intervals; technical service descriptions; aircraft-specific (EC145) requirements
+// - the official safety statement
+import type { Locale } from "@/lib/i18n";
+
+type L = Record<Locale, string>;
+export type Status = "confirmed" | "pending";
+
+export type MaintenancePartner = {
+  id: string;
+  /** Null until the operator names the partner. */
+  name: L | null;
+  /** Public path of the official logo (public/img/partners/...), null until supplied with permission. */
+  logo: string | null;
+  /** What the partner does for A-JET, once confirmed. */
+  description: L | null;
+  status: Status;
+};
+
+export const maintenancePartners: MaintenancePartner[] = [
+  { id: "miat", name: { mn: "МИАТ", en: "MIAT" }, logo: null, description: null, status: "pending" },
+  { id: "international", name: null, logo: null, description: null, status: "pending" },
+];
+
+export type MaintenanceItem = { id: string; title: L; detail: L | null; status: Status };
+
+/** "Scheduled Maintenance & Inspections": intervals and inspections, each with its detail once confirmed. */
+export const maintenanceSchedule: MaintenanceItem[] = [
+  { id: "intervals", title: { mn: "Техникийн үйлчилгээний давтамж", en: "Maintenance intervals" }, detail: null, status: "pending" },
+  { id: "inspections", title: { mn: "Төлөвлөгөөт үзлэг", en: "Scheduled inspections" }, detail: null, status: "pending" },
+  { id: "aircraft", title: { mn: "EC145-ийн тусгай шаардлага", en: "Aircraft-specific requirements (EC145)" }, detail: null, status: "pending" },
+];
+
+/** Types of maintenance and technical service, published one by one as the operator confirms them. */
+export const maintenanceTypes: MaintenanceItem[] = [
+  { id: "scheduled", title: { mn: "Төлөвлөгөөт засвар үйлчилгээ", en: "Scheduled maintenance" }, detail: null, status: "pending" },
+  { id: "servicing", title: { mn: "Техникийн үйлчилгээ", en: "Technical servicing" }, detail: null, status: "pending" },
+  { id: "components", title: { mn: "Эд анги, системийн шалгалт", en: "Component and system checks" }, detail: null, status: "pending" },
+];
+
+export const safetyMaintenanceText = {
+  mn: {
+    maintenanceTitle: "Техникийн үйлчилгээ ба түншүүд", partners: "Техникийн үйлчилгээний түнш", schedule: "Төлөвлөгөөт засвар үйлчилгээ ба үзлэг", types: "Засвар үйлчилгээний төрөл",
+    pending: "Баталгаажуулж байна", logoPending: "Албан ёсны лого удахгүй", unnamed: "Олон улсын техникийн үйлчилгээний түнш",
+    pendingNote: "Дэлгэрэнгүй мэдээллийг операторын баталгаажуулсны дараа нийтэлнэ.",
+  },
+  en: {
+    maintenanceTitle: "Maintenance and partners", partners: "Maintenance partner", schedule: "Scheduled Maintenance & Inspections", types: "Types of maintenance",
+    pending: "To be confirmed", logoPending: "Official logo to follow", unnamed: "International maintenance partner",
+    pendingNote: "Details will be published once confirmed by the operator.",
+  },
+} as const;

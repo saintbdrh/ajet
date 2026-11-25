@@ -1066,6 +1066,227 @@
   .site .aircraft-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .aircraft-gallery-grid img { height: 150px; max-height: none; }
 }
+
+/* Home: the flight request (#booking). It reuses the booking page's card, fields and summary (bk-*, hb-*); these rules add the
+   route builder (departure, numbered stops with move/remove, "+ Add a stop") and the searchable place picker (lp-*). */
+/* The flight request pop-up (#booking): centred on large screens, full screen on phones. The page behind does not scroll while open. */
+.site .booking-dialog { width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid rgb(255 255 255 / 12%); border-radius: 20px; background: var(--ajet-black); color: var(--fig-text); }
+.site .booking-dialog::backdrop { background: rgb(0 0 0 / 72%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html:has(.booking-dialog[open]) { overflow: hidden; }
+.site .booking-dialog__inner { padding: clamp(20px, 3vw, 36px); }
+.site .booking-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.site .booking-dialog__head .eyebrow { display: block; margin: 0 0 6px; color: var(--ajet-gold); }
+.site .booking-dialog__head h2 { margin: 0; font-family: var(--ajet-font-display); font-stretch: 151%; font-weight: 700; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem); line-height: 1.1; }
+.site .booking-dialog__intro { margin: 10px 0 0; max-width: 62ch; color: var(--fig-muted); line-height: 1.55; }
+.site .booking-dialog__close { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / 24%); background: transparent; color: var(--fig-text); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.site .booking-dialog__close:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .booking-dialog .bk-layout { margin-top: 0; }
+@media (max-width: 640px) { .site .booking-dialog { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; } }
+.site .cf-route { display: grid; gap: 10px; margin-top: 4px; }
+.site .cf-stops { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.site .cf-row { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.site .cf-row--from { grid-template-columns: 32px minmax(0, 1fr); }
+.site .cf-mark { width: 12px; height: 12px; justify-self: center; border-radius: 50%; border: 2px solid var(--ajet-gold); }
+.site .cf-mark--num { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid rgb(228 184 155 / 50%); color: var(--ajet-gold); font-size: 0.8125rem; font-weight: 700; }
+.site .cf-tools { display: flex; gap: 4px; }
+.site .cf-tools button { width: 40px; height: 40px; padding: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / 22%); background: transparent; color: #fff; font-size: 1rem; cursor: pointer; }
+.site .cf-tools button:disabled { opacity: 0.3; cursor: default; }
+.site .cf-tools button:focus-visible, .site .cf-add:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .cf-add { justify-self: start; margin-left: 44px; height: 40px; padding: 0 16px; border: 1px dashed rgb(228 184 155 / 55%); border-radius: 999px; background: transparent; color: var(--ajet-gold); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.site .cf-add:disabled { opacity: 0.4; cursor: default; }
+.site .cf-return { margin: 0 0 0 44px; color: rgb(255 255 255 / 72%); font-size: 0.875rem; }
+.site .cf-return span { color: var(--ajet-gold); }
+.site .cf-when { align-items: end; }
+.site .cf-when input[type="date"] { color-scheme: dark; }
+.site .cf-pax { display: flex; flex-direction: column; gap: 8px; font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
+.site .cf-notice { margin: 18px 0 0; padding: 12px 16px; border-left: 2px solid var(--ajet-gold); background: rgb(255 255 255 / 4%); font-size: 0.875rem; line-height: 1.55; color: rgb(255 255 255 / 80%); }
+.site .cf-contact { margin-top: 32px; }
+.site .bk-fields [aria-invalid="true"] input, .site .bk-fields input[aria-invalid="true"] { border-color: var(--ajet-gold); }
+.site .cf-summary dd ol { margin: 0; padding-left: 1.2em; }
+.site .cf-done { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--ajet-space); border: 1px solid rgb(228 184 155 / 30%); display: grid; gap: 12px; justify-items: start; }
+.site .cf-done h3 { margin: 0; font-size: 1.75rem; font-weight: 600; }
+.site .cf-done p { margin: 0; line-height: 1.6; }
+
+/* Per-service request pop-up (components/booking/ServiceRequest): the same dark panel, calendar and place picker as the flight request,
+   narrower, with the service's own questions as pill choices and counters in a two-column grid (one column on phones). */
+.site .service-dialog { width: min(780px, calc(100vw - 32px)); }
+.site .service-dialog .sr-facts { display: block; margin-top: 8px; color: var(--ajet-gold); font-weight: 600; font-size: 0.875rem; }
+.site .sr-form { padding: clamp(20px, 2.6vw, 32px); }
+.site .sr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: start; }
+.site .sr-field { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.site .sr-wide, .site .sr-dates:has(.td-pop) { grid-column: 1 / -1; }
+.site .sr-label { font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
+.site .sr-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.site .sr-pills button { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 22%); color: #fff;
+  font: inherit; font-size: 0.9375rem; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.site .sr-pills button:hover { border-color: rgb(228 184 155 / 60%); }
+.site .sr-pills button[aria-pressed="true"] { background: var(--ajet-gold); border-color: var(--ajet-gold); color: var(--ajet-space); font-weight: 600; }
+.site .sr-pills button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .sr-field[data-invalid] .sr-label { color: var(--ajet-gold); }
+.site .sr-field[data-invalid] .sr-pills button { border-color: rgb(228 184 155 / 70%); }
+.site .sr-count { min-height: 64px; }
+.site .sr-route { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 14px; background: rgb(0 0 0 / 22%); line-height: 1.5; }
+.site .sr-form .bk-notes { margin-top: 0; }
+.site .sr-form .bk-notes input { width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; font-size: 1rem; font-weight: 400; }
+.site .sr-form .bk-notes input::placeholder { color: rgb(255 255 255 / 50%); }
+.site .sr-form .bk-notes input:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .sr-form .cf-notice { margin: 0; }
+.site .sr-dates .td-pop { position: static; width: auto; margin-top: 10px; box-shadow: none; background: rgb(0 0 0 / 22%); }
+.site .sr-form .bk-fields { margin-top: 18px; }
+@media (max-width: 640px) {
+  .site .service-dialog { width: 100vw; }
+  .site .sr-grid { grid-template-columns: minmax(0, 1fr); }
+  .site .sr-pills button { flex: 1 1 auto; text-align: center; }
+}
+
+/* The booking dates: the Claude Design two-month calendar (hb-* classes) in a panel under the field; a bottom sheet with one month on phones. */
+.site .td { position: relative; min-width: 0; }
+.site .td-pop { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; width: min(720px, calc(100vw - 64px)); padding: 22px 28px 18px; border-radius: 20px;
+  background: var(--ajet-space); border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 30px 80px rgb(0 0 0 / 60%); }
+.site .td-hint { margin: 0 0 14px; font-size: 0.8125rem; color: rgb(255 255 255 / 72%); }
+/* In the booking form the calendar opens in place, across the whole row, so the pop-up never clips it. */
+.site .cf-dates:has(.td-pop) { grid-column: 1 / -1; }
+.site .cf-dates .td-pop { position: static; width: auto; margin-top: 10px; box-shadow: none; background: rgb(0 0 0 / 22%); }
+.site .td-pop .hb-months { grid-template-columns: repeat(2, max-content); justify-content: space-around; gap: 24px; }
+.site .td-pop .hb-days { grid-template-columns: repeat(7, 40px); }
+.site .td-pop :is(.hb-cell, .hb-day) { width: 40px; height: 40px; }
+@media (max-width: 760px) {
+  .site .td-pop { padding: 16px 12px 12px; }
+  .site .td-pop .hb-months { grid-template-columns: max-content; justify-content: center; }
+  .site .td-pop .hb-month + .hb-month { display: none; }
+}
+.site .lp { position: relative; min-width: 0; }
+.site .lp-trigger { width: 100%; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 18px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.site .lp-trigger[data-invalid="true"] { border-color: var(--ajet-gold); }
+.site .lp-trigger:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .lp-trigger__label { font-family: var(--ajet-font-display); font-weight: 700; font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ajet-gold); }
+.site .lp-trigger__value { font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site .lp-trigger__value.is-empty { color: rgb(255 255 255 / 55%); font-weight: 500; }
+.site .lp-trigger__hint { font-size: 0.75rem; color: rgb(255 255 255 / 65%); }
+.site .lp-pop { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; width: min(440px, calc(100vw - 48px)); max-height: 420px; display: flex; flex-direction: column; padding: 14px; border-radius: 18px; background: var(--ajet-space); border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 30px 80px rgb(0 0 0 / 60%); }
+.site .lp-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; overscroll-behavior: contain; }
+.site .lp-opt { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.site .lp-opt.is-active { background: rgb(255 255 255 / 8%); }
+.site .lp-opt.is-current .lp-opt__main { color: var(--ajet-gold); }
+.site .lp-opt__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.9375rem; font-weight: 600; }
+.site .lp-opt__main small { font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 60%); }
+.site .lp-opt--custom .lp-opt__main, .site .lp-opt--back .lp-opt__main { color: var(--ajet-gold); }
+.site .lp-opt__drill { width: 34px; height: 34px; flex: none; padding: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / 18%); background: transparent; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.site .lp-custom { display: grid; gap: 12px; }
+.site .lp-custom__title { margin: 0; font-weight: 600; }
+.site .lp-custom label { display: grid; gap: 6px; font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
+.site .lp-custom input { height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; font-size: 0.9375rem; }
+.site .lp-custom input[aria-invalid="true"] { border-color: var(--ajet-gold); }
+.site .lp-error { margin: -4px 0 0; color: var(--ajet-gold); font-size: 0.8125rem; }
+.site .lp-custom__actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) {
+  .site .cf-row { grid-template-columns: 28px minmax(0, 1fr); }
+  .site .cf-tools { grid-column: 2; justify-content: flex-end; }
+  .site .cf-add, .site .cf-return { margin-left: 40px; }
+  .site .lp-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 70vh; }
+}
+
+
+/* Home: company statistics, from the reference — black, white serif figures, small labels; five in one row (3 on tablets, 2 on phones). */
+.site .company-stats { background: var(--ajet-black); }
+.site .company-stats .fig-facts__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(36px, 5vw, 64px) var(--fig-gap); text-align: left; }
+.site .company-stats .fig-facts__grid > div { min-width: 0; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 16%); }
+.site .company-stats .fig-facts__grid dt { font-family: var(--font-figure), Georgia, serif; font-weight: 400; font-stretch: normal; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
+.site .company-stats .fig-facts__grid dd { margin-top: 10px; color: rgb(255 255 255 / 62%); font-size: 0.875rem; line-height: 1.4; }
+@media (max-width: 1024px) { .site .company-stats .fig-facts__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .site .company-stats .fig-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Home: Safety & Maintenance (#safety). Only confirmed content shows: partners by name (or logo once supplied), lists once confirmed. */
+.site .safety-band__intro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.site .safety-band__intro .eyebrow { display: block; color: var(--ajet-gold); }
+.site .safety-band__checks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.site .safety-band__checks li { position: relative; padding: 0 0 12px 28px; border-bottom: 1px solid rgb(255 255 255 / 12%); line-height: 1.5; }
+.site .safety-band__checks li::before { content: "✓"; position: absolute; left: 0; color: var(--ajet-gold); }
+.site .safety-band__title { margin: clamp(40px, 5vw, 64px) 0 18px; font-size: 1rem; font-weight: 600; color: var(--fig-muted); }
+.site .safety-band__partners ul { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 48px; margin: 0; padding: 0; list-style: none; }
+.site .safety-partner { display: grid; gap: 6px; }
+.site .safety-partner__name { font-family: var(--ajet-font-display); font-stretch: 151%; font-weight: 700; font-size: 1.5rem; letter-spacing: 0.04em; }
+.site .safety-partner__logo { display: block; width: auto; height: 56px; object-fit: contain; }
+.site .safety-partner p, .site .safety-band__items small { margin: 0; color: rgb(255 255 255 / 72%); line-height: 1.5; }
+.site .safety-band__lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fig-gap); }
+.site .safety-band__items { display: grid; margin: 0; padding: 0; list-style: none; }
+.site .safety-band__items li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 12%); }
+@media (max-width: 860px) { .site .safety-band__intro, .site .safety-band__lists { grid-template-columns: 1fr; } }
+
+/* Hero booking bar (Figma): From · To · When · Persons · Get a price on the white bar, the trip type above. The place picker's
+   button takes the bar's look here; its list opens below the bar. */
+.site .quote-bar.quick-book { position: relative; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(170px, 210px); }
+.site .quick-book .lp { width: 100%; }
+.site .quick-book .lp-trigger { min-height: 0; padding: 0; gap: 4px; border: 0; border-radius: 0; background: transparent; color: var(--ajet-space); }
+.site .quick-book .lp-trigger__label { font-family: inherit; font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.25rem); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ajet-space); opacity: 0.8; }
+.site .quick-book .lp-trigger__value { font-size: clamp(1rem, 0.9rem + 0.45vw, 1.5rem); font-weight: 600; color: var(--ajet-space); }
+.site .quick-book .lp-trigger__value.is-empty { color: rgb(0 39 57 / 50%); font-weight: 500; }
+.site .quick-book .lp-trigger[data-invalid="true"] .lp-trigger__value { color: var(--ajet-danger); }
+.site .quick-book .lp-trigger:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
+.site .quick-book .lp-pop { top: calc(100% + 22px); left: calc(-1 * clamp(16px, 2.9vw, 42px)); }
+/* Hero trip type: two pill buttons, the chosen one filled navy. */
+.site .quick-book__trip { gap: 8px 10px; }
+.site .quick-book__trip-label { margin-right: 6px; opacity: 0.8; }
+.site .quick-book__trip button { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgb(0 39 57 / 28%); background: transparent; color: var(--ajet-space);
+  font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+.site .quick-book__trip button[aria-pressed="true"] { background: var(--ajet-space); border-color: var(--ajet-space); color: #fff; }
+.site .quick-book__trip button:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 2px; }
+/* The hero's date field: the calendar opens below it, centred under the field on desktop (where the field is mid-bar) and from its
+   left edge on tablets and phones (where the field starts a row). */
+.site .quick-book .td-pop { top: calc(100% + 22px); left: 50%; transform: translateX(-50%); }
+@media (max-width: 1024px) { .site .quick-book .td-pop { left: calc(-1 * clamp(16px, 2.9vw, 42px)); transform: none; } }
+.site .quick-book .td-trigger[aria-expanded="true"] .lp-trigger__value { color: var(--ajet-sky); }
+.site .quick-book .quote-bar__submit { border-radius: 0 0 8px 0; }
+.site .quick-book__problem { grid-column: 1 / -1; margin: 0; padding: 0 clamp(16px, 2.9vw, 42px) 12px; color: var(--ajet-danger); font-size: 0.875rem; }
+.site .quick-book__problem:empty { display: none; }
+@media (max-width: 1024px) { .site .quote-bar.quick-book { grid-template-columns: repeat(2, minmax(0, 1fr)); } .site .quick-book .quote-bar__submit { grid-column: 1 / -1; min-height: 64px; border-radius: 0 0 8px 8px; } }
+@media (max-width: 640px) { .site .quote-bar.quick-book { grid-template-columns: 1fr; } .site .quick-book .lp-pop { left: 12px; } }
+
+/* Khagiin Khar Lake as a full-width photo band: no dark fade over the photo (the client wants it clear); the text sits on a frosted
+   navy panel instead, so it stays readable on any photo. The route is drawn as location pins on a dashed line, the lake in gold. */
+.site .lake-band { min-height: clamp(560px, 62vw, 860px); }
+.site .lake-band::before { display: none; }
+/* A compact card in the lower-left corner, so the photograph carries the section. */
+.site .lake-band__card { width: min(500px, 100%); padding: clamp(20px, 2.4vw, 32px); border-radius: 14px; background: rgb(0 39 57 / 78%); border: 1px solid rgb(255 255 255 / 12%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.site .lake-band__card .fig-title { font-size: clamp(1.5rem, 1.05rem + 1.6vw, 2.25rem); }
+.site .lake-band__card .fig-lede { margin-top: 10px; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem); line-height: 1.5; }
+.site .lake-band .eyebrow { display: block; color: var(--ajet-gold); }
+.site .lake-band .fig-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
+.site .lake-band .fig-stats > div { padding-right: 12px; }
+.site .lake-band .fig-stats > div + div { padding-left: 12px; }
+.site .lake-band .fig-stats dd { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem); }
+.site .lake-band .fig-stats dt { font-size: 0.8125rem; line-height: 1.35; }
+.site .lake-band__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; }
+.site .lake-band__notice { margin: 0; color: var(--fig-muted); font-size: 0.8125rem; }
+/* The route: a slim row of pins on a dashed line; only the current stop lights up, its name underneath. */
+.site .route-pins { display: flex; align-items: center; margin: 22px 0 0; padding: 0; list-style: none; }
+.site .route-pins li { position: relative; flex: 1 1 0; display: flex; }
+.site .route-pins li:last-child { flex: 0 0 auto; }
+.site .route-pins li::before { content: ""; position: absolute; top: 50%; left: 32px; right: 4px; border-top: 1.5px dashed rgb(255 255 255 / 50%); }
+.site .route-pins li:last-child::before { display: none; }
+.site .route-pins button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: rgb(255 255 255 / 62%); cursor: pointer; touch-action: manipulation; }
+.site .route-pins svg { width: 22px; height: 22px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease; }
+.site .route-pins li.is-active button { color: var(--ajet-gold); }
+.site .route-pins li.is-active svg { transform: scale(1.35); filter: drop-shadow(0 0 8px rgb(228 184 155 / 75%)); }
+.site .route-pins button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; border-radius: 50%; }
+.site .route-now { margin: 10px 0 0; color: var(--fig-text); font-weight: 600; }
+.site .route-now span { margin-right: 8px; color: var(--ajet-gold); font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.site .lake-band__photo { opacity: 0; transition: opacity 1.2s ease; }
+.site .lake-band__photo.is-active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .site .lake-band__photo, .site .route-pins svg { transition: none; } }
+
+/* Work With Us on the home page: three cards; the chosen card's form opens below at full width. */
+.site .work-paths__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fig-gap); margin-top: clamp(28px, 3.4vw, 48px); }
+.site .work-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(22px, 2.4vw, 32px); border-radius: 8px; background: rgb(255 255 255 / 4%); border: 1px solid rgb(255 255 255 / 10%); }
+.site .work-card.is-open { border-color: rgb(228 184 155 / 55%); }
+.site .work-card h3 { margin: 0; font-size: 1.375rem; font-weight: 600; }
+.site .work-card p { flex: 1; margin: 0; color: var(--fig-muted); line-height: 1.55; }
+.site .work-card .fig-button { margin-top: 8px; }
+.site .work-paths__panel { margin-top: var(--fig-gap); }
+@media (max-width: 860px) { .site .work-paths__cards { grid-template-columns: 1fr; } }
+
 /* Home Fleet section: one aircraft type (two identical EC145s) as a photo slideshow with the details on a panel over it.
    On narrow screens the panel sits under the photo. */
 .site .fleet-show { position: relative; display: grid; margin-top: clamp(28px, 3.4vw, 48px); overflow: hidden; border-radius: 8px; background: var(--ajet-space); isolation: isolate; }
@@ -2863,7 +3084,7 @@
 @media (hover: hover) and (pointer: fine) {
   .site .photo-reveal { max-height: 0; overflow: hidden; opacity: 0; transform: translateY(8px);
     transition: max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-  .site .charter-tile:is(:hover, :focus-within) .photo-reveal { max-height: 18rem; opacity: 1; transform: none; }
+  .site .charter-tile:is(:hover, :focus-within) .photo-reveal { max-height: 26rem; opacity: 1; transform: none; }
   .site .charter-tile::before { transition: opacity 0.4s ease; }
   .site .charter-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / 38%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
   .site .charter-tile:is(:hover, :focus-within)::after { opacity: 1; }
@@ -2901,7 +3122,6 @@
 .site .section--booking { padding-top: 8px; }
 .site .fleet-cards:has(> :only-child) { grid-template-columns: 1fr; }
 .site .fleet-cards:has(> :only-child) .fleet-tile { min-height: clamp(380px, 45vw, 580px); }
-.site .photo-reveal { grid-template-rows: 1fr; opacity: 1; max-height: none; transform: none; visibility: visible; }
 .site .enquiry-steps { background: var(--ajet-space); border-top: 1px solid rgb(255 255 255 / 12%); }
 .site .enquiry-steps__grid { list-style: none; padding: 0; margin: 40px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .site .enquiry-steps__grid li { border-top: 1px solid rgb(255 255 255 / 20%); padding-top: 22px; }
@@ -2938,3 +3158,39 @@
   .site .fig-hdr .hdr__brand img { width: 110px; }
   .site .fig-hdr .hdr__nav a { font-size: .8rem; }
 }
+
+/* ---- Every screen size (November 2026). Sizes are fluid (clamp) so they scale with the screen between a phone and a desktop; these
+   rules adjust what a phone and a tablet need on top: less empty space, two-up fields, and a swipeable row instead of a tall stack. */
+@media (max-width: 1024px) {
+  .site .fig-hero { min-height: auto; padding-block: clamp(104px, 14vw, 140px) 32px; }
+}
+@media (max-width: 640px) {
+  .site .fig-section { padding-top: 48px; }
+  .site .fig-hero h1 { font-size: clamp(2rem, 8.6vw, 2.6rem); }
+  .site .fig-hero__actions { margin-top: 20px; }
+  /* Hero bar: From and To full width, then When | Persons, then the button. */
+  .site .quote-bar.quick-book { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site .quick-book > :nth-child(2), .site .quick-book > :nth-child(3) { grid-column: 1 / -1; }
+  .site .quick-book .quote-bar__field { padding: 12px 16px; }
+  .site .quick-book__trip-label { display: none; }
+  /* Services: a row of cards to swipe through, details always shown (phones have no hover). */
+  .site .charter-grid3 { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
+  .site .charter-grid3::-webkit-scrollbar { display: none; }
+  .site .charter-grid3 > .charter-tile { flex: 0 0 84%; min-height: 420px; scroll-snap-align: start; }
+  .site .charter-tile__body h3 { font-size: 1.375rem; }
+  .site .lake-band { min-height: 520px; }
+  .site .company-stats { padding-block: 36px; }
+  .site .company-stats .fig-facts__grid { gap: 28px 16px; }
+  .site .work-card { padding: 20px; }
+}
+
+/* Khagiin Khar Lake: the card sits in the lower-right corner, the same distance from the right edge and the bottom (one fluid inset). */
+.site .lake-band { --lake-inset: clamp(20px, 3.4vw, 56px); padding-bottom: var(--lake-inset); }
+.site .lake-band > .fig-wrap.fig-feature__copy { display: flex; justify-content: flex-end; width: 100%; max-width: none; margin: 0; padding: 0 var(--lake-inset); }
+
+/* Services cards: the photos cross-fade on their own (components/sections/TileSlideshow). */
+.site .tile-show { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.site .tile-show .tile-show__photo { opacity: 0; transition: opacity 1.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.site .tile-show .tile-show__photo.is-active { opacity: 1; }
+@media (hover: hover) { .site .charter-tile:hover .tile-show .tile-show__photo { transform: scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .site .tile-show .tile-show__photo { transition: none; } }
