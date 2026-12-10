@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { tourEnquiry } from "@/lib/route-data";
 import { getLakeTour, getLandingSites, getReferencePlaces } from "@/lib/routes";
 import { plannerEnquiry, plannerPlaces } from "@/lib/planner";
+import { allAreaPoints } from "@/lib/place-points";
 import { isRequestServiceId } from "@/lib/journey";
 import BookingPage from "@/components/booking/BookingPage";
 import QuoteForm, { type ChoicePhoto } from "@/components/QuoteForm";
@@ -47,8 +48,9 @@ export default async function Quote({ params, searchParams }: { params: Promise<
 
   // A plain charter request uses the booking page from the Claude Design canvas (booking bar, your details, trip summary). The other
   // services, the airport express, the lake tour and the audience journeys keep the step form, which asks their own questions; so does a
-  // planner route whose points are not in the place list (a custom map point), so nothing chosen on the map is lost.
-  const knownPlace = (name?: string) => !name || places.some((place) => place.name === name);
+  // planner route whose points are not in the place list or an aimag or soum (a custom map point), so nothing chosen on the map is lost.
+  const knownNames = new Set([...places, ...allAreaPoints(locale)].map((place) => place.name));
+  const knownPlace = (name?: string) => !name || knownNames.has(name);
   const bookingInitial = plannedRoute
     ? { from: plannedRoute.from, to: plannedRoute.to, date: plannedRoute.date, roundTrip: plannedRoute.roundTrip, pax: Number(plannedRoute.pax) || undefined }
     : destinationRoute ? { to: destinationRoute.to } : undefined;
@@ -69,7 +71,8 @@ export default async function Quote({ params, searchParams }: { params: Promise<
       {useBookingPage ? (
         <section className="section section--booking">
           <div className="wrap">
-            <BookingPage locale={locale} places={places} initial={bookingInitial} replyTime={cms.quoteReplyTime} phone={showPhone ? contactPhones(phone)[0] ?? null : null} />
+            <BookingPage locale={locale} places={places} initial={bookingInitial} replyTime={cms.quoteReplyTime} phone={showPhone ? contactPhones(phone)[0] ?? null : null}
+              extraPhotos={Object.fromEntries((["catering", "transfers", "camper", "photography"] as const).map((id) => [id, photoProps(slots, `choice-${id}`, locale)]))} />
           </div>
         </section>
       ) : (
@@ -82,7 +85,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
             {showPhone && phone && (
               <p className="quote__phone">
                 <span>{cms.heroPhone}</span>
-                {contactPhones(phone).map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+                {contactPhones(phone).map((item) => <a key={item.href} className="fig-button fig-button--outline" href={item.href}>{item.label}</a>)}
               </p>
             )}
           </aside>
@@ -98,7 +101,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
               initialRoute={route ? { ...route, notes: experienceCopy[locale].expressName } : lake ?? plannedRoute ?? (destinationRoute ? { ...journey, ...destinationRoute } : journey)}
               places={[...new Set([...dest.map((p) => p.name[locale]), experienceCopy[locale].airport, ...sites.map((p) => p[locale])])]}
               aircraft={fleet.filter((item) => !item.placeholder).map((item) => item.name)}
-              photos={Object.fromEntries(["charter", "catering", "photography", "vehicle", "transfers"].map((id) => [id, photoProps(slots, `choice-${id}`, locale)])) as Record<"charter" | "catering" | "photography" | "vehicle" | "transfers", ChoicePhoto>}
+              photos={Object.fromEntries(["charter", "catering", "photography", "vehicle", "transfers", "camper"].map((id) => [id, photoProps(slots, `choice-${id}`, locale)])) as Record<"charter" | "catering" | "photography" | "vehicle" | "transfers" | "camper", ChoicePhoto>}
             />
             <p className="note note--block">{d.foot.note}</p>
           </div>

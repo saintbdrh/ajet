@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLoadedSlides } from "@/lib/use-loaded-slides";
 
 /**
  * The photo of a Services card as a quiet automatic slideshow: it cross-fades to the next photo every few seconds, with no controls.
@@ -13,6 +14,7 @@ export default function TileSlideshow({ images, alt, className, style, intervalM
   const [active, setActive] = useState(0);
   const root = useRef<HTMLSpanElement>(null);
   const count = images.length;
+  const loaded = useLoadedSlides(active, count);
 
   useEffect(() => {
     const element = root.current;
@@ -29,7 +31,7 @@ export default function TileSlideshow({ images, alt, className, style, intervalM
 
   return (
     <span ref={root} className="tile-show">
-      {images.map((src, index) => (
+      {images.map((src, index) => loaded.has(index) && (
         <img key={src} className={`${className} tile-show__photo${index === active ? " is-active" : ""}`} src={src} style={style}
           alt={index === 0 ? alt : ""} aria-hidden={index !== 0} width="1200" height="1500" loading="lazy" />
       ))}

@@ -7,29 +7,14 @@
 // page already renders: an id that no longer exists is ignored, and a new item the order has never heard of
 // keeps its default place after the ones that are listed, so adding a card in code never breaks a saved order.
 
-export const layoutScopes = ["home.page", "home.band", "home.why", "home.journeys", "home.ways", "services.cards"] as const;
+// The home page's arrangeable sections (home.page, home.band, home.why, home.journeys, home.ways) had been hidden since the Figma
+// redesign and were removed in December 2026. Saved rows for those scopes stay in the table and are ignored (isLayoutScope).
+export const layoutScopes = ["services.cards"] as const;
 export type LayoutScope = (typeof layoutScopes)[number];
 export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
 
-/**
- * Sections hidden until an editor shows them (website editor -> Sections). The home page shows the designer's Figma sections;
- * what the design does not have (the how-it-works steps, the popular-tours cards, the audience paths and the closing call) starts
- * hidden and is one tick away. The reorganized home page (hero, animated numbers, Charter Services, About us, Fleet, Shop, Lounge) starts with
- * the earlier Figma sections hidden too: the Airbus EC145 band, the band (why, more, journeys, ways), the hangar band and the helipads.
- */
-export const defaultHidden: LayoutOrders = {
-  "home.page": ["care", "aircraft", "band", "plan", "sites", "tours", "audience", "closing"],
-  "home.band": ["why", "signature"],
-};
-
-/**
- * The home page in the designer's Figma order ("Desktop - 10"): the Airbus EC145 band, then Why choose us, More than the flight,
- * the journeys and Six ways (the band), the hangar photo (plan), and the helipads (sites). Sections not listed keep their place after
- * these. An order an editor saved always wins.
- */
-export const defaultOrder: LayoutOrders = {
-  "home.page": ["aircraft", "band", "plan", "sites"],
-};
+/** Sections hidden until an editor shows them (website editor -> Sections). Nothing starts hidden. */
+export const defaultHidden: LayoutOrders = {};
 
 /** What is hidden in each list: an editor's choice where there is one (even "nothing"), otherwise the default. */
 export function effectiveHidden(chosen: LayoutOrders): LayoutOrders {

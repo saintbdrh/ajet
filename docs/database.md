@@ -269,17 +269,21 @@ erDiagram
 | `pricing_items.unit` | `per_flight`, `per_hour`, `per_package` |
 | `content_revisions.entity_type` | `copy`, `photo`, `price`, `aircraft`, `destination` |
 | `media_assets.kind` / `status` | `image`, `video` / `pending`, `ready` |
-| `media_slots.slot_key` | `hero`, `membership`, `corporate`, `journey-01` … `journey-07` |
+| `media_slots.slot_key` | the slots in `lib/media.ts` and `lib/photo-slots.ts`; rows for removed slots (`hero`, `journey-01` …, `home-why-*`, December 2026) are ignored |
 | `locale` | `mn`, `en` |
 | `quotes.passengers` | 1–20 |
 | `quotes.departure` / `quotes.stops` / `quotes.return_date` | Migration 0027. `departure`: the departure place (JSON object) or NULL for older requests; `stops`: the destinations in flight order (JSON array, at most 8, `[]` for older requests; the round-trip return is never stored); `return_date`: `YYYY-MM-DD`, not before `flight_date`. `origin`/`destination` stay filled for every request (`destination` joins the stops with " → "). Rollback: migrations/rollback/0027_quote_route_stops.sql |
+| `quotes.booked_from` / `quotes.booked_until` | Migration 0028. The time a confirmed flight holds `assigned_aircraft_id` (both set or both NULL, end after start). Only `confirmed` and `completed` requests count, so cancelling (`closed`) frees the time. Rollback: migrations/rollback/0028_flight_schedule.sql |
+| `quotes.landing_lat` / `landing_lng` / `landing_label` | Migration 0031. The landing point staff linked on the Coordinates screen (both coordinates or neither; label up to 120 characters). Custom places a visitor chose on the map keep `lat`/`lng` inside `departure` / `stops`. Rollback: migrations/rollback/0031_quote_landing_point.sql |
+| `quotes.second_aircraft_id` | Migration 0032. The second helicopter of a group of 9–16 people (each helicopter seats 8; one request of up to 8 takes one). Differs from `assigned_aircraft_id`; holds the same `booked_from` / `booked_until`. Rollback: migrations/rollback/0032_second_helicopter.sql |
+| `aircraft_blocks` | Migration 0028. `kind`: `block`, `maintenance`; `aircraft_id` NULL blocks every helicopter; `starts_at` < `ends_at`. Written on the admin Schedule screen; read by `lib/availability.ts` |
 | `focal_x`, `focal_y` | 0–100 (percent) |
 
 ## Quote lifecycle and notification tables (migrations 0010 and 0011)
 
 | Table | Purpose |
 |---|---|
-| `quote_status_transitions (from_status, to_status)` | The allowed status moves. A trigger on `quotes` refuses any other change. Mirrors `lib/quote-state.ts`. Set `app.allow_status_repair` to `on` inside a transaction for a deliberate data repair. |
+| `quote_status_transitions (from_status, to_status)` | The allowed status moves (migration 0030 adds `confirmed → closed`: a dispatcher cancels a confirmed booking). A trigger on `quotes` refuses any other change. Mirrors `lib/quote-state.ts`. Set `app.allow_status_repair` to `on` inside a transaction for a deliberate data repair. |
 | `quote_revisions_one_open_offer_idx` | Unique partial index: at most one revision per request has `status = 'sent'`. |
 | `notification_outbox` | Every message to send: recipient, text, status, attempts, next attempt time, last error, idempotency key (unique), and for SMS the email to send if it fails. Offer emails (private link) are never stored here. |
 | `notification_recipients` | Staff who receive alerts: phone (+976), email, language, SMS and/or email, events, active. Edited on the admin Notifications screen. |
@@ -299,7 +303,7 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 ## Layout orders (migration 0012)
 
-`layout_orders (scope TEXT PRIMARY KEY, item_ids JSONB, updated_by, updated_at)`: one row per arrangeable list (for example `home.band`, `home.why`, `services.cards`), written by `PUT /api/admin/layout` from the on-site editor. `item_ids` is the card or section ids in display order; ids the page no longer renders are ignored and new ones come last. Changes are logged in `admin_audit_log` (`layout_order_saved`) with the previous order.
+`layout_orders (scope TEXT PRIMARY KEY, item_ids JSONB, updated_by, updated_at)`: one row per arrangeable list (today only `services.cards`; rows for the removed home scopes are ignored), written by `PUT /api/admin/layout` from the on-site editor. `item_ids` is the card or section ids in display order; ids the page no longer renders are ignored and new ones come last. Changes are logged in `admin_audit_log` (`layout_order_saved`) with the previous order.
 
 ## Customers (migration 0013)
 
@@ -319,7 +323,7 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 ## Default hidden sections (migration 0020)
 
-`layout_orders.hidden_ids` may be NULL: nobody chose yet, so the defaults in `lib/layout-order.ts` (`defaultHidden`) apply, which keep the home page minimal. An array, even an empty one, is what an editor chose in the website editor.
+`layout_orders.hidden_ids` may be NULL: nobody chose yet, so the defaults in `lib/layout-order.ts` (`defaultHidden`, now empty) apply. An array, even an empty one, is what an editor chose in the website editor.
 
 ## Human resources (migration 0014)
 
@@ -333,13 +337,25 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 `route_places` holds the places the public site offers by name: `planner` places (the home bar and the planner; they need coordinates, both or neither, within range) and `landing_site` places (the airport express's city sites; no coordinates, because none are verified). `routes` holds named routes (`standard`: two planner places, an optional flight time, an optional link to an internal price in `pricing_items` and a flag for whether visitors may see it) and tours (`tour`: a published package price, its currency and party size, and a notice). `route_stops` holds a tour's stops in order; a stop's `variant` marks the stops of one version (for the lake tour: `tuul` or `city`). All of it is seeded from what was in the code, so the site is unchanged until someone edits it. Detailed places with photos stay in `destinations`; the internal price list stays in `pricing_items`.
 
+Migration 0038 adds 28 more `planner` places (the airport, Tsonjin Boldog, Khagiin Khar, Kharkhorin, the Orkhon waterfall, Khongoryn Els, Toilogt, Baatarvan and the aimag centres), with coordinates from OpenStreetMap. They are reference points for distance, not approved landing sites. `referencePlaces` in `lib/planner.ts` holds the same list, and `tests/routes.db.test.mjs` checks that the two match. On the map, a place's name is hidden while it would overlap a name earlier in the list, and it shows when the pointer is on the dot.
+
 ## Shop (migration 0021)
 
-`shop_products` holds the merchandise: unique `slug` (the product page address), `name` and `description` as `{ "mn", "en" }`, `image_key` (a `/img/...` file or a bucket key), `price_minor` (integer minor units, `NULL` = "price on request"), `currency` (3 letters, default `MNT`), `stock` (`NULL` = not tracked), `variants` (`[{ id, label: { mn, en } }]`), `published`, `placeholder` (starter products stay flagged until real photos, prices and details arrive) and `sort_order`. `shop_orders` holds order REQUESTS: contact details, `items` (a snapshot of names, options, quantities and unit prices at that moment), `total_minor` (`NULL` when some price is unknown), `currency` and a `status` of `requested`, `confirmed`, `fulfilled` or `cancelled`. No payment is taken anywhere. The migration adds three starter products with no prices. Migration 0023 gives the three starter products the company's photos (`public/img/shop`), only where a product has none yet. The shop has no admin screen yet: products are edited in the database until one is built.
+`shop_products` holds the merchandise: unique `slug` (the product page address), `name` and `description` as `{ "mn", "en" }`, `image_key` (a `/img/...` file or a bucket key), `price_minor` (integer minor units, `NULL` = "price on request"), `currency` (3 letters, default `MNT`), `stock` (`NULL` = not tracked), `variants` (`[{ id, label: { mn, en } }]`), `published`, `placeholder` (starter products stay flagged until real photos, prices and details arrive) and `sort_order`. `shop_orders` holds order REQUESTS: contact details, `items` (a snapshot of names, options, quantities and unit prices at that moment), `total_minor` (`NULL` when some price is unknown), `currency` and a `status` of `requested`, `confirmed`, `fulfilled` or `cancelled`. No payment is taken anywhere. The migration adds three starter products with no prices. Migration 0023 gives the three starter products the company's photos (`public/img/shop`), only where a product has none yet. New order requests alert staff (`shop_order_received`, migration 0035). Order requests are read and answered on the admin Orders & enquiries screen (dispatchers and owners), which sets `status` and `staff_note`. Products have no admin screen yet: they are edited in the database until one is built.
+
+## Blog (migration 0034)
+
+`blog_posts` holds the posts written on the admin Blog screen: `title_mn`/`title_en`, `body_mn`/`body_en` (plain text; a blank line starts a new paragraph), an optional `image_key` (a `/img/...` file or a finished upload) with `focal_x`/`focal_y` and `alt_mn`/`alt_en`, `published` (0/1), `published_at` (set the first time a post is published and kept when it is hidden and published again; it is the date on the card), and `created_by`/`updated_by`. Published posts show, newest first, as swipe cards in the home Blog section (`#blog`) and on `/blog`. Every create, edit and delete is written to `admin_audit_log` with the post before and after. Rollback: `migrations/rollback/0034_blog_posts.sql` drops the table.
+
+Migration 0036 adds the first two published posts, the helicopter information (`ec145-helicopter`, `ec145-medical-flights`), skipping any id that already exists; they are edited or deleted on the admin Blog screen like any other post. The same posts are built into `lib/blog-seed.ts`, and the site shows those only while there is no database or `blog_posts` does not exist yet (Postgres error 42P01), so the Blog section is not empty before the migrations run; `tests/blog-seed.test.mjs` keeps the two copies in step. Rollback: `migrations/rollback/0036_blog_helicopter_posts.sql`.
+
+## Services (migration 0037)
+
+`charter_services` holds what editors changed on the admin Services screen for the eight services of the home page's Services section (built into `lib/charter-services.ts`): `id` (the service id), `content` (JSONB, the whole edited version: group, title, tagline, body, note, image, imageAlt, focalX/focalY, video, gallery, facts, groups, details; `NULL` = the built-in wording), `published` (0/1; 0 hides the tile, the page and the footer link), `sort_order`, `updated_by`, `updated_at`. A service without a row shows as built in. A saved version that no longer fits the schema is ignored (logged) and the built-in one shows. Saves, resets and reorders go to `admin_audit_log` (`service_updated`, `service_reset`, `services_reordered`) with the version before. The admin Shop screen writes `shop_products` (above) the same way (`shop_product_created`, `shop_product_updated`, `shop_product_deleted`, `shop_products_reordered`).
 
 ## Partner and investor enquiries (migration 0022)
 
-`business_inquiries` holds first-contact enquiries from the Work With Us section: `kind` (`partner` or `investor`), contact fields, `interest`, `message`, `consent` (always 1) and a `status` of `new`, `read` or `closed`. Investor enquiries are confidential business correspondence, so any admin screen for them must be limited to owners. There is no admin screen yet.
+`business_inquiries` holds first-contact enquiries from the Work With Us section: `kind` (`partner` or `investor`), contact fields, `interest`, `message`, `consent` (always 1) and a `status` of `new`, `read` or `closed`. Investor enquiries are confidential business correspondence, so the admin Orders & enquiries screen shows them to owners only; dispatchers see partner enquiries. Opening a new enquiry there marks it `read`. New ones alert staff (`partner_inquiry_received`, `investor_inquiry_received`; docs/notifications.md).
 
 ## Home facts (migration 0024)
 

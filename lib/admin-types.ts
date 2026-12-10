@@ -59,10 +59,19 @@ export type AdminQuote = {
   notes: string;
   status: QuoteStatus;
   assigned_aircraft_id: string | null;
+  /** The second helicopter of a group of 9 to 16 people (migration 0032). */
+  second_aircraft_id: string | null;
   operational_approved_by: string | null;
   operational_approved_at: string | null;
   created_at: string;
   updated_at: string;
+  /** The landing point staff linked on the Coordinates screen (migration 0031). */
+  landing_lat?: number | null;
+  landing_lng?: number | null;
+  landing_label?: string | null;
+  /** The structured route (migration 0027); places chosen on the map carry lat/lng. */
+  departure?: { id: string; locationName: string; lat?: number; lng?: number } | null;
+  stops?: { id: string; locationName: string; lat?: number; lng?: number }[];
 };
 
 export type QuoteRevision = {

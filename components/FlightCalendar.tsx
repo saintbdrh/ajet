@@ -9,14 +9,14 @@ type Entry = { id: string; date: string; time: string; origin: string; destinati
 
 const words = {
   mn: {
-    title: "Нислэгийн хуваарь", intro: "Сар бүрийн нислэгүүд. Нислэг дээр дарж хүсэлтийг нээнэ.", today: "Өнөөдөр", prev: "Өмнөх сар", next: "Дараах сар",
+    title: "Сарын нислэг", intro: "Сар бүрийн нислэгүүд. Нислэг дээр дарж хүсэлтийг нээнэ.", today: "Өнөөдөр", prev: "Өмнөх сар", next: "Дараах сар",
     loading: "Ачаалж байна…", failed: "Хуваарийг ачаалж чадсангүй.", none: "Энэ сард нислэг алга.",
     days: ["Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"],
     legend: { confirmed: "Баталгаажсан", approved: "Зөвшөөрсөн, баталгаажуулах", pending: "Хүсэлт, санал", completed: "Нисэж дууссан" },
     people: "хүн", list: "Энэ сарын нислэгүүд",
   },
   en: {
-    title: "Flight calendar", intro: "Each month's flights. Click a flight to open its request.", today: "Today", prev: "Previous month", next: "Next month",
+    title: "Monthly flights", intro: "Each month's flights. Click a flight to open its request.", today: "Today", prev: "Previous month", next: "Next month",
     loading: "Loading…", failed: "Could not load the calendar.", none: "No flights this month.",
     days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     legend: { confirmed: "Confirmed", approved: "Approved, to confirm", pending: "Request or offer", completed: "Flown" },

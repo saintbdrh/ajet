@@ -17,7 +17,7 @@ export default async function CareersBody({ locale, wantedJob, base }: { locale:
   const deadline = (value: string) => new Intl.DateTimeFormat(mn ? "mn-MN" : "en-GB", { dateStyle: "long", timeZone: "Asia/Ulaanbaatar" }).format(new Date(`${value}T00:00:00Z`));
   const enabled = Boolean(process.env.DATABASE_URL) && (process.env.NODE_ENV !== "production" || Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY));
   return <>
-    <section className="section"><div className="wrap careers-layout"><div className="career-intro"><SlotImage slots={slots} slot="careers-intro" locale={locale} width="1200" height="675" /><h2>{cms.careerOpenPositions}</h2>{jobs.length === 0 ? <p className="lede">{cms.careerNoPositions}</p> : (
+    <section className="section"><div className="wrap careers-layout"><div className="career-intro"><SlotImage slots={slots} slot="careers-intro" locale={locale} width="1200" height="675" loading="lazy" /><h2>{cms.careerOpenPositions}</h2><p className="career-requirement"><strong>{d.requirementTitle}:</strong> {d.requirement}</p>{jobs.length === 0 ? <p className="lede">{cms.careerNoPositions}</p> : (
           <ul className="job-list">{jobs.map((job) => {
             const title = mn ? job.titleMn : job.titleEn, department = mn ? job.departmentMn : job.departmentEn, location = mn ? job.locationMn : job.locationEn;
             const summary = mn ? job.summaryMn : job.summaryEn, description = mn ? job.descriptionMn : job.descriptionEn;

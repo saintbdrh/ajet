@@ -118,7 +118,7 @@ export function priceCart(cart: readonly CartLine[], products: readonly ShopProd
 
 export const shopText = {
   mn: {
-    title: "Дэлгүүр", kicker: "Ajet",
+    title: "Мерч", kicker: "A-Jet Лоунж", buy: "Мерч худалдаж авах",
     intro: "Тэнгэрийн дурсамжийг газар дээр авч үлдээрэй. Малгай, дурсгалын зүйлсийг нислэгтэйгээ адил анхааралтай бүтээсэн. Захиалахдаа манай багт залгаарай.",
     empty: "Одоогоор бүтээгдэхүүн алга.", back: "Бүх бүтээгдэхүүн", add: "Сагсанд нэмэх", added: "Сагсанд нэмлээ",
     placeholderNote: "Үнэ, дэлгэрэнгүй мэдээлэл удахгүй нэмэгдэнэ.", outOfStock: "Дууссан", onlyLeft: "Үлдэгдэл",
@@ -133,7 +133,7 @@ export const shopText = {
     gone: "Сагсан дахь зарим бүтээгдэхүүн байхгүй болсон тул хасагдлаа.", tooMany: "Үлдэгдлээс илүү захиалах боломжгүй.",
   },
   en: {
-    title: "Shop", kicker: "Ajet",
+    title: "Merch", kicker: "A-Jet Lounge", buy: "Shop the merch",
     intro: "Keep a little of the sky with you. Caps and keepsakes, made with the same care as our flights. Call our team to order.",
     empty: "There are no products yet.", back: "All products", add: "Add to cart", added: "Added to cart",
     placeholderNote: "Price and details are coming soon.", outOfStock: "Sold out", onlyLeft: "Left",

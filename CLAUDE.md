@@ -17,7 +17,7 @@ npm run dev          # next dev; initOpenNextCloudflareForDev() exposes local wr
 npm run typecheck    # tsc --noEmit
 npm test             # node --test: workflow.test.mjs (planner, distance, notifications) + cms-fields-used.test.mjs (every Text field is live)
 CI: .gitlab-ci.yml runs typecheck + tests, then build + site check on fresh Postgres, Workers build and Docker image (no deploys)
-npm run check:site   # read-only check of 34 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
+npm run check:site   # read-only check of 42 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
 npm run build        # next build
 npm run cf:preview   # build + run in local Workers runtime (closest to production)
 npm run cf:deploy    # deploy to Cloudflare
@@ -27,6 +27,7 @@ npm run storage:setup # create bucket, CORS, public read (run once; also sets CO
 npm run db:migrate   # apply migrations/*.sql to DATABASE_URL from .env.local (tracked in schema_migrations)
 npm run db:dump      # back up DATABASE_URL to backups/*.dump (pg_dump, or via Docker); db:restore -- file --yes [--replace]
 npm run db:down      # stop local Postgres
+npm run photos:sizes # write the 800/1200px copies of public/img/ajet photos (srcset); run after adding a photo, a test checks it
 ```
 
 Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.example` → `.dev.vars` (Worker vars) and `.env.example` → `.env.local` (public settings + `DATABASE_URL`). `postinstall` runs `scripts/patch-open-next-preview-manifest.mjs`, which patches the OpenNext adapter to bundle `preview-props.json`; it throws if the patch target changes after an adapter upgrade.

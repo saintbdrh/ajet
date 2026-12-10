@@ -4,6 +4,9 @@ import { requestId as createRequestId } from "@/lib/request-id";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { forgetTrip, readTrip, saveTrip } from "@/lib/trip-memory";
 import RequestChallenge from "@/components/RequestChallenge";
+import SubmitButton, { submitState } from "@/components/SubmitButton";
+import { COPIED_HOLD_MS, copyText, shake, SUCCESS_HOLD_MS } from "@/lib/motion";
+import { uiText } from "@/lib/ui-text";
 import { DateField, TimeField, formatDate } from "@/components/DatePicker";
 import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
@@ -79,7 +82,7 @@ const stepCopy = {
     review: "Your journey", reviewAircraft: "Aircraft preference", reviewRound: "Return journey", yes: "Yes", no: "No",
     back: "Back", continue: "Continue", submit: "Send request", sending: "Sending request…",
     successTitle: "We have received your request", reference: "Reference", successBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.",
-    copyReference: "Copy the reference", copied: "Copied", home: "Back to the home page",
+    copyReference: "Copy the reference", home: "Back to the home page",
     stepOf: "of", progress: "Request progress", chosen: "Your choice", bonus: "Add-on", flexibleTime: "Flexible time", noDate: "No date chosen yet",
   },
   mn: {
@@ -93,7 +96,7 @@ const stepCopy = {
     review: "Аяллын мэдээлэл", reviewAircraft: "Сонгосон нисдэг тэрэг", reviewRound: "Буцах нислэг", yes: "Тийм", no: "Үгүй",
     back: "Буцах", continue: "Үргэлжлүүлэх", submit: "Хүсэлт илгээх", sending: "Хүсэлт илгээж байна...",
     successTitle: "Таны хүсэлтийг хүлээн авлаа", reference: "Дугаар", successBody: "Манай баг хүсэлтийг хянаад тантай холбогдоно. Үйлчилгээний боломж болон захиалгыг тусад нь баталгаажуулна.",
-    copyReference: "Дугаарыг хуулах", copied: "Хууллаа", home: "Нүүр хуудас руу буцах",
+    copyReference: "Дугаарыг хуулах", home: "Нүүр хуудас руу буцах",
     stepOf: "/", progress: "Хүсэлтийн явц", chosen: "Таны сонголт", bonus: "Нэмэлт", flexibleTime: "Уян хатан цаг", noDate: "Огноо сонгоогүй байна",
   },
 } as const;
@@ -125,7 +128,7 @@ export default function QuoteForm({
   replyTime?: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "ok" | "error">("idle");
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<QuoteValues>({ ...initialValues, ...initialRoute, service: initialService, extras: initialExtras });
   const [ref, setRef] = useState("");
@@ -201,7 +204,8 @@ export default function QuoteForm({
     // message there (and focus used to land on the hidden input). Say it on the page and focus the calendar.
     if (invalidField.classList.contains("date-field__native")) {
       setStepError(locale === "mn" ? "Нисэх өдрөө сонгоно уу." : "Please choose a date.");
-      currentStep.querySelector<HTMLElement>(".date-field__quick button, .date-calendar__grid button[tabindex='0']")?.focus();
+      currentStep.querySelector<HTMLElement>(".date-calendar__grid button[tabindex='0']")?.focus();
+      shake(invalidField.closest<HTMLElement>(".date-field") ?? invalidField.parentElement);
       return false;
     }
     // Our own wording in the page's language (the browser's message follows its own language, not the page's).
@@ -219,6 +223,7 @@ export default function QuoteForm({
     invalidField.setAttribute("aria-invalid", "true");
     invalidField.setAttribute("aria-describedby", "quote-step-error");
     invalidField.focus();
+    shake(invalidField.closest("label") ?? (invalidField as HTMLElement));
     return false;
   }
 
@@ -250,7 +255,7 @@ export default function QuoteForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === "sending") return;
+    if (state === "sending" || state === "sent") return;
     if (step < copy.title.length - 1) { nextStep(); return; }
 
     if (!validateStep(step)) return;
@@ -289,7 +294,9 @@ export default function QuoteForm({
       const result = (await response.json()) as { ok: boolean; id?: string; error?: string };
       if (response.ok && result.ok) {
         setRef(result.id ?? "");
-        setState("ok");
+        // The button shows its check and "Sent" first, then the confirmation replaces the form.
+        setState("sent");
+        window.setTimeout(() => setState("ok"), SUCCESS_HOLD_MS);
         forgetTrip(); // This trip is sent; the visitor's own details stay for the next request in this tab.
       } else {
         setErrorMessage(requestFeedback(result.error, result.id, locale));
@@ -311,9 +318,11 @@ export default function QuoteForm({
         {replyTime && <p><strong>{replyTime}</strong></p>}
         <p>{copy.successBody}</p>
         <p className="concierge-success__next">
-          <button type="button" className="link-arrow" onClick={() => { void navigator.clipboard?.writeText(ref).then(() => setCopied(true)).catch(() => {}); }}>
-            {copied ? copy.copied : copy.copyReference}
+          {/* "Copied" with a check for 1.5s, then the label comes back (lib/motion.ts copyText falls back where the Clipboard API is missing). */}
+          <button type="button" className="link-arrow" onClick={() => { void copyText(ref).then((done) => { if (!done) return; setCopied(true); window.setTimeout(() => setCopied(false), COPIED_HOLD_MS); }); }}>
+            {copied ? <span className="ajet-copied"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>{uiText[locale].copied}</span> : copy.copyReference}
           </button>
+          <span className="sr-only" role="status">{copied ? uiText[locale].copied : ""}</span>
           <a className="link-arrow" href={`/${locale}`}>{copy.home}</a>
         </p>
       </section>
@@ -407,15 +416,15 @@ export default function QuoteForm({
       ))}
       {SITE_KEY && step === copy.title.length - 1 && <RequestChallenge key={challengeAttempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      {stepError && <p className="notice err concierge-full" role="alert" id="quote-step-error">{stepError}</p>}
-      {state === "error" && <p className="notice err concierge-full" role="alert">{errorMessage || d.err}</p>}
+      {stepError && <p className="notice err concierge-full" aria-live="polite" id="quote-step-error">{stepError}</p>}
+      {state === "error" && <p className="notice err concierge-full" aria-live="polite">{errorMessage || d.err}</p>}
       <div className="concierge-actions concierge-full">
         {step > 0 && <button className="concierge-back" type="button" onClick={previousStep} disabled={state === "sending"}>← {copy.back}</button>}
         <span className="concierge-step-count">{step + 1} {copy.stepOf} {copy.title.length}</span>
         {step < copy.title.length - 1 ? (
           <button className="btn" type="button" onClick={nextStep}>{copy.continue}<span aria-hidden="true">→</span></button>
         ) : (
-          <button className="btn" type="submit" disabled={state === "sending"}>{state === "sending" ? copy.sending : copy.submit}<span aria-hidden="true">→</span></button>
+          <SubmitButton className="btn" state={submitState(state)} locale={locale}>{copy.submit}<span aria-hidden="true">→</span></SubmitButton>
         )}
       </div>
       {step === copy.title.length - 1 && replyTime && <p className="concierge-full concierge-reply">{replyTime}</p>}

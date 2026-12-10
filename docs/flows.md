@@ -13,6 +13,7 @@ stateDiagram-v2
     quoted --> expired: expires_at passed
     approved --> confirmed: Dispatcher confirms aircraft + operational approval
     confirmed --> completed: Flight legs recorded (Flights screen)
+    confirmed --> closed: Dispatcher cancels the booking (frees the helicopter time)
     requested --> closed: Dispatcher "close"
     in_review --> closed
     quoted --> closed

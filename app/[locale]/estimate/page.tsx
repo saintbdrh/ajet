@@ -9,6 +9,7 @@ import { isLocale, t } from "@/lib/i18n";
 import { getWeather } from "@/lib/weather";
 import { plannerCopy, plannerEnquiry, plannerPlaces } from "@/lib/planner";
 import { getLakeTour, getPublishedRoutes, getReferencePlaces } from "@/lib/routes";
+import { planCopy } from "@/lib/home-copy";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -38,7 +39,8 @@ export default async function Estimate({ params, searchParams }: { params: Promi
     }
   }
   return <>
-    <FlightPlanner locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} routes={routes.map((route) => ({ id: route.id, name: locale === "mn" ? route.nameMn : route.nameEn, from: route.from.id, to: route.to.id, minutes: route.minutes, note: locale === "mn" ? route.noteMn : route.noteEn, price: route.priceLabel }))} cms={pickText(cms, ["plannerTitle"])} />
+    <header className="fig-wrap nd-pagehead nd-pagehead--plan"><h1 className="nd-page-title">{cms.plannerTitle}</h1><p className="nd-lede">{planCopy[locale].intro}</p></header>
+    <div className="nd-planner"><FlightPlanner titled locale={locale} places={places} aircraft={aircraft.length ? aircraft : [{ name: "Airbus EC145", seats: 8 }]} initialJourney={initialJourney} routes={routes.map((route) => ({ id: route.id, name: locale === "mn" ? route.nameMn : route.nameEn, from: route.from.id, to: route.to.id, minutes: route.minutes, note: locale === "mn" ? route.noteMn : route.noteEn, price: route.priceLabel }))} cms={pickText(cms, ["plannerTitle"])} /></div>
     <LakeTour locale={locale} tour={lakeTour} cms={pickText(cms, ["lakeTitle", "lakeLegend", "lakeNotice", "lakeCta"])} />
       <section className="section section--alt" id="places" aria-labelledby="places-title">
         <div className="wrap">

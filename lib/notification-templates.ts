@@ -7,7 +7,14 @@
 // Imported through the "@/" alias, which every test loader and the app resolve (lib/cms-fields.ts reaches this file).
 import { fillTemplate, fitSms } from "@/lib/sms-text";
 
-export const staffEvents = ["request_received", "client_approved", "client_declined", "flight_confirmed"] as const;
+export const staffEvents = [
+  "request_received", "client_approved", "client_declined", "flight_confirmed",
+  // Not about a flight request: a Merch order request and the two kinds of Work With Us enquiry (admin Orders & enquiries).
+  // Investor enquiries are confidential, so they are their own event: only people an owner ticks it for are told.
+  "shop_order_received", "partner_inquiry_received", "investor_inquiry_received",
+] as const;
+/** Events about a flight request: their id is a quotes.id, so the outbox row links to the request. */
+export const quoteEvents: readonly StaffEvent[] = ["request_received", "client_approved", "client_declined", "flight_confirmed"];
 export type StaffEvent = (typeof staffEvents)[number];
 export type AlertLocale = "mn" | "en";
 
@@ -25,6 +32,9 @@ export const smsTemplateKeys = {
   client_approved: "smsClientApproved",
   client_declined: "smsClientDeclined",
   flight_confirmed: "smsFlightConfirmed",
+  shop_order_received: "smsShopOrder",
+  partner_inquiry_received: "smsPartnerInquiry",
+  investor_inquiry_received: "smsInvestorInquiry",
 } as const satisfies Record<StaffEvent, string>;
 export type SmsTemplateKey = (typeof smsTemplateKeys)[StaffEvent];
 
@@ -34,6 +44,10 @@ export const smsTemplateDefaults: Record<SmsTemplateKey, Record<AlertLocale, str
   smsClientApproved: { mn: "A-JET: {id} үнийн саналыг зөвшөөрлөө.", en: "A-JET: Client approved quote {id}." },
   smsClientDeclined: { mn: "A-JET: {id} үнийн саналаас татгалзлаа.", en: "A-JET: Client declined quote {id}." },
   smsFlightConfirmed: { mn: "A-JET: {id} баталгаажлаа. {date}.", en: "A-JET: {id} confirmed for {date}." },
+  smsShopOrder: { mn: "A-JET: Merch захиалга {id}. {name} {phone}.", en: "A-JET: Merch order {id}. {name} {phone}." },
+  smsPartnerInquiry: { mn: "A-JET: Хамтран ажиллах санал {id}. {name} {phone}.", en: "A-JET: Partnership enquiry {id}. {name} {phone}." },
+  // Only the reference, no name or number: an investor enquiry is confidential, and a text message can be read over a shoulder.
+  smsInvestorInquiry: { mn: "A-JET: Хөрөнгө оруулалтын санал {id}. Админд үзнэ үү.", en: "A-JET: Investor enquiry {id}. See the admin." },
 };
 
 export type SmsTemplates = Record<SmsTemplateKey, Record<AlertLocale, string>>;
@@ -51,13 +65,13 @@ export function staffSms(event: StaffEvent, locale: AlertLocale, data: AlertData
 
 const emailCopy = {
   en: {
-    subject: { request_received: "Service request {id}", client_approved: "Client approved quote {id}", client_declined: "Client declined quote {id}", flight_confirmed: "Booking {id} confirmed" },
-    lead: { request_received: "Service request {id}", client_approved: "Client approved quote {id}, revision {revision}.", client_declined: "Client declined quote {id}, revision {revision}.", flight_confirmed: "{service} {id} confirmed by {actor}." },
+    subject: { request_received: "Service request {id}", client_approved: "Client approved quote {id}", client_declined: "Client declined quote {id}", flight_confirmed: "Booking {id} confirmed", shop_order_received: "Merch order {id}", partner_inquiry_received: "Partnership enquiry {id}", investor_inquiry_received: "Investor enquiry {id}" },
+    lead: { request_received: "Service request {id}", client_approved: "Client approved quote {id}, revision {revision}.", client_declined: "Client declined quote {id}, revision {revision}.", flight_confirmed: "{service} {id} confirmed by {actor}.", shop_order_received: "Merch order request {id}. Nothing is paid on the site: call or email the customer. Admin: Orders & enquiries.", partner_inquiry_received: "Partnership enquiry {id}. Admin: Orders & enquiries.", investor_inquiry_received: "Investor enquiry {id} (confidential). Admin: Orders & enquiries." },
     labels: { name: "Name", phone: "Phone", email: "Email", organization: "Organization", service: "Service", route: "Route / location", date: "Date", returnDate: "Return date", passengers: "Passengers / guests", notes: "Notes", requestLocale: "Language", aircraft: "Aircraft" },
   },
   mn: {
-    subject: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналыг зөвшөөрлөө", client_declined: "Үйлчлүүлэгч {id} үнийн саналаас татгалзлаа", flight_confirmed: "{id} захиалга баталгаажлаа" },
-    lead: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбарыг зөвшөөрлөө.", client_declined: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбараас татгалзлаа.", flight_confirmed: "{service} {id}-г {actor} баталгаажууллаа." },
+    subject: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналыг зөвшөөрлөө", client_declined: "Үйлчлүүлэгч {id} үнийн саналаас татгалзлаа", flight_confirmed: "{id} захиалга баталгаажлаа", shop_order_received: "Merch захиалга {id}", partner_inquiry_received: "Хамтран ажиллах санал {id}", investor_inquiry_received: "Хөрөнгө оруулалтын санал {id}" },
+    lead: { request_received: "Үйлчилгээний хүсэлт {id}", client_approved: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбарыг зөвшөөрлөө.", client_declined: "Үйлчлүүлэгч {id} үнийн саналын {revision}-р хувилбараас татгалзлаа.", flight_confirmed: "{service} {id}-г {actor} баталгаажууллаа.", shop_order_received: "Merch захиалгын хүсэлт {id}. Сайт дээр төлбөр авдаггүй: үйлчлүүлэгчтэй утсаар эсвэл имэйлээр холбогдоно уу. Админ: Захиалга, санал.", partner_inquiry_received: "Хамтран ажиллах санал {id}. Админ: Захиалга, санал.", investor_inquiry_received: "Хөрөнгө оруулалтын санал {id} (нууцлалтай). Админ: Захиалга, санал." },
     labels: { name: "Нэр", phone: "Утас", email: "И-мэйл", organization: "Байгууллага", service: "Үйлчилгээ", route: "Чиглэл / байршил", date: "Огноо", returnDate: "Буцах өдөр", passengers: "Зорчигч / зочин", notes: "Тэмдэглэл", requestLocale: "Хэл", aircraft: "Нисдэг тэрэг" },
   },
 } as const;

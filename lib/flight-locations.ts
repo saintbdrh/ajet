@@ -21,12 +21,57 @@ export type FlightLocation = {
   region?: string;
   /** Custom places only: a description of the landing spot. */
   landing?: string;
+  /** Custom places chosen on the map: the point (WGS84). A reference for the team, not an approved landing site. */
+  lat?: number;
+  lng?: number;
   notes?: string;
 };
 
 /** Limits shared by the form and the API. */
 export const MAX_STOPS = 8;
-export const MAX_PASSENGERS = 8;
+export const MAX_PASSENGERS = 16;
+/** Each of the two helicopters seats 8. A request of up to 8 people takes one helicopter; 9 to 16 people take both. */
+export const SEATS_PER_HELICOPTER = 8;
+export const helicoptersNeeded = (passengers: number) => (passengers > SEATS_PER_HELICOPTER ? 2 : 1);
+
+/**
+ * Departure times a visitor can ask for: daylight only. Helicopter charters fly by day (visual flight rules), so night hours are not
+ * offered; the forms say why (nightNote). Every 30 minutes from 07:00 to 19:00, Ulaanbaatar time.
+ */
+export const DEPARTURE_TIMES: string[] = Array.from({ length: 25 }, (_, index) => {
+  const minutes = 7 * 60 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+});
+export const isDepartureTime = (value: string) => DEPARTURE_TIMES.includes(value);
+export const nightNote = {
+  mn: "Нислэгийг зөвхөн өдрийн цагаар (07:00–19:00) үйлдэнэ. Нисдэг тэрэг харааны нислэгийн журмаар нисдэг тул шөнийн цагаар буух талбай, газрын саад, цаг агаарыг найдвартай харах боломжгүй. Иймд шөнийн нислэгийн захиалга авахгүй.",
+  en: "Flights operate in daylight only (07:00–19:00). Helicopters fly under visual flight rules, so at night the landing site, terrain and weather cannot be seen reliably. That is why night flights cannot be booked.",
+} as const;
+
+/** Domestic flights stay inside Mongolia; international ones go to the three countries the operator can fly to. */
+export type FlightScope = "domestic" | "international";
+export const internationalCountries = [
+  { id: "ru", mn: "ОХУ", en: "Russia", hint: { mn: "Хойд хөрш", en: "Northern neighbour" } },
+  { id: "cn", mn: "БНХАУ", en: "China", hint: { mn: "Өмнөд хөрш", en: "Southern neighbour" } },
+  { id: "kz", mn: "Казахстан", en: "Kazakhstan", hint: { mn: "Баруун зүгт", en: "To the west" } },
+] as const;
+export type CountryId = (typeof internationalCountries)[number]["id"];
+
+/** An international destination as a place: the country, and the city if the visitor named one. */
+export function internationalPlace(id: string, country: CountryId, city: string, locale: Locale): FlightLocation | null {
+  const entry = internationalCountries.find((item) => item.id === country);
+  if (!entry) return null;
+  const town = city.replace(/\s+/g, " ").trim().slice(0, 80);
+  return { id, type: "custom", locationName: town ? `${town}, ${entry[locale]}` : entry[locale], region: entry[locale] };
+}
+
+/** Resorts and camps people fly to, offered as their own list in the place picker (the team confirms each landing). */
+export const resortPlaces = [
+  { id: "caravan", mn: "Караван амралтын газар", en: "Caravan Resort" },
+  { id: "butele", mn: "Бутэлэ амралт", en: "Butèle Resort" },
+  { id: "baatarvan", mn: "Баатарваан амралт", en: "Baatarvan Resort" },
+  { id: "toilogt", mn: "Тойлогт кемп", en: "Toilogt Camp" },
+] as const;
 
 export const areaByCode = new Map(mongoliaLocations.map((area) => [area.code, area]));
 

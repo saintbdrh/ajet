@@ -3,17 +3,15 @@ import type { Locale } from "@/lib/i18n";
 
 export const pageNames: Record<Locale, Record<string, string>> = {
   mn: {
-    "": "Нүүр", "/fleet": "Нисдэг тэрэг", "/services": "Үйлчилгээ", "/services/charter": "Үйлчилгээ — захиалгат нислэг",
-    "/services/catering": "Үйлчилгээ — хоол", "/services/photography": "Үйлчилгээ — зураг авалт", "/services/transfers": "Үйлчилгээ — тээвэр",
-    "/airport-express": "Нисэх буудлын экспресс", "/helipads": "Буух талбай", "/lounges": "Амралтын танхим", "/careers": "Ажлын байр",
+    "": "Нүүр", "/fleet": "Нисдэг тэрэг",
+    "/helipads": "Буух талбай", "/work": "Бидэнтэй хамтран ажиллах",
     "/about": "Бидний тухай", "/safety": "Аюулгүй ажиллагаа", "/privacy": "Нууцлал", "/estimate": "Аялал төлөвлөх",
-    "/faq": "Түгээмэл асуулт", "/quote": "Хүсэлт илгээх",
+    "/faq": "Түгээмэл асуулт", "/quote": "Хүсэлт илгээх", "/lounge": "Лоунж",
   },
   en: {
-    "": "Home", "/fleet": "Fleet", "/services": "Services", "/services/charter": "Services — charter", "/services/catering": "Services — catering",
-    "/services/photography": "Services — photography", "/services/transfers": "Services — transfers", "/airport-express": "Airport express",
-    "/helipads": "Helipads", "/lounges": "Lounges", "/careers": "Careers", "/about": "About", "/safety": "Safety", "/privacy": "Privacy",
-    "/estimate": "Plan a trip", "/faq": "FAQ", "/quote": "Request a flight",
+    "": "Home", "/fleet": "Fleet",
+    "/helipads": "Helipads", "/work": "Work With Us", "/about": "About", "/safety": "Safety", "/privacy": "Privacy",
+    "/estimate": "Plan a trip", "/faq": "FAQ", "/quote": "Request a flight", "/lounge": "Lounge",
   },
 };
 

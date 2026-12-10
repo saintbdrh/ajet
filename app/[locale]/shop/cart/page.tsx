@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartView } from "@/components/shop/ShopClient";
 import { isLocale } from "@/lib/i18n";
+import { getSiteText } from "@/lib/content";
 import { getShopProducts } from "@/lib/shop";
 import { shopText } from "@/lib/shop-types";
 
@@ -13,7 +14,7 @@ export default async function ShopCart({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = shopText[locale];
-  const products = await getShopProducts();
+  const [products, cms] = await Promise.all([getShopProducts(), getSiteText(locale)]);
   return (
     <>
       <header className="pagehead">
@@ -24,7 +25,7 @@ export default async function ShopCart({ params }: { params: Promise<{ locale: s
       </header>
       <section className="section">
         <div className="wrap">
-          <CartView locale={locale} products={products} />
+          <CartView locale={locale} products={products} copy={{ checkoutIntro: cms.shopCheckoutIntro, successTitle: cms.shopSuccessTitle, successBody: cms.shopSuccessBody }} />
         </div>
       </section>
     </>

@@ -8,7 +8,8 @@ import { getDatabase } from "@/lib/db";
 import { notifyStaff, processOutbox } from "@/lib/notifications";
 import { createPlannedLegs } from "@/lib/flight-stats";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { administrativePlace, MAX_PASSENGERS, MAX_STOPS, placeKey, routeLine, routeNames, type FlightLocation } from "@/lib/flight-locations";
+import { administrativePlace, helicoptersNeeded, isDepartureTime, MAX_PASSENGERS, MAX_STOPS, placeKey, routeLine, routeNames, type FlightLocation } from "@/lib/flight-locations";
+import { unavailableDays } from "@/lib/availability";
 import type { Locale } from "@/lib/i18n";
 
 export const runtime = "nodejs";
@@ -29,6 +30,9 @@ const placeSchema = z.object({
   region: z.string().trim().max(80).optional(),
   landing: z.string().trim().max(300).optional(),
   notes: z.string().trim().max(300).optional(),
+  // A custom place chosen on the map (components/MapPicker): its point, kept with the request for the team.
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 });
 type PlaceInput = z.infer<typeof placeSchema>;
 const plain = (value: string | undefined) => (value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
@@ -40,14 +44,15 @@ function checkedPlace(raw: PlaceInput, locale: Locale): FlightLocation | null {
   }
   const name = plain(raw.locationName);
   if (name.length < 2) return null;
-  return { id: raw.id, type: "custom", locationName: name, region: plain(raw.region) || undefined, landing: plain(raw.landing) || undefined, notes };
+  const point = raw.lat !== undefined && raw.lng !== undefined ? { lat: Math.round(raw.lat * 1e5) / 1e5, lng: Math.round(raw.lng * 1e5) / 1e5 } : {};
+  return { id: raw.id, type: "custom", locationName: name, region: plain(raw.region) || undefined, landing: plain(raw.landing) || undefined, notes, ...point };
 }
 const schema = z.object({
   idempotencyKey: z.string().uuid(),
   locale: z.enum(["mn", "en"]),
   service: z.enum(requestServiceIds).default("charter"),
   // Bonus add-ons (see extraIds in lib/journey.ts): at most one of each.
-  extras: z.array(z.enum(extraIds)).max(4).default([]).transform((items) => [...new Set(items)].sort()),
+  extras: z.array(z.enum(extraIds)).max(5).default([]).transform((items) => [...new Set(items)].sort()),
   name: z.string().trim().min(2).max(80),
   phone: z.string().trim().regex(/^[0-9+()\-\s]{6,30}$/),
   email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional(),
@@ -61,11 +66,14 @@ const schema = z.object({
   tripType: z.enum(["one-way", "round-trip"]).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => isDay(value) && value >= today()),
   returnDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isDay)]).optional(),
-  time: z.union([z.literal(""), z.string().regex(/^\d{2}:\d{2}$/)]).optional(),
+  // Daylight departures only (lib/flight-locations.ts DEPARTURE_TIMES); night flights are not taken.
+  time: z.union([z.literal(""), z.string().regex(/^\d{2}:\d{2}$/).refine(isDepartureTime)]).optional(),
+  // Domestic (inside Mongolia) or international (Russia, China, Kazakhstan). Older forms send nothing: domestic.
+  scope: z.enum(["domestic", "international"]).optional().default("domestic"),
   pax: z.coerce.number().int().min(1).max(500),
   notes: z.string().trim().max(1000).optional(),
   token: z.string().max(2048).optional(),
-}).refine((data) => data.service !== "charter" || data.pax <= 20, { path: ["pax"], message: "Please discuss larger flight groups with operations." })
+}).refine((data) => data.service !== "charter" || data.pax <= MAX_PASSENGERS, { path: ["pax"], message: "Please discuss larger flight groups with operations." })
   // Either the structured route (charter only) or the older from/to text.
   .refine((data) => (data.departure && data.stops ? data.service === "charter" : !data.departure && !data.stops && !!data.from && !!data.to), { path: ["stops"] })
   .refine((data) => !data.from || !data.to || data.service !== "charter" || data.from.toLocaleLowerCase() !== data.to.toLocaleLowerCase(), {
@@ -124,6 +132,12 @@ export const POST = apiRoute("quote-request", async (request: Request) => {
 
   const d = parsed.data;
 
+  // A day without enough free helicopters for the group (one for up to 8 people, both for 9 to 16) cannot be requested; the
+  // calendars grey it out too.
+  if (d.service === "charter" && (await unavailableDays(db, d.date, d.date, helicoptersNeeded(d.pax))).includes(d.date)) {
+    return NextResponse.json({ ok: false, error: "date_unavailable" }, { status: 409 });
+  }
+
   // The structured route: every place checked against the list (or kept as a custom place), the stops in the order sent, never
   // the same place twice in a row and never back at the departure as the first stop. The round-trip return is derived, not stored.
   let departure: FlightLocation | null = null;
@@ -144,12 +158,13 @@ export const POST = apiRoute("quote-request", async (request: Request) => {
   const route = departure ? routeLine(departure, stops, Boolean(d.roundTrip)) : `${from} -> ${to}${d.service === "charter" && d.roundTrip ? " (round trip)" : ""}`;
   // Custom places carry what the visitor wrote about them; the team reads it with the request.
   const placeNotes = departure ? [departure, ...stops].filter((place) => place.type === "custom" || place.notes).map((place) =>
-    [place.locationName, place.region && `(${place.region})`, place.landing && `— ${place.landing}`, place.notes && `· ${place.notes}`].filter(Boolean).join(" ")) : [];
+    [place.locationName, place.region && `(${place.region})`, place.lat !== undefined && place.lng !== undefined && `[${place.lat}, ${place.lng}]`, place.landing && `— ${place.landing}`, place.notes && `· ${place.notes}`].filter(Boolean).join(" ")) : [];
 
   const serviceDescription = serviceName(d.locale, d.service);
   const extraDescription = d.extras.filter((id) => id !== d.service).map((id) => journeyCopy[d.locale][id]).join(", ");
   const combinedNote = [
-    `Service: ${serviceDescription}`, extraDescription && `Additional services: ${extraDescription}`,
+    `Service: ${serviceDescription}`, d.service === "charter" && `Flight: ${d.scope === "international" ? "International" : "Domestic"}`,
+    extraDescription && `Additional services: ${extraDescription}`, d.time && `Departure time: ${d.time}`,
     departure && `Route: ${route}`, d.returnDate && `Return date: ${d.returnDate}`,
     placeNotes.length > 0 && `Places: ${placeNotes.join("; ")}`, d.notes ?? "",
   ].filter(Boolean).join("\n").slice(0, 4000);

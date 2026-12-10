@@ -1,6 +1,8 @@
 "use client";
 import { requestId as createRequestId } from "@/lib/request-id";
 import Script from "next/script";
+import SubmitButton, { submitState } from "@/components/SubmitButton";
+import { shake, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { experienceCopy } from "@/lib/experiences";
@@ -13,7 +15,7 @@ export type PublicJob = { id: string; title: string };
 
 export default function CareerInterestForm({ locale, enabled, jobs = [], defaultJob = "" }: { locale: Locale; enabled: boolean; jobs?: PublicJob[]; defaultJob?: string }) {
   const d = experienceCopy[locale];
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "ok" | "error">("idle");
   const [token, setToken] = useState("");
   const [problem, setProblem] = useState("");
   const requestId = useRef<string | null>(null);
@@ -28,7 +30,7 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
   useEffect(() => { mountCaptcha(); return () => { if (widget.current) (window as Window & { turnstile?: Captcha }).turnstile?.remove(widget.current); widget.current = null; }; }, [mountCaptcha]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!enabled || state === "sending") return;
+    event.preventDefault(); if (!enabled || state === "sending" || state === "sent") return;
     const form = new FormData(event.currentTarget);
     requestId.current ??= createRequestId(); setState("sending");
     try {
@@ -44,11 +46,11 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
         const reason = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(reason?.error ?? "Could not register");
       }
-      setState("ok");
+      setState("sent"); window.setTimeout(() => setState("ok"), SUCCESS_HOLD_MS);
     } catch (cause) { setProblem(cause instanceof Error ? cause.message : ""); setState("error"); if (widget.current) (window as Window & { turnstile?: Captcha }).turnstile?.reset(widget.current); setToken(""); }
   }
   if (state === "ok") return <div className="career-success" role="status"><h2>{d.register}</h2><p>{d.sent}</p></div>;
-  return <form className="career-form" onSubmit={submit} onChange={() => { requestId.current = null; if (state === "error") setState("idle"); }}>
+  return <form className="career-form" onSubmit={submit} onChange={() => { requestId.current = null; if (state === "error") setState("idle"); }} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
     <h2>{d.register}</h2>
     {!enabled && <p className="service-notice" role="status">{d.unavailable}</p>}
     <div className="career-fields"><label>{d.name}<input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label><label>{d.email}<input name="email" type="email" autoComplete="email" required maxLength={160} /></label><label>{d.phone}<input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label><label>{d.area}<select name="area" required>{d.areas.map((area, i) => <option key={area} value={String(i)}>{area}</option>)}</select></label></div>
@@ -59,7 +61,7 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
     <p className="note">{d.privacy}</p>
     <label className="hp" aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
     {siteKey && <><Script id="careers-captcha" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={mountCaptcha} /><div ref={captchaHost} /></>}
-    {state === "error" && <p className="form-error" role="alert">{problem === "job_closed" ? d.jobClosed : problem.startsWith("cv_") ? d.cvInvalid : d.error}</p>}
-    <button className="btn" type="submit" disabled={!enabled || state === "sending" || Boolean(siteKey && !token)}>{state === "sending" ? d.sending : d.submit}</button>
+    {state === "error" && <p className="form-error" aria-live="polite">{problem === "job_closed" ? d.jobClosed : problem.startsWith("cv_") ? d.cvInvalid : d.error}</p>}
+    <SubmitButton className="btn" state={submitState(state)} locale={locale} disabled={!enabled || Boolean(siteKey && !token)}>{d.submit}</SubmitButton>
   </form>;
 }

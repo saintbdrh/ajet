@@ -15,8 +15,17 @@
 
   /* Secondary — VI p.14 */
   --ajet-dark: #272727;
-  --ajet-sky: #007fb0; /* Figma blue (Nov 2026); was #2e7dac */
-  --ajet-gold: #e4b89b; /* Figma gold (Nov 2026); rare accent only */
+  --ajet-sky: #2e7dac; /* blue of the December 2026 design (buttons, links, borders); #007fb0 in the November Figma */
+  --ajet-gold: #ddba9e; /* sand gold of the December 2026 design: page titles, icons, "Choose on a Map"; #e4b89b before */
+
+  /* December 2026 design (the eight SVG frames): the tones between navy and grey it uses for text, cards and lines */
+  --ajet-muted: #92a7b3; /* secondary text */
+  --ajet-slate: #3e5d6c; /* footer headings, small print */
+  --ajet-mist: #c5d3db; /* light text on dark cards */
+  --ajet-card: #022636; /* service tiles and panels */
+  --ajet-line: #214454; /* card borders and hairlines */
+  /* Every page: black at the top, deep navy at the bottom */
+  --ajet-page: linear-gradient(180deg, #000 0%, #01121a 35%, #002536 100%);
 
   /* Functional only — validation and error states, never decorative */
   --ajet-danger: #a04024;
@@ -51,4 +60,11 @@
   --ajet-radius-control: 4px;
   --ajet-radius-panel: 20px;
   --ajet-radius-pill: 999px;
+
+  /* Motion (December 2026): one curve, three durations, used by the "Motion" section at the end of identity.css.
+     lib/motion.ts mirrors these numbers for script-driven motion. No bounce, no overshoot. */
+  --ajet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ajet-dur-fast: 150ms; /* press, colour */
+  --ajet-dur-base: 300ms; /* hover, underline */
+  --ajet-dur-slow: 450ms; /* menus, page transitions */
 }

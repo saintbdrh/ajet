@@ -12,7 +12,7 @@ const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
 // `status` is where the request stands now; `handled` marks one that has moved on since (for example a "new request" that
 // is already being reviewed or was closed), so it is not counted as unread.
-type Item = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string; status?: string; handled?: boolean };
+type Item = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message" | "shop_order" | "inquiry"; at: string; title: string; ref: string; status?: string; handled?: boolean };
 
 export const GET = apiRoute("admin-bell", async (request: Request) => {
   const authorization = await requireAdmin(request, [...adminRoles]);
@@ -33,6 +33,22 @@ export const GET = apiRoute("admin-bell", async (request: Request) => {
       key: `q${row.id}`, at: row.at, ref: row.ref, title: `${row.name} · ${row.origin} → ${row.destination}`, status: row.status,
       handled: row.status !== row.to_status,
       kind: (row.to_status === "approved" ? "client_approved" : row.to_status === "declined" ? "client_declined" : "new_request") as Item["kind"],
+    })));
+  }
+  if (hasRole(authorization, "dispatcher")) {
+    // Merch orders and Work With Us enquiries (Orders & enquiries screen). Investor enquiries are for owners only.
+    const [orders, inquiries] = await Promise.all([
+      db.prepare(
+        "SELECT id, created_at AS at, name, status FROM shop_orders WHERE created_at > CURRENT_TIMESTAMP - interval '14 days' ORDER BY created_at DESC LIMIT 20",
+      ).all<{ id: string; at: string; name: string; status: string }>(),
+      db.prepare(
+        `SELECT id, created_at AS at, name, organization, status FROM business_inquiries
+         WHERE created_at > CURRENT_TIMESTAMP - interval '14 days' AND (? = 1 OR kind = 'partner') ORDER BY created_at DESC LIMIT 20`,
+      ).bind(role === "owner" ? 1 : 0).all<{ id: string; at: string; name: string; organization: string; status: string }>(),
+    ]);
+    items.push(...orders.results.map((row) => ({ key: `s${row.id}`, kind: "shop_order" as const, at: row.at, ref: row.id, title: row.name, handled: row.status !== "requested" })));
+    items.push(...inquiries.results.map((row) => ({
+      key: `i${row.id}`, kind: "inquiry" as const, at: row.at, ref: row.id, title: row.organization ? `${row.name} · ${row.organization}` : row.name, handled: row.status !== "new",
     })));
   }
   if (hasRole(authorization, "hr")) {

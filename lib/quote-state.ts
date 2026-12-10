@@ -23,7 +23,8 @@ export const quoteTransitions: Record<QuoteStatus, Partial<Record<QuoteStatus, r
   approved: { confirmed: ["dispatcher"], closed: ["dispatcher"] },
   declined: { closed: ["dispatcher"] },
   expired: { closed: ["dispatcher"] },
-  confirmed: { completed: ["dispatcher"] },
+  // A confirmed booking is flown (completed) or cancelled (closed); cancelling frees its helicopter time (lib/availability.ts).
+  confirmed: { completed: ["dispatcher"], closed: ["dispatcher"] },
   completed: {},
   closed: {},
 };

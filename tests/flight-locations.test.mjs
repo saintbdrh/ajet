@@ -54,5 +54,5 @@ test('Round trips return to the departure once, never as a stored stop or a dupl
   const custom = { id: 'k', type: 'custom', locationName: 'Хагийн Хар нуур' };
   assert.equal(placeKey(custom), placeKey({ ...custom, id: 'other', locationName: 'хагийн хар нуур' }));
   assert.equal(MAX_STOPS, 8);
-  assert.equal(MAX_PASSENGERS, 8);
+  assert.equal(MAX_PASSENGERS, 16);
 });

@@ -4,27 +4,29 @@ import { notFound } from "next/navigation";
 import { CartLink, ProductImage } from "@/components/shop/ShopClient";
 import { isLocale } from "@/lib/i18n";
 import { withSeo } from "@/lib/seo";
+import { getSiteText } from "@/lib/content";
 import { getShopProducts } from "@/lib/shop";
 import { inStock, priceLabel, shopText } from "@/lib/shop-types";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: shopText[locale].title, description: shopText[locale].intro };
+  const cms = await getSiteText(locale);
+  return { title: cms.shopTitle, description: cms.shopIntro };
 }
 
 export default async function Shop({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = shopText[locale];
-  const products = await getShopProducts();
+  const [products, cms] = await Promise.all([getShopProducts(), getSiteText(locale)]);
   return (
     <>
       <header className="pagehead">
         <div className="wrap">
-          <p className="eyebrow">{t.kicker}</p>
-          <h1>{t.title}</h1>
-          <p className="lede">{t.intro}</p>
+          <p className="eyebrow">{cms.shopKicker}</p>
+          <h1>{cms.shopTitle}</h1>
+          <p className="lede">{cms.shopIntro}</p>
           <CartLink locale={locale} />
         </div>
       </header>
@@ -36,8 +38,10 @@ export default async function Shop({ params }: { params: Promise<{ locale: strin
                 <li key={product.id}>
                   <Link className="shop-card" href={`/${locale}/shop/${product.slug}`}>
                     <ProductImage product={product} locale={locale} />
-                    <span className="shop-card__name">{product.name[locale]}</span>
-                    <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+                    <span className="shop-card__body">
+                      <span className="shop-card__name">{product.name[locale]}</span>
+                      <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+                    </span>
                   </Link>
                 </li>
               ))}

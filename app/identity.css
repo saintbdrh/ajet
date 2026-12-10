@@ -887,13 +887,13 @@
   opacity: 0.72;
 }
 
-.site :is(.date-field__quick, .time-field__periods, .time-field__slots) {
+.site :is(.time-field__periods, .time-field__slots) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button,
+.site :is(.time-field__periods, .time-field__slots) button,
 .site .date-field__trigger {
   min-height: 44px;
   padding: 0.55rem 1rem;
@@ -907,12 +907,12 @@
   transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 
-.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button:hover,
+.site :is(.time-field__periods, .time-field__slots) button:hover,
 .site .date-field__trigger:hover {
   border-color: currentColor;
 }
 
-.site :is(.date-field__quick, .time-field__periods, .time-field__slots) button[aria-pressed="true"] {
+.site :is(.time-field__periods, .time-field__slots) button[aria-pressed="true"] {
   border-color: var(--ajet-sky);
   background: var(--ajet-sky);
   color: var(--ajet-white);
@@ -960,7 +960,7 @@
   margin-bottom: 0.75rem;
 }
 
-.site .date-calendar__head strong { font-size: 0.95rem; }
+.site .date-calendar__head strong { font-size: 0.875rem; font-weight: 700; }
 
 .site .date-calendar__head button,
 .site .date-calendar__grid button {
@@ -974,25 +974,39 @@
   cursor: pointer;
 }
 
-.site .date-calendar__head button { width: 40px; height: 40px; font-size: 1.4rem; }
+.site .date-calendar__head button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-size: 1.15rem;
+  line-height: 1;
+}
 
 .site .date-calendar__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.2rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .site .date-calendar__weekday {
-  padding-bottom: 0.35rem;
-  font-size: 0.7rem;
+  padding-bottom: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-align: center;
   opacity: 0.55;
 }
 
+/* Round days that shrink with the panel instead of pushing it wider. */
 .site .date-calendar__grid button {
+  justify-self: center;
+  width: 100%;
+  max-width: 40px;
+  min-height: 0;
   aspect-ratio: 1;
-  min-height: 38px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1000,7 +1014,8 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.site .date-calendar__grid button.is-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+.site .date-calendar__grid button.is-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); font-weight: 700; }
+.site .date-calendar__grid button.is-booked { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
 .site .date-calendar__grid button[aria-pressed="true"] { background: var(--ajet-sky); color: var(--ajet-white); }
 .site :is(.date-calendar__grid, .date-calendar__head) button:disabled { opacity: 0.25; cursor: default; }
 .site :is(.date-field, .time-field) button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
@@ -1032,12 +1047,18 @@
 .site .time-field__periods button { padding-inline: 0.85rem; }
 .site .time-field__slots button { min-width: 4.75rem; }
 
-/* Journey planner: the date row spans the panel and the calendar opens in place (the panel scrolls, so a popup would be clipped). */
-.site .atlas-compact-fields .atlas-date { grid-column: 1 / -1; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--ajet-line-dark); margin-bottom: 14px; }
+/* Journey planner: the date is a box like the From/To box above it (label small, value bold, calendar icon), and the calendar
+   opens inside that box (the panel scrolls, so a popup would be clipped). */
+.site .atlas-compact-fields .atlas-date { grid-column: 1 / -1; min-width: 0; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--ajet-line-dark); margin-bottom: 14px; }
+.site .atlas-date .date-field { gap: 0; min-width: 0; border: 1px solid rgb(255 255 255 / 13%); border-radius: 6px; }
 .site .atlas-date .date-field button { color: inherit; }
-.site .atlas-date .date-field__popover { position: static; width: auto; padding: 0.75rem; border-color: var(--ajet-line-dark); background: transparent; color: inherit; box-shadow: none; }
+.site .atlas-date .date-field__label { position: absolute; top: 12px; left: 12px; z-index: 1; pointer-events: none; font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ajet-paper-72); }
+.site .atlas-date .date-field__trigger { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; padding: 29px 12px 12px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
+.site .atlas-date .date-field__trigger:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.site .atlas-date .date-field__icon { flex: none; margin-top: -17px; opacity: 0.8; }
+.site .atlas-date .date-field__trigger[aria-expanded="true"] .date-field__icon { color: var(--ajet-gold); opacity: 1; }
+.site .atlas-date .date-field__popover { position: static; width: auto; padding: 0 12px 12px; border: 0; border-top: 1px solid rgb(255 255 255 / 13%); border-radius: 0; background: transparent; color: inherit; box-shadow: none; }
 .site .atlas-date .date-field__native { min-height: 0; height: 1px; }
-.site .atlas-date :is(.date-field__quick button, .date-field__trigger) { min-height: 40px; padding: 0.4rem 0.85rem; font-size: 0.8125rem; }
 
 /* Planner footnotes: small print, not body copy. */
 .site :is(.atlas-route-guidance, .atlas-private) { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }
@@ -1100,8 +1121,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .cf-when { align-items: end; }
 .site .cf-when input[type="date"] { color-scheme: dark; }
 .site .cf-pax { display: flex; flex-direction: column; gap: 8px; font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
-.site .cf-notice { margin: 18px 0 0; padding: 12px 16px; border-left: 2px solid var(--ajet-gold); background: rgb(255 255 255 / 4%); font-size: 0.875rem; line-height: 1.55; color: rgb(255 255 255 / 80%); }
-.site .cf-contact { margin-top: 32px; }
+.site .cf-notice { margin: 24px 0 0; font-size: 0.875rem; line-height: 1.55; color: rgb(255 255 255 / 72%); }
+.site .bk-form .cf-contact { margin-top: 36px; }
 .site .bk-fields [aria-invalid="true"] input, .site .bk-fields input[aria-invalid="true"] { border-color: var(--ajet-gold); }
 .site .cf-summary dd ol { margin: 0; padding-left: 1.2em; }
 .site .cf-done { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--ajet-space); border: 1px solid rgb(228 184 155 / 30%); display: grid; gap: 12px; justify-items: start; }
@@ -1127,6 +1148,37 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .sr-field[data-invalid] .sr-pills button { border-color: rgb(228 184 155 / 70%); }
 .site .sr-count { min-height: 64px; }
 .site .sr-route { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 14px; background: rgb(0 0 0 / 22%); line-height: 1.5; }
+/* Scenic tour: Terelj is a stop chip with × to take it off the route; "+ Terelj" puts it back (client, December 2026). */
+.site .sr-stops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.site .sr-stop { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: 999px; border: 1px solid rgb(228 184 155 / 55%); }
+.site .sr-stop button, .site .sr-stop-add { display: inline-grid; place-items: center; border: 0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.site .sr-stop button { width: 32px; height: 32px; border-radius: 50%; color: rgb(255 255 255 / 72%); transition: background-color 160ms ease, color 160ms ease; }
+.site .sr-stop button:hover { background: rgb(255 255 255 / 10%); color: #fff; }
+.site .sr-stop-add { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed rgb(255 255 255 / 40%); font-size: 0.875rem; transition: border-color 160ms ease; }
+.site .sr-stop-add:hover { border-color: var(--ajet-gold); }
+.site .sr-stop button:focus-visible, .site .sr-stop-add:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+/* Airport flight: one route line (from ⇄ to, the swap button sets the direction), then date, passengers and flight number on one row,
+   every field with its label inside like the place picker (client, December 2026). */
+.site .sr-grid--quick { gap: 16px 12px; }
+.site .sr-grid--quick .lp-trigger { min-height: 72px; }
+.site .sr-trip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.site .sr-swap { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 30%);
+  background: transparent; color: #fff; cursor: pointer; transition: border-color 160ms ease, color 160ms ease; }
+.site .sr-swap:hover { border-color: var(--ajet-gold); color: var(--ajet-gold); }
+.site .sr-swap:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .lp-pop.sr-sites { width: min(380px, calc(100vw - 48px)); padding: 8px; }
+.site .sr-box { cursor: default; }
+.site .sr-box .sr-count { min-height: 0; gap: 4px; }
+.site .sr-box[role="group"] { padding-block: 8px; }
+.site .sr-box .hb-count__controls button { width: 32px; height: 32px; cursor: pointer; }
+.site .sr-box .hb-count__controls output { width: 28px; }
+.site .sr-box--input { cursor: text; }
+.site .sr-box--input:focus-within { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .sr-box--input input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-size: 1rem; font-weight: 600; outline: none; }
+.site .sr-box--input input::placeholder { color: rgb(255 255 255 / 55%); font-weight: 500; }
+/* A typed answer that is missing (name, phone, occasion, pick-up place) is marked like the choice fields. */
+.site .sr-form label[data-invalid] { color: var(--ajet-gold); }
+.site .sr-form label[data-invalid] input { border-color: var(--ajet-gold); }
 .site .sr-form .bk-notes { margin-top: 0; }
 .site .sr-form .bk-notes input { width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; font-size: 1rem; font-weight: 400; }
 .site .sr-form .bk-notes input::placeholder { color: rgb(255 255 255 / 50%); }
@@ -1134,10 +1186,16 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .sr-form .cf-notice { margin: 0; }
 .site .sr-dates .td-pop { position: static; width: auto; margin-top: 10px; box-shadow: none; background: rgb(0 0 0 / 22%); }
 .site .sr-form .bk-fields { margin-top: 18px; }
+/* A place picker in the form's right-hand column opens from its right edge, so the list stays inside the pop-up (phones: bottom sheet). */
+@media (min-width: 641px) { .site .sr-field--end .lp-pop { left: auto; right: 0; } }
 @media (max-width: 640px) {
   .site .service-dialog { width: 100vw; }
   .site .sr-grid { grid-template-columns: minmax(0, 1fr); }
   .site .sr-pills button { flex: 1 1 auto; text-align: center; }
+  .site .sr-trip { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; }
+  .site .sr-trip > .sr-field { width: 100%; }
+  .site .sr-swap { transform: rotate(90deg); }
+  .site .sr-box[role="group"] { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 
 /* The booking dates: the Claude Design two-month calendar (hb-* classes) in a panel under the field; a bottom sheet with one month on phones. */
@@ -1188,14 +1246,17 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 }
 
 
-/* Home: company statistics, from the reference — black, white serif figures, small labels; five in one row (3 on tablets, 2 on phones). */
+/* Home: company statistics, from the reference — black, white serif figures, readable labels; at most four (lib/company-stats.ts), in
+   one row on wide screens and 2 + 2 on tablets and phones (an odd last one takes the full row). */
 .site .company-stats { background: var(--ajet-black); }
-.site .company-stats .fig-facts__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(36px, 5vw, 64px) var(--fig-gap); text-align: left; }
+.site .company-stats .fig-facts__grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(36px, 5vw, 64px) var(--fig-gap); text-align: left; }
 .site .company-stats .fig-facts__grid > div { min-width: 0; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 16%); }
 .site .company-stats .fig-facts__grid dt { font-family: var(--font-figure), Georgia, serif; font-weight: 400; font-stretch: normal; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
-.site .company-stats .fig-facts__grid dd { margin-top: 10px; color: rgb(255 255 255 / 62%); font-size: 0.875rem; line-height: 1.4; }
-@media (max-width: 1024px) { .site .company-stats .fig-facts__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .site .company-stats .fig-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.site .company-stats .fig-facts__grid dd { margin-top: 10px; color: var(--ajet-paper-72); font-size: 1rem; line-height: 1.4; }
+@media (max-width: 1024px) {
+  .site .company-stats .fig-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .site .company-stats .fig-facts__grid > div:nth-child(odd):last-child { grid-column: 1 / -1; }
+}
 
 
 /* Home: Safety & Maintenance (#safety). Only confirmed content shows: partners by name (or logo once supplied), lists once confirmed. */
@@ -1214,6 +1275,66 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .safety-band__items { display: grid; margin: 0; padding: 0; list-style: none; }
 .site .safety-band__items li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 12%); }
 @media (max-width: 860px) { .site .safety-band__intro, .site .safety-band__lists { grid-template-columns: 1fr; } }
+/* Maintenance partners: one quiet line under the checks (label, then the names or logos), not a heading floating in empty space. */
+.site .safety-band__partners { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-top: clamp(36px, 4.5vw, 56px); padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
+.site .safety-band__partners .safety-band__title { margin: 0; }
+.site .safety-band__intro .fig-lede { margin: 0; }
+
+/* One heading for every home section (Safety, Services, Fleet, Lounge, Work With Us): an optional gold kicker, then the title on one
+   line where it fits, with the same space before the content. */
+.site .section-head { margin-bottom: clamp(28px, 3.4vw, 48px); }
+.site .section-head .eyebrow { display: block; margin: 0 0 14px; color: var(--ajet-gold); }
+.site .section-head .fig-title { margin: 0; white-space: pre-line; }
+
+/* Blog: one row of swipe cards (photo, date, title); a pressed card opens the whole post in the dark Claude Design panel under the
+   row (navy card with the sky edge, as in Merch details and the booking pop-up). */
+.site :is(.blog-section__head, .weather-band__head) { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.site .blog-cards__nav { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+.site .blog-cards__arrow, .site .blog-panel__close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / 28%);
+  background: transparent; color: var(--fig-text); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; transition: border-color 160ms ease; }
+.site .blog-cards__arrow:hover, .site .blog-panel__close:hover { border-color: var(--fig-text); }
+.site .blog-cards__arrow:focus-visible, .site .blog-panel__close:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .blog-track { display: flex; gap: var(--fig-gap); margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.site .blog-track::-webkit-scrollbar { display: none; }
+.site .blog-slide { display: flex; flex: 0 0 clamp(260px, 30vw, 380px); scroll-snap-align: start; }
+/* The card is its photo, with the date and title on it over the same dark fade as the service cards. */
+.site .blog-card { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--ajet-white); font: inherit; text-align: left; cursor: pointer; }
+.site .blog-card:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 6px; border-radius: 8px; }
+.site .blog-card__media { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 8px; border: 1px solid rgb(255 255 255 / 10%);
+  background: var(--ajet-space); isolation: isolate; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.site .blog-card__media::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 42%, rgb(0 0 0 / 55%) 68%, rgb(0 0 0 / 88%) 100%); }
+.site .blog-card__media img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.site .blog-card__media .blog-card__mark { inset: 38% auto auto 50%; width: 72px; height: auto; transform: translate(-50%, -50%); object-fit: contain; opacity: 0.5; }
+.site .blog-card:hover .blog-card__media img:not(.blog-card__mark) { transform: scale(1.03); }
+.site .blog-card.is-open .blog-card__media { border-color: var(--ajet-gold); box-shadow: 0 0 0 1px var(--ajet-gold); }
+.site .blog-card__body { display: grid; gap: 6px; padding: clamp(18px, 1.8vw, 26px); }
+.site .blog-card__date { font-size: 0.8125rem; color: var(--ajet-paper-72); }
+.site .blog-card__title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; line-height: 1.2; }
+.site .blog-card.is-open .blog-card__title { color: var(--ajet-gold); }
+.site .blog-panel { margin-top: clamp(24px, 3vw, 40px); }
+.site .blog-panel[hidden] { display: none; }
+.site .blog-panel__body { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 40px); align-items: start;
+  padding: clamp(20px, 2.6vw, 36px); border: 1px solid var(--ajet-sky); border-radius: 8px; background: var(--ajet-space); animation: blog-panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.site .blog-panel__body:not(:has(.blog-panel__image)) { grid-template-columns: minmax(0, 1fr); }
+.site .blog-panel__image { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.site .blog-panel__copy { display: grid; gap: 14px; max-width: 68ch; padding-right: 48px; }
+.site .blog-panel__copy h3 { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); font-weight: 600; line-height: 1.2; }
+.site .blog-panel__copy h3:focus { outline: none; }
+.site .blog-panel__copy p { margin: 0; line-height: 1.6; color: rgb(255 255 255 / 82%); }
+.site .blog-panel__close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; }
+.site .blog-empty { margin: 0; }
+@keyframes blog-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .site .blog-panel__body { grid-template-columns: minmax(0, 1fr); }
+  .site .blog-panel__copy { padding-right: 0; }
+  .site .blog-panel__close { background: var(--ajet-space); }
+  .site .blog-slide { flex-basis: 78vw; }
+  .site .blog-cards__nav { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .blog-panel__body { animation: none; }
+  .site .blog-card:hover .blog-card__media img:not(.blog-card__mark) { transform: none; }
+}
 
 /* Hero booking bar (Figma): From · To · When · Persons · Get a price on the white bar, the trip type above. The place picker's
    button takes the bar's look here; its list opens below the bar. */
@@ -1222,10 +1343,17 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .quick-book .lp-trigger { min-height: 0; padding: 0; gap: 4px; border: 0; border-radius: 0; background: transparent; color: var(--ajet-space); }
 .site .quick-book .lp-trigger__label { font-family: inherit; font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.25rem); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ajet-space); opacity: 0.8; }
 .site .quick-book .lp-trigger__value { font-size: clamp(1rem, 0.9rem + 0.45vw, 1.5rem); font-weight: 600; color: var(--ajet-space); }
-.site .quick-book .lp-trigger__value.is-empty { color: rgb(0 39 57 / 50%); font-weight: 500; }
+.site .quick-book .lp-trigger__value.is-empty { color: var(--ajet-ink-70); font-weight: 500; }
 .site .quick-book .lp-trigger[data-invalid="true"] .lp-trigger__value { color: var(--ajet-danger); }
 .site .quick-book .lp-trigger:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
 .site .quick-book .lp-pop { top: calc(100% + 22px); left: calc(-1 * clamp(16px, 2.9vw, 42px)); }
+/* Number of people: every number at once in a 4-column grid, so there is no scroll bar. */
+.site .lp-pop.lp-pop--narrow { width: 248px; max-height: none; padding: 10px; }
+.site .lp-pop--narrow .lp-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; overflow: visible; }
+.site .lp-pop--narrow .lp-opt { justify-content: center; padding: 0; min-height: 48px; text-align: center; }
+.site .lp-pop--narrow .lp-opt__main { flex: none; align-items: center; }
+.site .lp-pop--narrow .lp-opt.is-current { background: rgb(255 255 255 / 12%); }
+.site .lp-list:focus { outline: none; }
 /* Hero trip type: two pill buttons, the chosen one filled navy. */
 .site .quick-book__trip { gap: 8px 10px; }
 .site .quick-book__trip-label { margin-right: 6px; opacity: 0.8; }
@@ -1242,31 +1370,41 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .quick-book__problem { grid-column: 1 / -1; margin: 0; padding: 0 clamp(16px, 2.9vw, 42px) 12px; color: var(--ajet-danger); font-size: 0.875rem; }
 .site .quick-book__problem:empty { display: none; }
 @media (max-width: 1024px) { .site .quote-bar.quick-book { grid-template-columns: repeat(2, minmax(0, 1fr)); } .site .quick-book .quote-bar__submit { grid-column: 1 / -1; min-height: 64px; border-radius: 0 0 8px 8px; } }
-@media (max-width: 640px) { .site .quote-bar.quick-book { grid-template-columns: 1fr; } .site .quick-book .lp-pop { left: 12px; } }
+@media (max-width: 640px) { .site .quote-bar.quick-book { grid-template-columns: 1fr; } .site .quick-book .lp-pop { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; } }
 
 /* Khagiin Khar Lake as a full-width photo band: no dark fade over the photo (the client wants it clear); the text sits on a frosted
    navy panel instead, so it stays readable on any photo. The route is drawn as location pins on a dashed line, the lake in gold. */
-.site .lake-band { min-height: clamp(560px, 62vw, 860px); }
 .site .lake-band::before { display: none; }
 /* A compact card in the lower-left corner, so the photograph carries the section. */
 .site .lake-band__card { width: min(500px, 100%); padding: clamp(20px, 2.4vw, 32px); border-radius: 14px; background: rgb(0 39 57 / 78%); border: 1px solid rgb(255 255 255 / 12%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .site .lake-band__card .fig-title { font-size: clamp(1.5rem, 1.05rem + 1.6vw, 2.25rem); }
 .site .lake-band__card .fig-lede { margin-top: 10px; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem); line-height: 1.5; }
-.site .lake-band .eyebrow { display: block; color: var(--ajet-gold); }
 .site .lake-band .fig-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; }
 .site .lake-band .fig-stats > div { padding-right: 12px; }
 .site .lake-band .fig-stats > div + div { padding-left: 12px; }
 .site .lake-band .fig-stats dd { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem); }
-.site .lake-band .fig-stats dt { font-size: 0.8125rem; line-height: 1.35; }
+.site .lake-band .fig-stats dt { font-size: 0.9375rem; line-height: 1.35; }
+/* Prices stay on one line ("$1,312.50" wrapped after the 5 on phones). */
+.site .lake-band .fig-stats dd { white-space: nowrap; }
+/* On phones the three columns were too narrow ("Зорчигчийн тоо" broke inside the word), so the prices stack: one row each, the
+   label on the left and the figure on the right, thin lines between the rows in place of the column dividers. */
+@media (max-width: 420px) {
+  .site .lake-band .fig-stats { grid-template-columns: 1fr; margin-top: 16px; }
+  .site .lake-band .fig-stats > div, .site .lake-band .fig-stats > div + div { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-left: 0; }
+  .site .lake-band .fig-stats > div + div { border-top: 1px solid rgb(255 255 255 / 16%); }
+  .site .lake-band .fig-stats dt { margin: 0; }
+  .site .lake-band .fig-stats dd { font-size: 1.0625rem; }
+}
 .site .lake-band__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; }
-.site .lake-band__notice { margin: 0; color: var(--fig-muted); font-size: 0.8125rem; }
+.site .lake-band__notice { margin: 0; color: var(--ajet-paper-72); font-size: 0.875rem; }
 /* The route: a slim row of pins on a dashed line; only the current stop lights up, its name underneath. */
 .site .route-pins { display: flex; align-items: center; margin: 22px 0 0; padding: 0; list-style: none; }
 .site .route-pins li { position: relative; flex: 1 1 0; display: flex; }
 .site .route-pins li:last-child { flex: 0 0 auto; }
 .site .route-pins li::before { content: ""; position: absolute; top: 50%; left: 32px; right: 4px; border-top: 1.5px dashed rgb(255 255 255 / 50%); }
 .site .route-pins li:last-child::before { display: none; }
-.site .route-pins button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: rgb(255 255 255 / 62%); cursor: pointer; touch-action: manipulation; }
+/* 44px to tap, laid out as 28px (the -8px margins), so the pins and the dashed line keep their places. */
+.site .route-pins button { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px; padding: 0; border: 0; background: none; color: rgb(255 255 255 / 62%); cursor: pointer; touch-action: manipulation; }
 .site .route-pins svg { width: 22px; height: 22px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease; }
 .site .route-pins li.is-active button { color: var(--ajet-gold); }
 .site .route-pins li.is-active svg { transform: scale(1.35); filter: drop-shadow(0 0 8px rgb(228 184 155 / 75%)); }
@@ -1306,21 +1444,34 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fleet-show__body { margin: 0; line-height: 1.5; }
 .site .fleet-show__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 8px 0 6px; padding: 18px 0 0; border-top: 1px solid rgb(255 255 255 / 22%); }
 .site .fleet-show__facts dt { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.site .fleet-show__facts dd { margin: 6px 0 0; color: var(--fig-muted); font-size: 0.875rem; line-height: 1.3; }
+.site .fleet-show__facts dd { margin: 6px 0 0; color: var(--ajet-paper-72); font-size: 1rem; line-height: 1.3; }
 .site .fleet-show__panel .fig-button { justify-self: start; }
 .site .fleet-show__note { margin: 0; color: var(--fig-muted); font-size: 0.8125rem; }
-.site .fleet-show__dots { position: absolute; z-index: 3; left: clamp(24px, 4vw, 56px); bottom: clamp(26px, 2.4vw, 34px); display: flex; gap: 6px; }
-.site .fleet-show__dots button { width: 18px; height: 3px; padding: 0; border: 0; border-radius: 2px; background: rgb(255 255 255 / 35%); cursor: pointer; transition: width 0.3s ease, background 0.3s ease; }
-.site .fleet-show__dots button[aria-current="true"] { width: 34px; background: var(--fig-text); }
+/* The dots stay 3px bars, but each button is 44px tall (the bar drawn in its middle by ::after) so it can be tapped; the gap is
+   part of the buttons, and the row sits 20px lower so the bars stay where they were. */
+.site .fleet-show__dots { position: absolute; z-index: 3; left: clamp(21px, calc(4vw - 3px), 53px); bottom: calc(clamp(26px, 2.4vw, 34px) - 20px); display: flex; }
+.site .fleet-show__dots button { position: relative; width: 24px; height: 44px; padding: 0 3px; border: 0; background: none; cursor: pointer; touch-action: manipulation; transition: width 0.3s ease; }
+.site .fleet-show__dots button::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: rgb(255 255 255 / 35%); transition: background-color 0.3s ease; }
+.site .fleet-show__dots button[aria-current="true"] { width: 40px; }
+.site .fleet-show__dots button[aria-current="true"]::after { background: var(--fig-text); }
+.site .fleet-show__dots button:focus-visible { outline: none; }
+.site .fleet-show__dots button:focus-visible::after { outline: 2px solid var(--fig-text); outline-offset: 3px; }
 @media (max-width: 760px) {
   .site .fleet-show__stage { grid-area: 1 / 1; min-height: 0; aspect-ratio: 4 / 3; }
   .site .fleet-show__stage::after { background: linear-gradient(0deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 0%) 40%); }
   .site .fleet-show__panel { grid-area: 2 / 1; max-width: none; }
   .site .fleet-show__caption { left: 16px; right: auto; bottom: 16px; text-align: left; }
-  .site .fleet-show__dots { left: auto; right: 16px; top: 16px; bottom: auto; }
+  .site .fleet-show__dots { left: auto; right: 13px; top: -4px; bottom: auto; }
   .site .fleet-show .fig-aircraft__arrow { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .site .fleet-show__photo, .site .fleet-show__dots button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .site .fleet-show__photo, .site .fleet-show__dots button, .site .fleet-show__dots button::after { transition: none; } }
+
+/* Home Weather section: the Windy map in the same frame as the Fleet slideshow, and one line with the official source under it.
+   On phones the map is shorter so the page can still be scrolled past it. */
+.site .weather-band__map { margin-top: clamp(28px, 3.4vw, 48px); overflow: hidden; border-radius: 8px; background: var(--ajet-space); }
+.site .weather-band__map iframe { display: block; width: 100%; height: clamp(440px, 46vw, 620px); border: 0; }
+.site main .weather-band__note { max-width: 72ch; margin: 16px 0 0; color: var(--fig-muted); font-size: 0.875rem; line-height: 1.55; }
+@media (max-width: 760px) { .site .weather-band__map iframe { height: 420px; } }
 
 /* Action links look and behave like buttons: an outlined pill with an arrow,
    44px tall. Links to the request page are the primary action, filled white. */
@@ -1414,7 +1565,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .atlas-mobile-tabs button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); font-weight: 600; }
 
 /* Planner page (tokens remapped): selected choices use gold, like the trip toggle. */
-.site .atlas-page :is(.date-field__quick, .date-calendar__grid) button[aria-pressed="true"] {
+.site .atlas-page .date-calendar__grid button[aria-pressed="true"] {
   border-color: var(--ajet-gold);
   background: var(--ajet-gold);
   color: var(--ajet-space);
@@ -1584,6 +1735,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lake-tour .lake-fare b { color: var(--ajet-white); }
 .site .lake-tour .lake-fare .btn { width: 100%; margin-top: 1rem; justify-content: center; text-align: center; white-space: normal; font-size: 0.875rem; }
 .site .lake-tour .lake-notice { margin: 0.9rem 0 0; font-size: 0.8125rem; color: var(--ajet-paper-72); }
+.site .lake-tour .lake-credit { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--fig-muted); }
+.site .lake-tour .lake-credit a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) { .site .lake-path--out { animation: none; } }
 
@@ -1612,6 +1765,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 .site {
   --fig-gutter: clamp(16px, 8.5vw, 122px);
+  /* The content column: the design's 1196px at 1440, growing with wider screens at the same proportion (8.5% margins) up to
+     1760px, so a large monitor does not show the page as a narrow strip between two wide empty sides. */
+  --fig-max: clamp(1196px, 83vw, 1760px);
   --fig-gap: clamp(16px, 1.55vw, 22px);
   --fig-text: #e0e0e0;
   --fig-muted: rgb(224 224 224 / 60%);
@@ -1624,7 +1780,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 }
 
 .site .fig-wrap {
-  width: min(1196px, calc(100% - 2 * var(--fig-gutter)));
+  width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter)));
   margin-inline: auto;
 }
 
@@ -1681,7 +1837,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* Sections */
 .site .fig-home { background: #000; color: var(--fig-text); }
-.site .fig-band { background: linear-gradient(180deg, #000 0%, var(--ajet-space) 100%); }
+.site .fig-band { background: var(--fig-wash); }
 .site .fig-section { padding-block: clamp(64px, 8vw, 116px) 0; }
 .site .fig-band > .fig-section:last-child { padding-bottom: clamp(64px, 7vw, 104px); }
 .site .fig-section .fig-title + .fig-grid { margin-top: clamp(32px, 6vw, 80px); }
@@ -1804,8 +1960,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   cursor: pointer;
 }
 
-.site .quote-bar :is(select.is-empty, .date-field__trigger.is-empty) { color: rgb(0 39 57 / 50%); font-weight: 500; }
-.site .quote-bar input::placeholder { color: rgb(0 39 57 / 50%); font-weight: 500; opacity: 1; }
+.site .quote-bar :is(select.is-empty, .date-field__trigger.is-empty) { color: var(--ajet-ink-70); font-weight: 500; }
+.site .quote-bar input::placeholder { color: var(--ajet-ink-70); font-weight: 500; opacity: 1; }
 .site .quote-bar select:focus-visible,
 .site .quote-bar input:focus-visible,
 .site .quote-bar .date-field__trigger:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
@@ -1821,15 +1977,17 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   gap: 12px;
   border: 0;
   border-radius: 0 8px 8px 0;
-  background: var(--ajet-sky);
-  color: var(--fig-text);
+  background: var(--ajet-space);
+  color: #fff;
   font: inherit;
   font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
   font-weight: 600;
   cursor: pointer;
+  transition: filter 160ms ease;
 }
 
-.site .quote-bar__submit:hover { filter: brightness(1.08); }
+.site .quote-bar__submit:hover { filter: brightness(1.45); }
+.site .quote-bar__submit:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: -4px; }
 
 /* Aircraft band */
 .site .fig-aircraft {
@@ -2105,7 +2263,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  width: min(1196px, calc(100% - 2 * var(--fig-gutter)));
+  width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter)));
   margin-inline: auto;
   padding-block: clamp(16px, 4.8vw, 69px) 16px;
   transition: padding 0.4s;
@@ -2193,12 +2351,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 .site .fig-foot__main {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 1fr);
   gap: 40px clamp(24px, 4vw, 64px);
   align-items: start;
 }
 .site .fig-foot__logo img { width: clamp(120px, 11.1vw, 160px); height: auto; }
-.site .fig-foot__tagline { max-width: 34ch; margin: 20px 0 0; color: var(--fig-muted); font-size: var(--fig-body); line-height: 1.5; }
 
 .site .fig-foot__col ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .site .fig-foot__col :is(a, li) { color: var(--fig-text); font-size: var(--fig-body); text-decoration: none; }
@@ -2234,8 +2391,14 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    headlines, 8px corners, navy cards with blue borders, the design's buttons.
    ========================================================================== */
 
-.site { background: #000; }
-.site main:not(:has(.fig-home)) { background: linear-gradient(180deg, #000 0, var(--ajet-space) 100%); color: var(--fig-text); }
+/* One colour system (December 2026, after "space blue, black and white mixed together look amateur"):
+   - the page is black, and every large surface starts and ends black, so no two areas meet in a hard line;
+   - space blue appears only as a soft wash in the middle of a surface (--fig-wash) and inside cards and panels;
+   - the light grey (#E0E0E0) is kept for actions: the buttons and the hero booking bar.
+   The footer is the one surface that ends in navy: it closes the page. */
+.site { --fig-wash: linear-gradient(180deg, #000 0%, color-mix(in srgb, var(--ajet-space) 55%, #000) 50%, #000 100%); background: #000; }
+.site main:not(:has(.fig-home)) { background: var(--fig-wash); color: var(--fig-text); }
+.site .atlas-page { background: #000; }
 
 .site :is(h1, h2) {
   font-family: var(--ajet-font-display);
@@ -2264,14 +2427,14 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   background: transparent;
 }
 
-.site:not(:has(.flight-scene)) .pagehead .wrap { width: min(1196px, calc(100% - 2 * var(--fig-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
+.site:not(:has(.flight-scene)) .pagehead .wrap { width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
 .site:not(:has(.flight-scene)) .pagehead h1 { max-width: 18ch; }
 .site:not(:has(.flight-scene)) .pagehead .lede { max-width: 47ch; margin-top: clamp(20px, 2.4vw, 34px); color: var(--fig-text); font-size: var(--fig-lede); font-weight: 500; line-height: 1.38; }
 .site:not(:has(.flight-scene)) .pagehead .eyebrow { color: var(--ajet-gold); }
 
 /* Content width matches the design */
 .site main:not(:has(.fig-home)) .section > .wrap,
-.site main:not(:has(.fig-home)) .wrap { max-width: 1196px; }
+.site main:not(:has(.fig-home)) .wrap { max-width: var(--fig-max); }
 .site:not(:has(.flight-scene)) main > section + section,
 .site main:not(:has(.fig-home)) .section { border-top: 0; background: transparent; }
 
@@ -2318,7 +2481,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Closing banners */
 .site main:not(:has(.fig-home)) .cta {
   margin: clamp(40px, 6vw, 96px) auto clamp(64px, 7vw, 104px);
-  width: min(1196px, calc(100% - 2 * var(--fig-gutter)));
+  width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter)));
   padding: clamp(40px, 6vw, 80px) clamp(24px, 5vw, 72px);
   border: 1px solid var(--ajet-sky);
   border-radius: 8px;
@@ -2337,7 +2500,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-photo-card--site p { margin-bottom: 0; }
 
 /* Inner pages share the design column (1196px, 122px side margins at 1440). */
-.site main:not(:has(.fig-home)) .wrap { width: min(1196px, calc(100% - 2 * var(--fig-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
+.site main:not(:has(.fig-home)) .wrap { width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter))); max-width: none; margin-inline: auto; padding-inline: 0; }
 .site main:not(:has(.fig-home)) .section { padding-block: clamp(48px, 6vw, 96px); }
 
 /* Only the home page has the design's tall header over its hero; other pages keep a compact bar,
@@ -2357,18 +2520,18 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Hero subtitle is Manrope ExtraLight (200) in the Figma file. */
 .site .fig-hero__intro { font-weight: 200; color: rgb(224 224 224 / 85%); }
 
-/* Header: the earlier desktop header above 960px; the Figma box and menu panel at 960px and below. */
-@media (min-width: 961px) {
+/* Header: the desktop header (links in the bar) from 800px; the Figma box and menu panel below 800px (phones, small tablets). The links need about 772px in Mongolian. */
+@media (min-width: 800px) {
   .site .fig-hdr__box, .site .fig-hdr__panel { display: none !important; }
   .site .fig-hdr .fig-hdr__bar { width: auto; margin: 0; padding: 1.05rem var(--gutter); gap: clamp(1rem, 2.5vw, 2.5rem); justify-content: flex-start; }
   .site .fig-hdr .hdr__brand { margin-right: auto; }
   .site .fig-hdr .hdr__brand img { width: 138px; }
   .site .fig-hdr .hdr__nav { display: flex; }
-  .site .fig-hdr .hdr__cta.btn { display: inline-flex; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; background: #fff; color: var(--ajet-space); font-size: 0.875rem; font-weight: 600; }
-  .site .fig-hdr .hdr__cta.btn:hover { background: var(--fig-text); }
+  .site .fig-hdr .hdr__cta.btn { display: inline-flex; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; background: var(--fig-text); color: #272727; font-size: 0.875rem; font-weight: 600; }
+  .site .fig-hdr .hdr__cta.btn:hover { background: #fff; }
   .site .fig-hdr:not(.is-scrolled).hdr--over { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-@media (max-width: 960px) {
+@media (max-width: 799px) {
   .site .fig-hdr__desktop { display: none !important; }
 }
 
@@ -2553,7 +2716,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Full-screen menu: it must reach the bottom edge of the screen. The panel used to be "100svh minus 92px",
    but the bar is 80px on a phone, so a strip of the page showed underneath. Now the open header fills the
    screen and the panel takes whatever the bar leaves, at any bar height. */
-@media (max-width: 960px) {
+@media (max-width: 799px) {
   .site .fig-hdr.is-open { height: 100svh; display: flex; flex-direction: column; }
   .site .fig-hdr.is-open .fig-hdr__panel { flex: 1 1 auto; min-height: 0; height: auto; }
 }
@@ -2690,11 +2853,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-home__parts { display: flex; flex-direction: column; }
 .site .fig-home__part { min-width: 0; }
 
-/* Polish: a press feedback on buttons and links that act like buttons (160ms, transform only), off for reduced motion. */
-.site :is(.fig-button, .btn, .quote-bar__submit, .link-arrow, .signature-link):not(:disabled):active { transform: scale(0.97); }
-@media (prefers-reduced-motion: reduce) {
-  .site :is(.fig-button, .btn, .quote-bar__submit, .link-arrow, .signature-link):active { transform: none; }
-}
+/* Press feedback on buttons: see "Motion" at the end of this file. */
 
 /* Shop: a calm grid of products, a product page, and the cart with the order-request form. Tokens only, no new colours. */
 .site .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
@@ -2799,7 +2958,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .work-form .check input { accent-color: var(--ajet-sky); }
 
 /* Black stays the page colour; a few sections soften into navy and back, so the page does not feel like one flat slab. */
-.site :is(#charter, #lounge, #work) { background: linear-gradient(180deg, #000 0%, color-mix(in srgb, var(--ajet-space) 55%, #000) 50%, #000 100%); }
+.site :is(#charter, #lounge, #work) { background: var(--fig-wash); }
 
 /* Charter Services in the Figma style: an automatic slideshow, then navy cards (blue 1px border, 8px corners). */
 .site .charter-show { position: relative; margin-top: clamp(28px, 3.4vw, 48px); overflow: hidden; border-radius: 8px; background: var(--ajet-space); aspect-ratio: 16 / 7; }
@@ -2900,21 +3059,60 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-details__price { color: var(--fig-muted); }
 .site .shop-details__body a { color: var(--ajet-gold); }
 @media (prefers-reduced-motion: reduce) { .site .shop-details { transition: none; } }
+.site .shop-details__call { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.site .shop-details__body .shop-details__call a { color: var(--fig-text); }
+
+/* Cards carry their text on the photo (client, December 2026): merch, the Lounge photo and the planner's places, over the same dark
+   fade as the service cards. */
+.site .shop-card { position: relative; overflow: hidden; border-radius: 10px; }
+.site .shop-card > .shop-image { grid-area: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.site .shop-card__body { grid-area: 1 / 1; align-self: end; display: grid; gap: 4px; padding: 40px clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 20px);
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 60%) 45%, rgb(0 0 0 / 88%)); color: var(--ajet-white); }
+.site .shop-card__body .shop-card__price { color: var(--ajet-paper-72); }
+@media (hover: hover) { .site .shop-card:hover > .shop-image { transform: scale(1.03); } }
+.site .shop-carousel .shop-card.is-open { box-shadow: inset 0 0 0 2px var(--ajet-gold); }
+.site .shop-cart-link { min-height: 44px; padding: 0 18px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 8px; text-decoration: none; transition: border-color 0.2s ease; }
+.site .shop-cart-link:hover { border-color: var(--fig-text); }
+.site .lounge-single { position: relative; padding-bottom: 0; margin-bottom: clamp(48px, 6vw, 96px); }
+.site .lounge-single figcaption { position: absolute; inset: auto 0 0; margin: 0; padding: 72px clamp(18px, 2vw, 28px) clamp(16px, 1.8vw, 24px); border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 55%) 50%, rgb(0 0 0 / 85%)); color: var(--ajet-white); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.25rem); font-weight: 600; }
+.site main:not(:has(.fig-home)) .destgrid--page .place { position: relative; display: grid; padding: 0; gap: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--ajet-space);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.site main:not(:has(.fig-home)) .destgrid--page .place > * { grid-area: 1 / 1; }
+.site main:not(:has(.fig-home)) .destgrid--page .place__media { aspect-ratio: 4 / 5; height: 100%; border-radius: 0; }
+.site main:not(:has(.fig-home)) .destgrid--page .place__media img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.site main:not(:has(.fig-home)) .destgrid--page .place__body { position: relative; z-index: 1; align-self: end; display: grid; gap: 6px; padding: 72px clamp(18px, 1.8vw, 26px) clamp(18px, 1.8vw, 26px);
+  background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 55%) 40%, rgb(0 0 0 / 88%)); color: var(--ajet-white); }
+.site main:not(:has(.fig-home)) .destgrid--page .place__body h2 { margin: 0; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.2; }
+.site main:not(:has(.fig-home)) .destgrid--page .place__body :is(p, .note) { margin: 0; color: var(--ajet-paper-72); font-size: 0.875rem; }
+/* The planner's trip ideas on the map: the name and distance on the tile's art. */
+.site .atlas-destination { display: grid; background: var(--ajet-space); color: var(--ajet-white); }
+.site .atlas-destination > * { grid-area: 1 / 1; }
+.site .atlas-destination .atlas-destination-art { height: 92px; }
+.site .atlas-destination > div:last-child { position: relative; align-self: end; padding: 26px 12px 10px; background: linear-gradient(180deg, rgb(0 39 57 / 0%), rgb(0 39 57 / 88%)); }
+.site .atlas-map-panel .atlas-destination :is(b, i) { color: var(--ajet-white); }
+.site .atlas-map-panel .atlas-destination small { color: var(--ajet-paper-72); }
+@media (max-width: 760px) { .site .atlas-destination .atlas-destination-art { height: 80px; } }
 
 /* Light touch, in the spirit of a calm luxury charter site: thin outlined white buttons, and large photo tiles with the title on the photo.
    Fonts, colours and the logo stay the Figma ones. */
-.site .fig-button--outline { border-width: 1px; letter-spacing: 0.04em; text-transform: uppercase; font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem); font-weight: 600; }
+/* Same lettering as the light button (no capitals, same size), so the site has one button shape in two fills: light and outlined. */
+.site .fig-button--outline { border-width: 1px; }
 .site .fig-button--outline:hover { opacity: 1; background: var(--fig-text); color: #272727; }
 .site .fig-hero__actions { gap: 16px; }
 .site .charter-grid3 { gap: clamp(14px, 1.55vw, 22px); }
 .site .charter-tile { position: relative; overflow: hidden; border-radius: 8px; min-height: clamp(360px, 34vw, 520px); background: var(--ajet-space); isolation: isolate; }
 .site .charter-tile__image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .site .charter-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 12%, rgb(0 0 0 / 62%) 52%, rgb(0 0 0 / 92%) 100%); }
-.site .charter-tile__body { position: absolute; inset: auto 0 0 0; display: grid; gap: 10px; padding: clamp(18px, 2vw, 28px); }
-.site .charter-tile__body h3 { margin: 0; font-size: var(--fig-card-title); font-weight: 600; line-height: 1.15; }
+/* Every tile shows its group, name and tagline at the bottom on every screen (no hover reveal); all tiles are the same size. */
+.site .charter-tile { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; aspect-ratio: 4 / 5; color: var(--ajet-white); }
+.site .charter-tile__body { display: grid; gap: 8px; padding: clamp(18px, 1.8vw, 26px); }
+.site .charter-tile__body h4 { margin: 0; font-family: var(--ajet-font-body); font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.625rem); font-weight: 600; letter-spacing: 0; line-height: 1.15; }
 .site .charter-tile__body p { margin: 0; line-height: 1.4; }
-.site .charter-tile__line { color: var(--fig-muted); font-size: 0.9375rem; }
-.site .charter-tile__body .fig-button { margin-top: 10px; align-self: stretch; min-height: 52px; }
+.site .charter-tile__tagline { color: var(--ajet-paper-72); font-size: 1rem; }
+.site .charter-grid3[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.site .charter-grid3[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .site .charter-grid3[data-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (hover: hover) { .site .charter-tile:hover .charter-tile__image { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .site .charter-tile__image { transition: none; } }
 /* Without the passengers field the date takes the whole second row on tablets and phones. */
@@ -2962,6 +3160,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .hb-opt__text { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 600; }
 .site .hb-opt__note { font-size: 0.75rem; color: rgb(255 255 255 / 72%); }
 .site .hb-opt > svg { color: var(--ajet-gold); flex: none; }
+/* Aimags, soums and map points in the place picker (December 2026). */
+.site .hb-opt__text small { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 60%); }
+.site .hb-opt--map { margin-top: 8px; border: 1px dashed rgb(228 184 155 / 40%); border-radius: 16px; }
+.site .hb-opt--back .hb-opt__icon { color: #fff; }
+.site .hb-map { display: grid; gap: 12px; }
+.site .hb-map .hb-note { margin: 0; }
+.site .hb-map__name { display: grid; gap: 8px; font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
+.site .hb-map__name input { height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; font-size: 1rem; }
+.site .hb-map__name input:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 .site .hb-empty, .site .hb-note { margin: 16px 12px 4px; font-size: 0.875rem; line-height: 1.6; color: rgb(255 255 255 / 72%); }
 .site .hb-note { color: var(--ajet-gold); margin-inline: 0; }
 .site .hb-months { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
@@ -3059,37 +3266,30 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .bk-send .bk-muted { margin: 0; max-width: 46ch; font-size: 0.8125rem; }
 .site .bk-send__button { height: 56px; padding: 0 28px; font-size: 0.9375rem; }
 .site .bk-send__button:disabled { opacity: 0.7; cursor: progress; }
-.site .bk-summary { flex: 1 1 320px; min-width: 0; padding: 28px; border-radius: 20px; background: rgb(255 255 255 / 4%); border: 1px solid rgb(228 184 155 / 22%); }
-.site .bk-summary__route { margin: 12px 0 0; font-size: 1.375rem; font-weight: 600; line-height: 1.3; }
-.site .bk-summary dl { display: grid; gap: 14px; margin: 20px 0 0; }
-.site .bk-summary dl > div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid rgb(255 255 255 / 10%); }
+.site .bk-summary { flex: 1 1 400px; position: sticky; top: 96px; min-width: 0; padding: clamp(28px, 3vw, 40px); border-radius: 20px; background: rgb(255 255 255 / 4%); border: 1px solid rgb(228 184 155 / 22%); }
+.site .bk-summary__route { margin: 12px 0 0; font-size: 1.75rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.site .bk-summary dl { display: grid; gap: 18px; margin: 28px 0 0; }
+.site .bk-summary dl > div { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid rgb(255 255 255 / 10%); }
 .site .bk-summary dl > div:last-child { padding-bottom: 0; border-bottom: 0; }
-.site .bk-summary dt { font-size: 0.8125rem; color: rgb(255 255 255 / 72%); }
-.site .bk-summary dd { margin: 0; font-size: 0.875rem; font-weight: 600; text-align: right; }
-.site .bk-summary__edit { margin-top: 18px; padding: 0; height: auto; }
-.site .bk-summary__talk { margin: 24px 0 0; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 10%); font-size: 0.8125rem; line-height: 1.6; color: rgb(255 255 255 / 72%); }
+.site .bk-summary dt { flex: none; font-size: 0.9375rem; color: rgb(255 255 255 / 72%); }
+.site .bk-summary dd { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.45; text-align: right; }
+/* "Edit trip" as an outlined button, like the call button below it (client, December 2026: no bare text links). */
+.site .bk-summary__edit { margin-top: 18px; min-height: 40px; height: auto; padding: 0 16px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 8px; text-decoration: none; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.site .bk-summary__edit:hover { border-color: #fff; background: rgb(255 255 255 / 6%); }
+.site .bk-summary__edit:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .bk-summary__talk { margin: 28px 0 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 10%); font-size: 0.8125rem; line-height: 1.6; color: rgb(255 255 255 / 72%); }
 .site .bk-summary__talk a { color: #fff; font-weight: 600; }
+/* The phone number as an outlined call button (client, December 2026: no bare text links). */
+.site .bk-summary__talk .bk-summary__call { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 10px; padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 45%); border-radius: 8px; font-size: 0.9375rem; text-decoration: none; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.site .bk-summary__talk .bk-summary__call:hover { border-color: #fff; background: rgb(255 255 255 / 6%); }
+.site .bk-summary__talk .bk-summary__call:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 .site .bk-done { display: grid; gap: 14px; justify-items: start; max-width: 640px; padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--ajet-space); border: 1px solid rgb(228 184 155 / 22%); }
 .site .bk-done h2 { margin: 0; font-size: 1.75rem; font-weight: 600; }
 .site .bk-done p { margin: 0; line-height: 1.6; color: rgb(255 255 255 / 85%); }
 .site .bk-done__home { display: inline-flex; align-items: center; text-decoration: none; margin-top: 8px; }
 .site main .bk :is(.bk-form h2, .bk-done h2) { font-family: var(--ajet-font-body, inherit); font-size: 1.75rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; text-transform: none; }
 
-/* ---- Services and Fleet photo tiles: photo, title and button; the description rises over the photo on hover or keyboard focus.
-   Touch screens have no hover, so there it is always shown. */
-.site .photo-reveal { display: grid; gap: 8px; }
-.site .photo-reveal > * { margin: 0; }
-.site .photo-reveal .charter-facts { gap: 6px; }
-.site .photo-reveal .charter-facts dt { min-width: 7rem; }
-@media (hover: hover) and (pointer: fine) {
-  .site .photo-reveal { max-height: 0; overflow: hidden; opacity: 0; transform: translateY(8px);
-    transition: max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-  .site .charter-tile:is(:hover, :focus-within) .photo-reveal { max-height: 26rem; opacity: 1; transform: none; }
-  .site .charter-tile::before { transition: opacity 0.4s ease; }
-  .site .charter-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / 38%); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
-  .site .charter-tile:is(:hover, :focus-within)::after { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) { .site .photo-reveal { transition: opacity 0.2s ease; transform: none; } }
 
 /* Fleet: the two helicopters as photo tiles, wider than tall. */
 .site .fleet-tile { min-height: clamp(340px, 30vw, 480px); }
@@ -3115,6 +3315,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-hero__clouds.is-ready { opacity: .22; }
 .site .fig-hero h1 { font-size: clamp(2.6rem, 5.3vw, 5.5rem); line-height: 1.08; max-width: 19ch; color: #fff; text-shadow: 0 2px 28px rgb(0 20 32 / 25%); }
 .site .fig-hero__actions { margin-top: 28px; }
+/* The supporting line under the hero headline (heroLine on the Text screen). */
+.site .fig-hero__lede { margin: 20px 0 0; max-width: 46ch; color: var(--ajet-white); font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem); font-weight: 500; line-height: 1.5; text-shadow: 0 1px 18px rgb(0 20 32 / 35%); }
 .site .fig-hero .quote-bar { margin-top: 32px; box-shadow: 0 16px 48px rgb(0 0 0 / 18%); }
 .site .pagehead--quote { padding-top: clamp(112px, 10vw, 150px); padding-bottom: 24px; }
 .site .pagehead--quote h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); max-width: 24ch; }
@@ -3148,12 +3350,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .hdr.fig-hdr.is-open { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 .site .fig-hdr.is-open .fig-hdr__bar { flex: 0 0 auto; }
 .site .fig-hdr.is-open .fig-hdr__panel { flex: 1 1 auto; min-height: 0; height: auto; overflow-y: auto; }
-@media (min-width: 961px) {
+@media (min-width: 800px) {
   .site .fig-hdr .fig-hdr__bar { gap: 20px; }
   .site .fig-hdr .hdr__nav { gap: clamp(12px, 1.3vw, 24px); }
   .site .fig-hdr .hdr__nav a { white-space: nowrap; }
 }
-@media (min-width: 961px) and (max-width: 1250px) {
+@media (min-width: 800px) and (max-width: 1250px) {
   .site .fig-hdr .hdr__phone { display: none; }
   .site .fig-hdr .hdr__brand img { width: 110px; }
   .site .fig-hdr .hdr__nav a { font-size: .8rem; }
@@ -3177,15 +3379,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .charter-grid3 { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 4px; }
   .site .charter-grid3::-webkit-scrollbar { display: none; }
   .site .charter-grid3 > .charter-tile { flex: 0 0 84%; min-height: 420px; scroll-snap-align: start; }
-  .site .charter-tile__body h3 { font-size: 1.375rem; }
-  .site .lake-band { min-height: 520px; }
+  .site .lake-band { min-height: 480px; }
   .site .company-stats { padding-block: 36px; }
   .site .company-stats .fig-facts__grid { gap: 28px 16px; }
   .site .work-card { padding: 20px; }
 }
 
 /* Khagiin Khar Lake: the card sits in the lower-right corner, the same distance from the right edge and the bottom (one fluid inset). */
-.site .lake-band { --lake-inset: clamp(20px, 3.4vw, 56px); padding-bottom: var(--lake-inset); }
+.site .lake-band { --lake-inset: clamp(20px, 3.4vw, 56px); min-height: clamp(460px, 40vw, 600px); padding-block: var(--lake-inset); }
+@media (max-width: 760px) { .site .lake-band { min-height: 480px; } }
 .site .lake-band > .fig-wrap.fig-feature__copy { display: flex; justify-content: flex-end; width: 100%; max-width: none; margin: 0; padding: 0 var(--lake-inset); }
 
 /* Services cards: the photos cross-fade on their own (components/sections/TileSlideshow). */
@@ -3194,3 +3396,909 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .tile-show .tile-show__photo.is-active { opacity: 1; }
 @media (hover: hover) { .site .charter-tile:hover .tile-show .tile-show__photo { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .site .tile-show .tile-show__photo { transition: none; } }
+
+/* Client brief, December 2026: booking form (flight type, international countries, departure time, night note, weather and permit
+   notes, extra services), fully booked days, partner names and logos, the resort list in the place picker, the About Us drop-down,
+   Merch inside the A-Jet Lounge, partners and social links on About, the careers requirement. Tokens only (tokens.css). */
+.site .hb-day.is-booked { color: rgb(255 255 255 / 22%); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / 30%); cursor: not-allowed; }
+.site .td-legend { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; color: rgb(255 255 255 / 60%); }
+.site .td-legend__swatch { width: 18px; height: 18px; border-radius: 999px; background: rgb(255 255 255 / 8%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%); }
+
+.site .cf-scope button { padding: 0 16px; }
+/* Options added for the client brief use the template's own controls: bk-addons pills, hb-slots, hb-note, hb-opt rows and hb-group
+   labels. These rules only place them. */
+.site .cf-intl { display: grid; margin-left: 44px; }
+.site .cf-intl__intro { margin: 0; font-size: 0.875rem; line-height: 1.55; color: rgb(255 255 255 / 72%); }
+.site .cf-intl .bk-addons { margin-top: 16px; }
+.site .cf-intl .bk-fields { margin-top: 16px; }
+.site .cf-countries[data-invalid] button { border-color: var(--ajet-gold); }
+/* Departure time (TripTime): the date field's box and panel; the hours sit in three rows by part of the day. Opens in place across the row. */
+.site .cf-time:has(.td-pop) { grid-column: 1 / -1; }
+.site .cf-time .td-pop { position: static; width: auto; margin-top: 10px; box-shadow: none; background: rgb(0 0 0 / 22%); }
+.site .tt-groups { display: grid; gap: 14px; }
+.site .tt-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 12px; }
+.site .tt-group__name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: rgb(255 255 255 / 72%); }
+.site .tt-pop .hb-slots button { min-width: 72px; height: 40px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+.site .tt-pop .hb-slots button:hover:not([aria-pressed="true"]) { border-color: rgb(228 184 155 / 60%); }
+.site .tt-pop .hb-slots button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .tt-note { margin: 16px 0 0; font-size: 0.8125rem; }
+@media (max-width: 640px) {
+  .site .tt-group { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .site .tt-pop .hb-slots button { flex: 1 1 64px; min-width: 0; }
+}
+.site .cf-notice .bk-muted { margin: 0; font-size: inherit; }
+/* Weather and permits, folded under the send line of the flight request. */
+.site .cf-conditions { margin: 8px 0 0; }
+.site .cf-conditions summary { cursor: pointer; color: var(--ajet-paper-72); text-decoration: underline; text-underline-offset: 3px; }
+.site .cf-conditions summary:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 2px; }
+.site .cf-conditions p { margin: 8px 0 0; max-width: 60ch; }
+.site .cf-conditions a { color: var(--ajet-paper-72); text-decoration: underline; text-underline-offset: 3px; }
+.site .cf-conditions a:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 2px; }
+/* Extras: four equal photo cards in a row (two per row on phones). Every card has the same photo frame (4:3), so swapping a photo on the
+   admin Photos screen ("choice-*") never changes the card size. */
+.site .cf-extras > .cf-extras__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin-top: 12px; }
+.site .cf-extras .cf-extra { display: flex; flex-direction: column; height: auto; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(0 0 0 / 22%); color: #fff; text-align: left; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.site .cf-extras .cf-extra:hover { border-color: rgb(255 255 255 / 42%); }
+.site .cf-extras .cf-extra:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .cf-extras .cf-extra[aria-pressed="true"] { background: rgb(0 0 0 / 22%); border-color: var(--ajet-gold); box-shadow: inset 0 0 0 1px var(--ajet-gold); color: #fff; }
+.site .cf-extra__media { position: relative; display: block; aspect-ratio: 4 / 3; background: rgb(255 255 255 / 6%); }
+.site .cf-extra__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
+.site .cf-extras .cf-extra:hover .cf-extra__media img { transform: scale(1.04); }
+.site .cf-extra__check { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
+  border: 1.5px solid rgb(255 255 255 / 80%); background: rgb(0 0 0 / 35%); color: transparent; transition: background-color 160ms ease, color 160ms ease; }
+.site .cf-extra[aria-pressed="true"] .cf-extra__check { border-color: var(--ajet-gold); background: var(--ajet-gold); color: var(--ajet-space); }
+.site .cf-extra__body { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 14px; }
+.site .cf-extra__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.site .cf-extra__body small { font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 60%); }
+@media (max-width: 720px) { .site .cf-extras > .cf-extras__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .site .cf-extras .cf-extra:hover .cf-extra__media img { transform: none; } }
+@media (max-width: 640px) { .site .cf-intl { margin-left: 0; } }
+
+.site .partner-mark { display: inline-flex; align-items: center; flex: none; }
+.site .partner-mark img { display: block; width: auto; height: 22px; }
+.site .partner-mark--md img { height: 32px; }
+.site .partner-mark__name { padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; opacity: 0.8; }
+.site .partner-mark--md .partner-mark__name { padding: 5px 12px; font-size: 0.8125rem; }
+
+/* Hunting trip charter (client request, December 2026): "Partner" with the partner's logo on a white plate (the logo is drawn for a
+   light background), on the Services tile, in the request pop-up and on /hunting. */
+.site .partner-badge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; }
+.site .partner-badge__label { font-family: var(--ajet-font-display); font-size: var(--ajet-type-label); font-weight: 700; letter-spacing: var(--ajet-tracking-wide); text-transform: uppercase; }
+.site .partner-badge__plate { display: inline-flex; padding: 4px; border-radius: var(--ajet-radius-control); background: var(--ajet-white); }
+.site .partner-badge .partner-mark--md img { height: 64px; }
+/* The whole tile is one link to the service's page (December 2026): the name's link stretches over the tile. */
+.site .charter-tile__link { color: inherit; text-decoration: none; }
+.site .charter-tile__link::after { content: ""; position: absolute; inset: 0; z-index: 0; }
+.site .charter-tile__link:focus-visible { outline: none; }
+.site .charter-tile:has(.charter-tile__link:focus-visible) { outline: 2px solid var(--ajet-sky); outline-offset: 3px; }
+@media (hover: hover) { .site .charter-tile:hover .charter-tile__link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
+
+/* Home Services (December 2026): the label and title, then all eight tiles in one even grid. */
+.site .charter-grid3--all { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+/* The photo band that follows (Khagiin Khar Lake) has no top spacing of its own, so Services keeps the same space below as above. */
+.site #charter { padding-bottom: clamp(64px, 8vw, 116px); }
+.site .charter-tile::before { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 42%, rgb(0 0 0 / 55%) 68%, rgb(0 0 0 / 88%) 100%); }
+.site .charter-tile__body { gap: 6px; }
+/* Name and tagline each keep two lines of room (the name sits on the bottom of its room), so across a row the names end on one line
+   and the taglines start on one line, whatever their length. */
+.site main .charter-tile__body :is(h3, h4) { display: flex; align-items: flex-end; min-height: 2.4em; margin: 0; font-family: var(--ajet-font-body); font-stretch: 100%; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.site .charter-tile__tagline { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em; font-size: 0.9375rem; }
+.site .charter-tile__arrow { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 50%;
+  background: rgb(0 0 0 / 25%); color: var(--ajet-white); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
+@media (hover: hover) { .site .charter-tile:hover .charter-tile__arrow { border-color: var(--fig-text); background: var(--fig-text); color: #272727; } }
+@media (max-width: 1024px) { .site .charter-grid3--all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .site .charter-grid3 > .charter-tile { min-height: 0; }
+}
+
+/* A service's own page (components/sections/CharterServicePage): a full-width photo with the name, the wording beside a navy
+   card (blue 1px border, 8px corners), the photos, then other services as tiles. */
+.site .svc-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(520px, 74svh, 800px); padding-block: clamp(96px, 12vw, 160px) clamp(40px, 6vw, 80px); overflow: hidden; }
+.site .svc-hero__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.site .svc-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 8%) 28%, rgb(0 0 0 / 58%) 64%, #000 100%); }
+.site .svc-hero__copy { display: grid; justify-items: start; gap: 14px; }
+/* Back to the services: a small outlined button (client, December 2026: no bare text links). */
+.site .svc-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 999px;
+  color: var(--ajet-white); font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: border-color 0.2s ease, background-color 0.2s ease; }
+.site .svc-back:hover { border-color: var(--ajet-white); background: rgb(255 255 255 / 6%); }
+.site .svc-back:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
+.site :is(.svc-kicker, .svc-card__title) { margin: 0; color: var(--ajet-gold); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.site .svc-kicker { margin-top: 10px; }
+.site .svc-hero h1 { margin: 0; max-width: 20ch; font-size: var(--ajet-type-display-l); line-height: 1.04; }
+.site .svc-hero__tagline { margin: 0 0 10px; max-width: 46ch; color: var(--ajet-paper-72); font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.5rem); line-height: 1.4; }
+.site .svc-body { padding-block: clamp(40px, 5vw, 80px) 0; }
+.site .svc-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+.site .svc-copy { display: grid; gap: 20px; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.6; }
+.site .svc-copy p { margin: 0; max-width: 62ch; }
+.site .svc-list { margin-top: 12px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
+.site main .svc-list h2 { margin: 0 0 14px; font-family: var(--ajet-font-body); font-stretch: 100%; font-size: 1.25rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.site .svc-list ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.site .svc-list li { position: relative; padding-left: 22px; color: var(--ajet-paper-72); }
+.site .svc-list li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 8px; height: 8px; border-radius: 50%; background: var(--ajet-gold); }
+.site .svc-card { position: sticky; top: 100px; display: grid; gap: 18px; padding: clamp(22px, 2.4vw, 32px); border: 1px solid var(--ajet-sky); border-radius: 8px; background: var(--ajet-space); }
+.site .svc-facts { display: grid; margin: 0; }
+.site .svc-facts > div { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid rgb(255 255 255 / 12%); }
+.site .svc-facts > div:first-child { padding-top: 0; border-top: 0; }
+.site .svc-facts dt { color: var(--ajet-paper-72); font-size: 0.875rem; }
+.site .svc-facts dd { margin: 0; color: var(--ajet-white); font-size: 1.125rem; font-weight: 600; }
+.site .svc-card .partner-badge { margin: 0; }
+.site :is(.svc-card__partner, .svc-card__note) { margin: 0; color: var(--ajet-paper-72); font-size: 0.9375rem; line-height: 1.5; }
+.site .svc-card__cta { width: 100%; justify-content: center; }
+.site .svc-gallery__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fig-gap); margin-top: clamp(28px, 3.4vw, 48px); }
+.site .svc-gallery__grid img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
+.site .svc-gallery__grid[data-count="3"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.site .svc-gallery__grid[data-count="3"] img:first-child { grid-row: span 2; aspect-ratio: auto; }
+.site .svc-more { padding-bottom: clamp(64px, 8vw, 116px); }
+@media (max-width: 900px) {
+  .site .svc-layout { grid-template-columns: 1fr; }
+  .site .svc-card { position: static; }
+}
+@media (max-width: 640px) {
+  .site .svc-gallery__grid, .site .svc-gallery__grid[data-count="3"] { grid-template-columns: 1fr; }
+  .site .svc-gallery__grid[data-count="3"] img:first-child { grid-row: auto; aspect-ratio: 3 / 2; }
+}
+.site .pagehead .partner-badge { margin-top: 1.8rem; color: var(--ajet-gold); }
+.site .pagehead .partner-badge .partner-mark--md img { height: 96px; }
+.site .hunting-partner-about { max-width: 57ch; margin-top: 1rem; color: var(--ajet-paper-72); }
+.site .booking-dialog .partner-badge { margin-top: 14px; }
+.site .hunting-copy { display: grid; gap: 1.2rem; align-content: start; }
+.site .hunting-copy .lede { margin: 0; }
+.site .hunting-copy h2 { margin: 0.8rem 0 0; font-size: var(--ajet-type-display-s); }
+.site .hunting-copy ul { display: grid; gap: 0.7rem; margin: 0; padding-left: 1.2rem; list-style: disc; }
+.site .hunting-copy li::marker { color: var(--ajet-gold); }
+.site .hunting-copy .btn { justify-self: start; margin-top: 0.8rem; }
+/* Medical partners as the template's option rows (hb-opt): mark, name, what they do. */
+.site .sr-providers { display: grid; gap: 4px; }
+.site .sr-providers .hb-opt { align-items: flex-start; border-radius: 16px; }
+.site .sr-providers .hb-opt[aria-checked="true"] { background: rgb(228 184 155 / 14%); }
+/* A supplied hospital logo sits on a white plate of one fixed size, so the square and the wide logo line up. */
+.site .sr-providers .hb-opt__icon--logo { width: 104px; height: 52px; padding: 4px 6px; border-radius: var(--ajet-radius-control); background: var(--ajet-white); }
+.site .sr-providers .hb-opt__icon--logo img { width: auto; height: auto; max-width: 92px; max-height: 44px; object-fit: contain; }
+
+/* Resort transfer form: each resort is a card whose photos cross-fade (TileSlideshow), the name on a dark fade at the bottom. A resort
+   without photos yet keeps the same card on the dark panel. The chosen card gets the gold ring and a check. */
+.site .resort-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.site .resort-card { position: relative; isolation: isolate; display: flex; align-items: flex-end; aspect-ratio: 16 / 10; overflow: hidden; padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 22%); border-radius: 16px; background: rgb(0 0 0 / 22%); color: var(--ajet-white); text-align: left; cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.site .resort-card__media { position: absolute; inset: 0; z-index: -1; }
+.site .resort-card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 70%)); }
+.site .resort-card .tile-show { z-index: 0; }
+.site .resort-card__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.site .resort-card__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.site .resort-card:hover { border-color: rgb(228 184 155 / 60%); }
+.site .resort-card:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .resort-card[aria-checked="true"] { border-color: var(--ajet-gold); box-shadow: inset 0 0 0 1px var(--ajet-gold); }
+.site .resort-card[aria-checked="true"]::after { content: "✓"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: var(--ajet-radius-pill); background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.875rem; font-weight: 700; }
+.site .sr-field[data-invalid] .resort-card { border-color: rgb(228 184 155 / 70%); }
+@media (max-width: 420px) { .site .resort-card { aspect-ratio: 4 / 3; padding: 10px; } .site .resort-card__name { font-size: 0.8125rem; } }
+/* Guest pick-up car choice: each car cut out on white (like a product shot), its name and type below. */
+.site .vehicle-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.site .vehicle-card { position: relative; display: grid; gap: 6px; padding: 10px 14px 14px; overflow: hidden; border: 1px solid var(--ajet-line-light);
+  border-radius: 16px; background: var(--ajet-white); color: var(--ajet-space); text-align: left; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.site .vehicle-card__photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+.site .vehicle-card__text { display: grid; gap: 2px; }
+.site .vehicle-card__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+.site .vehicle-card small { color: var(--ajet-ink-70); font-size: 0.8125rem; }
+.site .vehicle-card:hover { border-color: var(--ajet-gold); }
+.site .vehicle-card:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .vehicle-card[aria-checked="true"] { border-color: var(--ajet-gold); box-shadow: inset 0 0 0 2px var(--ajet-gold); }
+.site .vehicle-card[aria-checked="true"]::after { content: "✓"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: var(--ajet-radius-pill); background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.875rem; font-weight: 700; }
+.site .sr-field[data-invalid] .vehicle-card { border-color: var(--ajet-gold); }
+@media (max-width: 420px) { .site .vehicle-card { padding: 8px 10px 10px; } .site .vehicle-card__name { font-size: 0.8125rem; } }
+.site .sr-providers .hb-opt__text small { display: block; margin-top: 4px; font-size: 0.8125rem; font-weight: 400; line-height: 1.5; color: rgb(255 255 255 / 72%); }
+.site .sr-field[data-invalid] .sr-providers .hb-opt { box-shadow: inset 0 0 0 1px var(--ajet-gold); }
+
+/* Resort and other group labels in the place list, as the template's hb-group. */
+.site .lp-heading { margin: 16px 0 6px 12px; padding: 0; font-size: 0.75rem; font-weight: 600; color: rgb(255 255 255 / 72%); list-style: none; }
+
+/* About Us drop-down in the desktop header; the phone menu lists the same links under their heading. */
+.site .hdr-about { position: relative; }
+.site .hdr-about > button { display: inline-flex; align-items: center; gap: 6px; padding: 0.35rem 0; border: 0; background: none; color: var(--fig-text); font: inherit; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; cursor: pointer; }
+.site .hdr-about > button svg { transition: transform 0.2s ease; }
+.site .hdr-about.is-open > button svg { transform: rotate(180deg); }
+.site .hdr-about > button.is-active, .site .hdr-about > button:hover { color: #fff; }
+.site .hdr-about > button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 4px; }
+.site .hdr-about__menu { position: absolute; top: calc(100% + 12px); left: -12px; z-index: 40; min-width: 260px; margin: 0; padding: 8px; list-style: none; border-radius: 14px; border: 1px solid var(--fig-line); background: var(--ajet-space); box-shadow: 0 18px 40px rgb(0 0 0 / 35%); }
+.site .hdr-about__menu[hidden] { display: none; }
+.site .hdr__nav .hdr-about__menu a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--fig-text); font-size: 0.875rem; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.site .hdr__nav .hdr-about__menu a::after { display: none; }
+.site .hdr__nav .hdr-about__menu a:hover, .site .hdr__nav .hdr-about__menu a[aria-current="page"] { background: rgb(255 255 255 / 8%); color: #fff; }
+.site .fig-hdr__group { margin: clamp(20px, 3vw, 36px) 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fig-muted); }
+.site .fig-hdr__group + .fig-hdr__about { padding-top: 12px; border-top: 0; }
+
+/* Merch inside the A-Jet Lounge section. */
+.site .lounge-merch { margin-top: clamp(40px, 5vw, 72px); padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--fig-line); }
+.site .lounge-merch__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 2.4vw, 32px); }
+.site .lounge-merch__head .fig-title { margin: 0; font-size: var(--ajet-type-display-m); }
+
+/* About: partners and social channels; careers requirement. */
+.site .partner-strip { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
+.site .partner-strip li { display: grid; gap: 6px; justify-items: start; }
+.site .partner-strip small { font-size: 0.8125rem; opacity: 0.7; }
+/* A supplied logo gets the same white plate as the partner badge (logos are drawn for a light background). */
+.site .partner-strip .partner-mark:has(img) { padding: 4px 6px; border-radius: var(--ajet-radius-control); background: var(--ajet-white); }
+.site .partner-strip .partner-mark img { height: 44px; }
+.site .social-list { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.site .social-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid currentColor; text-decoration: none; }
+.site .career-requirement { margin: 12px 0 20px; padding: 12px 16px; border-left: 2px solid var(--ajet-gold); line-height: 1.55; }
+
+/* 3D EC145 in the Fleet section; the map picker (booking pop-up "Choose on the map"). */
+.site .lp-pop.lp-pop--map { width: min(720px, calc(100vw - 32px)); max-height: min(760px, 82vh); overflow-y: auto; overscroll-behavior: contain; }
+.site .lp-map__note { margin: 0; font-size: 0.75rem; line-height: 1.5; color: rgb(255 255 255 / 60%); }
+.site .map-pick { display: grid; gap: 10px; }
+.site .map-pick__search { position: relative; }
+.site .map-pick__search input, .site .map-pick__fields input { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; }
+.site .map-pick__results { position: absolute; z-index: 1001; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; border-radius: 10px; background: var(--ajet-space); border: 1px solid var(--fig-line); }
+.site .map-pick__results button { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.site .map-pick__results button:hover { background: rgb(255 255 255 / 8%); }
+.site .map-pick__results small, .site .map-pick__none { color: rgb(255 255 255 / 60%); font-size: 0.75rem; }
+.site .map-pick__none { padding: 8px 10px; }
+.site .map-pick__stage { position: relative; }
+.site .map-pick__map { height: 300px; border-radius: 12px; overflow: hidden; background: rgb(0 0 0 / 28%); }
+.site .map-pick__themes { position: absolute; z-index: 1000; top: 10px; right: 10px; display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--ajet-space); }
+.site .map-pick__themes button { padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 0.75rem; cursor: pointer; }
+.site .map-pick__themes button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); }
+.site .map-pick__status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 0.8125rem; color: rgb(255 255 255 / 72%); }
+.site .map-pick__hint, .site .map-pick__chosen, .site .map-pick__problem { margin: 0; font-size: 0.8125rem; color: rgb(255 255 255 / 72%); }
+.site .map-pick__chosen a { color: var(--ajet-gold); }
+.site .map-pick__problem { color: var(--ajet-gold); }
+.site .map-pick__fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+.site .map-pick__fields label { display: grid; gap: 4px; font-size: 0.75rem; color: rgb(255 255 255 / 72%); }
+.site .map-pick__fields > button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ajet-gold); background: transparent; color: var(--ajet-gold); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+.site .map-pick-marker { border: 0; background: transparent; }
+.site .map-pick-marker span { display: block; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--ajet-gold); border: 2px solid var(--ajet-space); box-shadow: 0 4px 10px rgb(0 0 0 / 35%); }
+@media (max-width: 640px) { .site .map-pick__fields { grid-template-columns: 1fr 1fr; } .site .map-pick__fields > button { grid-column: 1 / -1; } .site .map-pick__map { height: 240px; } }
+
+/* Privacy policy (/privacy): contents list, bulleted lists and the contact block, on the existing page text styles. */
+.site .privacy-updated { margin-top: 14px; color: var(--ajet-grey); font-size: 0.875rem; }
+.site .privacy-toc { margin-bottom: 8px; padding: 20px 24px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 14px; }
+.site .privacy-toc p { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.site .privacy-toc ol { margin: 0; padding-left: 1.3em; line-height: 1.9; }
+.site .privacy-toc a { color: inherit; }
+.site .privacy-copy section { scroll-margin-top: 96px; }
+.site .privacy-copy ul { margin: 0 0 16px; padding-left: 1.2em; color: var(--ajet-grey); line-height: 1.8; }
+.site .privacy-copy ul li + li { margin-top: 8px; }
+.site .privacy-contact { display: grid; gap: 10px; margin: 16px 0 0; }
+.site .privacy-contact > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.site .privacy-contact dt { color: var(--ajet-grey); }
+.site .privacy-contact dd { margin: 0; }
+.site .privacy-contact a { color: inherit; }
+.site main .privacy-copy h2 { margin: 44px 0 14px; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); line-height: 1.25; }
+.site .privacy-copy ul { list-style: disc; }
+.site .privacy-copy ul li::marker { color: var(--ajet-gold); }
+.site .privacy-toc ol { list-style: decimal; }
+
+/* Footer link columns: services, company and help side by side, each under a small heading (also over the contact details). */
+.site .fig-foot__links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 48px); }
+.site .fig-foot__heading { margin: 0 0 16px; color: var(--fig-muted); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+@media (max-width: 1100px) { .site .fig-foot__main { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); } .site .fig-foot__intro { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .site .fig-foot__main { grid-template-columns: 1fr; } .site .fig-foot__links { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .site .fig-foot__links { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   Motion (December 2026). Behaviour only: nothing in this section changes how an element looks at rest; it adds hover, press,
+   focus, loading, error, success and scroll states. One curve and three durations (tokens.css: --ajet-ease and
+   --ajet-dur-fast / -base / -slow; lib/motion.ts mirrors them for scripts). Hover effects sit under (hover: hover) so touch
+   screens never keep a stuck hover. With prefers-reduced-motion: reduce, the block at the end removes every movement and keeps
+   instant state and opacity changes.
+   ========================================================================== */
+
+/* Press: every button shrinks to 98% while held. The separate `scale` property leaves any positioning transform alone. */
+.site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .concierge-back, .lang):not(:disabled):active {
+  scale: 0.98;
+  transition: scale 100ms var(--ajet-ease);
+}
+
+/* 1 Text roll (primary buttons, components/RollLabel.tsx): the label slides up and its copy rises from below; the arrow moves 4px.
+   The clip box has 0.15em of room on every side (taken back by the negative margin) so no letter's edge is cut at rest. */
+.site .roll { display: inline-block; overflow: hidden; padding: 0.15em; margin: -0.15em; vertical-align: top; font-size: inherit; transform: none; }
+.site .roll__in { display: block; position: relative; font-size: inherit; transform: none; transition: translate var(--ajet-dur-base) var(--ajet-ease); }
+.site .roll__in::after { content: attr(data-label); content: attr(data-label) / ""; position: absolute; top: calc(100% + 0.3em); left: 0; right: 0; }
+.site :is(.quote-bar__submit, .hb-go, .btn, .fig-button) > :is(svg, span[aria-hidden="true"]:not([class])) { transition: translate var(--ajet-dur-base) var(--ajet-ease); }
+@media (hover: hover) {
+  .site :is(a, button):is(:hover, :focus-visible) > .roll > .roll__in { translate: 0 calc(-100% - 0.3em); }
+  .site :is(.quote-bar__submit, .hb-go, .btn, .fig-button):hover > :is(svg, span[aria-hidden="true"]:not([class])) { translate: 4px 0; transform: none; }
+}
+
+/* 2 Fill wipe (outlined buttons): the light fill wipes in from the left and the text turns dark. At rest the fill is 0% wide. */
+.site .fig-button--outline {
+  background-image: linear-gradient(var(--fig-text), var(--fig-text));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  transition: background-size var(--ajet-dur-base) var(--ajet-ease), color var(--ajet-dur-base) var(--ajet-ease), border-color var(--ajet-dur-fast) var(--ajet-ease);
+}
+@media (hover: hover) {
+  .site .fig-button--outline:hover { opacity: 1; background-color: transparent; background-size: 100% 100%; color: #272727; }
+}
+.site .fig-button--outline:focus-visible { background-color: transparent; background-size: 100% 100%; color: #272727; }
+
+/* 3 Text links: a 1px underline draws left to right on hover and retracts to the right on leave. */
+.site :is(.fig-foot__col a, .fig-foot__bottom a, .fig-hdr__secondary a) {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  transition: background-size var(--ajet-dur-base) var(--ajet-ease), color var(--ajet-dur-fast) var(--ajet-ease);
+}
+.site :is(.fig-foot__col a, .fig-foot__bottom a, .fig-hdr__secondary a):focus-visible { background-position: 0 100%; background-size: 100% 1px; }
+@media (hover: hover) {
+  .site :is(.fig-foot__col a, .fig-foot__bottom a, .fig-hdr__secondary a):hover { background-position: 0 100%; background-size: 100% 1px; }
+}
+
+/* 4 Submit feedback (components/SubmitButton.tsx): the label's paint fades (it keeps its space, so the width never changes), a
+   spinner takes its place, then a check and "Sent". */
+.site .ajet-submit { position: relative; }
+.site .ajet-submit > * { transition: opacity var(--ajet-dur-fast) var(--ajet-ease); }
+.site .ajet-submit:is([data-state="sending"], [data-state="sent"]) { -webkit-text-fill-color: transparent; cursor: progress; }
+.site .ajet-submit:is([data-state="sending"], [data-state="sent"]) > :not(.ajet-submit__spinner, .ajet-submit__done, .sr-only) { opacity: 0; }
+.site .ajet-submit > :is(.ajet-submit__spinner, .ajet-submit__done) {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: inherit; white-space: nowrap; -webkit-text-fill-color: currentColor; opacity: 0; pointer-events: none; transform: none; translate: none;
+}
+.site .ajet-submit > .ajet-submit__spinner::before {
+  content: ""; width: 1.15em; height: 1.15em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: ajet-spin 0.7s linear infinite;
+}
+.site .ajet-submit[data-state="sending"] > .ajet-submit__spinner,
+.site .ajet-submit[data-state="sent"] > .ajet-submit__done { opacity: 1; }
+@keyframes ajet-spin { to { rotate: 1turn; } }
+
+/* 5 Shake on error (lib/motion.ts shake / flagInvalid): 3 cycles of 6px in 300ms. The error text is always shown with it. */
+.site .is-shaking { animation: ajet-shake 300ms var(--ajet-ease); }
+@keyframes ajet-shake {
+  0%, 100% { translate: 0; }
+  16.66%, 50%, 83.33% { translate: -6px 0; }
+  33.33%, 66.66% { translate: 6px 0; }
+}
+
+/* 7 Copied feedback: a check before the word while it shows. */
+.site .ajet-copied { display: inline-flex; align-items: center; gap: 6px; }
+.site .ajet-copied svg { flex: none; }
+
+/* 8 Slide to confirm (components/SlideToConfirm.tsx, client offer approval). */
+.site .slide-confirm { position: relative; display: flex; align-items: center; width: min(420px, 100%); height: 62px; padding: 4px; border: 1px solid var(--fig-text); border-radius: 8px; color: var(--fig-text); touch-action: pan-y; user-select: none; overflow: hidden; }
+.site .slide-confirm__fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--slide, 0px) + 56px); background: rgb(224 224 224 / 12%); }
+.site .slide-confirm__label { position: absolute; inset: 0 12px 0 68px; display: flex; align-items: center; justify-content: center; font-size: clamp(1rem, 0.92rem + 0.3vw, 1.125rem); font-weight: 500; text-align: center; line-height: 1.2; opacity: calc(1 - var(--progress, 0)); pointer-events: none; }
+.site .slide-confirm__knob { position: relative; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 6px; background: var(--fig-text); color: #272727; cursor: grab; translate: var(--slide, 0px) 0; touch-action: none; }
+.site .slide-confirm__knob:active { cursor: grabbing; scale: 1; }
+.site .slide-confirm__knob:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
+.site .slide-confirm:not(.is-dragging) .slide-confirm__knob { transition: translate var(--ajet-dur-base) var(--ajet-ease); }
+.site .slide-confirm:not(.is-dragging) .slide-confirm__fill { transition: width var(--ajet-dur-base) var(--ajet-ease); }
+.site .slide-confirm[aria-busy="true"] .slide-confirm__knob { cursor: progress; }
+.site .slide-confirm__spin { width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ajet-spin 0.7s linear infinite; }
+
+/* 10 Header hides while scrolling down past 80px and comes back on the way up (components/SiteHeader.tsx). Transform only: no layout shift. */
+.site .hdr.fig-hdr { transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1), backdrop-filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), translate var(--ajet-dur-slow) var(--ajet-ease), opacity var(--ajet-dur-slow) var(--ajet-ease); }
+.site .hdr.fig-hdr.is-hidden { translate: 0 -100%; }
+
+/* 11 Desktop links without underlines (client, December 2026: the line under the current link looked dated). The current page's link
+   is in full white; the others are dimmed and brighten on hover or keyboard focus. */
+.site .hdr__nav > a::after { content: none; }
+.site :is(.hdr__nav > a, .hdr__nav > .hdr-about > button) { color: var(--fig-muted); transition: color var(--ajet-dur-fast) var(--ajet-ease); }
+.site :is(.hdr__nav > a, .hdr__nav > .hdr-about > button):is(.is-active, [aria-current="page"], :hover, :focus-visible, [aria-expanded="true"]) { color: var(--fig-text); }
+
+/* 12 The menu icon's top and bottom lines turn into an ✕. Closed, the original three-line path draws the icon (pixel for pixel as
+   before); open, it gives way to two separate lines that rotate, and on closing they rotate back before it returns. */
+.site .fig-hdr__menu .bar-all { transition: opacity 0s linear var(--ajet-dur-slow); }
+.site .fig-hdr__menu :is(.bar-top, .bar-bottom) { opacity: 0; transform-box: fill-box; transform-origin: center; transition: transform var(--ajet-dur-slow) var(--ajet-ease), opacity 0s linear var(--ajet-dur-slow); }
+.site .fig-hdr.is-open .fig-hdr__menu .bar-all { opacity: 0; transition: none; }
+.site .fig-hdr.is-open .fig-hdr__menu :is(.bar-top, .bar-bottom) { opacity: 1; transition: transform var(--ajet-dur-slow) var(--ajet-ease); }
+.site .fig-hdr.is-open .fig-hdr__menu .bar-top { transform: translateY(5px) rotate(45deg) scaleX(1.0607); }
+.site .fig-hdr.is-open .fig-hdr__menu .bar-bottom { transform: translateY(-5px) rotate(-45deg) scaleX(1.0607); }
+
+/* 13 Menu panel: its rows rise in one after another, 40ms apart (--i is set on each row). */
+.site .fig-hdr.is-open .fig-hdr__panel [style*="--i"] { animation: ajet-rise var(--ajet-dur-slow) var(--ajet-ease) backwards; animation-delay: calc(var(--i) * 40ms); }
+@keyframes ajet-rise { from { opacity: 0; translate: 0 16px; } }
+
+/* 16 The place search on a phone's booking bar is a sheet at the bottom of the screen; it slides up when it opens. */
+@media (max-width: 640px) {
+  .site .quick-book .lp-pop { animation: ajet-sheet var(--ajet-dur-slow) var(--ajet-ease) both; }
+}
+@keyframes ajet-sheet { from { opacity: 0; translate: 0 24px; } }
+
+/* 9 and 17 [NEW ELEMENTS], off unless their flags are set (lib/motion.ts `features`): phones only, never shown from 800px up.
+   9: a floating contact button that opens Call, Messenger and Request a quote (components/PlusMenu.tsx).
+   17: a bottom pill "Menu · Request a quote" whose Menu opens the header's full menu (components/SiteHeader.tsx). */
+.site :is(.pill-nav, .plus-menu) { display: none; }
+@media (max-width: 799px) {
+  .site .pill-nav {
+    position: fixed; z-index: 90; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0;
+    display: flex; align-items: center; gap: 2px; width: max-content; white-space: nowrap; padding: 4px; border: 1px solid var(--fig-line); border-radius: var(--ajet-radius-pill);
+    background: rgb(0 0 0 / 82%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--fig-text);
+    transition: translate var(--ajet-dur-slow) var(--ajet-ease), opacity var(--ajet-dur-slow) var(--ajet-ease), visibility 0s;
+  }
+  .site .pill-nav :is(button, a) {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--ajet-radius-pill);
+    background: transparent; color: inherit; font: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .site .pill-nav a { background: var(--fig-text); color: #272727; }
+  .site .pill-nav > span { color: var(--fig-muted); }
+  .site .pill-nav.is-away { translate: -50% calc(100% + 24px); opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--ajet-dur-slow); }
+
+  .site .plus-menu { position: fixed; z-index: 91; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
+  .site:has(.pill-nav) .plus-menu { bottom: max(80px, calc(env(safe-area-inset-bottom) + 64px)); }
+  .site .plus-menu__toggle {
+    display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--fig-text); color: #272727; box-shadow: 0 12px 30px rgb(0 0 0 / 40%); cursor: pointer;
+  }
+  .site .plus-menu__toggle svg { transition: rotate var(--ajet-dur-base) var(--ajet-ease); }
+  .site .plus-menu.is-open .plus-menu__toggle svg { rotate: 45deg; }
+  .site .plus-menu__list { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .site .plus-menu__list[hidden] { display: none; }
+  .site .plus-menu__list a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--fig-line); border-radius: var(--ajet-radius-pill);
+    background: rgb(0 0 0 / 82%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--fig-text);
+    font-size: 0.9375rem; font-weight: 600; text-decoration: none;
+  }
+  .site .plus-menu__list li { animation: ajet-rise var(--ajet-dur-slow) var(--ajet-ease) backwards; animation-delay: calc(var(--i) * 40ms); }
+  .site :is(.pill-nav, .plus-menu) :is(a, button):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
+}
+
+/* Reduced motion: no movement anywhere above; state changes are instant or a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  .site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .concierge-back, .lang):active { scale: none; }
+  .site .roll__in, .site .roll__in::after { transition: none; translate: none !important; }
+  .site .roll__in::after { content: none; }
+  .site :is(.quote-bar__submit, .hb-go, .btn, .fig-button) > :is(svg, span[aria-hidden="true"]:not([class])) { transition: none; translate: none !important; }
+  .site .fig-button--outline, .site :is(.fig-foot__col a, .fig-foot__bottom a, .fig-hdr__secondary a) { transition: none; }
+  .site .ajet-submit > .ajet-submit__spinner::before, .site .slide-confirm__spin { animation: ajet-pulse 1.4s ease-in-out infinite; }
+  .site .is-shaking { animation: none; }
+  .site .slide-confirm .slide-confirm__knob, .site .slide-confirm .slide-confirm__fill { transition: none; }
+  /* Hidden by a fade only; it stays focusable, so Tab still reaches it and brings it back (SiteHeader onFocus). */
+  .site .hdr.fig-hdr { transition: background 0.5s, border-color 0.5s, opacity var(--ajet-dur-base) linear; }
+  .site .hdr.fig-hdr.is-hidden { translate: none; opacity: 0; pointer-events: none; }
+  .site :is(.hdr__nav > a, .hdr__nav > .hdr-about > button) { transition: none; }
+  .site .fig-hdr__menu svg path, .site .fig-hdr.is-open .fig-hdr__menu svg path { transition: none; }
+  .site .fig-hdr.is-open .fig-hdr__panel [style*="--i"] { animation-name: ajet-fade; }
+  .site .quick-book .lp-pop { animation-name: ajet-fade; }
+  .site .pill-nav, .site .plus-menu__toggle svg { transition: none; }
+  .site .plus-menu.is-open .plus-menu__toggle svg { rotate: none; }
+  .site .plus-menu__list li { animation-name: ajet-fade; }
+}
+@keyframes ajet-pulse { 50% { opacity: 0.35; } }
+@keyframes ajet-fade { from { opacity: 0; } }
+
+/* ==========================================================================
+   Design of December 2026 (the eight SVG frames: Home - Domestic Flights, Home - International Flights, Home - Section 02,
+   Services, Plan Your Journey, Blog, About us). Measured at 1440px wide; sizes scale down with clamp(). Classes nd-*.
+   Colours are the tokens added for it in tokens.css (--ajet-muted, --ajet-slate, --ajet-mist, --ajet-card, --ajet-line,
+   --ajet-page); the gold is --ajet-gold and the blue --ajet-sky.
+   ========================================================================== */
+.site {
+  --nd-display-xl: clamp(2.6rem, 0.8rem + 5.5vw, 5.75rem); /* "In trusted hands", 92px */
+  --nd-display-l: clamp(2rem, 1rem + 3.07vw, 3.75rem);     /* section and page titles, 60px */
+  --nd-display-m: clamp(1.6rem, 1.1rem + 2.1vw, 3rem);     /* figures, 48px */
+  --nd-lede: clamp(1.0625rem, 0.9rem + 0.67vw, 1.5rem);    /* 24px */
+  --nd-card-title: clamp(1.25rem, 0.95rem + 0.9vw, 1.75rem); /* 28px */
+  --nd-section: clamp(72px, 9.2vw, 132px);
+  background: var(--ajet-page);
+}
+/* Wider than 1600px: the type grows with the column (the 1440 sizes times the screen's width / 1440), capped, so a large
+   monitor shows the design larger rather than the same page with more empty space. 1440 and below are unchanged. */
+@media (min-width: 1600px) {
+  .site {
+    --nd-display-xl: min(6.389vw, 7.2rem);
+    --nd-display-l: min(4.167vw, 4.7rem);
+    --nd-display-m: min(3.333vw, 3.75rem);
+    --nd-lede: min(1.667vw, 1.875rem);
+    --nd-card-title: min(1.944vw, 2.1875rem);
+    --nd-section: min(9.17vw, 165px);
+  }
+}
+.site main, .site main:not(:has(.fig-home)) { background: var(--ajet-page); }
+.site .nd-home, .site .nd-home #charter { background: none; }
+.site .nd-home #charter { padding-bottom: 0; }
+
+/* Display type: the wide face, used by every nd title. */
+.site :is(.nd-title, .nd-bar-title, .nd-aircraft__name, .nd-stats dt, .nd-page-title) {
+  margin: 0;
+  font-family: var(--ajet-font-display);
+  font-stretch: 151%;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.site .nd-title { color: var(--ajet-grey); font-size: var(--nd-display-l); }
+.site .nd-page-title { color: var(--ajet-gold); font-size: var(--nd-display-l); }
+.site .nd-lede { max-width: 62ch; margin: clamp(16px, 2vw, 28px) 0 0; color: var(--ajet-muted); font-size: var(--nd-lede); font-weight: 500; line-height: 1.4; }
+.site .nd-home .nd-lede { max-width: 1070px; margin-top: 22px; }
+/* A title with the thin bar on its left. */
+.site .nd-bar-title { display: flex; align-items: stretch; gap: clamp(20px, 2.8vw, 40px); color: var(--ajet-grey); font-size: var(--nd-display-l); }
+.site .nd-bar-title::before { content: ""; flex: 0 0 2px; margin-block: 0.08em; background: currentColor; }
+.site .nd-bar-title--gold { color: var(--ajet-gold); }
+.site .nd-section { padding-block: var(--nd-section) 0; }
+.site .nd-section:last-child { padding-bottom: var(--nd-section); }
+
+/* Buttons: outlined, square-ish (4px), 58px tall. */
+.site .nd-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 30px;
+  border: 1px solid var(--ajet-grey); border-radius: var(--ajet-radius-control); color: var(--ajet-grey);
+  font-size: 1.125rem; font-weight: 500; text-decoration: none; transition: background-color var(--ajet-dur-base) var(--ajet-ease), color var(--ajet-dur-base) var(--ajet-ease);
+}
+.site .nd-button:hover { background: var(--ajet-grey); color: var(--ajet-space); }
+.site .nd-button--blue { border-color: var(--ajet-sky); color: var(--ajet-sky); }
+.site .nd-button--blue:hover { background: var(--ajet-sky); color: #fff; }
+.site .nd-wide-link {
+  display: flex; align-items: center; justify-content: center; min-height: 58px; margin-top: 22px;
+  border: 1px solid var(--ajet-sky); border-radius: var(--ajet-radius-control); color: var(--ajet-sky); font-size: 1.125rem; text-decoration: none;
+  transition: background-color var(--ajet-dur-base) var(--ajet-ease), color var(--ajet-dur-base) var(--ajet-ease);
+}
+.site .nd-wide-link:hover { background: var(--ajet-sky); color: #fff; }
+.site :is(.nd-button, .nd-wide-link):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
+/* A card whose title link covers the whole card. */
+.site .nd-stretch { color: inherit; text-decoration: none; }
+.site .nd-stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.site .nd-stretch:focus-visible { outline: none; }
+.site :is(.nd-tile, .nd-photo-card, .nd-pad, .nd-card):has(.nd-stretch:focus-visible) { outline: 2px solid var(--ajet-gold); outline-offset: 4px; }
+.site .nd-more { display: inline-flex; align-items: center; gap: 8px; color: var(--ajet-slate); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Header: logo, the six links, the language switch; the current page's link bold and white. */
+@media (min-width: 800px) {
+  .site .fig-hdr .fig-hdr__bar { width: min(var(--fig-max), calc(100% - 2 * var(--fig-gutter))); margin-inline: auto; padding: clamp(24px, 5.28vw, 76px) 0 16px; }
+  .site .fig-hdr.is-scrolled .fig-hdr__bar { padding-block: 16px; }
+  .site .fig-hdr .hdr__brand img { width: clamp(110px, 9.7vw, 140px); }
+  .site .fig-hdr .hdr__nav { gap: clamp(14px, 2.6vw, 37px); }
+  .site .fig-hdr .hdr__nav :is(a, .hdr-about > button) { color: var(--ajet-grey); font-size: clamp(0.875rem, 0.375rem + 0.833vw, 1.125rem); font-weight: 400; }
+  .site .fig-hdr .hdr__nav :is(a, .hdr-about > button):hover { color: #fff; }
+  .site .fig-hdr .hdr__nav :is(a.is-active, a[aria-current="page"], .hdr-about > button.is-active) { color: #fff; font-weight: 700; }
+  .site .fig-hdr .hdr__actions .lang { min-height: 36px; padding: 0 12px; border: 1px solid rgb(224 224 224 / 40%); border-radius: var(--ajet-radius-control); color: var(--ajet-grey); font-size: 0.875rem; }
+}
+@media (min-width: 800px) and (max-width: 1100px) { .site .fig-hdr .hdr__nav { gap: 14px; } .site .fig-hdr .hdr__nav :is(a, .hdr-about > button) { font-size: 0.8125rem; } }
+
+/* ---- Home hero: the sky photograph, "In trusted hands", then the trip tabs, the white bar and its foot line. */
+.site .nd-hero { min-height: clamp(720px, 71.12vw, 1024px); padding-block: 150px clamp(48px, 5vw, 72px); background: #000; }
+.site .nd-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, rgb(0 0 0 / 10%) 50.5%, rgb(0 0 0 / 80%) 100%); }
+.site .nd-hero h1 { font-family: var(--ajet-font-display); font-size: var(--nd-display-xl); font-stretch: 151%; font-weight: 700; color: #fff; }
+.site .nd-hero .fig-hero__photo { object-position: 50% 35%; }
+.site .nd-book { margin-top: clamp(40px, 5.2vw, 76px); }
+.site .nd-book__tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.site .nd-book__tabs :is(button, a) {
+  display: inline-flex; align-items: center; min-height: 58px; padding: 0 30px; border: 1px solid rgb(255 255 255 / 70%); border-radius: var(--ajet-radius-control);
+  background: transparent; color: #fff; font: inherit; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.125rem); font-weight: 500; text-decoration: none; cursor: pointer;
+  transition: background-color var(--ajet-dur-base) var(--ajet-ease), border-color var(--ajet-dur-base) var(--ajet-ease);
+}
+.site .nd-book__tabs :is(button, a):hover { background: rgb(255 255 255 / 12%); }
+.site .nd-book__tabs button[aria-pressed="true"] { border-color: var(--ajet-space); background: var(--ajet-space); }
+.site .nd-book__tabs :is(button, a):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .nd-book .nd-book__bar {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr) clamp(170px, 13.8vw, 198px);
+  min-height: 96px; margin-top: 0; border-radius: var(--ajet-radius-control); background: #fff;
+}
+.site .nd-book .quote-bar__field { padding: 14px 12px 14px clamp(16px, 1.7vw, 24px); }
+.site .nd-book .quote-bar__field + .quote-bar__field::before { height: 52px; border-left: 1px dashed rgb(39 39 39 / 25%); }
+.site .nd-book :is(.lp-trigger__label, .quote-bar__field > span) { color: var(--ajet-dark); font-size: 1rem; opacity: 1; }
+.site .nd-book .lp-trigger__value { color: var(--ajet-dark); font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem); font-weight: 500; }
+.site .nd-book :is(.lp-trigger__value.is-empty, .tt .lp-trigger__value) { color: var(--ajet-muted); font-weight: 400; }
+.site .nd-book .nd-book__submit { border-radius: 0 var(--ajet-radius-control) var(--ajet-radius-control) 0; background: var(--ajet-sky); font-size: 1rem; font-weight: 500; }
+.site .nd-book .nd-book__submit:hover { filter: brightness(1.12); }
+.site .nd-book__foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-top: 22px; }
+.site .nd-book__foot p { margin: 0; color: #fff; font-size: 1rem; }
+.site .nd-book__map { display: inline-flex; align-items: center; gap: 10px; color: var(--ajet-gold); font-size: 1rem; text-decoration: underline; text-underline-offset: 4px; }
+.site .nd-book__map:hover { color: #fff; }
+@media (max-width: 1024px) {
+  .site .nd-book .nd-book__bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site .nd-book .nd-book__submit { grid-column: 1 / -1; min-height: 60px; border-radius: 0 0 var(--ajet-radius-control) var(--ajet-radius-control); }
+  .site .nd-book .quote-bar__field:nth-child(odd)::before { display: none; }
+}
+@media (max-width: 640px) {
+  .site .nd-book .nd-book__bar { grid-template-columns: 1fr; }
+  .site .nd-book .quote-bar__field::before { display: none; }
+  .site .nd-book .quote-bar__field + .quote-bar__field { border-top: 1px dashed rgb(39 39 39 / 20%); }
+  .site .nd-book__tabs :is(button, a) { flex: 1 1 auto; justify-content: center; min-height: 48px; padding: 0 16px; }
+}
+
+/* ---- Aircraft band: photograph, dark from the left, the name and line or the details, the arrows, and the A-JET rule. */
+.site .nd-aircraft { position: relative; display: flex; align-items: flex-start; min-height: clamp(420px, 41.67vw, 600px); overflow: hidden; isolation: isolate; background: none; color: var(--ajet-grey); }
+/* The helicopters sit in the lower half of both photos: framing from 76% down keeps the whole aircraft in the band instead of slicing
+   through it, and the last stretch fades into the page so the band has no hard bottom edge. */
+.site .nd-aircraft__photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 76%; opacity: 0; transition: opacity var(--ajet-dur-slow) var(--ajet-ease);
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 74%, transparent 100%); }
+.site .nd-aircraft__photo[data-on="true"] { opacity: 1; }
+.site .nd-aircraft__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 70%) 30%, rgb(0 0 0 / 10%) 70%, rgb(0 0 0 / 0%) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, #000 74%, transparent 100%); }
+.site .nd-aircraft__inner { padding-block: clamp(40px, 9.17vw, 132px) 120px; }
+.site .nd-aircraft__panel { display: grid; justify-items: start; gap: 22px; max-width: max(520px, 36vw); }
+.site .nd-aircraft__panel > .nd-button { margin-top: clamp(8px, 2.1vw, 30px); }
+.site .nd-aircraft__name { color: var(--ajet-grey); font-size: var(--nd-display-l); }
+.site .nd-aircraft__intro { max-width: 486px; margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.site .nd-aircraft__specs { display: grid; width: min(520px, 100%); margin: 0; }
+.site .nd-aircraft__specs > div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid rgb(224 224 224 / 25%); }
+.site .nd-aircraft__specs dt { color: var(--ajet-muted); }
+.site .nd-aircraft__specs dd { margin: 0; color: var(--ajet-grey); font-weight: 600; text-align: right; }
+.site .nd-aircraft__arrow { position: absolute; top: 42%; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.site .nd-aircraft__arrow:hover { background: rgb(255 255 255 / 12%); }
+.site .nd-aircraft__arrow:focus-visible { outline: 2px solid var(--ajet-gold); }
+.site .nd-aircraft__arrow--prev { left: clamp(4px, 2.2vw, 30px); }
+.site .nd-aircraft__arrow--next { right: clamp(4px, 2.2vw, 30px); }
+/* The rule (as in the design): a hairline right across, 80px above the bottom, and one from top to bottom at the right edge of the
+   content. Both pass behind the A-JET mark where they cross, with a clear gap around it, and run on to the band's edges. */
+.site .nd-rule { --x: calc(max(var(--fig-gutter), (100% - var(--fig-max)) / 2) + 13px); --line: rgb(255 255 255 / 70%); position: absolute; inset: 0; pointer-events: none; }
+.site .nd-rule::before, .site .nd-rule::after { content: ""; position: absolute; }
+.site .nd-rule::before { left: 0; right: 0; bottom: 80px; height: 1px;
+  background: linear-gradient(90deg, var(--line) calc(100% - var(--x) - 64px), transparent 0 calc(100% - var(--x) + 64px), var(--line) 0); }
+.site .nd-rule::after { right: var(--x); top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, var(--line) calc(100% - 132px), transparent 0 calc(100% - 28px), var(--line) 0); }
+.site .nd-rule img { position: absolute; right: calc(var(--x) - 40px); bottom: 54px; width: 80px; height: auto; }
+@media (max-width: 760px) {
+  .site .nd-aircraft__inner { padding-block: 40px 130px; }
+  .site .nd-aircraft__shade { background: linear-gradient(180deg, rgb(0 0 0 / 80%) 0%, rgb(0 0 0 / 40%) 60%, rgb(0 0 0 / 70%) 100%); }
+  .site .nd-aircraft__arrow { top: auto; bottom: 16px; }
+  /* Phones: the text stays left of the vertical line, the mark is smaller so it fits on screen, and the line stops at the mark
+     so it does not run through the arrows. */
+  .site .nd-aircraft__panel { max-width: calc(100% - 56px); }
+  .site .nd-rule img { right: calc(var(--x) - 30px); bottom: 60px; width: 60px; }
+  .site .nd-rule::after { background: linear-gradient(180deg, var(--line) calc(100% - 124px), transparent 0); }
+}
+
+/* ---- Figures: centred, three to a row. */
+.site .nd-stats { padding-block: calc(var(--nd-section) + 1.5vw) 0; background: transparent; }
+.site .nd-stats .fig-facts__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(40px, 5vw, 64px) clamp(48px, 10vw, 160px); margin: 0; }
+.site .nd-stats .fig-facts__grid > div { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.site .nd-stats dt { color: #fff; font-size: var(--nd-display-m); }
+.site .nd-stats dt { line-height: 1.5; }
+.site .nd-stats dd { margin: 0; color: var(--ajet-grey); font-size: var(--nd-lede); font-weight: 500; line-height: 1.4; }
+
+/* ---- Popular Flight Destinations: cards in one row, scrolling sideways past the right edge. */
+.site .nd-destinations__row {
+  display: flex; gap: clamp(16px, 1.8vw, 26px); margin: clamp(40px, 5vw, 74px) 0 0; padding: 0 var(--fig-gutter) 8px max(var(--fig-gutter), (100% - var(--fig-max)) / 2);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: max(var(--fig-gutter), (100% - var(--fig-max)) / 2); list-style: none; scrollbar-width: none;
+}
+.site .nd-destinations__row::-webkit-scrollbar { display: none; }
+.site .nd-photo-card {
+  position: relative; display: flex; flex: 0 0 clamp(280px, 33vw, 476px); flex-direction: column; justify-content: flex-end; aspect-ratio: 476 / 553;
+  overflow: hidden; border: 1px solid rgb(255 255 255 / 8%); border-radius: 8px; background: #000; isolation: isolate; scroll-snap-align: start;
+}
+.site .nd-photo-card img { position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: 82%; object-fit: cover; transition: transform 0.6s var(--ajet-ease); }
+.site .nd-photo-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 45%, rgb(0 0 0 / 85%) 70%, #000 82%); }
+.site .nd-photo-card:hover img { transform: scale(1.03); }
+.site .nd-photo-card__body { display: grid; gap: 10px; padding: clamp(20px, 2vw, 30px); }
+.site .nd-photo-card h3 { margin: 0; color: #fff; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.5rem); font-weight: 700; }
+.site .nd-photo-card p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--ajet-muted); font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.site .nd-photo-card .nd-more { margin-top: 14px; }
+.site .nd-photo-card:hover .nd-more { color: var(--ajet-gold); }
+
+/* ---- The six services: navy tiles with a gold icon. */
+.site .nd-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: clamp(40px, 5.6vw, 80px) 0 0; padding: 0; list-style: none; }
+.site .nd-tile {
+  position: relative; display: grid; align-content: start; gap: 16px; min-height: clamp(260px, 21.7vw, 312px); padding: clamp(24px, 2.5vw, 36px);
+  border: 1px solid var(--ajet-sky); border-radius: var(--ajet-radius-control); background: var(--ajet-card); transition: border-color var(--ajet-dur-base) var(--ajet-ease);
+}
+.site .nd-tile:hover { border-color: var(--ajet-sky); }
+/* The service's photo across the top of the tile, edge to edge (December 2026, the client's request). */
+.site .nd-tile--photo { overflow: hidden; padding-top: 0; }
+.site .nd-tile__photo { display: block; width: calc(100% + 2 * clamp(24px, 2.5vw, 36px)); max-width: none; height: clamp(170px, 14vw, 216px); margin: 0 calc(-1 * clamp(24px, 2.5vw, 36px)) 12px; object-fit: cover; transition: transform 0.6s var(--ajet-ease); }
+.site .nd-tile--photo:hover .nd-tile__photo { transform: scale(1.03); }
+.site .nd-tile .nd-icon { width: 34px; height: 34px; margin-bottom: 8px; color: var(--ajet-gold); }
+.site .nd-tile h3 { margin: 0; color: var(--ajet-grey); font-size: var(--nd-card-title); font-weight: 700; line-height: 1.3; }
+.site .nd-tile p { display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 4; -webkit-box-orient: vertical; color: var(--ajet-muted); font-size: 1rem; line-height: 1.4; }
+@media (max-width: 1024px) { .site .nd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .site .nd-tiles { grid-template-columns: 1fr; } .site .nd-tile { min-height: 0; } }
+
+/* ---- Landing sites: tall cards, the photograph fading into black under the text. */
+.site .nd-pads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: clamp(40px, 5.5vw, 80px) 0 0; padding: 0; list-style: none; }
+.site .nd-pad { --photo: clamp(240px, 24vw, 340px); position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; background: #000; isolation: isolate; }
+.site .nd-pad img { display: block; width: 100%; height: var(--photo); object-fit: cover; }
+.site .nd-pad::before { content: ""; position: absolute; inset: calc(var(--photo) - 140px) 0 auto; height: 140px; background: linear-gradient(180deg, rgb(0 0 0 / 0%), #000); pointer-events: none; }
+.site .nd-pad__body { position: relative; display: grid; gap: 18px; margin-top: -48px; padding: 0 clamp(24px, 2.6vw, 38px) clamp(24px, 2.6vw, 38px); }
+.site .nd-pad h3 { margin: 0; color: var(--ajet-grey); font-size: var(--nd-card-title); font-weight: 600; line-height: 1.25; }
+.site .nd-pad__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 30px; border-top: 1px solid rgb(224 224 224 / 18%); color: var(--ajet-muted); font-size: clamp(1rem, 0.9rem + 0.3vw, 1.25rem); }
+.site .nd-pad__foot a { display: inline-flex; align-items: center; gap: 8px; color: var(--ajet-mist); font-weight: 600; text-decoration: none; }
+.site .nd-pad__foot a:hover { color: var(--ajet-gold); }
+@media (max-width: 1024px) { .site .nd-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .site .nd-pads { grid-template-columns: 1fr; } }
+
+/* ---- Footer: the logo on a hairline ending in the mark, four columns, the copyright and social icons. */
+.site .nd-foot { padding-block: clamp(64px, 8vw, 110px) clamp(32px, 4vw, 48px); background: var(--ajet-space); }
+.site .nd-foot .fig-foot__main { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr); gap: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px); }
+.site .nd-foot .nd-foot__rule { grid-column: 1 / -1; display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
+.site .nd-foot .fig-foot__links { grid-column: span 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: inherit; }
+.site .nd-foot__line { flex: 1; height: 1px; background: var(--ajet-line); }
+.site .nd-foot__mark { width: 80px; height: auto; opacity: 0.3; }
+.site .nd-foot .fig-foot__heading { margin: 0 0 clamp(20px, 2.4vw, 34px); color: var(--ajet-slate); font-size: clamp(1.125rem, 1rem + 0.3vw, 1.375rem); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.site .nd-foot .fig-foot__col ul { gap: clamp(12px, 1.3vw, 20px); }
+.site .nd-foot .fig-foot__col :is(a, li) { color: var(--ajet-grey); font-size: clamp(1rem, 0.9rem + 0.3vw, 1.25rem); }
+.site .nd-foot .fig-foot__address { color: var(--ajet-muted); }
+.site .nd-foot .fig-foot__bottom { justify-content: space-between; margin-top: clamp(48px, 6vw, 80px); padding-top: 0; border-top: 0; color: var(--ajet-slate); font-size: clamp(1rem, 0.9rem + 0.2vw, 1.125rem); }
+.site .nd-foot__social { display: flex; gap: 28px; }
+.site .nd-foot__social a { color: var(--ajet-grey); }
+.site .nd-foot__social a:hover { color: var(--ajet-gold); }
+.site .nd-foot :is(.fig-foot__note, .fig-foot__credits) { color: var(--ajet-slate); }
+@media (max-width: 860px) { .site .nd-foot .fig-foot__main { grid-template-columns: 1fr 1fr; } .site .nd-foot .fig-foot__links { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .site .nd-foot .fig-foot__main, .site .nd-foot .fig-foot__links { grid-template-columns: 1fr; } .site .nd-foot__mark { width: 56px; } }
+/* Wider screens: the symbol sits on the same vertical line as the one in the aircraft band (135px from the right at 1440), the
+   line runs through it to the right edge, and a thin vertical line passes through the symbol from the top of the footer to the
+   bottom, with a gap around the symbol, as in the design. */
+@media (min-width: 761px) {
+  .site .nd-foot { position: relative; overflow: clip; }
+  .site .nd-foot .nd-foot__rule::before {
+    content: ""; position: absolute; top: -2000px; bottom: -2000px; left: calc(100% - 13px); width: 1px; pointer-events: none;
+    background: linear-gradient(180deg, var(--ajet-line) calc(2000px - 23px), transparent 0 calc(100% - 2000px + 26px), var(--ajet-line) 0);
+  }
+  .site .nd-foot .nd-foot__rule { position: relative; }
+  .site .nd-foot__mark { margin: 0 -27px 0 -26px; }
+  .site .nd-foot .nd-foot__rule::after { content: ""; position: absolute; top: 50%; left: calc(100% + 57px); width: 100vw; height: 1px; background: var(--ajet-line); pointer-events: none; }
+}
+
+/* ---- Inner pages: the gold title under the header, then the page's sections. */
+.site .nd-page { padding-bottom: 0; color: var(--ajet-grey); }
+.site .nd-pagehead { padding-top: clamp(120px, 14vw, 200px); padding-bottom: clamp(40px, 5.5vw, 80px); }
+.site .nd-button--small { min-height: 40px; padding: 0 22px; font-size: 1rem; }
+
+/* Services: the six photo cards, two to a row. */
+.site .nd-service-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 24px; margin: 0; padding: 0; list-style: none; }
+.site .nd-service-card {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(440px, 38.4vw, 553px);
+  overflow: hidden; border: 1px solid rgb(255 255 255 / 8%); border-radius: 8px; background: #000; isolation: isolate;
+}
+.site .nd-service-card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.site .nd-service-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 70%) 58%, rgb(0 0 0 / 92%) 85%); }
+.site .nd-service-card__body { display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 2.5vw, 36px); }
+.site .nd-service-card h2 { margin: 0; color: #fff; font-size: var(--nd-card-title); font-weight: 600; line-height: 1.25; }
+.site .nd-service-card p { margin: 0; max-width: 52ch; color: var(--ajet-mist); font-size: 1rem; line-height: 1.45; }
+.site .nd-service-card .nd-service-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 0; margin: 12px 0 14px; color: var(--ajet-gold); font-size: 1.125rem; }
+.site .nd-service-card__meta > span { display: inline-flex; align-items: center; gap: 10px; }
+.site .nd-service-card__meta > span + span { margin-left: 26px; padding-left: 26px; border-left: 1px solid var(--ajet-gold); line-height: 1; }
+.site .nd-service-card .nd-button { position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .site .nd-service-cards { grid-template-columns: 1fr; }
+  /* One column: the text covers more of the photo, so the shade starts higher. */
+  .site .nd-service-card::before { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 5%, rgb(0 0 0 / 72%) 38%, rgb(0 0 0 / 92%) 70%); }
+}
+@media (max-width: 480px) {
+  .site .nd-service-card .nd-service-card__meta { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .site .nd-service-card__meta > span + span { margin-left: 0; padding-left: 0; border-left: 0; }
+}
+
+.site .nd-tiles--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site .nd-tiles--two .nd-tile { min-height: 0; }
+@media (max-width: 640px) { .site .nd-tiles--two { grid-template-columns: 1fr; } }
+
+/* Medical & Urgent Transport: two partner cards, then the two notice times. */
+.site .nd-partners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: clamp(40px, 5vw, 70px) 0 0; padding: 0; list-style: none; }
+.site .nd-partner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 2.5vw, 36px); padding: clamp(20px, 2.5vw, 36px);
+  border: 1px solid rgb(46 125 172 / 55%); border-radius: var(--ajet-radius-control); background: var(--ajet-card); }
+.site .nd-partner__logo { display: grid; place-items: center; width: clamp(96px, 10vw, 146px); aspect-ratio: 1; padding: 10px; border-radius: 8px; background: #fff; }
+.site .nd-partner__logo img { width: 100%; height: 100%; object-fit: contain; }
+.site .nd-partner > div { display: grid; justify-items: start; gap: 12px; padding-left: clamp(20px, 2.5vw, 36px); border-left: 1px solid var(--ajet-line); }
+.site .nd-partner h3 { margin: 0; color: var(--ajet-grey); font-size: var(--nd-card-title); font-weight: 500; }
+.site .nd-partner p { margin: 0 0 8px; color: var(--ajet-muted); line-height: 1.4; }
+.site .nd-notices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 0; margin-top: clamp(32px, 4vw, 56px); }
+.site .nd-notices p { display: flex; align-items: center; gap: 26px; margin: 0; padding-right: clamp(16px, 3vw, 48px); color: var(--ajet-muted); font-size: var(--nd-lede); line-height: 1.4; }
+.site .nd-notices p + p { padding-left: clamp(16px, 3vw, 48px); border-left: 1px solid var(--ajet-line); }
+.site .nd-notices svg { flex: none; width: 44px; height: 44px; color: var(--ajet-sky); }
+.site .nd-notices strong { color: var(--ajet-sky); font-weight: 600; }
+@media (max-width: 860px) {
+  .site .nd-partners, .site .nd-notices { grid-template-columns: 1fr; }
+  .site .nd-notices p + p { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 480px) { .site .nd-partner { grid-template-columns: 1fr; } .site .nd-partner > div { padding-left: 0; border-left: 0; } }
+
+/* The service request pop-up: the service's photograph across the top, the name in the body face, the time and price in gold,
+   the send button in the design's blue. The form keeps its fields (a request needs the contact details). */
+.site .service-dialog { border-radius: 8px; border-color: var(--ajet-line); background: linear-gradient(180deg, #000 0%, var(--ajet-card) 100%); }
+.site .service-dialog .booking-dialog__inner { padding-top: 0; }
+.site .service-dialog__photo { display: block; width: calc(100% + 2 * clamp(20px, 3vw, 36px)); height: clamp(150px, 22vw, 220px); margin: 0 calc(-1 * clamp(20px, 3vw, 36px)) 24px; object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.site .service-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-stretch: normal; font-size: var(--nd-card-title); font-weight: 600; color: #fff; }
+.site .service-dialog .booking-dialog__head .eyebrow { display: none; }
+.site .service-dialog .sr-facts { font-size: 1rem; font-weight: 500; }
+.site .service-dialog .bk-send__button { border-radius: var(--ajet-radius-control); background: var(--ajet-sky); color: #fff; }
+
+/* Plan Your Journey: the gold title above, then the planner as two cards inside the page width (panel left, map right). */
+.site .nd-pagehead--plan { padding-bottom: clamp(32px, 4vw, 64px); }
+.site .nd-planner { width: min(var(--fig-max), 100% - 2 * var(--fig-gutter)); margin-inline: auto; padding-bottom: var(--nd-section); }
+.site .nd-planner .atlas-page { padding-top: 0; background: none; }
+.site main .nd-planner .atlas-heading h2 { margin: 4px 0 18px; color: #fff; font-family: var(--ajet-font-body); font-stretch: normal; font-size: 1.375rem; font-weight: 600; letter-spacing: 0; }
+@media (min-width: 761px) {
+  .site .nd-planner .atlas-workspace { grid-template-columns: 386px minmax(0, 1fr); gap: 18px; height: clamp(600px, 48vw, 694px); min-height: 0; border-top: 0; }
+  .site .nd-planner .atlas-panel { overflow: hidden; border: 1px solid rgb(46 125 172 / 55%); border-radius: 8px; background: linear-gradient(180deg, #000 0%, var(--ajet-card) 100%); box-shadow: none; }
+  .site .nd-planner .atlas-map-panel { overflow: hidden; border-radius: 8px; }
+}
+@media (max-width: 760px) { .site .nd-planner { width: 100%; } }
+
+/* Blog: photo cards two to a row, the title and "Discover more" on the photo. */
+.site .nd-blog { padding-bottom: var(--nd-section); }
+.site .nd-blog-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.site .nd-blog-card { position: relative; display: flex; align-items: flex-end; min-height: clamp(260px, 24vw, 345px); overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 8%); border-radius: 8px; background: var(--ajet-card); isolation: isolate; }
+.site .nd-blog-card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ajet-ease-out, ease); }
+.site .nd-blog-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 85%) 100%); }
+.site .nd-blog-card > div { display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 2.5vw, 36px); }
+.site main .nd-blog-card h2 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-stretch: normal; font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.site .nd-blog-card h2 a { color: inherit; text-decoration: none; }
+.site .nd-blog-card .nd-more { color: var(--ajet-sky); }
+@media (hover: hover) { .site .nd-blog-card:hover img { transform: scale(1.03); } }
+@media (max-width: 700px) { .site .nd-blog-cards { grid-template-columns: 1fr; } }
+
+/* A blog post: its photo across the top under the header, the gold title, the text. */
+.site .nd-article__photo { display: block; width: 100%; height: clamp(240px, 28vw, 400px); object-fit: cover; }
+.site .nd-article .nd-page-title { margin: clamp(48px, 7vw, 96px) 0 clamp(32px, 5vw, 72px); max-width: 16ch; }
+.site .nd-article__body { display: grid; gap: 1.5em; max-width: 1196px; }
+.site .nd-article__body p { margin: 0; color: var(--ajet-mist); font-size: 1.125rem; line-height: 1.5; }
+.site .nd-article:not(:has(.nd-article__photo)) .nd-page-title { margin-top: clamp(140px, 16vw, 220px); }
+@media (prefers-reduced-motion: reduce) { .site .nd-blog-card img { transition: none; } }
+
+/* The closing band: one centred line and one button. */
+.site .nd-cta { padding-block: var(--nd-section); text-align: center; }
+.site .nd-cta .fig-wrap { display: grid; justify-items: center; gap: clamp(32px, 4vw, 56px); }
+
+/* The older inner-page heading rules (".site main:not(:has(.fig-home)) :is(h1, h2)") are more specific; these restate the design. */
+.site main h1.nd-page-title { color: var(--ajet-gold); font-weight: 700; }
+.site main :is(h1, h2).nd-title, .site main h2.nd-bar-title { font-weight: 700; }
+.site main :is(.nd-service-card h2, .nd-partner h3, .nd-tile h3, .nd-pad h3, .nd-photo-card h3) { font-family: var(--ajet-font-body); font-stretch: normal; letter-spacing: 0; }
+.site main :is(.nd-service-card h2, .nd-partner h3, .nd-tile h3, .nd-pad h3) { font-size: var(--nd-card-title); line-height: 1.25; }
+.site main .nd-service-card h2 { color: #fff; font-weight: 600; }
+.site main .nd-photo-card h3 { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.5rem); }
+.site button.nd-button { background: transparent; font: inherit; font-size: 1rem; cursor: pointer; }
+.site button.nd-button:hover { background: var(--ajet-grey); color: var(--ajet-space); }
+.site button.nd-button--blue:hover { background: var(--ajet-sky); color: #fff; }
+
+/* ---- Section heads (Services, Helipads): the title on the left, its line on the right, bottoms aligned (December 2026). */
+.site .nd-head { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: end; gap: 20px clamp(40px, 6vw, 112px); }
+.site .nd-head .nd-title { margin: 0; text-wrap: balance; }
+.site .nd-section .nd-head .nd-lede { max-width: 44ch; margin: 0 0 0.3em; text-wrap: pretty; }
+@media (max-width: 900px) { .site .nd-head { grid-template-columns: 1fr; } }
+
+/* ---- Services: numbered rows beside one large photo that follows the row in focus (ServiceShowcase). */
+.site .nd-showcase { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: clamp(40px, 5vw, 96px); margin-top: clamp(48px, 6vw, 96px); }
+.site .nd-showcase__stage { position: sticky; top: 112px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 8px; background: var(--ajet-card); }
+.site .nd-showcase__stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 0.7s var(--ajet-ease), transform 1.4s var(--ajet-ease); }
+.site .nd-showcase__stage img[data-on="true"] { opacity: 1; transform: none; }
+.site .nd-showcase__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ajet-line); }
+.site .nd-showcase__row { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: center; gap: 0 clamp(16px, 2vw, 28px); padding: clamp(24px, 2.6vw, 38px) 0; border-bottom: 1px solid var(--ajet-line); }
+.site .nd-showcase__thumb { display: none; }
+.site .nd-showcase__index { align-self: start; padding-top: 0.7em; color: var(--ajet-gold); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; }
+.site .nd-showcase__text { display: grid; gap: 10px; transition: transform 0.45s var(--ajet-ease); }
+.site main .nd-showcase h3 { margin: 0; color: var(--ajet-grey); font-family: var(--ajet-font-body); font-stretch: normal; font-size: clamp(1.375rem, 0.95rem + 1.05vw, 2.125rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; transition: color 0.3s ease; }
+.site .nd-showcase h3 a { color: inherit; text-decoration: none; }
+.site .nd-showcase__text p { margin: 0; color: var(--ajet-muted); font-size: 1rem; font-weight: 500; line-height: 1.45; }
+.site .nd-showcase__go { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--ajet-line); border-radius: 999px; color: var(--ajet-muted); transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.45s var(--ajet-ease); }
+.site .nd-showcase__row[data-on="true"] h3 { color: #fff; }
+.site .nd-showcase__row[data-on="true"] .nd-showcase__text { transform: translateX(8px); }
+.site .nd-showcase__row[data-on="true"] .nd-showcase__go { border-color: var(--ajet-gold); background: var(--ajet-gold); color: var(--ajet-space); transform: rotate(-45deg); }
+.site .nd-showcase__row:has(.nd-stretch:focus-visible) { outline: 2px solid var(--ajet-gold); outline-offset: 4px; }
+.site .nd-showcase ~ .nd-wide-link { margin-top: clamp(40px, 4vw, 64px); }
+@media (max-width: 1024px) {
+  .site .nd-showcase { grid-template-columns: 1fr; }
+  .site .nd-showcase__stage { display: none; }
+  .site .nd-showcase__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border-top: 0; }
+  .site .nd-showcase__row { grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-content: start; border-bottom: 0; padding: 0 0 36px; }
+  .site .nd-showcase__thumb { display: block; grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: 20px; border-radius: 8px; object-fit: cover; }
+  .site .nd-showcase__row[data-on="true"] .nd-showcase__text { transform: none; }
+  .site .nd-showcase__row[data-on="true"] .nd-showcase__go { border-color: var(--ajet-line); background: transparent; color: var(--ajet-muted); transform: none; }
+  .site .nd-showcase__row[data-on="true"] h3 { color: var(--ajet-grey); }
+}
+@media (max-width: 640px) { .site .nd-showcase__list { grid-template-columns: 1fr; } .site .nd-showcase__go { width: 44px; height: 44px; } }
+
+/* ---- Popular Flight Destinations as a slider (Rail): arrows beside the heading, mouse drag, a progress line under the row. */
+.site .nd-rail__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.site .nd-rail__nav { display: flex; gap: 12px; }
+.site .nd-rail__nav button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid var(--ajet-line); border-radius: 999px; background: transparent; color: var(--ajet-grey); cursor: pointer; transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease; }
+.site .nd-rail__nav button:hover:not(:disabled) { border-color: var(--ajet-gold); background: var(--ajet-gold); color: var(--ajet-space); }
+.site .nd-rail__nav button:disabled { opacity: 0.35; cursor: default; }
+.site .nd-rail__nav button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
+.site .nd-rail .nd-destinations__row { cursor: grab; }
+.site .nd-rail .nd-destinations__row[data-dragging] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.site .nd-rail .nd-destinations__row[data-dragging] a { pointer-events: none; }
+.site .nd-rail { padding-bottom: 4px; }
+.site .nd-rail__progress { position: relative; height: 1px; margin-top: clamp(28px, 3vw, 44px); background: var(--ajet-line); }
+.site .nd-rail__progress span { position: absolute; top: -1px; height: 3px; border-radius: 3px; background: var(--ajet-gold); transition: left 0.2s linear, width 0.2s linear; }
+.site .nd-photo-card__body { align-content: end; }
+.site .nd-photo-card p { min-height: 2.6em; }
+@media (max-width: 640px) { .site .nd-rail__nav { display: none; } }
+
+/* ---- Helipads: names in balanced lines, a little more room in the cards. */
+.site main .nd-pad h3 { font-size: clamp(1.25rem, 1rem + 0.6vw, 1.625rem); line-height: 1.3; text-wrap: balance; }
+.site .nd-pad__body { margin-top: -56px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site :is(.nd-showcase__stage img, .nd-showcase__text, .nd-showcase__go, .nd-rail__progress span) { transition: none; }
+  .site :is(.nd-aircraft__photo, .nd-photo-card img, .nd-tile__photo) { transition: none; }
+  .site :is(.nd-photo-card:hover img, .nd-tile--photo:hover .nd-tile__photo) { transform: none; }
+}

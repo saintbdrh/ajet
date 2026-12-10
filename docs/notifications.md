@@ -10,6 +10,9 @@ How the site tells people things, what is guaranteed, and what is still needed f
 | Client approved / declined a quote | Staff | same |
 | Booking confirmed (`flight_confirmed`) | Client, and staff | client: email; staff: as above |
 | Offer sent | Client | email only, sent once, never stored (it contains the private link) |
+| Merch order request (`shop_order_received`) | Staff | SMS and/or email per recipient, Telegram while it is switched on |
+| Partnership enquiry (`partner_inquiry_received`) | Staff | same |
+| Investor enquiry (`investor_inquiry_received`) | Staff ticked for it | SMS (reference only, no name or number) and/or email; never Telegram |
 
 Call sites say what happened, nothing more: `notifyStaff(db, env, event, data)`, `notifyClient(...)`, `sendOfferEmail(...)` in `lib/notifications.ts`. Which channel, language and text is decided there.
 
@@ -24,7 +27,7 @@ Call sites say what happened, nothing more: `notifyStaff(db, env, event, data)`,
 
 ## Setting it up
 
-1. **Recipients** (admin, owners only, Notifications): name, phone (`+976` and 8 digits, any way of typing it), email, language, SMS and/or email, and which events. Until the first recipient is added, alerts go to `QUOTE_TO_EMAIL` as before.
+1. **Recipients** (admin, owners only, Notifications): name, phone (`+976` and 8 digits, any way of typing it), email, language, SMS and/or email, and which events. Until the first recipient is added, alerts go to `QUOTE_TO_EMAIL` as before. New recipients get every event except investor enquiries, which an owner ticks per person; migration 0035 gave everyone who was told about new requests the Merch order and partnership enquiry alerts too. With nobody ticked for an event, it goes to `QUOTE_TO_EMAIL`. Merch orders and enquiries are not quotes, so their outbox rows have no `quote_id`, and their form still succeeds when no alert channel is set up (the order or enquiry is saved and shows in the admin).
 2. **SMS texts** (admin, Text, group "Staff alerts"): one per event and language. Placeholders `{id} {name} {phone} {date} {route} {revision} {aircraft}`.
 3. **Settings** (server environment, see `.env.example`): `SMS_PROVIDER` (`mock` or `operator`), `SMS_API_BASE_URL`, `SMS_API_KEY` or `SMS_API_USERNAME` + `SMS_API_PASSWORD`, `SMS_SENDER`, and `NOTIFY_CRON_SECRET` for the scheduler.
 4. **Scheduler** (optional safety net for quiet periods), every 1 to 2 minutes:

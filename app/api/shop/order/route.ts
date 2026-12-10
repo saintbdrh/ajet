@@ -3,6 +3,9 @@ import { z } from "zod";
 import { apiRoute } from "@/lib/api-route";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
+import { localized } from "@/lib/inbox-types";
+import { formatMinorAmount } from "@/lib/money";
+import { notifyStaff } from "@/lib/notifications";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { listProducts } from "@/lib/shop";
 import { cleanCart, MAX_CART_LINES, priceCart } from "@/lib/shop-types";
@@ -86,6 +89,17 @@ export const POST = apiRoute("shop-order-request", async (request: Request) => {
     if (again) return NextResponse.json({ ok: true, id: again.id });
     console.error("[shop] Could not store the order request.", error);
     return fail("persistence_failed", 503);
+  }
+  // The order request is saved. Tell the team (lib/notifications.ts queues and retries); a failure here never loses the order.
+  try {
+    const lines = items.map((item) => `${localized(item.name, "mn")}${item.variant ? ` (${localized(item.variant, "mn")})` : ""} × ${item.qty}`);
+    const total = priced.totalMinor === null ? "үнийг тохиролцоно / price on request" : formatMinorAmount(priced.totalMinor, priced.currency, "mn");
+    await notifyStaff(db, env, "shop_order_received", {
+      quoteId: id, name: d.name, phone: d.phone, email: d.email || undefined, route: d.address || undefined,
+      notes: [...lines, `= ${total}`, d.note].filter(Boolean).join("\n"), requestLocale: d.locale,
+    });
+  } catch (alertError) {
+    console.error(`[shop] ${id} is stored, but its team alert could not be queued.`, alertError);
   }
   return NextResponse.json({ ok: true, id });
 });

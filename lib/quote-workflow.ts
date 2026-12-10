@@ -10,6 +10,8 @@
 // API routes translate the returned `kind` into an HTTP response; no SQL for these tables lives there.
 import type { Database } from "@/lib/db";
 import { canReceiveQuote, canTransition, isQuoteStatus, type QuoteActor, type QuoteStatus } from "./quote-state";
+import { DAY_CLOSE, DAY_OPEN, isDayString, lockAircraft, scheduleConflicts, ubInstant, type Conflict } from "@/lib/availability";
+import { helicoptersNeeded } from "@/lib/flight-locations";
 
 export type ServiceId = "charter" | "catering" | "photography" | "vehicle";
 
@@ -212,7 +214,13 @@ export async function finalizeRevision(db: Database, input: { quoteId: string; r
 export type DispatcherAction =
   | { action: "review"; id: string; note: string }
   | { action: "close"; id: string; note: string }
-  | { action: "confirm"; id: string; note: string; aircraftId?: string };
+  | {
+    action: "confirm"; id: string; note: string; aircraftId?: string;
+    /** The second helicopter, for a group of 9 to 16 people (each helicopter seats 8). Ignored for smaller groups. */
+    secondAircraftId?: string;
+    /** The time the flight holds its helicopter (Ulaanbaatar time): from the flight day at startTime to endDate at endTime. */
+    startTime?: string; endDate?: string; endTime?: string;
+  };
 
 export type QuoteForConfirmation = {
   id: string; status: string; passengers: number; locale: "mn" | "en"; name: string; email: string;
@@ -224,7 +232,10 @@ export type ActionOutcome =
   | { kind: "not_allowed"; from: QuoteStatus; to: QuoteStatus }
   | { kind: "aircraft_required" }
   | { kind: "aircraft_unsuitable" }
-  | { kind: "applied"; status: QuoteStatus; quote: QuoteForConfirmation; aircraftId: string | null };
+  | { kind: "second_aircraft_required" }
+  | { kind: "schedule_invalid" }
+  | { kind: "schedule_conflict"; conflicts: Conflict[] }
+  | { kind: "applied"; status: QuoteStatus; quote: QuoteForConfirmation; aircraftId: string | null; secondAircraftId: string | null };
 
 const actionTarget = { review: "in_review", close: "closed", confirm: "confirmed" } as const;
 
@@ -240,26 +251,54 @@ export async function applyDispatcherAction(db: Database, input: DispatcherActio
     if (!canTransition(status, target, "dispatcher")) return { kind: "not_allowed", from: status, to: target } as const;
 
     let aircraftId: string | null = null;
+    let secondAircraftId: string | null = null;
+    let booked: { from: string; until: string } | null = null;
     if (input.action === "confirm" && quote.service === "charter") {
       if (!input.aircraftId) return { kind: "aircraft_required" } as const;
-      const aircraft = await tx.prepare(
-        "SELECT id FROM aircraft WHERE id = ? AND is_published = 1 AND is_placeholder = 0 AND specifications_verified = 1 AND seats >= ?",
-      ).bind(input.aircraftId, quote.passengers).first<{ id: string }>();
+      // One request takes one helicopter (8 seats); a group of 9 to 16 takes both, so the dispatcher names a second one.
+      const usable = (id: string) => tx.prepare(
+        "SELECT id, seats FROM aircraft WHERE id = ? AND is_published = 1 AND is_placeholder = 0 AND specifications_verified = 1",
+      ).bind(id).first<{ id: string; seats: number | null }>();
+      const aircraft = await usable(input.aircraftId);
       if (!aircraft) return { kind: "aircraft_unsuitable" } as const;
       aircraftId = aircraft.id;
+      let seats = aircraft.seats ?? 0;
+      if (helicoptersNeeded(quote.passengers) > 1) {
+        if (!input.secondAircraftId || input.secondAircraftId === aircraftId) return { kind: "second_aircraft_required" } as const;
+        const second = await usable(input.secondAircraftId);
+        if (!second) return { kind: "aircraft_unsuitable" } as const;
+        secondAircraftId = second.id;
+        seats += second.seats ?? 0;
+      }
+      if (seats < quote.passengers) return { kind: "aircraft_unsuitable" } as const;
+      // The flight holds its helicopter for the time the dispatcher set (default: the requested time, or the whole flying day).
+      // One helicopter is never booked twice: the helicopter row is locked, then any overlap with another confirmed flight or a
+      // block refuses the confirmation (lib/availability.ts).
+      const time = (value: string | undefined) => (value && /^[0-9]{2}:[0-9]{2}$/.test(value) ? value : null);
+      const startTime = time(input.startTime) ?? time(quote.flight_time) ?? DAY_OPEN;
+      const endDate = input.endDate && isDayString(input.endDate) ? input.endDate : quote.flight_date;
+      const endTime = time(input.endTime) ?? DAY_CLOSE;
+      if (!isDayString(quote.flight_date)) return { kind: "schedule_invalid" } as const;
+      booked = { from: ubInstant(quote.flight_date, startTime), until: ubInstant(endDate, endTime) };
+      if (booked.until <= booked.from) return { kind: "schedule_invalid" } as const;
+      // Lock in a fixed order so two confirmations taking both helicopters cannot wait on each other.
+      const held = [aircraftId, secondAircraftId].filter((id): id is string => !!id).sort();
+      for (const id of held) await lockAircraft(tx, id);
+      const conflicts = (await Promise.all(held.map((id) => scheduleConflicts(tx, id, booked!.from, booked!.until, quote.id)))).flat();
+      if (conflicts.length) return { kind: "schedule_conflict", conflicts } as const;
     }
     const note = input.note || (input.action === "review" ? "Dispatcher started review." : "");
     await moveQuote(tx, { id: input.id, from: status, to: target, by: "dispatcher", actor, note });
     if (input.action === "confirm") {
       await tx.prepare(
-        "UPDATE quotes SET assigned_aircraft_id = ?, operational_approved_by = ?, operational_approved_at = CURRENT_TIMESTAMP WHERE id = ?",
-      ).bind(aircraftId, actor, input.id).run();
+        "UPDATE quotes SET assigned_aircraft_id = ?, second_aircraft_id = ?, operational_approved_by = ?, operational_approved_at = CURRENT_TIMESTAMP, booked_from = ?, booked_until = ? WHERE id = ?",
+      ).bind(aircraftId, secondAircraftId, actor, booked?.from ?? null, booked?.until ?? null, input.id).run();
     }
     await tx.prepare(
       "INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, ?, 'quote', ?, ?)",
     ).bind(actor, input.action === "confirm" ? "operational_confirmation" : `quote_${input.action}`, input.id,
-      input.action === "confirm" ? `aircraft=${aircraftId}; ${note}` : note).run();
-    return { kind: "applied", status: target, quote, aircraftId } as const;
+      input.action === "confirm" ? `aircraft=${[aircraftId, secondAircraftId].filter(Boolean).join("+") || "none"}; ${note}` : note).run();
+    return { kind: "applied", status: target, quote, aircraftId, secondAircraftId } as const;
   });
 }
 

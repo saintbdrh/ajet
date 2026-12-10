@@ -1,5 +1,5 @@
 // Licensed landscape photography from Wikimedia Commons, stored in public/img/places.
-// Every photo must keep its author, licence and source here; the footer lists them.
+// Every photo must keep its author, licence and source here, and the page that shows a photo credits it (LakeTour does).
 import type { Locale } from "./i18n";
 
 export type PlacePhoto = {
@@ -51,6 +51,3 @@ export const placePhotos = {
 } satisfies Record<string, PlacePhoto>;
 
 export const heroPhotos: PlacePhoto[] = [placePhotos.tereljValley, placePhotos.orkhonValley, placePhotos.khongorynEls, placePhotos.khuvsgulShore];
-
-/** Footer credit entries: [text, url]. */
-export const placePhotoCredits: [string, string][] = Object.values(placePhotos).map((photo) => [`${photo.author} (${photo.license})`, photo.source]);

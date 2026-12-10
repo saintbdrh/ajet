@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n";
 
 export const serviceIds = ["charter", "catering", "photography"] as const;
 export type ServiceId = (typeof serviceIds)[number];
-export const extraIds = ["catering", "photography", "transfers", "vehicle"] as const;
+export const extraIds = ["catering", "photography", "transfers", "camper", "vehicle"] as const;
 export type ExtraId = (typeof extraIds)[number];
 export const isServiceId = (value: unknown): value is ServiceId => serviceIds.some((id) => id === value);
 /** Request types: the three public services plus vehicle rental (request form, API, admin). */
@@ -18,10 +18,10 @@ export const journeyCopy = {
     request: "Request this service", all: "Explore our services", serviceLabel: "Main service", extrasLabel: "Complete your journey", extrasNote: "Optional requests. Our team confirms availability and quotes each service separately.",
     services: [
       { id: "charter", index: "01", name: "Helicopter charter", body: "Private helicopter flights for business trips, scenic travel and special occasions. Send us your route, dates and passenger numbers for a tailored quote.", detail: "Travel with your group aboard the EC145. Tell us your departure point, destination, luggage requirements and any onward travel plans. We will review aircraft availability, landing sites and refuelling needs before confirming the flight.", image: "/img/ajet/ec145-rooftop.webp", alt: "A-JET EC145 helicopter on a rooftop helipad" },
-      { id: "catering", index: "02", name: "Catering with Sparrow", body: "Arrange food and refreshments for your trip or event through our catering partner, Sparrow. Discuss your menu, guest numbers and preferred service with our team.", detail: "Let us know where and when you need catering, how many guests are attending and any dietary requirements. We will confirm the menu, service arrangements and availability with Sparrow.", image: "/img/ajet/ec145-cabin.webp", alt: "The passenger cabin of the A-JET EC145" },
+      { id: "catering", index: "02", name: "Catering", body: "Arrange food and refreshments for your trip or event through our catering service. Discuss your menu, guest numbers and preferred service with our team.", detail: "Let us know where and when you need catering, how many guests are attending and any dietary requirements. We will confirm the menu, service arrangements and availability.", image: "/img/ajet/ec145-cabin.webp", alt: "The passenger cabin of the A-JET EC145" },
       { id: "photography", index: "03", name: "Photography & video", body: "Arrange photography or video for a flight, celebration or dedicated project. Tell us what you would like to capture and how you plan to use the images.", detail: "Send us your brief, locations, dates and required photographs or footage. We will agree the crew, equipment, schedule and permissions in advance. Specialist aerial work and camera installations require a separate operational review.", image: "/img/places/orkhon-valley.webp", alt: "The Orkhon River winding through its valley" },
     ],
-    catering: "Sparrow catering", photography: "Photography / video", transfers: "Arrival / departure transfers", vehicle: "Vehicle rental",
+    catering: "Catering", photography: "Photography by March Nine", transfers: "Private Transfer", camper: "Mobile camper by The Apollo Restaurant", vehicle: "Vehicle rental",
     cabinKicker: "Inside the EC145", cabinTitle: "Space for your people. Care in every detail.",
     cabinIntro: "An Airbus EC145 cabin for up to eight passengers. Room to share the journey, with arrangements shaped around your group.",
     seats: "Up to 8", seatsLabel: "Passenger places", engines: "2", enginesLabel: "Engines", cabinNote: "Passenger capacity and baggage allowance are confirmed for the aircraft configuration, route and conditions of your flight.",
@@ -42,7 +42,7 @@ export const journeyCopy = {
     ],
     pricingTitle: "Get a quote for your plans.", pricingBody: "Send your route, dates and service requirements. Our team will review availability and provide a written quote with prices and booking terms.",
     faq: [
-      ["Can I arrange more than a flight?", "Yes. Request Sparrow catering, photography or video, and arrival or departure transfers in the same enquiry. Availability and scope are confirmed separately."],
+      ["Can I arrange more than a flight?", "Yes. Request catering, photography or video, and arrival or departure transfers in the same enquiry. Availability and scope are confirmed separately."],
       ["How many passengers can travel?", "The EC145 cabin can accommodate up to eight passengers. The final number and baggage allowance depend on configuration, route, loading and operational conditions."],
       ["Can I enquire during winter?", "Yes. Requests can be sent online at any time. Winter maintenance, crew training, weather and the seasonal schedule may affect availability; our team will confirm your dates."],
       ["Does an online request confirm my flight?", "No. A-JET reviews your itinerary and sends availability, service details and a written quotation. A booking is confirmed separately with the team."],
@@ -54,10 +54,10 @@ export const journeyCopy = {
     request: "Үйлчилгээний хүсэлт илгээх", all: "Бүх үйлчилгээ", serviceLabel: "Үндсэн үйлчилгээ", extrasLabel: "Нэмэлт үйлчилгээ", extrasNote: "Нэмэлтээр авах үйлчилгээгээ сонгоорой. Үйлчилгээ бүрийн боломж, үнийг манай баг тусад нь мэдэгдэнэ.",
     services: [
       { id: "charter", index: "01", name: "Захиалгат нислэг", body: "Ажил хэрэг, аялал, тэмдэглэлт үйл явдалд зориулсан нисдэг тэрэгний нислэг. Чиглэл, явах өдөр, зорчигчдын тоогоо илгээж үнийн санал аваарай.", detail: "EC145 нисдэг тэргээр хамт олноороо, гэр бүл, найз нөхдөөрөө аялаарай. Хаанаас хаашаа нисэх, ямар ачаатай явах, цаашдын аяллаа хэрхэн үргэлжлүүлэхээ бидэнд хэлээрэй. Манай баг нисдэг тэрэгний бэлэн байдал, буух талбай, түлш цэнэглэх хэрэгцээг шалгасны дараа нислэгийг баталгаажуулна.", image: "/img/ajet/ec145-rooftop.webp", alt: "Хотын дээврийн буух талбай дээрх A-JET EC145 нисдэг тэрэг" },
-      { id: "catering", index: "02", name: "Sparrow хоолны үйлчилгээ", body: "Аялал, арга хэмжээнийхээ хоол, зууш, ундааг манай түнш Sparrow-оос захиалаарай. Цэс, зочдын тоо, үйлчлэх хэлбэрийг манай багтай урьдчилан тохиролцоно.", detail: "Хаана, хэзээ, хэдэн хүнд үйлчлэх болон хоолны тусгай хэрэгцээгээ мэдэгдээрэй. Манай баг Sparrow-тай цэс, үйлчлэх хэлбэр, тухайн өдрийн боломжийг тохиролцож танд хариу өгнө.", image: "/img/ajet/ec145-cabin.webp", alt: "A-JET EC145 нисдэг тэрэгний зорчигчийн бүхээг" },
+      { id: "catering", index: "02", name: "Кейтеринг үйлчилгээ", body: "Аялал, арга хэмжээнийхээ хоол, зууш, ундааг манай кейтеринг үйлчилгээгээр захиалаарай. Цэс, зочдын тоо, үйлчлэх хэлбэрийг манай багтай урьдчилан тохиролцоно.", detail: "Хаана, хэзээ, хэдэн хүнд үйлчлэх болон хоолны тусгай хэрэгцээгээ мэдэгдээрэй. Манай баг цэс, үйлчлэх хэлбэр, тухайн өдрийн боломжийг тохиролцож танд хариу өгнө.", image: "/img/ajet/ec145-cabin.webp", alt: "A-JET EC145 нисдэг тэрэгний зорчигчийн бүхээг" },
       { id: "photography", index: "03", name: "Гэрэл зураг, видео бичлэг", body: "Аялал, тэмдэглэлт өдөр эсвэл тусгай төсөлдөө зураг авалт захиалаарай. Юуг зурагт буулгах, бэлэн материалыг хэрхэн ашиглахаа бидэнд хэлээрэй.", detail: "Зураг авалтын зорилго, байршил, огноо болон хүлээн авах зураг, бичлэгийн шаардлагаа илгээгээрэй. Баг, тоног төхөөрөмж, хуваарь, шаардлагатай зөвшөөрлийг урьдчилан тохиролцоно. Агаарын тусгай зураг авалт, камерын суурилуулалтыг нислэгийн үйл ажиллагааны баг тусад нь хянана.", image: "/img/places/orkhon-valley.webp", alt: "Орхоны хөндийн гол, тал нутаг" },
     ],
-    catering: "Sparrow хоолны үйлчилгээ", photography: "Гэрэл зураг, видео бичлэг", transfers: "Угтах, үдэх тээвэр", vehicle: "Машин түрээс",
+    catering: "Кейтеринг үйлчилгээ", photography: "March Nine-ийн мэргэжлийн зураг авалт", transfers: "Хувийн тээвэр (Private Transfer)", camper: "The Apollo Restaurant-ийн явуулын кампер", vehicle: "Машин түрээс",
     cabinKicker: "EC145-ийн бүхээг", cabinTitle: "Гэр бүл, хамт олноороо аялах бүхээг.",
     cabinIntro: "Airbus EC145 нь найм хүртэлх зорчигчийн суудалтай. Таны чиглэл, зорчигчдын тоо болон ачаанд тохирох эсэхийг манай баг шалгаж мэдэгдэнэ.",
     seats: "8 хүртэл", seatsLabel: "Зорчигчийн суудал", engines: "2", enginesLabel: "Хөдөлгүүр", cabinNote: "Тухайн нисдэг тэрэгний тохиргоо, чиглэл, нислэгийн нөхцөлөөс хамааран зорчигчийн тоо, ачааны боломжийг баталгаажуулна.",
@@ -78,7 +78,7 @@ export const journeyCopy = {
     ],
     pricingTitle: "Аяллынхаа үнийн саналыг аваарай.", pricingBody: "Чиглэл, явах өдөр, шаардлагатай үйлчилгээгээ бичээрэй. Манай баг боломжийг шалгаад үнэ, төлбөр болон захиалгын нөхцөлийг бичгээр хүргэнэ.",
     faq: [
-      ["Нислэгээс гадна үйлчилгээ авч болох уу?", "Болно. Sparrow кейтеринг, гэрэл зураг, видео болон угтах, үдэх тээврийн хүсэлтийг нэг дор илгээж болно. Үйлчилгээ бүрийн боломж, хүрээг тусад нь баталгаажуулна."],
+      ["Нислэгээс гадна үйлчилгээ авч болох уу?", "Болно. кейтеринг, гэрэл зураг, видео болон угтах, үдэх тээврийн хүсэлтийг нэг дор илгээж болно. Үйлчилгээ бүрийн боломж, хүрээг тусад нь баталгаажуулна."],
       ["Хэдэн зорчигч нисэх боломжтой вэ?", "EC145-ийн бүхээгт найм хүртэлх зорчигч багтана. Эцсийн тоо, ачааны боломж нь тохиргоо, чиглэл, ачаалал болон нислэгийн нөхцөлөөс хамаарна."],
       ["Өвлийн улиралд хүсэлт илгээж болох уу?", "Болно. Цахим хүсэлтээ хэдийд ч илгээж болно. Өвлийн техникийн үйлчилгээ, нисгэгчийн сургалт, цаг агаар, улирлын хуваарь нислэгийн боломжид нөлөөлөх тул огноог манай баг баталгаажуулна."],
       ["Цахим хүсэлт илгээснээр нислэг баталгаажих уу?", "Үгүй. A-JET аяллын мэдээллийг хянаж, боломж, үйлчилгээний дэлгэрэнгүй, үнийн саналыг илгээнэ. Захиалгыг багтай тусад нь баталгаажуулна."],

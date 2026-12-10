@@ -1,0 +1,18 @@
+// Short interface words for buttons, menus and status feedback (the motion pass, December 2026). Part of the i18n dictionary
+// (lib/i18n.ts reads it as t(locale).ui); kept in its own small module so client components can import it without the whole dictionary.
+export const uiText = {
+  mn: {
+    openMenu: "Цэс нээх", closeMenu: "Цэс хаах", menu: "Цэс",
+    sending: "Илгээж байна…", sent: "Илгээгдлээ", copied: "Хуулагдлаа",
+    slideToApprove: "Зөвшөөрөхийн тулд баруун тийш гулсуулна уу", approveOffer: "Үнийн саналыг зөвшөөрөх",
+    contact: "Холбогдох", closeContact: "Холбоо барих цэсийг хаах", call: "Залгах", messenger: "Messenger", requestQuote: "Үнийн санал авах",
+  },
+  en: {
+    openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu",
+    sending: "Sending…", sent: "Sent", copied: "Copied",
+    slideToApprove: "Slide right to approve", approveOffer: "Approve offer",
+    contact: "Contact", closeContact: "Close contact menu", call: "Call", messenger: "Messenger", requestQuote: "Request a quote",
+  },
+} as const;
+
+export type UiText = { [K in keyof (typeof uiText)["mn"]]: string };

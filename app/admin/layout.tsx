@@ -8,6 +8,9 @@ import "@fontsource/manrope/latin-400.css";
 import "@fontsource/manrope/latin-600.css";
 import "@fontsource/manrope/cyrillic-400.css";
 import "@fontsource/manrope/cyrillic-600.css";
+import "@fontsource/manrope/latin-700.css";
+import "@fontsource/manrope/cyrillic-700.css";
+import "leaflet/dist/leaflet.css";
 import "../dashboard.css";
 
 // The admin opens in Mongolian; AdminDashboard keeps <html lang> in step with the language switch and renders the tab

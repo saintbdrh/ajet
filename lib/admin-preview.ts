@@ -12,8 +12,6 @@ export const previewCopy: Record<Locale, CmsCopy> = {
   },
   en: {
     homeTitle: "Sample headline: see Mongolia from above.",
-    servicesPageIntro: "Sample introduction shown only in the design preview.",
-    footerTagline: "Sample footer line for the design preview.",
     contactEmail: "hello@example.com",
   },
 };
@@ -23,7 +21,7 @@ const base: AdminQuote = {
   organization: "", origin: "Ulaanbaatar", destination: "Terelj", round_trip: 1,
   flight_date: "2026-11-12", flight_time: "09:00", passengers: 4,
   notes: "Illustrative request for the design preview.", status: "requested",
-  assigned_aircraft_id: null, operational_approved_by: null, operational_approved_at: null,
+  assigned_aircraft_id: null, second_aircraft_id: null, operational_approved_by: null, operational_approved_at: null,
   created_at: "2026-11-01T09:30:00Z", updated_at: "2026-11-01T09:30:00Z",
 };
 export const previewQuotes: AdminQuote[] = [

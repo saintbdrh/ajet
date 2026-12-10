@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { COPIED_HOLD_MS, copyText } from "@/lib/motion";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { imageTypes, inspectVideo, optimizedImage, uploadFile, videoTypes } from "@/lib/media-upload";
@@ -21,7 +22,7 @@ const words = {
     title: "Файлын сан", intro: "Сайтад байршуулсан бүх зураг, бичлэг. Хаана ашиглагдаж байгааг харж, шинээр байршуулна. Хуудсанд байрлуулахдаа \"Сайтын зураг\" хэсэг эсвэл вэбсайт засварлагчийг ашиглана.",
     upload: "＋ Файл байршуулах", uploading: "Байршуулж байна…", uploaded: "Байршууллаа.", loading: "Ачаалж байна…", empty: "Файл алга.",
     filters: { all: "Бүгд", image: "Зураг", video: "Бичлэг", unused: "Ашиглагдаагүй" } as Record<Filter, string>,
-    search: "Файлын нэрээр хайх", usedIn: "Ашигласан", unused: "Ашиглагдаагүй", copy: "Холбоос хуулах", copied: "Хуулсан", open: "Нээх",
+    search: "Файлын нэрээр хайх", usedIn: "Ашигласан", unused: "Ашиглагдаагүй", copy: "Холбоос хуулах", copied: "Хуулагдлаа", open: "Нээх",
     by: "Байршуулсан", types: { slot: "Зураг", aircraft: "Нисдэг тэрэг", destination: "Чиглэл" } as Record<string, string>,
     hint: "JPEG, PNG, WebP зураг (автоматаар шахна) эсвэл MP4/WebM бичлэг.", total: (n: number, size: string) => size ? `${n} файл · ${size}` : `${n} файл`,
   },
@@ -82,7 +83,7 @@ export default function MediaLibrary({ locale }: { locale: Locale }) {
 
   function copy(item: Item) {
     const url = new URL(mediaUrl(item.key), window.location.origin).toString();
-    navigator.clipboard?.writeText(url).then(() => { setCopied(item.id); setTimeout(() => setCopied(""), 1500); }).catch(() => {});
+    void copyText(url).then((done) => { if (!done) return; setCopied(item.id); setTimeout(() => setCopied(""), COPIED_HOLD_MS); });
   }
 
   const day = (value: string) => formatShortDay(value, locale);
@@ -126,7 +127,7 @@ export default function MediaLibrary({ locale }: { locale: Locale }) {
                     {item.usedIn.length === 0 ? <span className="admin-tag">{w.unused}</span> : (
                       <span className="admin-tag-list">{item.usedIn.map((use) => <span key={`${use.type}-${use.ref}`} className="admin-tag">{w.types[use.type] ?? use.type}: {usage(use)}</span>)}</span>
                     )}
-                    <button type="button" className="admin-link" onClick={() => copy(item)}>{copied === item.id ? w.copied : w.copy}</button>
+                    <button type="button" className="admin-link" onClick={() => copy(item)}>{copied === item.id ? <span className="ajet-copied"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>{w.copied}</span> : w.copy}</button>
                   </div>
                 </li>
               ))}

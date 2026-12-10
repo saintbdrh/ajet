@@ -14,7 +14,8 @@ test('Only the listed moves exist, and each says who may make it', () => {
   assert.equal(canTransition('closed', 'requested', 'dispatcher'), false);
   assert.equal(canTransition('closed', 'closed', 'dispatcher'), false, 'closing twice is not a move');
   assert.equal(canTransition('completed', 'closed', 'dispatcher'), false);
-  assert.equal(canTransition('confirmed', 'closed', 'dispatcher'), false, 'a confirmed booking is completed, not closed');
+  assert.ok(canTransition('confirmed', 'closed', 'dispatcher'), 'a dispatcher can cancel a confirmed booking (client brief 10.1)');
+  assert.equal(canTransition('confirmed', 'closed', 'client'), false);
   assert.deepEqual(nextStatuses('completed'), []);
   assert.deepEqual(nextStatuses('closed'), []);
   for (const status of quoteStatuses) assert.ok(status in quoteTransitions, `${status} is missing from the table`);

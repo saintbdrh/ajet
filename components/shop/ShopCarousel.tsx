@@ -9,8 +9,8 @@ import { inStock, priceLabel, shopText, type ShopProduct } from "@/lib/shop-type
 /**
  * The shop on the home page: the products in one row that slides sideways (touch, trackpad, or the arrow keys once the row has focus),
  * so more products can be added later without changing the layout. The scrollbar is hidden. Pressing a product opens its details
- * underneath; pressing it again, or another product, changes or closes them. There are no buttons and no cart: the details say who
- * to call to order.
+ * underneath; pressing it again, or another product, changes or closes them. There is no cart: the details give the number to call
+ * to order, as a button. The name and price sit on the photo (client, December 2026).
  */
 export default function ShopCarousel({ products, locale, phone }: { products: ShopProduct[]; locale: Locale; phone: { label: string; href: string } | null }) {
   const t = shopText[locale];
@@ -35,8 +35,10 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
               onClick={() => setOpenId(openId === product.id ? null : product.id)}
             >
               <ProductImage product={product} locale={locale} />
-              <span className="shop-card__name">{product.name[locale]}</span>
-              <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+              <span className="shop-card__body">
+                <span className="shop-card__name">{product.name[locale]}</span>
+                <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+              </span>
             </button>
           </li>
         ))}
@@ -50,8 +52,10 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
               onClick={() => setOpenId(openId === product.id ? null : product.id)}
             >
               <ProductImage product={product} locale={locale} />
-              <span className="shop-card__name">{product.name[locale]}</span>
-              <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+              <span className="shop-card__body">
+                <span className="shop-card__name">{product.name[locale]}</span>
+                <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
+              </span>
             </button>
           </li>
         ))}
@@ -65,7 +69,7 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
               {current.description[locale] && <p>{current.description[locale]}</p>}
               {current.variants.length > 0 && <p className="shop-note">{current.variants.map((variant) => variant.label[locale]).join(" · ")}</p>}
               {current.placeholder && <p className="shop-note">{t.placeholderNote}</p>}
-              {phone && <p>{callText} <a href={phone.href}>{phone.label}</a></p>}
+              {phone && <p className="shop-details__call">{callText} <a className="fig-button fig-button--outline" href={phone.href}>{phone.label}</a></p>}
             </div>
           )}
         </div>

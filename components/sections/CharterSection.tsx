@@ -1,50 +1,49 @@
-import { ServiceRequestButton } from "@/components/booking/ServiceRequest";
+import Link from "next/link";
 import MediaView from "@/components/MediaView";
-import TileSlideshow from "@/components/sections/TileSlideshow";
-import { charterSectionText, charterServices } from "@/lib/charter-services";
+import { charterGroups, servicePath, type CharterService } from "@/lib/charter-services";
 import type { Locale } from "@/lib/i18n";
+import { mediaUrl, photoSrcSet } from "@/lib/media";
 
+/**
+ * One service tile, the same everywhere (home page, "Other services" on each service page): the photo, the name, a short tagline
+ * and an arrow. The name and tagline each keep two lines of room, so names and taglines line up across a row. The whole tile is one link to the service's page (/services/<id>), where the visitor books; the
+ * name's link stretches over the tile. The medical film plays only while its tile is hovered.
+ */
+export function CharterTile({ service, locale, sizes, heading: Heading = "h3" }: {
+  service: CharterService; locale: Locale; sizes: string; heading?: "h3" | "h4";
+}) {
+  return (
+    <article className="charter-tile" id={service.id} data-group={service.group} aria-labelledby={`${service.id}-title`}>
+      <MediaView className="charter-tile__image" src={mediaUrl(service.video ?? service.image)} video={!!service.video} poster={service.video ? mediaUrl(service.image) : undefined}
+        hoverPlay={service.video ? ".charter-tile" : undefined} srcSet={service.video ? undefined : photoSrcSet(service.image)} sizes={sizes}
+        alt={service.imageAlt[locale]} style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />
+      <span className="charter-tile__arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </span>
+      <div className="charter-tile__body">
+        <Heading id={`${service.id}-title`}><Link className="charter-tile__link" href={servicePath(locale, service.id)}>{service.title[locale]}</Link></Heading>
+        <p className="charter-tile__tagline">{service.tagline[locale]}</p>
+      </div>
+    </article>
+  );
+}
 
-// Section "Services" of the one-page site: six photo tiles that show only the service name. On hover or keyboard focus the name lifts
-// and the details rise into the card: what the service is, its key facts (time, places) and the button. Touch screens show them always.
-// Each tile keeps its anchor (#airport-express, #scenic-tour, ...). Every button opens that service's own request form in a pop-up
-// (components/booking/ServiceRequest), which asks only what the service needs.
-export default function CharterSection({ locale }: { locale: Locale }) {
-  const t = charterSectionText[locale];
-  // The same word on every card, so the six buttons read and line up as one set.
-  const requestLabel = locale === "mn" ? "Хүсэлт илгээх" : "Request";
+// Section "Services" of the home page: the title, then the shown services in one even grid (four across on desktop, two
+// on tablets, a swipeable row on phones), grouped as in charterGroups and in the order set on the admin Services screen.
+// Each tile keeps its anchor (#airport-express, ...).
+export default function CharterSection({ locale, services: shown, title }: { locale: Locale; services: CharterService[]; title: string }) {
+  const services = charterGroups.flatMap((group) => shown.filter((service) => service.group === group.id));
+
   return (
     <section id="charter" className="fig-section onepage-section" aria-labelledby="charter-title">
       <div className="fig-wrap">
-        {/* No visible heading (the menu already names the section); screen readers still get one. */}
-        <h2 id="charter-title" className="sr-only">{t.title}</h2>
-        <div className="charter-grid3">
-          {charterServices.map((service, index) => {
-            // Key facts in one line: the time, or the places it covers. The full route picker is on the airport express page.
-            const line = [
-              ...service.facts.filter((fact) => fact.label.en !== "Route" && fact.label.en !== "Price").map((fact) => fact.value[locale]),
-              ...(service.id === "airport-express" ? [] : (service.groups ?? []).flatMap((group) => group.items.map((item) => item[locale]))),
-            ].join(" · ");
-            return (
-              <article className="charter-tile" id={service.id} key={service.id} aria-labelledby={`${service.id}-title`}>
-                {/* A video tile plays muted on a loop (paused for reduced motion); its photo is the poster. A tile with more photos
-                    cross-fades through them on its own, each card starting a little after the one before. */}
-                {!service.video && service.gallery?.length
-                  ? <TileSlideshow className="charter-tile__image" images={[service.image, ...service.gallery]} alt={service.imageAlt[locale]} delayMs={index * 900}
-                      style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />
-                  : <MediaView className="charter-tile__image" src={service.video ?? service.image} video={!!service.video} poster={service.video ? service.image : undefined}
-                      alt={service.imageAlt[locale]} style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />}
-                <div className="charter-tile__body">
-                  <h3 id={`${service.id}-title`}>{service.title[locale]}</h3>
-                  <div className="photo-reveal">
-                    <p>{service.body[locale]}</p>
-                    {line && <p className="charter-tile__line">{line}</p>}
-                    <ServiceRequestButton serviceId={service.id} className="fig-button fig-button--outline">{requestLabel}</ServiceRequestButton>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="section-head">
+          <h2 id="charter-title" className="fig-title">{title}</h2>
+        </div>
+        <div className="charter-grid3 charter-grid3--all">
+          {services.map((service) => (
+            <CharterTile key={service.id} service={service} locale={locale} sizes="(max-width: 640px) 84vw, (max-width: 1024px) 46vw, 24vw" />
+          ))}
         </div>
       </div>
     </section>

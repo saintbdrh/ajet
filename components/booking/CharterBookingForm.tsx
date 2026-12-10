@@ -1,52 +1,99 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import LocationPicker from "@/components/booking/LocationPicker";
-import TripDates from "@/components/booking/TripDates";
+import TripDates, { TripTime } from "@/components/booking/TripDates";
 import RequestChallenge from "@/components/RequestChallenge";
-import { administrativePlace, MAX_PASSENGERS, MAX_STOPS, placeKey, routeNames, type FlightLocation } from "@/lib/flight-locations";
+import SubmitButton, { submitState } from "@/components/SubmitButton";
+import {
+  DEPARTURE_TIMES, internationalCountries, internationalPlace, MAX_PASSENGERS, MAX_STOPS, nightNote, placeKey, routeNames, SEATS_PER_HELICOPTER,
+  type CountryId, type FlightLocation, type FlightScope,
+} from "@/lib/flight-locations";
 import type { Locale } from "@/lib/i18n";
+import { flagInvalid, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
 import { readTrip, saveTrip } from "@/lib/trip-memory";
 
-// The home page flight request (#booking): any departure in Mongolia, several destinations in order, one-way or round trip, the
-// dates, 1–8 passengers and contact details, with the whole route summarised beside it. It sends a request to /api/quote; nothing
-// here is a booking or a price: the team confirms route, landing permissions, aircraft, weather and price, then replies.
+// The home page flight request (#booking): domestic (any departure in Mongolia, several destinations in order) or international
+// (to Russia, China or Kazakhstan), the day and a daylight departure time, 1–16 passengers, the extra services and contact details,
+// with the whole request summarised beside it. It sends a request to /api/quote; nothing here is a booking or a price: the team
+// confirms route, weather, flight permits, aircraft and price, then replies. Days already fully booked are greyed out (TripDates).
 // Other parts of the page can prefill it with the "ajet:booking-prefill" event (see BookingPrefillLink).
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const EXTRAS = ["catering", "transfers", "camper", "photography"] as const;
+type Extra = (typeof EXTRAS)[number];
+// Each extra's card photo is the "choice-<id>" slot (admin Photos), passed in from components/home/HomeFeatures.
+export type ExtraPhoto = { src: string; alt: string; style: CSSProperties; "data-slot": string };
+export type ExtraPhotos = Partial<Record<Extra, ExtraPhoto>>;
+// The partner shown on a card, under the service name.
+const EXTRA_PARTNER: Partial<Record<Extra, string>> = { camper: "The Apollo", photography: "March Nine" };
 
 const text = {
   mn: {
-    kicker: "Нислэгийн хүсэлт", title: "Нислэгээ захиалах", intro: "Хаанаас ч хамаагүй хөөрч, хэдэн ч газар зогсож болно. Чиглэлээ оруулбал манай баг нислэгийн боломж, үнийг шалгаад тантай холбогдоно.",
-    trip: "Нислэгийн төрөл", oneWay: "Нэг талдаа", round: "Ирж очих", from: "Хаанаас", to: "Хаашаа", stop: "Зогсоол", add: "+ Зогсоол нэмэх",
-    up: "Дээш зөөх", down: "Доош зөөх", remove: "Хасах", returnLeg: "Буцах нислэг", date: "Хэзээ", returnDate: "Буцах өдөр", pax: "Хэдэн хүн",
+    kicker: "Нислэгийн хүсэлт", title: "Нислэгээ захиалах",
+    scope: "Нислэгийн чиглэл", domestic: "Орон нутгийн нислэг", international: "Олон улсын нислэг",
+    intlIntro: "Монгол Улсаас хоёр хөрш ОХУ, БНХАУ болон Казахстан руу олон улсын нислэг үйлдэх боломжтой.",
+    both: "8-аас олон хүн: та манай хоёр нисдэг тэргээр хоёуланг нь ашиглан нисэнэ (тус бүр 8 суудалтай).",
+    country: "Очих улс", city: "Хот, байршил (заавал биш)", cityPh: "Жишээ: Эрхүү",
+    from: "Хаанаас", to: "Хаашаа", stop: "Зогсоол", add: "+ Зогсоол нэмэх",
+    up: "Дээш зөөх", down: "Доош зөөх", remove: "Хасах", date: "Хэзээ", pax: "Хэдэн хүн",
+    time: "Хөөрөх цаг", flexible: "Цаг уян хатан", nightTitle: "Яагаад шөнө нисэхгүй вэ?",
     fewer: "Нэгээр цөөлөх", more: "Нэгээр нэмэх", contact: "Холбоо барих мэдээлэл", name: "Овог нэр", phone: "Утас", email: "И-мэйл", org: "Байгууллага (заавал биш)",
     notes: "Аяллын тэмдэглэл (заавал биш)", notesPh: "Ачаа, тусгай хүсэлт, цагийн хуваарь",
-    notice: "Нислэгийн хөөрөх болон буух байршлыг нислэгийн нөхцөл, аюулгүй ажиллагаа, зөвшөөрөл болон техникийн боломжийг харгалзан баталгаажуулна.",
-    notConfirmed: "Энэ нь хүсэлт бөгөөд баталгаажсан захиалга биш.", send: "Хүсэлт илгээх", sending: "Илгээж байна…",
-    summary: "Нислэгийн хүсэлт", sFrom: "Хаанаас", sStops: "Очих газрууд", sTrip: "Төрөл", sRoute: "Бүтэн чиглэл", sPax: "Зорчигч", sDate: "Хөөрөх өдөр",
-    sReturn: "Буцах өдөр", sContact: "Холбоо барих", sStatus: "Төлөв", pending: "Баталгаажуулалт хүлээгдэж буй", notSet: "Сонгоогүй",
-    needFrom: "Хөөрөх байршлаа сонгоно уу.", needStops: "Очих газар бүрээ сонгоно уу.", sameAsFrom: "Эхний очих газар хөөрөх байршлаас өөр байх ёстой.",
+    conditions: "Цаг агаар ба нислэгийн зөвшөөрөл",
+    weatherTitle: "Цаг агаар",
+    weather: "Нислэг цаг агаараас хамаарна. Хүчтэй салхи, нам үүл, муу харагдац зэрэг нөхцөлд нислэгийг хойшлуулах эсвэл өөр цагт шилжүүлж болох бөгөөд энэ тухай танд урьдчилан мэдэгдэнэ.",
+    permitTitle: "Нислэг үйлдэх зөвшөөрөл",
+    permit: "Нислэг бүрийг холбогдох байгууллагын нислэгийн зөвшөөрөлтэйгээр үйлдэнэ. Олон улсын нислэг, хилийн бүс, тусгай хамгаалалттай газар болон хотын агаарын зайд буух нислэгт нэмэлт зөвшөөрөл, бичиг баримт (гадаад паспорт, виз гэх мэт) шаардлагатай байж болно. Шаардлагатай зөвшөөрлийг манай баг урьдчилан зохицуулж, танд мэдэгдэнэ.",
+    extras: "Нэмэлт үйлчилгээ (заавал биш)",
+    extra: {
+      catering: { name: "Кейтеринг" },
+      transfers: { name: "Хувийн тээвэр" },
+      camper: { name: "Явуулын кампер" },
+      photography: { name: "Зураг авалт" },
+    } as Record<Extra, { name: string }>,
+    notConfirmed: "Энэ бол хүсэлт: маршрут, цаг, үнийг манай баг баталгаажуулна.", send: "Хүсэлт илгээх", sending: "Илгээж байна…",
+    summary: "Нислэгийн хүсэлт", sFrom: "Хаанаас", sStops: "Очих газрууд", sScope: "Чиглэл", sRoute: "Бүтэн чиглэл", sPax: "Зорчигч", sDate: "Хөөрөх өдөр",
+    sTime: "Хөөрөх цаг", sExtras: "Нэмэлт", none: "Үгүй", sContact: "Холбоо барих", notSet: "Чиглэлээ сонгоно уу",
+    needFrom: "Хөөрөх байршлаа сонгоно уу.", needStops: "Очих газар бүрээ сонгоно уу.", needCountry: "Очих улсаа сонгоно уу.", sameAsFrom: "Эхний очих газар хөөрөх байршлаас өөр байх ёстой.",
     repeated: "Нэг газар дараалан хоёр удаа орсон байна. Зогсоолоо шалгана уу.", needDate: "Хөөрөх өдрөө сонгоно уу.", pastDate: "Хөөрөх өдөр өнөөдрөөс хойш байх ёстой.",
-    badReturn: "Буцах өдөр хөөрөх өдрөөс өмнө байж болохгүй.", needName: "Нэрээ бичнэ үү.", needPhone: "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233).", needEmail: "И-мэйл хаягаа зөв бичнэ үү.",
+    needName: "Нэрээ бичнэ үү.", needPhone: "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233).", needEmail: "И-мэйл хаягаа зөв бичнэ үү.",
+    fullDay: "Энэ өдөр захиалгаар дүүрсэн байна. Өөр өдөр сонгоно уу.",
     okTitle: "Хүсэлтийг хүлээн авлаа", ok: "Таны нислэгийн хүсэлтийг хүлээн авлаа. Манай баг нислэгийн боломж, маршрут болон үнийн мэдээллийг шалган тантай холбогдох болно.",
     reference: "Хүсэлтийн дугаар", again: "Шинэ хүсэлт",
   },
   en: {
-    kicker: "Flight request", title: "Book your flight", intro: "Depart from anywhere and stop as often as you need. Add your route and our team will check availability and price, then contact you.",
-    trip: "Trip type", oneWay: "One-way", round: "Round-trip", from: "From", to: "To", stop: "Stop", add: "+ Add a stop",
-    up: "Move up", down: "Move down", remove: "Remove", returnLeg: "Return flight", date: "Departure date", returnDate: "Return date", pax: "Passengers",
+    kicker: "Flight request", title: "Book your flight",
+    scope: "Flight type", domestic: "Domestic flight", international: "International flight",
+    intlIntro: "We fly from Mongolia to our two neighbours, Russia and China, and to Kazakhstan.",
+    both: "More than 8 people: your group flies in both of our helicopters (8 seats each).",
+    country: "Country", city: "City or place (optional)", cityPh: "For example: Irkutsk",
+    from: "From", to: "To", stop: "Stop", add: "+ Add a stop",
+    up: "Move up", down: "Move down", remove: "Remove", date: "Departure date", pax: "Passengers",
+    time: "Departure time", flexible: "Flexible time", nightTitle: "Why no night flights?",
     fewer: "One fewer", more: "One more", contact: "Contact details", name: "Full name", phone: "Phone", email: "Email", org: "Company (optional)",
     notes: "Travel notes (optional)", notesPh: "Luggage, special requests, timing",
-    notice: "Departure and landing locations are subject to operational, safety, and regulatory confirmation.",
-    notConfirmed: "This is a request, not a confirmed booking.", send: "Send request", sending: "Sending…",
-    summary: "Flight request", sFrom: "From", sStops: "Destinations", sTrip: "Trip", sRoute: "Full route", sPax: "Passengers", sDate: "Departure",
-    sReturn: "Return", sContact: "Contact", sStatus: "Status", pending: "Pending confirmation", notSet: "Not chosen",
-    needFrom: "Please choose the departure.", needStops: "Please choose every destination.", sameAsFrom: "The first destination must differ from the departure.",
+    conditions: "Weather and flight permits",
+    weatherTitle: "Weather",
+    weather: "Every flight depends on the weather. In strong wind, low cloud or poor visibility the flight may be postponed or moved to another time, and we will tell you in advance.",
+    permitTitle: "Flight permits",
+    permit: "Every flight operates with a flight permit from the relevant authorities. International flights, border areas, protected areas and landings in city airspace may need additional permits and documents (passport, visa and similar). Our team arranges the permits needed in advance and keeps you informed.",
+    extras: "Extra services (optional)",
+    extra: {
+      catering: { name: "Catering" },
+      transfers: { name: "Private transfer" },
+      camper: { name: "Mobile camper" },
+      photography: { name: "Photography" },
+    } as Record<Extra, { name: string }>,
+    notConfirmed: "This is a request: our team confirms the route, time and price.", send: "Send request", sending: "Sending…",
+    summary: "Flight request", sFrom: "From", sStops: "Destinations", sScope: "Flight", sRoute: "Full route", sPax: "Passengers", sDate: "Departure",
+    sTime: "Departure time", sExtras: "Extras", none: "None", sContact: "Contact", notSet: "Choose your route",
+    needFrom: "Please choose the departure.", needStops: "Please choose every destination.", needCountry: "Please choose the country.", sameAsFrom: "The first destination must differ from the departure.",
     repeated: "The same place appears twice in a row. Please check the stops.", needDate: "Please choose the departure date.", pastDate: "The departure date cannot be in the past.",
-    badReturn: "The return cannot be before the departure.", needName: "Please enter your name.", needPhone: "Please enter a valid phone number (for example 9911 2233).", needEmail: "Please enter a valid email address.",
+    needName: "Please enter your name.", needPhone: "Please enter a valid phone number (for example 9911 2233).", needEmail: "Please enter a valid email address.",
+    fullDay: "That day is fully booked. Please choose another day.",
     okTitle: "Request received", ok: "Your flight request has been received. Our team will review the route, availability, and pricing before contacting you.",
     reference: "Request number", again: "New request",
   },
@@ -55,11 +102,11 @@ const text = {
 type Stop = { id: string; place: FlightLocation | null };
 /**
  * What another part of the page can fill in: chosen places (the hero bar), or destinations by name as custom places (a featured
- * charter), plus the trip type, day, passengers and a note.
+ * charter), plus the flight type, day, time, passengers and a note. `roundTrip` is accepted from older links and ignored.
  */
 export type BookingPrefill = {
   departure?: FlightLocation; places?: FlightLocation[]; stops?: { name: string; region?: string; notes?: string }[];
-  roundTrip?: boolean; date?: string; returnDate?: string; pax?: number; note?: string;
+  scope?: FlightScope; country?: CountryId; city?: string; roundTrip?: boolean; date?: string; returnDate?: string; time?: string; pax?: number; note?: string;
 };
 export const BOOKING_PREFILL_EVENT = "ajet:booking-prefill";
 
@@ -73,17 +120,22 @@ const prettyDay = (value: string, locale: Locale) => {
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 };
 
-export default function CharterBookingForm({ locale, replyTime, phone }: { locale: Locale; replyTime: string; phone: { label: string; href: string } | null }) {
+export default function CharterBookingForm({ locale, replyTime, phone, extraPhotos = {} }: {
+  locale: Locale; replyTime: string; phone: { label: string; href: string } | null; extraPhotos?: ExtraPhotos;
+}) {
   const t = text[locale];
-  const [roundTrip, setRoundTrip] = useState(true);
-  const [departure, setDeparture] = useState<FlightLocation | null>(() => administrativePlace("departure", "ulaanbaatar", undefined, locale));
+  const [scope, setScope] = useState<FlightScope>("domestic");
+  // The departure starts empty: the visitor chooses it (it is not assumed to be Ulaanbaatar).
+  const [departure, setDeparture] = useState<FlightLocation | null>(null);
   const [stops, setStops] = useState<Stop[]>(() => [{ id: "stop-1", place: null }]);
+  const [country, setCountry] = useState<CountryId | "">("");
+  const [city, setCity] = useState("");
   const [date, setDate] = useState("");
-  const [returnDate, setReturnDate] = useState("");
+  const [time, setTime] = useState("");
   const [pax, setPax] = useState(1);
+  const [extras, setExtras] = useState<Extra[]>([]);
   const [form, setForm] = useState({ name: "", phone: "", email: "", org: "", notes: "" });
-  const [primed, setPrimed] = useState(false);
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
   const [reference, setReference] = useState("");
@@ -93,22 +145,23 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
 
   const changed = () => { idempotencyKey.current = null; setMessage(""); setInvalid(null); if (state === "error") setState("idle"); };
 
-  // The visitor's own details from earlier in this tab come back once (in the browser only, as on the booking page).
-  if (!primed && typeof window !== "undefined") {
-    setPrimed(true);
+  // The visitor's own details from earlier in this tab come back once, after the page has started in the browser: read during the
+  // first render they made it differ from the server's HTML (a hydration error) whenever something was remembered.
+  useEffect(() => {
     const memory = readTrip();
     if (memory.name || memory.phone || memory.email || memory.org) setForm((current) => ({ ...current, name: memory.name ?? "", phone: memory.phone ?? "", email: memory.email ?? "", org: memory.org ?? "" }));
-  }
+  }, []);
 
-  // Other parts of the page can fill the form in (the lake charter's button).
+  // Other parts of the page can fill the form in (the hero bar, the lake charter's button).
   useEffect(() => {
     const apply = (prefill: BookingPrefill) => {
       if (prefill.departure) setDeparture({ ...prefill.departure, id: "departure" });
       if (prefill.date && /^\d{4}-\d{2}-\d{2}$/.test(prefill.date)) setDate(prefill.date);
-      if (prefill.date !== undefined || prefill.returnDate !== undefined) {
-        setReturnDate(prefill.returnDate && /^\d{4}-\d{2}-\d{2}$/.test(prefill.returnDate) && (!prefill.date || prefill.returnDate >= prefill.date) ? prefill.returnDate : "");
-      }
+      if (prefill.time !== undefined) setTime(DEPARTURE_TIMES.includes(prefill.time) ? prefill.time : "");
       if (prefill.pax) setPax(Math.min(Math.max(Math.round(prefill.pax), 1), MAX_PASSENGERS));
+      if (prefill.scope) setScope(prefill.scope);
+      if (prefill.country) setCountry(prefill.country);
+      if (prefill.city !== undefined) setCity(prefill.city);
       if (prefill.places?.length) {
         setStops(prefill.places.slice(0, MAX_STOPS).map((place) => { const id = requestId(); return { id, place: { ...place, id } }; }));
       } else if (prefill.stops?.length) {
@@ -117,7 +170,6 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
           return { id, place: { id, type: "custom", locationName: stop.name.slice(0, 120), region: stop.region, notes: stop.notes } };
         }));
       }
-      if (prefill.roundTrip !== undefined) setRoundTrip(prefill.roundTrip);
       if (prefill.note) setForm((current) => ({ ...current, notes: current.notes.includes(prefill.note!) ? current.notes : [prefill.note, current.notes].filter(Boolean).join("\n").slice(0, 900) }));
       idempotencyKey.current = null;
     };
@@ -135,21 +187,27 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
     changed();
     setStops((current) => { const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
   };
+  const toggleExtra = (id: Extra) => { changed(); setExtras((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])); };
 
-  const chosen = stops.map((stop) => stop.place).filter((place): place is FlightLocation => !!place);
-  const route = routeNames(departure, chosen, roundTrip);
+  const abroad = scope === "international";
+  const foreign = abroad && country ? internationalPlace("abroad", country, city, locale) : null;
+  const chosen = abroad ? (foreign ? [foreign] : []) : stops.map((stop) => stop.place).filter((place): place is FlightLocation => !!place);
+  const route = routeNames(departure, chosen, false);
 
   function check(): { message: string; field: string } | null {
     if (!departure) return { message: t.needFrom, field: "departure" };
-    const missing = stops.find((stop) => !stop.place);
-    if (missing) return { message: t.needStops, field: missing.id };
-    const keys = [departure, ...chosen].map(placeKey);
-    if (keys[1] === keys[0]) return { message: t.sameAsFrom, field: stops[0].id };
-    const repeat = keys.findIndex((key, index) => index > 0 && key === keys[index - 1]);
-    if (repeat > 0) return { message: t.repeated, field: stops[repeat - 1].id };
+    if (abroad) {
+      if (!foreign) return { message: t.needCountry, field: "country" };
+    } else {
+      const missing = stops.find((stop) => !stop.place);
+      if (missing) return { message: t.needStops, field: missing.id };
+      const keys = [departure, ...chosen].map(placeKey);
+      if (keys[1] === keys[0]) return { message: t.sameAsFrom, field: stops[0].id };
+      const repeat = keys.findIndex((key, index) => index > 0 && key === keys[index - 1]);
+      if (repeat > 0) return { message: t.repeated, field: stops[repeat - 1].id };
+    }
     if (!date) return { message: t.needDate, field: "date" };
     if (date < localDay()) return { message: t.pastDate, field: "date" };
-    if (roundTrip && returnDate && returnDate < date) return { message: t.badReturn, field: "date" };
     if (form.name.trim().length < 2) return { message: t.needName, field: "name" };
     if (!/^[0-9+()\-\s]{6,30}$/.test(form.phone.trim())) return { message: t.needPhone, field: "phone" };
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return { message: t.needEmail, field: "email" };
@@ -158,11 +216,12 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === "sending") return;
+    if (state === "sending" || state === "sent") return;
     const problem = check();
     if (problem) {
+      // The missing field is marked, shaken once and focused (lib/motion.ts); the reason shows under the form.
       setMessage(problem.message); setInvalid(problem.field); setState("error");
-      root.current?.querySelector<HTMLElement>(`[data-field="${problem.field}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      flagInvalid(root.current, `[data-field="${problem.field}"]`);
       return;
     }
     const data = new FormData(event.currentTarget);
@@ -173,8 +232,8 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idempotencyKey: idempotencyKey.current ?? (idempotencyKey.current = requestId()),
-          locale, service: "charter", extras: [],
-          departure, stops: chosen, tripType: roundTrip ? "round-trip" : "one-way", date, returnDate: roundTrip ? returnDate : "", pax,
+          locale, service: "charter", extras, scope,
+          departure, stops: chosen, tripType: "one-way", date, time, pax,
           name: form.name.trim(), phone: form.phone.trim(), email: form.email.trim(), org: form.org.trim(), notes: form.notes.trim().slice(0, 1000),
           website: data.get("website"), token: data.get("cf-turnstile-response") ?? undefined,
         }),
@@ -183,10 +242,13 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
       if (response.ok && result.ok) {
         saveTrip({ name: form.name.trim() || undefined, phone: form.phone.trim() || undefined, email: form.email.trim() || undefined, org: form.org.trim() || undefined });
         setReference(result.id ?? "");
-        setState("ok");
+        // The button shows its check and "Sent" first, then the confirmation replaces the form.
+        setState("sent");
+        window.setTimeout(() => setState("ok"), SUCCESS_HOLD_MS);
         return;
       }
-      setMessage(requestFeedback(result.error, result.id, locale));
+      if (result.error === "date_unavailable") { setMessage(t.fullDay); setInvalid("date"); flagInvalid(root.current, '[data-field="date"]'); }
+      else setMessage(requestFeedback(result.error, result.id, locale));
     } catch {
       setMessage(requestFeedback(undefined, undefined, locale));
     }
@@ -196,7 +258,7 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
   }
 
   function reset() {
-    setStops([{ id: requestId(), place: null }]); setDate(""); setReturnDate(""); setPax(1);
+    setStops([{ id: requestId(), place: null }]); setCountry(""); setCity(""); setDate(""); setTime(""); setPax(1); setExtras([]);
     setForm((current) => ({ ...current, notes: "" })); setReference(""); setState("idle"); idempotencyKey.current = null;
   }
 
@@ -218,9 +280,9 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
   return (
     <div className="bk-layout cf">
       <form ref={root} className="bk-form" onSubmit={submit} noValidate aria-label={t.title}>
-        <div className="hb-trip" role="group" aria-label={t.trip}>
-          <button type="button" aria-pressed={!roundTrip} onClick={() => { changed(); setRoundTrip(false); setReturnDate(""); }}>{t.oneWay}</button>
-          <button type="button" aria-pressed={roundTrip} onClick={() => { changed(); setRoundTrip(true); }}>{t.round}</button>
+        <div className="hb-trip cf-scope" role="group" aria-label={t.scope}>
+          <button type="button" aria-pressed={!abroad} onClick={() => { changed(); setScope("domestic"); }}>{t.domestic}</button>
+          <button type="button" aria-pressed={abroad} onClick={() => { changed(); setScope("international"); }}>{t.international}</button>
         </div>
 
         <div className="cf-route">
@@ -228,29 +290,52 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
             <span className="cf-mark" aria-hidden="true" />
             <LocationPicker locale={locale} label={t.from} value={departure} entryId="departure" invalid={invalid === "departure"} onChange={(place) => { changed(); setDeparture(place); }} />
           </div>
-          <ol className="cf-stops">
-            {stops.map((stop, index) => (
-              <li key={stop.id} className="cf-row" data-field={stop.id}>
-                <span className="cf-mark cf-mark--num" aria-hidden="true">{index + 1}</span>
-                <LocationPicker locale={locale} label={index === 0 ? t.to : `${t.stop} ${index + 1}`} value={stop.place} entryId={stop.id}
-                  invalid={invalid === stop.id} onChange={(place) => setStop(stop.id, place)} />
-                <div className="cf-tools">
-                  <button type="button" aria-label={`${t.up}: ${index + 1}`} disabled={index === 0} onClick={() => moveStop(index, -1)}>↑</button>
-                  <button type="button" aria-label={`${t.down}: ${index + 1}`} disabled={index === stops.length - 1} onClick={() => moveStop(index, 1)}>↓</button>
-                  <button type="button" aria-label={`${t.remove}: ${index + 1}`} disabled={stops.length <= 1} onClick={() => removeStop(stop.id)}>×</button>
+          {abroad ? (
+            <div className="cf-intl" data-field="country">
+              <p className="cf-intl__intro">{t.intlIntro}</p>
+              {/* Template pill choice (bk-addons), one country at a time; the chosen country's note shows under it. */}
+              <fieldset className="bk-addons cf-countries" data-invalid={invalid === "country" || undefined}>
+                <legend>{t.country}</legend>
+                <div>
+                  {internationalCountries.map((item) => (
+                    <button key={item.id} type="button" aria-pressed={country === item.id} onClick={() => { changed(); setCountry(item.id); }}>{item[locale]}</button>
+                  ))}
                 </div>
-              </li>
-            ))}
-          </ol>
-          {roundTrip && departure && <p className="cf-return"><span aria-hidden="true">↩</span> {t.returnLeg}: {departure.locationName}</p>}
-          <button type="button" className="cf-add" onClick={addStop} disabled={stops.length >= MAX_STOPS}>{t.add}</button>
+              </fieldset>
+              {country && <p className="bk-muted">{internationalCountries.find((item) => item.id === country)?.hint[locale]}</p>}
+              <div className="bk-fields cf-city"><label>{t.city}<input maxLength={80} value={city} placeholder={t.cityPh} onChange={(event) => { changed(); setCity(event.target.value); }} /></label></div>
+            </div>
+          ) : (
+            <>
+              <ol className="cf-stops">
+                {stops.map((stop, index) => (
+                  <li key={stop.id} className="cf-row" data-field={stop.id}>
+                    <span className="cf-mark cf-mark--num" aria-hidden="true">{index + 1}</span>
+                    <LocationPicker locale={locale} label={index === 0 ? t.to : `${t.stop} ${index + 1}`} value={stop.place} entryId={stop.id}
+                      invalid={invalid === stop.id} onChange={(place) => setStop(stop.id, place)} />
+                    <div className="cf-tools">
+                      <button type="button" aria-label={`${t.up}: ${index + 1}`} disabled={index === 0} onClick={() => moveStop(index, -1)}>↑</button>
+                      <button type="button" aria-label={`${t.down}: ${index + 1}`} disabled={index === stops.length - 1} onClick={() => moveStop(index, 1)}>↓</button>
+                      <button type="button" aria-label={`${t.remove}: ${index + 1}`} disabled={stops.length <= 1} onClick={() => removeStop(stop.id)}>×</button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <button type="button" className="cf-add" onClick={addStop} disabled={stops.length >= MAX_STOPS}>{t.add}</button>
+            </>
+          )}
         </div>
 
         <div className="bk-fields cf-when">
-          {/* The Claude Design two-month calendar: departure, and for a round trip the return day (components/booking/TripDates). */}
+          {/* The Claude Design two-month calendar; fully booked days are greyed out (components/booking/TripDates). */}
           <div className="cf-dates" data-field="date">
-            <TripDates locale={locale} roundTrip={roundTrip} departure={date} returnDate={returnDate} invalid={invalid === "date" || invalid === "return"}
-              onChange={(nextDate, nextReturn) => { changed(); setDate(nextDate); setReturnDate(nextReturn); }} />
+            <TripDates locale={locale} label={t.date} roundTrip={false} departure={date} returnDate="" passengers={pax} invalid={invalid === "date"}
+              onChange={(nextDate) => { changed(); setDate(nextDate); }} />
+          </div>
+          {/* Departure time: a field that opens the hours, like the date (TripTime); daylight hours only, with the reason in the panel. */}
+          <div className="cf-time" data-field="time">
+            <TripTime locale={locale} label={t.time} flexible={t.flexible} times={DEPARTURE_TIMES.filter((slot) => slot.endsWith(":00"))} value={time}
+              note={nightNote[locale]} onChange={(next) => { changed(); setTime(next); }} />
           </div>
           <div className="cf-pax" role="group" aria-label={t.pax}>
             <span>{t.pax}</span>
@@ -261,7 +346,31 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
             </div>
           </div>
         </div>
-        <p className="cf-notice">{t.notice}</p>
+        {pax > SEATS_PER_HELICOPTER && <p className="hb-note">{t.both}</p>}
+
+        {/* Extras as four equal photo cards (photo on top, name and partner below); a chosen card gets a gold edge and tick. */}
+        <fieldset className="bk-addons cf-extras">
+          <legend>{t.extras}</legend>
+          <div className="cf-extras__grid">
+            {EXTRAS.map((id) => {
+              const photo = extraPhotos[id];
+              return (
+                <button key={id} type="button" className="cf-extra" aria-pressed={extras.includes(id)} onClick={() => toggleExtra(id)}>
+                  <span className="cf-extra__media">
+                    {photo && <img src={photo.src} style={photo.style} data-slot={photo["data-slot"]} alt="" loading="lazy" decoding="async" />}
+                    <span className="cf-extra__check" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </span>
+                  </span>
+                  <span className="cf-extra__body">
+                    <span className="cf-extra__name">{t.extra[id].name}</span>
+                    {EXTRA_PARTNER[id] && <small>{EXTRA_PARTNER[id]}</small>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
         <p className="bk-kicker cf-contact">{t.contact}</p>
         <div className="bk-fields">
@@ -274,27 +383,35 @@ export default function CharterBookingForm({ locale, replyTime, phone }: { local
 
         {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-        <p className="bk-error" role="alert">{state === "error" ? message : ""}</p>
+        <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
         <div className="bk-send">
-          <p className="bk-muted">{t.notConfirmed} {replyTime}</p>
-          <button type="submit" className="hb-go bk-send__button" disabled={state === "sending"}>{state === "sending" ? t.sending : t.send}</button>
+          <div className="bk-muted">
+            <p>{t.notConfirmed} {replyTime}</p>
+            {/* Weather and permits stay one click away instead of two paragraphs in the form. */}
+            <details className="cf-conditions">
+              <summary>{t.conditions}</summary>
+              <p><strong>{t.weatherTitle}.</strong> {t.weather}</p>
+              <p><strong>{t.permitTitle}.</strong> {t.permit}</p>
+            </details>
+          </div>
+          <SubmitButton className="hb-go bk-send__button" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
         </div>
       </form>
 
       <aside className="bk-summary cf-summary" aria-label={t.summary} aria-live="polite">
         <p className="bk-kicker">{t.summary}</p>
         <p className="bk-summary__route">{route.length > 1 ? route.join(" → ") : departure?.locationName ?? t.notSet}</p>
+        {/* Only what has been chosen: an empty summary is one line, not a column of "not chosen". */}
         <dl>
-          <div><dt>{t.sFrom}</dt><dd>{departure?.locationName ?? t.notSet}</dd></div>
-          <div><dt>{t.sStops}</dt><dd>{chosen.length ? <ol>{chosen.map((place) => <li key={place.id}>{place.locationName}</li>)}</ol> : t.notSet}</dd></div>
-          <div><dt>{t.sTrip}</dt><dd>{roundTrip ? t.round : t.oneWay}</dd></div>
+          <div><dt>{t.sScope}</dt><dd>{abroad ? t.international : t.domestic}</dd></div>
+          {chosen.length > 1 && <div><dt>{t.sStops}</dt><dd><ol>{chosen.map((place) => <li key={place.id}>{place.locationName}</li>)}</ol></dd></div>}
+          {date && <div><dt>{t.sDate}</dt><dd>{prettyDay(date, locale)}</dd></div>}
+          {time && <div><dt>{t.sTime}</dt><dd>{time}</dd></div>}
           <div><dt>{t.sPax}</dt><dd>{pax}</dd></div>
-          <div><dt>{t.sDate}</dt><dd>{prettyDay(date, locale) || t.notSet}</dd></div>
-          {roundTrip && <div><dt>{t.sReturn}</dt><dd>{prettyDay(returnDate, locale) || t.notSet}</dd></div>}
+          {extras.length > 0 && <div><dt>{t.sExtras}</dt><dd>{extras.map((id) => t.extra[id].name).join(", ")}</dd></div>}
           {(form.name.trim() || form.phone.trim()) && <div><dt>{t.sContact}</dt><dd>{[form.name.trim(), form.phone.trim(), form.email.trim()].filter(Boolean).join(" · ")}</dd></div>}
-          <div><dt>{t.sStatus}</dt><dd>{t.pending}</dd></div>
         </dl>
-        {phone && <p className="bk-summary__talk"><a href={phone.href}>{phone.label}</a></p>}
+        {phone && <p className="bk-summary__talk"><a className="bk-summary__call" href={phone.href}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>{phone.label}</a></p>}
       </aside>
     </div>
   );

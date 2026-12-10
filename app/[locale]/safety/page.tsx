@@ -6,6 +6,7 @@ import Reveal from "@/components/Reveal";
 import Value from "@/components/Value";
 import { getSiteText } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
+import RollLabel from "@/components/RollLabel";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -86,7 +87,7 @@ export default async function Safety({ params }: { params: Promise<{ locale: str
       <section className="cta cta--compact">
         <div className="wrap">
           <h2>{cms.ctaTitle}</h2>
-          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
+          <Link href={`/${locale}/quote`} className="btn"><RollLabel>{cms.ctaButton}</RollLabel></Link>
         </div>
       </section>
     </>

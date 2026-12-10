@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
-import Value from "@/components/Value";
 import { getSiteText } from "@/lib/content";
-import { isLocale, t } from "@/lib/i18n";
+import { isLocale } from "@/lib/i18n";
+import { getLandingSites } from "@/lib/routes";
+import RollLabel from "@/components/RollLabel";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -15,8 +16,9 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function Helipads({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const cms = await getSiteText(locale);
-  const d = t(locale);
+  // The landing sites are the ones on the admin Routes screen (the same list as the airport flight's city side), so a name is written
+  // once. The page showed placeholder cards ([BASE NAME], [COORDINATES]) until December 2026.
+  const [cms, sites] = await Promise.all([getSiteText(locale), getLandingSites()]);
 
   return (
     <>
@@ -31,13 +33,10 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
       <section className="section">
         <div className="wrap">
           <div className="padlist padlist--full">
-            {d.pads.items.map((pad, index) => (
-              <article className="pad pad--full rv" key={pad.name}>
+            {sites.map((site, index) => (
+              <article className="pad pad--full rv" key={site.id}>
                 <span className="pad__index">{String(index + 1).padStart(2, "0")}</span>
-                <span className="pad__role">{pad.role}</span>
-                <h2>{pad.name}</h2>
-                <p>{pad.body}</p>
-                <span className="pad__coords"><Value locale={locale}>{pad.coords}</Value></span>
+                <h2>{site[locale]}</h2>
               </article>
             ))}
           </div>
@@ -59,7 +58,7 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
       <section className="cta cta--compact">
         <div className="wrap">
           <h2>{cms.ctaTitle}</h2>
-          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
+          <Link href={`/${locale}/quote`} className="btn"><RollLabel>{cms.ctaButton}</RollLabel></Link>
         </div>
       </section>
     </>

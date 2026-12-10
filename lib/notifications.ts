@@ -13,7 +13,7 @@ import type { Database } from "@/lib/db";
 import type { Settings } from "@/lib/env";
 import { channelAdapters, type Channel, type ChannelAdapters, type SendResult } from "./notification-channels";
 import {
-  smsTemplateDefaults, smsTemplateKeys, staffEmail, staffSms,
+  quoteEvents, smsTemplateDefaults, smsTemplateKeys, staffEmail, staffSms,
   type AlertData, type AlertLocale, type SmsTemplateKey, type SmsTemplates, type StaffEvent,
 } from "./notification-templates";
 
@@ -162,6 +162,8 @@ export async function notifyStaff(
 ): Promise<NotifyResult> {
   const adapters = options.adapters ?? channelAdapters();
   const keyBase = `${event}:${data.quoteId}:${data.revision ?? 0}`;
+  // Merch orders and enquiries have their own ids, not a quotes.id, so their outbox rows link to no request.
+  const quoteRef = quoteEvents.includes(event) ? data.quoteId : null;
   const legacyEmails = (env.QUOTE_TO_EMAIL ?? "").split(",").map((address) => address.trim()).filter(Boolean);
   const emailReady = adapters.email.configured(env);
   const smsReady = adapters.sms.configured(env);
@@ -176,7 +178,7 @@ export async function notifyStaff(
     const emailTo = recipient.email || legacyEmails.join(",");
     if (recipient.sms === 1 && recipient.phone && smsReady) {
       messages.push({
-        quoteId: data.quoteId, event, audience: "staff", channel: "sms", recipient: recipient.phone, subject: "",
+        quoteId: quoteRef, event, audience: "staff", channel: "sms", recipient: recipient.phone, subject: "",
         body: staffSms(event, recipient.locale, data, templates), key: `${keyBase}:sms:${recipient.phone}`, maxAttempts: SMS_ATTEMPTS,
         fallback: emailReady && emailTo ? { to: emailTo, ...email } : null,
       });
@@ -185,7 +187,7 @@ export async function notifyStaff(
     const wantsEmail = recipient.email_enabled === 1 || (recipient.sms === 1 && !smsReady);
     if (wantsEmail && recipient.email && emailReady) {
       messages.push({
-        quoteId: data.quoteId, event, audience: "staff", channel: "email", recipient: recipient.email,
+        quoteId: quoteRef, event, audience: "staff", channel: "email", recipient: recipient.email,
         subject: email.subject, body: email.body, key: `${keyBase}:email:${recipient.email}`, maxAttempts: EMAIL_ATTEMPTS,
       });
     }
@@ -195,14 +197,15 @@ export async function notifyStaff(
     const email = staffEmail(event, "en", data);
     for (const address of legacyEmails) {
       messages.push({
-        quoteId: data.quoteId, event, audience: "staff", channel: "email", recipient: address,
+        quoteId: quoteRef, event, audience: "staff", channel: "email", recipient: address,
         subject: email.subject, body: email.body, key: `${keyBase}:email:${address}`, maxAttempts: EMAIL_ATTEMPTS,
       });
     }
   }
-  if (adapters.telegram.configured(env) && env.TELEGRAM_CHAT_ID) {
+  // Not investor enquiries: they are confidential, and the Telegram chat may be shared more widely than the people ticked for them.
+  if (adapters.telegram.configured(env) && env.TELEGRAM_CHAT_ID && event !== "investor_inquiry_received") {
     messages.push({
-      quoteId: data.quoteId, event, audience: "staff", channel: "telegram", recipient: env.TELEGRAM_CHAT_ID,
+      quoteId: quoteRef, event, audience: "staff", channel: "telegram", recipient: env.TELEGRAM_CHAT_ID,
       subject: "", body: staffEmail(event, "en", data).body, key: `${keyBase}:telegram:${env.TELEGRAM_CHAT_ID}`, maxAttempts: EMAIL_ATTEMPTS,
     });
   }

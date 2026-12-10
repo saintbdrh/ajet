@@ -3,9 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Reveal from "@/components/Reveal";
+import PartnerMark from "@/components/booking/PartnerMark";
+import { SafetyMaintenance } from "@/components/home/HomeFeatures";
+import { partners, partnerStrip } from "@/lib/partners";
 import Value from "@/components/Value";
 import { getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
+import { CtaBand } from "@/components/home/HomeSections";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -18,18 +22,16 @@ export default async function About({ params }: { params: Promise<{ locale: stri
   const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
   const d = t(locale);
   const slot = (key: string) => slots.find((item) => item.key === key)!;
+  const mn = locale === "mn";
+  // Only full web addresses are linked; an empty field hides that channel.
+  const social = ([["Facebook", cms.socialFacebook], ["Instagram", cms.socialInstagram], ["YouTube", cms.socialYoutube], ["LinkedIn", cms.socialLinkedin]] as const)
+    .filter(([, href]) => /^https:\/\/\S+$/.test(href.trim())).map(([label, href]) => [label, href.trim()] as const);
 
   return (
-    <>
-      <header className="pagehead">
-        <div className="wrap">
-          <p className="eyebrow">{cms.aboutKicker}</p>
-          <h1>{cms.aboutTitle}</h1>
-          <p className="lede">{cms.aboutIntro}</p>
-        </div>
-      </header>
+    <div className="nd-page">
+      <header className="fig-wrap nd-pagehead"><h1 className="nd-page-title">{cms.aboutTitle}</h1><p className="nd-lede">{cms.aboutIntro}</p></header>
 
-      <section className="section">
+      <section className="section" id="profile">
         <div className="wrap about__grid about__grid--page">
           <Reveal direction="image">
             <div className="about__media">
@@ -53,45 +55,39 @@ export default async function About({ params }: { params: Promise<{ locale: stri
                 <Link href={`/${locale}/fleet`} className="link-arrow">{cms.navFleet}</Link>
                 <Link href={`/${locale}/helipads`} className="link-arrow">{cms.navHelipads}</Link>
                 <Link href={`/${locale}/safety`} className="link-arrow">{cms.navSafety}</Link>
-                <Link href={`/${locale}/careers`} className="link-arrow">{cms.navCareers}</Link>
+                <Link href={`/${locale}/work`} className="link-arrow">{cms.navCareers}</Link>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {d.pads.items.some((pad) => !pad.name.includes("[")) && <section className="section section--alt">
+      {/* Safety and maintenance (#safety), moved here from the home page at the client's request (December 2026). */}
+      <SafetyMaintenance locale={locale} cms={cms} />
+
+      {/* The landing sites are on /helipads, from the admin Routes screen (December 2026). */}
+      {/* Partners (client brief, section 6): each shows its logo once supplied (lib/partners.ts), otherwise its name. */}
+      <section className="section about-partners" id="partners" aria-labelledby="partners-title">
         <div className="wrap">
-          <div className="section__head">
-            <Reveal direction="left">
-              <p className="eyebrow">{cms.padsKicker}</p>
-              <h2>{cms.padsTitle}</h2>
-            </Reveal>
-            <Reveal direction="right"><p className="lede">{cms.padsIntro}</p></Reveal>
-          </div>
-          <div className="padlist">
-            {d.pads.items.filter((pad) => !pad.name.includes("[")).slice(0, 3).map((pad, index) => (
-              <article className="pad rv" key={pad.name}>
-                <span className="pad__index">{String(index + 1).padStart(2, "0")}</span>
-                <span className="pad__role">{pad.role}</span>
-                <h3>{pad.name}</h3>
-                <p>{pad.body}</p>
-                <span className="pad__coords"><Value locale={locale}>{pad.coords}</Value></span>
-              </article>
-            ))}
-          </div>
-          <Link href={`/${locale}/helipads`} className="link-arrow">{cms.moreLink}</Link>
+          <h2 id="partners-title">{mn ? "Хамтрагч байгууллагууд" : "Partners"}</h2>
+          <ul className="partner-strip">
+            {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" /><small>{partners[id].role[locale]}</small></li>)}
+          </ul>
         </div>
       </section>
 
-      }
-      <section className="cta cta--compact">
+      {/* Social Media (About Us menu): the channels filled in on the Text screen. */}
+      <section className="section section--alt about-social" id="social" aria-labelledby="social-title">
         <div className="wrap">
-          <h2>{cms.ctaTitle}</h2>
-          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
+          <h2 id="social-title">{mn ? "Сошиал сувгууд" : "Social media"}</h2>
+          {social.length > 0
+            ? <ul className="social-list">{social.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>)}</ul>
+            : <p className="lede">{mn ? "Манай сошиал сувгуудын холбоос удахгүй нэмэгдэнэ." : "Links to our social channels are coming soon."}</p>}
         </div>
       </section>
-    </>
+
+      <CtaBand locale={locale} cms={cms} />
+    </div>
   );
 }
 

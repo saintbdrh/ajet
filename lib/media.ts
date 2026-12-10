@@ -22,8 +22,19 @@ export function isVideoKey(key: string | null | undefined): boolean {
   return Boolean(key && /\.(mp4|webm)$/.test(key));
 }
 
+/** Widths of the smaller copies of the company photos in public/img/ajet (scripts/make-photo-sizes.mjs writes them). */
+export const PHOTO_WIDTHS = [800, 1200] as const;
+
+/** srcset for a company photo (/img/ajet/<name>.webp): its 800 and 1200px copies and the original. Undefined for any other image. */
+export function photoSrcSet(src: string, originalWidth = 1600): string | undefined {
+  const match = /^\/img\/ajet\/([a-zA-Z0-9._-]+\.webp)$/.exec(src);
+  if (!match) return undefined;
+  return [...PHOTO_WIDTHS.map((width) => `/img/ajet/w${width}/${match[1]} ${width}w`), `${src} ${originalWidth}w`].join(", ");
+}
+
 export function mediaUrl(key: string): string {
-  if (key.startsWith("/img/")) return key;
+  // Files shipped with the site (public/img, public/films) are served as they are; everything else is a bucket upload.
+  if (key.startsWith("/")) return key;
   const base = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.replace(/\/$/, "");
   return base ? `${base}/${key}` : `/media/${key}`;
 }
@@ -53,24 +64,17 @@ export type MediaSlot = {
   creditUrl: string;
 };
 
-const heroCredit = { creditText: "", creditUrl: "" };
 const noCredit = { creditText: "", creditUrl: "" };
 
-const journeySlotDefaults: MediaSlot[] = [
-  { key: "hero", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...heroCredit },
-  { key: "membership", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...noCredit },
+// The old flight-journey scenes (hero, membership, journey-01…07) were removed in December 2026: no page showed them any more.
+const aboutSlotDefaults: MediaSlot[] = [
   { key: "corporate", imageKey: "/img/ajet/ec145-cabin.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "A-JET EC145-ийн бодит зорчигчийн бүхээг", en: "Actual A-JET EC145 passenger cabin" }, ...noCredit },
-  { key: "journey-01", imageKey: "/img/ajet/ec145-rooftop.webp", posterKey: null, focalX: 50, focalY: 52, alt: { mn: "Дээврийн талбайд зогссон A-JET EC145", en: "A-JET EC145 parked on a rooftop helipad" }, ...noCredit },
-  { key: "journey-02", imageKey: "/img/places/orkhon-valley.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "Орхоны хөндийн гол, тал нутаг", en: "The Orkhon River winding through its valley" }, ...heroCredit },
-  { key: "journey-03", imageKey: "/img/ajet/ec145-cabin.webp", posterKey: null, focalX: 65, focalY: 50, alt: { mn: "A-JET EC145-ийн бодит зорчигчийн бүхээг", en: "Actual A-JET EC145 passenger cabin" }, ...heroCredit },
-  { key: "journey-04", imageKey: "/img/brand/mountain-view.webp", posterKey: null, focalX: 50, focalY: 48, alt: { mn: "Уулсын оргил", en: "Mountain peaks" }, ...noCredit },
-  { key: "journey-05", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 44, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...noCredit },
-  { key: "journey-06", imageKey: "/img/brand/mountain-view.webp", posterKey: null, focalX: 50, focalY: 57, alt: { mn: "Уулсын дээгүүрх нислэг", en: "A flight above mountain peaks" }, ...noCredit },
-  { key: "journey-07", imageKey: "/img/brand/window-view.webp", posterKey: null, focalX: 50, focalY: 54, alt: { mn: "Агаарын хөлгийн цонхоор харагдах тэнгэр", en: "The sky through an aircraft window" }, ...heroCredit },
 ];
 
-/** Every photo slot the site knows: the journey scenes first, then the photos of each page (lib/photo-slots.ts). */
-export const defaultMediaSlots: MediaSlot[] = [...journeySlotDefaults, ...siteSlotDefaults];
+/** Every photo slot the site knows: the About photo, then the photos of each page (lib/photo-slots.ts). Saved rows for any other key
+ *  (slots since removed) are ignored. */
+export const defaultMediaSlots: MediaSlot[] = [...aboutSlotDefaults, ...siteSlotDefaults];
+export const isKnownSlot = (key: string) => defaultMediaSlots.some((slot) => slot.key === key);
 
 /** A still image for places that cannot play video (cards, fallbacks): the poster for videos, the image otherwise. */
 export function slotStill(slot: Pick<MediaSlot, "imageKey" | "posterKey">): string {

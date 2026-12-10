@@ -3,6 +3,7 @@ import { z } from "zod";
 import { apiRoute } from "@/lib/api-route";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
+import { notifyStaff } from "@/lib/notifications";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -73,6 +74,15 @@ export const POST = apiRoute("business-inquiry", async (request: Request) => {
     if (again) return NextResponse.json({ ok: true, id: again.id });
     console.error("[inquiry] Could not store the enquiry.", error);
     return fail("persistence_failed", 503);
+  }
+  // The enquiry is saved. Tell the team (lib/notifications.ts queues and retries); a failure here never loses the enquiry.
+  try {
+    await notifyStaff(db, env, d.kind === "investor" ? "investor_inquiry_received" : "partner_inquiry_received", {
+      quoteId: id, name: d.name, phone: d.phone || undefined, email: d.email, organization: d.organization || undefined,
+      notes: [d.interest, d.message].filter(Boolean).join("\n"), requestLocale: d.locale,
+    });
+  } catch (alertError) {
+    console.error(`[inquiry] ${id} is stored, but its team alert could not be queued.`, alertError);
   }
   return NextResponse.json({ ok: true, id });
 });

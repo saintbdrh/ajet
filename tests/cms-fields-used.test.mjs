@@ -30,6 +30,8 @@ const keys = cmsFields.map((field) => field.key);
 // Keys of the retired homepage layout. Old rows may still exist in site_copy, so
 // reusing one of these names would resurrect stale text on a different element.
 const retiredKeys = [
+  // The blog page's eyebrow (design of December 2026: the page has only its title).
+  'blogPageKicker', 'aboutKicker', 'heroLine',
   'heroKicker', 'heroTitle', 'heroSub', 'heroCta2', 'credential1', 'credential2', 'credential3', 'credential4',
   'stat1Value', 'stat1Label', 'stat2Value', 'stat2Label', 'stat3Value', 'stat3Label', 'stat4Value', 'stat4Label',
   'servicesKicker', 'servicesTitle', 'servicesIntro', 'galleryKicker', 'galleryTitle', 'galleryHandle',
@@ -41,8 +43,30 @@ const retiredKeys = [
   'cabinViewButton', 'cabinExteriorButton', 'cabinStudioLink', 'cabinCare1Title', 'cabinCare1Body', 'cabinCare2Title', 'cabinCare2Body', 'cabinCare3Title',
   'cabinCare3Body', 'toursTitle', 'experiencesKicker', 'experiencesTitle', 'experiencesIntro', 'experience1Title', 'experience1Body', 'experience2Title',
   'experience2Body', 'experience3Title', 'experience3Body', 'navExplore', 'navTours', 'plannerTourLink',
+  // Only shown on the separate Lounges and Careers pages, which now redirect to the home Lounge section and Work With Us (November 2026).
+  'loungeKicker', 'loungeIntro', 'loungeImage2', 'loungeImage3', 'loungeNote', 'loungeLink', 'careerKicker', 'careerTitle', 'careerIntro',
   // Replaced by the Figma home page design (November 2026).
   'homeKicker', 'homePrimaryCta', 'homeSecondaryCta', 'homeTagline', 'homeServicesKicker', 'homeServicesTitle', 'homeServiceLink', 'homeStatsKicker', 'homeAircraftKicker', 'homeAircraftLink', 'homeEditorialKicker',
+  // The footer line under the logo, removed at the owner's request (December 2026).
+  'footerTagline',
+  // The home sections hidden since the Figma redesign, removed with their fields (December 2026).
+  'commKicker', 'commTitle', 'commIntro', 'commExecutiveTitle', 'commExecutiveBody', 'commExecutiveLink', 'commLeisureTitle', 'commLeisureBody',
+  'commLeisureLink', 'commPartnerTitle', 'commPartnerBody', 'commPartnerLink', 'commSignatureKicker', 'commSignatureTitle', 'commSignatureIntro',
+  'commEscapeTitle', 'commEscapeBody', 'commCelebrationTitle', 'commCelebrationBody', 'commSignatureLink', 'commCareKicker', 'commCareTitle',
+  'commCare1Title', 'commCare1Body', 'commCare2Title', 'commCare2Body', 'commCare3Title', 'commCare3Body', 'commCareLink', 'commClosingTitle',
+  'commClosingBody', 'commClosingLink', 'homeFactsLabel', 'fact1Label', 'fact2Label', 'fact4Label', 'fact5Value', 'fact5Label', 'fact6Value',
+  'fact6Label', 'fact7Value', 'fact7Label', 'fact8Value', 'fact8Label', 'homeAircraftBook', 'homeWhyTitle', 'homeWhy1Title', 'homeWhy1Text',
+  'homeWhy2Title', 'homeWhy2Text', 'homeWhy3Title', 'homeWhy3Text', 'homeEditorialTitle', 'homeEditorialBody', 'homeEditorialButton',
+  'homeJourneysTitle', 'homeJourney1Title', 'homeJourney1Text', 'homeJourney2Title', 'homeJourney2Text', 'homeJourney3Title', 'homeJourney3Text',
+  'homeJourneyLink', 'homeWaysTitle', 'homeWaysIntro', 'homeWaysTransfersBody', 'homeWaysExpressBody', 'homeWaysLakeBody', 'homeSitesTitle',
+  'homeSitesIntro',
+  // The older /services overview, its four pages and the three-steps block (retired December 2026).
+  'servicesPageKicker', 'servicesPageTitle', 'servicesPageIntro', 'serviceCharterBody', 'serviceCharterDetail', 'serviceCateringBody', 'serviceCateringDetail', 'servicePhotographyBody', 'servicePhotographyDetail', 'servicesServiceLink', 'transfersKicker', 'transfersTitle', 'transfersStatus', 'transfersBody', 'transfersAction', 'pricingTitle', 'servicesCtaButton', 'servicesRentalTitle', 'servicesRentalBody', 'servicesRentalButton', 'serviceBackLink', 'serviceRequestButton', 'serviceDetailKicker', 'serviceDetailTitle', 'servicePlanTitle', 'servicePrepCharter1', 'servicePrepCharter2', 'servicePrepCharter3', 'servicePrepCatering1', 'servicePrepCatering2', 'servicePrepCatering3', 'servicePrepPhotography1', 'servicePrepPhotography2', 'servicePrepPhotography3', 'servicePrepTransfers1', 'servicePrepTransfers2', 'servicePrepTransfers3', 'servicePhotographyNote', 'transfersName', 'transfersMetaTitle', 'processKicker', 'processTitle', 'processLink', 'processStep1Title', 'processStep1Body', 'processStep2Title', 'processStep2Body', 'processStep3Title', 'processStep3Body',
+  // The older /airport-express page (now a redirect to /services/airport-express) and the footer links removed with it (December 2026).
+  'expressName', 'expressTitle', 'expressIntro', 'expressDirections', 'expressRequest', 'expressPickup', 'expressFlightNote',
+  'navAirportExpress', 'footerContactLink',
+  // The lake band, weather map and blog teaser of the home page, removed with the December 2026 design.
+  'homeLakeRoute', 'homeLakeTotal', 'homeLakeCapacity', 'homeLakePerPerson', 'homeLakeCta', 'homeLakeNotice', 'weatherTitle', 'weatherMapLabel', 'weatherNote', 'weatherLink', 'blogSectionTitle', 'blogSectionLink',
 ];
 
 function walk(dir) {
@@ -82,8 +106,8 @@ test('Text screen keys are unique, restorable and never reuse retired names', ()
 
 test('Every field has a Mongolian and English default, except contact details and the facts band', () => {
   for (const field of cmsFields) {
-    // Facts 1–4 carry the client's figures; facts 5–8 stay blank until the owner supplies more.
-    if (field.key === 'contactPhone' || field.key === 'contactEmail' || /^fact[1-8](Value|Label)$/.test(field.key)) continue;
+    // Facts 1–4 carry the client's figures; facts 5–8 stay blank until the owner supplies more. Social links stay blank until known.
+    if (field.key === 'contactPhone' || field.key === 'contactEmail' || /^fact[1-8](Value|Label)$/.test(field.key) || /^social[A-Z]/.test(field.key)) continue;
     assert.ok(field.defaults.mn.trim(), `${field.key}: missing Mongolian default`);
     assert.ok(field.defaults.en.trim(), `${field.key}: missing English default`);
   }
@@ -113,26 +137,23 @@ test('Every field in lib/cms-fields.ts is read by a public page or component', (
   // Staff SMS texts are used by the server (lib/notifications.ts reads them from site_copy), not by a page.
   // The test above this one checks them against the notification code, so a typo cannot hide here.
   const serverOnly = new Set(cmsFields.filter((field) => field.group === 'staffAlerts').map((field) => field.key));
-  const unused = keys.filter((key) => !serverOnly.has(key) && !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
+  // The company statistics on the home page read their figures by key (lib/company-stats.ts: value: "fact1Value", captionOf).
+  const statsSource = readFileSync(join(root, 'lib', 'company-stats.ts'), 'utf8');
+  const readByStats = (key) => sources.includes('companyStats(') && new RegExp(`["']${key}["']`).test(statsSource);
+  const unused = keys.filter((key) => !serverOnly.has(key) && !readByStats(key) && !new RegExp(`\\bcms\\??\\.${key}\\b`).test(sources));
   assert.deepEqual(unused, [], `Not shown on the public site (read it as cms.<key> or remove the field): ${unused.join(', ')}\nScanned ${files.length} files, e.g. ${files.slice(0, 3).map((file) => relative(root, file)).join(', ')}`);
 });
 
-// Facts 1–4 ship with the figures the client supplied (shown on every database, editable on the Text screen); facts 5–8 ship blank,
-// so no other figure is shown before the owner enters one.
-const clientFacts = { fact1Value: '25+', fact2Value: '2', fact3Value: '100%', fact4Value: '2,500+' };
-test('Facts 1–4 ship with the client figures and facts 5–8 ship blank', () => {
-  for (let n = 1; n <= 8; n++) {
-    for (const part of ['Value', 'Label']) {
-      const key = `fact${n}${part}`;
-      const field = cmsFields.find((item) => item.key === key);
-      assert.ok(field, `${key} exists`);
-      if (n <= 4) {
-        assert.ok(field.defaults.mn.trim() && field.defaults.en.trim(), `${key}: client figure or caption in both languages`);
-        if (part === 'Value') assert.deepEqual(field.defaults, { mn: clientFacts[key], en: clientFacts[key] });
-      } else {
-        assert.equal(field.defaults.mn, '');
-        assert.equal(field.defaults.en, '');
-      }
-    }
+// Facts 1–4 ship with the figures the client supplied (shown on every database, editable on the Text screen). Fact 3's figure
+// ("100%" flight record) ships blank since December 2026: an absolute claim the site cannot back up; its caption stays, so the owner can
+// fill in a figure that can be supported. The captions of facts 1, 2 and 4 are fixed in lib/company-stats.ts.
+const clientFacts = { fact1Value: '25+', fact2Value: '2', fact3Value: '', fact4Value: '10,000+' };
+test('Facts 1–4 ship with the client figures', () => {
+  for (const [key, value] of Object.entries(clientFacts)) {
+    const field = cmsFields.find((item) => item.key === key);
+    assert.ok(field, `${key} exists`);
+    assert.deepEqual(field.defaults, { mn: value, en: value });
   }
+  const caption = cmsFields.find((item) => item.key === 'fact3Label');
+  assert.ok(caption?.defaults.mn.trim() && caption.defaults.en.trim(), 'fact3Label: caption in both languages');
 });

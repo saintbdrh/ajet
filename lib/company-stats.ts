@@ -14,7 +14,8 @@ type StatSource =
 
 const aimagCount = String(mongoliaLocations.filter((area) => area.kind === "aimag").length);
 
-// Five figures, in this order (client's choice): years, flight hours, helicopters, flight record, provinces.
+// The figures, in this order (client's choice): years, flight hours, helicopters, flight record, provinces. Only the first four filled-in
+// ones show (MAX_COMPANY_STATS), so the provinces figure appears once the flight record is left blank.
 export const companyStatsConfig: { id: string; source: StatSource }[] = [
   { id: "years", source: { kind: "fact", value: "fact1Value", label: { mn: "жил үйл ажиллагаа явуулж байна", en: "Years in operation" } } },
   { id: "hours", source: { kind: "fact", value: "fact4Value", label: { mn: "нийт нислэгийн цаг", en: "Total flight hours" } } },
@@ -25,7 +26,10 @@ export const companyStatsConfig: { id: string; source: StatSource }[] = [
   { id: "provinces", source: { kind: "fixed", value: { mn: aimagCount, en: aimagCount }, label: { mn: "аймгаас нислэг хүсэх боломжтой", en: "Provinces you can fly from" } } },
 ];
 
-const captionOf: Partial<Record<keyof SiteText, keyof SiteText>> = { fact1Value: "fact1Label", fact2Value: "fact2Label", fact3Value: "fact3Label", fact4Value: "fact4Label" };
+const captionOf: Partial<Record<keyof SiteText, keyof SiteText>> = { fact3Value: "fact3Label" };
+
+/** At most this many figures show (December 2026): a band of five read as filler. The first four filled-in ones, in order. */
+export const MAX_COMPANY_STATS = 4;
 
 /** The statistics to show, in order, with unfilled figures left out. */
 export function companyStats(cms: SiteText, locale: Locale): { value: string; label: string }[] {
@@ -34,5 +38,5 @@ export function companyStats(cms: SiteText, locale: Locale): { value: string; la
     const value = String(cms[source.value] ?? "").trim();
     const caption = source.label?.[locale] ?? String(cms[captionOf[source.value] ?? source.value] ?? "").trim();
     return value && caption ? [{ value, label: caption }] : [];
-  });
+  }).slice(0, MAX_COMPANY_STATS);
 }

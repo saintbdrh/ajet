@@ -7,7 +7,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { defaultMediaSlots } from "@/lib/content";
 import { contentRevisionStatement } from "@/lib/content-revisions";
 import { usableMediaKind } from "@/lib/media-assets";
-import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
+import { isKnownSlot, STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
 import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
 export const runtime = "nodejs";
@@ -34,7 +34,8 @@ export async function GET(request: Request) {
      FROM media_slots ORDER BY slot_key`,
   ).all();
   if (!result.success) return NextResponse.json({ ok: false, error: "Could not load section photos." }, { status: 500 });
-  const items = await Promise.all(result.results.map(async (row) => {
+  // Saved rows of slots that were since removed (lib/media.ts) are not listed.
+  const items = await Promise.all(result.results.filter((row) => isKnownSlot(String(row.slot_key))).map(async (row) => {
     const revision = await db.prepare(
       "SELECT id, snapshot_json FROM content_revisions WHERE entity_type = 'photo' AND entity_id = ? ORDER BY id DESC LIMIT 1",
     ).bind(row.slot_key).first<{ id: number; snapshot_json: string }>();

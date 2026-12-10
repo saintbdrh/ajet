@@ -1,52 +1,40 @@
-import FleetSlideshow, { type FleetFact } from "@/components/home/FleetSlideshow";
-import { getFleet, getMediaSlots, getSiteText } from "@/lib/content";
+import AircraftBand, { type AircraftSpec } from "@/components/home/AircraftBand";
+import { getFleet, getSiteText } from "@/lib/content";
+import { homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
-import { fleetGallerySlots, photoProps } from "@/lib/photos";
 
-const text = {
-  mn: {
-    engines: "Хөдөлгүүр", seats: "Зорчигчийн суудал", fleet: "Нисдэг тэрэг паркт",
-    range: "Нислэгийн зай", cruise: "Аялах хурд", payload: "Ачааны даац",
-    label: "EC145 нисдэг тэрэгний зургууд", prev: "Өмнөх зураг", next: "Дараах зураг",
-  },
-  en: {
-    engines: "Engines", seats: "Passenger seats", fleet: "Helicopters in the fleet",
-    range: "Range", cruise: "Cruise speed", payload: "Payload",
-    label: "Photographs of the EC145", prev: "Previous photograph", next: "Next photograph",
-  },
-} as const;
+// The aircraft band of the home page (#fleet): the company's two identical EC145s shown as one aircraft (components/home/AircraftBand).
+// Client-supplied facts (twin engines, 8 seats, 2 aircraft) always show; range, cruise speed and payload appear once they are entered
+// and marked verified, with their source, on the admin Aircraft screen (the site never shows an unchecked figure). The labels and the
+// number of helicopters are on the admin Text screen (Fleet · Aircraft). Photos: the A-JET livery edits (December 2026).
+const photos = [
+  { src: "/img/ajet/ec145-steppe-storm.webp", alt: { mn: "Шуурганы өмнөх тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe under a storm sky" } },
+  { src: "/img/ajet/ec145-lakeshore-rocks.webp", alt: { mn: "Нуурын хадан эрэгт буусан A-JET EC145", en: "The A-JET EC145 on a rocky lakeshore" } },
+];
 
-// Section "Fleet" of the home page: only the photo slideshow of the company's two identical EC145s, with the aircraft's technical
-// details on it. Client-supplied facts (twin engines, 8 seats, 2 aircraft) always show; range, cruise speed and payload appear once
-// they are entered and marked verified, with their source, on the admin Aircraft screen (the site never shows an unchecked figure).
 export default async function FleetShowcase({ locale }: { locale: Locale }) {
-  const [cms, fleet, slots] = await Promise.all([getSiteText(locale), getFleet(), getMediaSlots()]);
-  const t = text[locale];
+  const [cms, fleet] = await Promise.all([getSiteText(locale), getFleet()]);
+  const t = homeCopy[locale];
   const aircraft = fleet.find((item) => !item.placeholder);
   const verified = aircraft?.specificationsVerified ? aircraft : undefined;
-  const facts: FleetFact[] = [
-    { value: "2", label: t.engines },
-    { value: String(verified?.seats ?? 8), label: t.seats },
-    { value: "2", label: t.fleet },
-    ...(verified?.rangeKm ? [{ value: `${verified.rangeKm} km`, label: t.range }] : []),
-    ...(verified?.cruiseKmh ? [{ value: `${verified.cruiseKmh} km/h`, label: t.cruise }] : []),
-    ...(verified?.payloadKg ? [{ value: `${verified.payloadKg} kg`, label: t.payload }] : []),
+  const specs: AircraftSpec[] = [
+    { label: cms.fleetSeatsLabel, value: `${verified?.seats ?? 8} ${t.passengers}` },
+    { label: cms.fleetEnginesLabel, value: t.engines },
+    ...(cms.fleetCountValue ? [{ label: cms.fleetCountLabel, value: cms.fleetCountValue }] : []),
+    ...(verified?.cruiseKmh ? [{ label: cms.fleetCruiseLabel, value: `${verified.cruiseKmh} km/h` }] : []),
+    ...(verified?.rangeKm ? [{ label: cms.fleetRangeLabel, value: `${verified.rangeKm} km` }] : []),
+    ...(verified?.payloadKg ? [{ label: cms.fleetPayloadLabel, value: `${verified.payloadKg} kg` }] : []),
   ];
   return (
-    <section id="fleet" className="fig-section onepage-section" aria-labelledby="fleet-title">
-      <div className="fig-wrap">
-        {/* No visible heading (the menu already names the section); screen readers still get one. */}
-        <h2 id="fleet-title" className="sr-only">{cms.fleetTitle}</h2>
-        <FleetSlideshow
-          slides={fleetGallerySlots.map((key) => photoProps(slots, key, locale))}
-          name={aircraft?.name ?? "Airbus EC145"}
-          facts={facts}
-          action={{ href: "#booking", label: cms.fleetBookButton }}
-          label={t.label}
-          prevLabel={t.prev}
-          nextLabel={t.next}
-        />
-      </div>
-    </section>
+    <AircraftBand
+      title={cms.fleetTitle}
+      name={aircraft?.name ?? "Airbus EC145"}
+      intro={t.aircraftIntro}
+      specs={specs}
+      photos={photos.map((photo) => ({ src: photo.src, alt: photo.alt[locale] }))}
+      action={{ href: "#booking", label: cms.fleetBookButton }}
+      prevLabel={t.prev}
+      nextLabel={t.next}
+    />
   );
 }

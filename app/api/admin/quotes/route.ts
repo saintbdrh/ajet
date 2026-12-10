@@ -4,6 +4,7 @@ import { z } from "zod";
 import { apiRoute } from "@/lib/api-route";
 import { getSettings } from "@/lib/env";
 import { getDatabase, type Database } from "@/lib/db";
+import { ubParts } from "@/lib/availability";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { formatDay, formatMoment } from "@/lib/format";
 import { currencyFractionDigits, majorToMinor } from "@/lib/money";
@@ -24,10 +25,25 @@ const actionSchema = z.discriminatedUnion("action", [
     action: z.literal("confirm"),
     id: z.string().trim().min(5).max(60),
     aircraftId: z.string().trim().regex(/^[a-z0-9-]{2,80}$/).optional(),
+    // A group of 9 to 16 people flies in both helicopters (8 seats each).
+    secondAircraftId: z.string().trim().regex(/^[a-z0-9-]{2,80}$/).optional(),
     operationalApproval: z.literal(true),
     note: z.string().trim().min(10).max(500),
+    // The time the flight holds its helicopter (Ulaanbaatar time), checked against the schedule (lib/availability.ts).
+    startTime: z.string().regex(/^[0-9]{2}:[0-9]{2}$/).optional(),
+    endDate: z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/).optional(),
+    endTime: z.string().regex(/^[0-9]{2}:[0-9]{2}$/).optional(),
   }),
 ]);
+
+// The landing point staff link to a request on the Coordinates screen (client brief 10.2); lat and lng null removes it.
+const coordinatesSchema = z.object({
+  action: z.literal("coordinates"),
+  id: z.string().trim().min(5).max(60),
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
+  label: z.string().trim().max(120).default(""),
+}).refine((data) => (data.lat === null) === (data.lng === null));
 
 const quoteSchema = z.object({
   id: z.string().trim().min(5).max(60),
@@ -42,7 +58,7 @@ type QuoteRow = {
   id: string; locale: string; name: string; phone: string; email: string;
   organization: string; origin: string; destination: string; round_trip: number;
   flight_date: string; flight_time: string; passengers: number; notes: string;
-  status: string; assigned_aircraft_id: string | null; operational_approved_by: string | null;
+  status: string; assigned_aircraft_id: string | null; second_aircraft_id: string | null; operational_approved_by: string | null;
   operational_approved_at: string | null; created_at: string; updated_at: string;
 };
 
@@ -67,7 +83,8 @@ export const GET = apiRoute("admin-quotes-list", async (request: Request) => {
     db.prepare(
       `SELECT id, locale, name, phone, email, organization, origin, destination,
         round_trip, flight_date, flight_time, passengers, notes, service, extras, status,
-        assigned_aircraft_id, operational_approved_by, operational_approved_at,
+        assigned_aircraft_id, second_aircraft_id, operational_approved_by, operational_approved_at,
+        landing_lat, landing_lng, landing_label, departure, stops,
         created_at, updated_at
       FROM quotes ORDER BY created_at DESC LIMIT 250`,
     ).all<QuoteRow>(),
@@ -212,6 +229,24 @@ export const PATCH = apiRoute("admin-quotes-action", async (request: Request) =>
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON body." }, { status: 400 });
   }
+  if (typeof raw === "object" && raw !== null && (raw as { action?: unknown }).action === "coordinates") {
+    const point = coordinatesSchema.safeParse(raw);
+    if (!point.success) return NextResponse.json({ ok: false, error: "Check the coordinates." }, { status: 400 });
+    const pointDb = await getDatabase();
+    if (!pointDb) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503 });
+    const { id, lat, lng, label } = point.data;
+    const round = (value: number | null) => (value === null ? null : Math.round(value * 1e5) / 1e5);
+    const saved = await pointDb.transaction(async (tx) => {
+      const row = await tx.prepare("UPDATE quotes SET landing_lat = ?, landing_lng = ?, landing_label = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? RETURNING id")
+        .bind(round(lat), round(lng), lat === null ? null : label || null, id).first<{ id: string }>();
+      if (!row) return false;
+      await tx.prepare("INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, 'quote_landing_point', 'quote', ?, ?)")
+        .bind(authorization.email, id, lat === null ? "removed" : `${round(lat)}, ${round(lng)}${label ? ` (${label})` : ""}`).run();
+      return true;
+    });
+    if (!saved) return NextResponse.json({ ok: false, error: "Quote request not found." }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  }
   const parsed = actionSchema.safeParse(raw);
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid quote workflow action." }, { status: 400 });
   const db = await getDatabase();
@@ -227,7 +262,15 @@ export const PATCH = apiRoute("admin-quotes-action", async (request: Request) =>
     return NextResponse.json({ ok: false, error }, { status: 409 });
   }
   if (outcome.kind === "aircraft_required") return NextResponse.json({ ok: false, error: "A verified aircraft is required for a flight." }, { status: 400 });
+  if (outcome.kind === "second_aircraft_required") return NextResponse.json({ ok: false, error: "This group has more than 8 people, so it needs both helicopters. Choose the second helicopter." }, { status: 400 });
   if (outcome.kind === "aircraft_unsuitable") return NextResponse.json({ ok: false, error: "Select an aircraft with verified specifications and sufficient seats." }, { status: 400 });
+  if (outcome.kind === "schedule_invalid") return NextResponse.json({ ok: false, error: "The booked time must end after it starts." }, { status: 400 });
+  if (outcome.kind === "schedule_conflict") {
+    // Name what is in the way, in Ulaanbaatar time, so the dispatcher can choose another helicopter or time.
+    const when = (value: string) => { const at = ubParts(value); return `${at.day} ${at.time}`; };
+    const list = outcome.conflicts.map((item) => `${item.kind === "booking" ? `flight ${item.id}` : item.kind === "maintenance" ? "maintenance" : "block"} ${when(item.startsAt)}–${when(item.endsAt)}`).join("; ");
+    return NextResponse.json({ ok: false, error: `This helicopter is already booked or blocked at that time: ${list}. Choose another helicopter or time.`, conflicts: outcome.conflicts }, { status: 409 });
+  }
 
   // The change is saved. Messages are queued with retry and cannot undo it.
   let notificationPending = false;
@@ -236,7 +279,9 @@ export const PATCH = apiRoute("admin-quotes-action", async (request: Request) =>
     try {
       const { quote } = outcome;
       const env = await getSettings();
-      const aircraftName = await dispatchAircraftName(outcome.aircraftId, db);
+      const aircraftName = outcome.secondAircraftId
+        ? `${await dispatchAircraftName(outcome.aircraftId, db)} + ${await dispatchAircraftName(outcome.secondAircraftId, db)}`
+        : await dispatchAircraftName(outcome.aircraftId, db);
       const isFlight = quote.service === "charter";
       const label = serviceName(quote.locale, quote.service);
       const day = formatDay(quote.flight_date, quote.locale);

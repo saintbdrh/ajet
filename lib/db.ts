@@ -14,6 +14,38 @@ const isBuild = process.env.NEXT_PHASE === "phase-production-build";
 const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 const globalForDb = globalThis as typeof globalThis & { ajetDb?: { url: string; pool: pg.Pool } };
 
+// How long to wait for a connection before giving up, so a page never hangs when the database is down.
+const CONNECT_TIMEOUT_MS = 5000;
+
+/**
+ * A plain Node socket for pg, except that a failed connect is reported as one Error instead of an AggregateError.
+ * When a host has several addresses (localhost is ::1 and 127.0.0.1) and none answer, Node reports an AggregateError
+ * whose `constructor` reads as AggregateError. React's dev server rebuilds rejected values with `new error.constructor()`,
+ * which throws "object null is not iterable" outside any try/catch and restarts `next dev`. The code (ECONNREFUSED, ...)
+ * is kept so pg and callers see the same error as before.
+ */
+function plainErrorSocket(Socket: typeof import("node:net").Socket) {
+  return () => {
+    const socket = new Socket();
+    const emit = socket.emit.bind(socket);
+    socket.emit = ((event: string | symbol, ...args: unknown[]) => {
+      const error = args[0];
+      if (event !== "error" || !(error instanceof AggregateError)) return emit(event, ...args);
+      const first = error.errors.find((item): item is NodeJS.ErrnoException => item instanceof Error);
+      const plain = Object.assign(new Error(first?.message ?? "Database is unreachable."), { code: first?.code ?? "ECONNREFUSED" });
+      return emit(event, plain);
+    }) as typeof socket.emit;
+    return socket;
+  };
+}
+
+function newPool(config: pg.PoolConfig): pg.Pool {
+  const pool = new pg.Pool({ connectionTimeoutMillis: CONNECT_TIMEOUT_MS, ...config });
+  // An idle connection dropped by the server (restart, outage) is reported here; without a listener Node exits.
+  pool.on("error", (error) => console.error("[db] Idle connection lost:", error.message));
+  return pool;
+}
+
 function toPositional(sql: string): string {
   let index = 0;
   let quoted = false;
@@ -105,13 +137,14 @@ export async function getDatabase(): Promise<Database | null> {
   // Cloudflare Workers can't reuse a socket opened during another request (the request hangs),
   // so there each call gets its own pool and every connection is closed after one use.
   // For speed on Workers, point DATABASE_URL at a pooler (Neon pooler, Supabase, or Hyperdrive).
-  if (onWorkers) return new Database(new pg.Pool({ connectionString: url, max: 5, maxUses: 1 }));
+  if (onWorkers) return new Database(newPool({ connectionString: url, max: 5, maxUses: 1 }));
   // Elsewhere (Node, Docker, next dev) one pool is cached on globalThis so dev hot reloads reuse it;
   // it is rebuilt if DATABASE_URL changes.
   let cached = globalForDb.ajetDb;
   if (!cached || cached.url !== url) {
     void cached?.pool.end();
-    cached = globalForDb.ajetDb = { url, pool: new pg.Pool({ connectionString: url, max: 10 }) };
+    const { Socket } = await import("node:net");
+    cached = globalForDb.ajetDb = { url, pool: newPool({ connectionString: url, max: 10, stream: plainErrorSocket(Socket) }) };
   }
   return new Database(cached.pool);
 }

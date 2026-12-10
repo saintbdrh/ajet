@@ -13,6 +13,19 @@ function arc(from: PlannerPoint, to: PlannerPoint): [number, number][] {
   return Array.from({length:65},(_,i) => { const t=i/64; const p=a.map((v,j)=>(Math.sin((1-t)*angle)*v+Math.sin(t*angle)*b[j])/Math.sin(angle)); return [Math.atan2(p[2],Math.hypot(p[0],p[1]))/rad, Math.atan2(p[1],p[0])/rad] as [number,number]; });
 }
 
+/** With many places on the map, names would sit on top of each other: keep a name only where it fits, in the order of `places`
+ *  (the A and B names first); the rest show their name while the pointer is on the dot. */
+function declutter(root: HTMLElement | null) {
+  if (!root) return;
+  const kept: DOMRect[] = [...root.querySelectorAll<HTMLElement>(".atlas-endpoint-tooltip")].map((el) => el.getBoundingClientRect());
+  for (const el of root.querySelectorAll<HTMLElement>(".atlas-place-tooltip")) {
+    el.style.visibility = "";
+    const r = el.getBoundingClientRect();
+    const hit = kept.some((k) => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom + 2 && r.bottom > k.top - 2);
+    if (hit) el.style.visibility = "hidden"; else kept.push(r);
+  }
+}
+
 export default function PlannerMap({ from, to, active, onPick, onMove, places, onPlace, locale, label, loading, errorText }: {
   from: PlannerPoint; to: PlannerPoint | null; active: "from" | "to"; onPick: (lat: number, lng: number) => void;
   onMove: (target: "from" | "to", lat: number, lng: number) => void; places: PlannerPoint[]; onPlace: (point: PlannerPoint) => void;
@@ -37,6 +50,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
       L.control.zoom({position:"bottomright"}).addTo(m); layer.current=L.layerGroup().addTo(m);
       L.control.scale({position:"bottomleft",imperial:false,maxWidth:100}).addTo(m);
       m.on("click",e=>{const p=e.latlng.wrap();events.current.onPick(p.lat,p.lng);});
+      m.on("zoomend",()=>declutter(element.current));
       resize=new ResizeObserver(()=>{m.invalidateSize();if(element.current?.clientWidth)resizeFit.current();});resize.observe(element.current);setReady(true);
     }).catch(()=>setFailed(true));
     return()=>{disposed=true;resize?.disconnect();map.current?.remove();map.current=null;layer.current=null;tiles.current=null;};
@@ -69,7 +83,9 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
       if(!to)places.filter(p=>p.id!==from.id).forEach(p=>{
         const marker=L.circleMarker([p.lat,p.lng],{radius:5,color:"#fff6df",fillColor:"#ddb690",fillOpacity:1,weight:1,bubblingMouseEvents:false});
         const title=document.createElement("span");title.textContent=p.name;
-        marker.bindTooltip(title,{permanent:true,direction:"top",className:"atlas-place-tooltip",offset:[0,-7]}).on("click",()=>events.current.onPlace(p)).addTo(group);
+        marker.bindTooltip(title,{permanent:true,direction:"top",className:"atlas-place-tooltip",offset:[0,-7]}).on("click",()=>events.current.onPlace(p))
+          .on("mouseover",()=>{const tip=marker.getTooltip()?.getElement();if(tip){tip.style.visibility="";tip.style.zIndex="1";}})
+          .on("mouseout",()=>{const tip=marker.getTooltip()?.getElement();if(tip)tip.style.zIndex="";declutter(element.current);}).addTo(group);
       });
       for(const [point,target,index] of [[from,"from",0],[to,"to",1]] as const){
         if(!point)continue;
@@ -81,6 +97,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
       if(to){const points=arc(from,to);L.polyline(points,{color:"#ffffff",weight:6,opacity:.15,interactive:false}).addTo(group);L.polyline(points,{color:"#f0c7a1",weight:2.5,opacity:1,className:"atlas-flight-path",dashArray:"6 9",interactive:false}).addTo(group);
         L.marker(points[32],{interactive:false,keyboard:false,alt:"",icon:L.divIcon({className:"atlas-route-aircraft",html:'<svg viewBox="0 0 32 32" fill="none"><path d="M4 12h24M16 5v5m-5 7c0-5 10-5 10 0v4H11zm5 4v6m-6 0h12M8 8h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',iconSize:[36,36],iconAnchor:[18,18]})}).addTo(group);
       }
+      requestAnimationFrame(()=>declutter(element.current));
       // Selecting a point frames the route; highlighting a target must not reset a user's map view.
       }catch{/* the map was torn down while this ran */}
     });return()=>{disposed=true;};

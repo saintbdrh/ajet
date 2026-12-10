@@ -189,7 +189,8 @@ suite('Confirming needs a client-approved request and, for a flight, a suitable 
   const row = (await pool.query('SELECT assigned_aircraft_id, operational_approved_by FROM quotes WHERE id = $1', [id])).rows[0];
   assert.deepEqual(row, { assigned_aircraft_id: 'ok-8', operational_approved_by: 'ops@example.com' });
   assert.equal((await confirm(id, 'ok-8')).kind, 'not_allowed', 'cannot be confirmed twice');
-  // A confirmed booking is completed (flight records), never closed from here.
+  // A dispatcher can cancel a confirmed booking (client brief 10.1); a cancelled one cannot be closed again.
+  assert.equal((await applyDispatcherAction(db, { action: 'close', id, note: 'client cancelled' }, 'ops@example.com')).kind, 'applied');
   assert.equal((await applyDispatcherAction(db, { action: 'close', id, note: '' }, 'ops@example.com')).kind, 'not_allowed');
 
   // A service that is not a flight needs no aircraft.

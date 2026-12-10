@@ -1,31 +1,22 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tenger-air",
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ajet-preview",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-10-21",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_date": "2026-11-22",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "tenger-air"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "tenger-opennext-cache"
-    }
-  ],
+  "observability": {
+    "enabled": true
+  },
   "vars": {
-    "NEXTJS_ENV": "production",
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": "",
-    "ADMIN_ALLOWED_EMAILS": "",
-    "ADMIN_ROLE_MAPPINGS": "",
-    "PUBLIC_SITE_URL": ""
+    "PUBLIC_SITE_URL": "https://ajet-preview.tenger-air-ub.workers.dev",
+    "CF_ACCESS_TEAM_DOMAIN": "morning-rice-fb18.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "a7512d417fd2ae32ea9c2cb55a7edcb965311622730771fbe63b322a4997bc20",
+    "ADMIN_ALLOWED_EMAILS": "duuganbadrakh@gmail.com",
+    "ADMIN_ROLE_MAPPINGS": "duuganbadrakh@gmail.com:owner",
+    "ADMIN_DEMO_MODE": "1"
   }
 }

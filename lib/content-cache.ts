@@ -16,7 +16,8 @@ export const PUBLIC_CONTENT_TAG = "public-content";
 export const CONTENT_CACHE_SECONDS = 300;
 
 export function revalidatePublicContent(): void {
-  // "max" serves the stale copy while the new one is fetched, so an editor's save never blocks a
-  // visitor on a cold database read.
-  revalidateTag(PUBLIC_CONTENT_TAG, "max");
+  // `expire: 0` drops the cached copy at once, so the first visit after a save already shows it. "max" served the old copy to
+  // that first visit (stale-while-revalidate), which looked to editors as if the save had not worked. The cost is one database
+  // read on the next visit, which is a few milliseconds.
+  revalidateTag(PUBLIC_CONTENT_TAG, { expire: 0 });
 }

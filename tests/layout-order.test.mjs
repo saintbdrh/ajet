@@ -35,7 +35,8 @@ test('Moving a card changes only its place', () => {
 });
 
 test('Only known lists and plain ids are accepted from the browser', () => {
-  assert.ok(isLayoutScope('home.ways') && isLayoutScope('services.cards'));
+  assert.ok(isLayoutScope('services.cards'));
+  assert.equal(isLayoutScope('home.ways'), false, 'the removed home sections (December 2026) are no longer a scope');
   for (const bad of ['home', 'home.ways ', '../etc', '', 'admin.users', 42, null, undefined]) assert.equal(isLayoutScope(bad), false, String(bad));
   assert.ok(layoutScopes.every((scope) => /^[a-z]+(\.[a-z]+)+$/.test(scope)), 'scopes match the database constraint');
   for (const good of ['charter', 'why1', 'journey-2', 'a']) assert.ok(isItemId(good), good);

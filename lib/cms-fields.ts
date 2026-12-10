@@ -10,17 +10,20 @@
 // were already shown on the site keep their old names so saved overrides carry
 // over. Retired keys (heroTitle, servicesIntro, galleryTitle, stat1Value, …) must
 // not be reused: stale rows for them may still exist in site_copy.
+import { charterGroups, charterSectionText } from "@/lib/charter-services";
 import { experienceCopy } from "@/lib/experiences";
+import { blogCopy, fleetCopy, homeLakeCopy } from "@/lib/section-copy";
+import { shopText } from "@/lib/shop-types";
+import { workText } from "@/lib/work-text";
 import { t, type Locale } from "@/lib/i18n";
 import { journeyCopy } from "@/lib/journey";
 import { lakeTour } from "@/lib/lake-tour";
-import { communicationCopy } from "@/lib/communication";
 import { smsTemplateDefaults } from "@/lib/notification-templates";
 
 export const cmsGroups = [
-  "home", "process", "services", "servicePages", "fleet", "about", "safety", "faq",
-  "helipads", "destinations", "airportExpress", "lounges", "careers", "planner",
-  "request", "callToAction", "navigation", "footer", "search", "staffAlerts",
+  "home", "services", "servicePages", "fleet", "about", "safety", "faq",
+  "helipads", "destinations", "lounges", "careers", "planner",
+  "request", "blog", "shop", "callToAction", "navigation", "footer", "search", "staffAlerts",
 ] as const;
 export type CmsGroup = (typeof cmsGroups)[number];
 
@@ -36,7 +39,9 @@ export type CmsArea =
   | "missions" | "mission" | "requests" | "page" | "preparationCharter" | "preparationCatering"
   | "preparationPhotography" | "preparationTransfers" | "cabin" | "care" | "gallery" | "guide"
   | "guideItem" | "question" | "experiences" | "experience" | "lakeTour" | "image" | "links"
-  | "contact" | "shared" | "smsRequest" | "smsApproved" | "smsDeclined" | "smsConfirmed";
+  | "contact" | "shared" | "smsRequest" | "smsApproved" | "smsDeclined" | "smsConfirmed" | "smsShopOrder" | "smsPartner" | "smsInvestor"
+  | "facebook" | "instagram" | "youtube" | "linkedin"
+  | "servicesSection" | "weather" | "blogSection" | "workSeekers" | "workPartners" | "workInvestors" | "shopSection" | "shopCheckout";
 
 export type CmsField = {
   key: string;
@@ -62,160 +67,71 @@ const j = (locale: Locale) => journeyCopy[locale];
 const x = (locale: Locale) => experienceCopy[locale];
 const serviceText = (id: "charter" | "catering" | "photography", part: "name" | "body" | "detail"): Get =>
   (l) => j(l).services.find((service) => service.id === id)![part];
-const prep = (id: "charter" | "catering" | "photography" | "transfers", index: number): Get =>
-  (l) => d(l).serviceDetail.preparation[id][index];
 
 export const cmsFields = [
-  // Communication plan: personal journeys and enquiry expectations.
-  field("commKicker", "home", "kicker", (l) => communicationCopy[l].commKicker, { area: "experiences" }),
-  field("commTitle", "home", "title", (l) => communicationCopy[l].commTitle, { area: "experiences" }),
-  field("commIntro", "home", "intro", (l) => communicationCopy[l].commIntro, ml({ area: "experiences" })),
-  field("commExecutiveTitle", "home", "title", (l) => communicationCopy[l].commExecutiveTitle, { area: "experiences" }),
-  field("commExecutiveBody", "home", "text", (l) => communicationCopy[l].commExecutiveBody, ml({ area: "experiences" })),
-  field("commExecutiveLink", "home", "link", (l) => communicationCopy[l].commExecutiveLink, { area: "experiences" }),
-  field("commLeisureTitle", "home", "title", (l) => communicationCopy[l].commLeisureTitle, { area: "experiences" }),
-  field("commLeisureBody", "home", "text", (l) => communicationCopy[l].commLeisureBody, ml({ area: "experiences" })),
-  field("commLeisureLink", "home", "link", (l) => communicationCopy[l].commLeisureLink, { area: "experiences" }),
-  field("commPartnerTitle", "home", "title", (l) => communicationCopy[l].commPartnerTitle, { area: "experiences" }),
-  field("commPartnerBody", "home", "text", (l) => communicationCopy[l].commPartnerBody, ml({ area: "experiences" })),
-  field("commPartnerLink", "home", "link", (l) => communicationCopy[l].commPartnerLink, { area: "experiences" }),
-  field("commSignatureKicker", "home", "kicker", (l) => communicationCopy[l].commSignatureKicker, { area: "experiences" }),
-  field("commSignatureTitle", "home", "title", (l) => communicationCopy[l].commSignatureTitle, { area: "experiences" }),
-  field("commSignatureIntro", "home", "intro", (l) => communicationCopy[l].commSignatureIntro, ml({ area: "experiences" })),
-  field("commEscapeTitle", "home", "title", (l) => communicationCopy[l].commEscapeTitle, { area: "experiences" }),
-  field("commEscapeBody", "home", "text", (l) => communicationCopy[l].commEscapeBody, ml({ area: "experiences" })),
-  field("commCelebrationTitle", "home", "title", (l) => communicationCopy[l].commCelebrationTitle, { area: "experiences" }),
-  field("commCelebrationBody", "home", "text", (l) => communicationCopy[l].commCelebrationBody, ml({ area: "experiences" })),
-  field("commSignatureLink", "home", "link", (l) => communicationCopy[l].commSignatureLink, { area: "experiences" }),
-  field("commCareKicker", "home", "kicker", (l) => communicationCopy[l].commCareKicker, { area: "experiences" }),
-  field("commCareTitle", "home", "title", (l) => communicationCopy[l].commCareTitle, { area: "experiences" }),
-  field("commCare1Title", "home", "title", (l) => communicationCopy[l].commCare1Title, { area: "experiences" }),
-  field("commCare1Body", "home", "text", (l) => communicationCopy[l].commCare1Body, ml({ area: "experiences" })),
-  field("commCare2Title", "home", "title", (l) => communicationCopy[l].commCare2Title, { area: "experiences" }),
-  field("commCare2Body", "home", "text", (l) => communicationCopy[l].commCare2Body, ml({ area: "experiences" })),
-  field("commCare3Title", "home", "title", (l) => communicationCopy[l].commCare3Title, { area: "experiences" }),
-  field("commCare3Body", "home", "text", (l) => communicationCopy[l].commCare3Body, ml({ area: "experiences" })),
-  field("commCareLink", "home", "link", (l) => communicationCopy[l].commCareLink, { area: "experiences" }),
-  field("commClosingTitle", "home", "title", (l) => communicationCopy[l].commClosingTitle, { area: "experiences" }),
-  field("commClosingBody", "home", "text", (l) => communicationCopy[l].commClosingBody, ml({ area: "experiences" })),
-  field("commClosingLink", "home", "link", (l) => communicationCopy[l].commClosingLink, { area: "experiences" }),
-
-  field("homeFactsLabel", "home", "heading", (l) => d(l).home.factsLabel, { area: "facts" }),
-  // Home page: facts band, also read by the company statistics (lib/company-stats.ts). Facts 1–4 default to the figures the client
-  // supplied, so every database shows them; 5–8 are blank. A fact shows only when both its number and its caption are filled in.
+  // Home page: the company statistics (lib/company-stats.ts reads these; its captions for facts 1, 2 and 4 are fixed there). Facts 1–4
+  // default to the figures the client supplied. A figure shows only when filled in.
   field("fact1Value", "home", "title", () => "25+", { area: "facts", n: 1 }),
-  field("fact1Label", "home", "caption", (l) => (l === "mn" ? "жилийн туршлага" : "years of experience"), { area: "facts", n: 1 }),
   field("fact2Value", "home", "title", () => "2", { area: "facts", n: 2 }),
-  field("fact2Label", "home", "caption", (l) => (l === "mn" ? "хоёр хөдөлгүүртэй нисдэг тэрэг" : "twin-engine helicopters"), { area: "facts", n: 2 }),
-  field("fact3Value", "home", "title", () => "100%", { area: "facts", n: 3 }),
+  // Blank by default: "100% flight record" is an absolute claim with no record behind it on the site. An editor can still fill it in.
+  field("fact3Value", "home", "title", () => "", { area: "facts", n: 3 }),
   field("fact3Label", "home", "caption", (l) => (l === "mn" ? "нислэгийн амжилт" : "flight record"), { area: "facts", n: 3 }),
-  field("fact4Value", "home", "title", () => "2,500+", { area: "facts", n: 4 }),
-  field("fact4Label", "home", "caption", (l) => (l === "mn" ? "нислэгийн цаг" : "flight hours"), { area: "facts", n: 4 }),
-  field("fact5Value", "home", "title", () => "", { area: "facts", n: 5 }),
-  field("fact5Label", "home", "caption", () => "", { area: "facts", n: 5 }),
-  field("fact6Value", "home", "title", () => "", { area: "facts", n: 6 }),
-  field("fact6Label", "home", "caption", () => "", { area: "facts", n: 6 }),
-  field("fact7Value", "home", "title", () => "", { area: "facts", n: 7 }),
-  field("fact7Label", "home", "caption", () => "", { area: "facts", n: 7 }),
-  field("fact8Value", "home", "title", () => "", { area: "facts", n: 8 }),
-  field("fact8Label", "home", "caption", () => "", { area: "facts", n: 8 }),
+  field("fact4Value", "home", "title", () => "10,000+", { area: "facts", n: 4 }),
 
-  // Home page
+  // Home page. The older home sections (personal journeys, facts band, why us, journeys, six ways, landing sites, the aircraft band)
+  // were removed in December 2026 with their fields; their keys are retired (tests/cms-fields-used.test.mjs).
   field("homeTitle", "home", "title", (l) => d(l).home.title, { area: "opening" }),
   field("homeIntro", "home", "intro", (l) => d(l).home.intro, ml({ area: "opening" })),
   field("heroCta", "home", "button", (l) => d(l).hero.cta, { area: "opening" }),
-  field("homeAircraftBook", "home", "button", (l) => d(l).home.aircraftBook, { area: "aircraft" }),
-  field("homeWhyTitle", "home", "title", (l) => d(l).home.whyTitle, { area: "why" }),
-  field("homeWhy1Title", "home", "title", (l) => d(l).home.why[0][0], { area: "reason", n: 1 }),
-  field("homeWhy1Text", "home", "text", (l) => d(l).home.why[0][1], ml({ area: "reason", n: 1 })),
-  field("homeWhy2Title", "home", "title", (l) => d(l).home.why[1][0], { area: "reason", n: 2 }),
-  field("homeWhy2Text", "home", "text", (l) => d(l).home.why[1][1], ml({ area: "reason", n: 2 })),
-  field("homeWhy3Title", "home", "title", (l) => d(l).home.why[2][0], { area: "reason", n: 3 }),
-  field("homeWhy3Text", "home", "text", (l) => d(l).home.why[2][1], ml({ area: "reason", n: 3 })),
-  field("homeEditorialTitle", "home", "title", (l) => d(l).home.editorialTitle, { area: "experiences" }),
-  field("homeEditorialBody", "home", "text", (l) => d(l).home.editorialBody, ml({ area: "experiences" })),
-  field("homeEditorialButton", "home", "button", (l) => d(l).home.editorialButton, { area: "experiences" }),
-  field("homeJourneysTitle", "home", "title", (l) => d(l).home.journeysTitle, { area: "routes" }),
-  field("homeJourney1Title", "home", "title", (l) => d(l).home.journeys[0][0], { area: "routeCard", n: 1 }),
-  field("homeJourney1Text", "home", "text", (l) => d(l).home.journeys[0][1], ml({ area: "routeCard", n: 1 })),
-  field("homeJourney2Title", "home", "title", (l) => d(l).home.journeys[1][0], { area: "routeCard", n: 2 }),
-  field("homeJourney2Text", "home", "text", (l) => d(l).home.journeys[1][1], ml({ area: "routeCard", n: 2 })),
-  field("homeJourney3Title", "home", "title", (l) => d(l).home.journeys[2][0], { area: "routeCard", n: 3 }),
-  field("homeJourney3Text", "home", "text", (l) => d(l).home.journeys[2][1], ml({ area: "routeCard", n: 3 })),
-  field("homeJourneyLink", "home", "link", (l) => d(l).home.journeyLink, { area: "routes" }),
-  field("homeWaysTitle", "home", "title", (l) => d(l).home.waysTitle, { area: "ways" }),
-  field("homeWaysIntro", "home", "intro", (l) => d(l).home.waysIntro, ml({ area: "ways" })),
-  field("homeWaysTransfersBody", "home", "text", (l) => d(l).home.waysTransfersBody, ml({ area: "ways", n: 4 })),
-  field("homeWaysExpressBody", "home", "text", (l) => d(l).home.waysExpressBody, ml({ area: "ways", n: 5 })),
-  field("homeWaysLakeBody", "home", "text", (l) => d(l).home.waysLakeBody, ml({ area: "ways", n: 6 })),
-  field("homeSitesTitle", "home", "title", (l) => d(l).home.sitesTitle, ml({ area: "sites" })),
-  field("homeSitesIntro", "home", "intro", (l) => d(l).home.sitesIntro, ml({ area: "sites" })),
+  // The Khagiin Khar Lake card, first of Popular Flight Destinations (the lake band with its price and stops was removed in December 2026).
+  field("homeLakeTitle", "home", "title", (l) => homeLakeCopy[l].title, { area: "lakeTour" }),
+  field("homeLakeBody", "home", "text", (l) => homeLakeCopy[l].body, ml({ area: "lakeTour" })),
 
-  // "Three steps" block on the home page and every service page
-  field("processKicker", "process", "kicker", (l) => d(l).process.eyebrow),
-  field("processTitle", "process", "title", (l) => d(l).process.title, ml()),
-  field("processLink", "process", "link", (l) => d(l).process.link),
-  field("processStep1Title", "process", "title", (l) => d(l).process.steps[0][0], { area: "step", n: 1 }),
-  field("processStep1Body", "process", "text", (l) => d(l).process.steps[0][1], ml({ area: "step", n: 1 })),
-  field("processStep2Title", "process", "title", (l) => d(l).process.steps[1][0], { area: "step", n: 2 }),
-  field("processStep2Body", "process", "text", (l) => d(l).process.steps[1][1], ml({ area: "step", n: 2 })),
-  field("processStep3Title", "process", "title", (l) => d(l).process.steps[2][0], { area: "step", n: 3 }),
-  field("processStep3Body", "process", "text", (l) => d(l).process.steps[2][1], ml({ area: "step", n: 3 })),
+  // The home page's Services section and each service's page (/services/<id>). The services themselves are edited on the admin
+  // Services screen; these are the words around them.
+  field("charterSectionTitle", "services", "title", (l) => charterSectionText[l].title, { area: "servicesSection" }),
+  field("charterGroupPrivate", "services", "name", (l) => charterGroups[0].title[l], { area: "servicesSection", n: 1 }),
+  field("charterGroupBusiness", "services", "name", (l) => charterGroups[1].title[l], { area: "servicesSection", n: 2 }),
+  field("charterGroupSpecialized", "services", "name", (l) => charterGroups[2].title[l], { area: "servicesSection", n: 3 }),
+  field("servicePageBook", "servicePages", "button", (l) => charterSectionText[l].book, { area: "page" }),
+  field("servicePageFacts", "servicePages", "heading", (l) => charterSectionText[l].facts, { area: "page" }),
+  field("servicePagePhotos", "servicePages", "heading", (l) => charterSectionText[l].photos, { area: "gallery" }),
+  field("servicePageMore", "servicePages", "heading", (l) => charterSectionText[l].more, { area: "services" }),
 
-  // Services overview (/services); service names and summaries also appear on the home page
-  field("servicesPageKicker", "services", "kicker", (l) => j(l).kicker, { area: "intro" }),
-  field("servicesPageTitle", "services", "title", (l) => j(l).title, { area: "intro" }),
-  field("servicesPageIntro", "services", "intro", (l) => j(l).intro, ml({ area: "intro" })),
-  field("serviceCharterName", "services", "name", serviceText("charter", "name"), { area: "charter" }),
-  field("serviceCharterBody", "services", "text", serviceText("charter", "body"), ml({ area: "charter" })),
-  field("serviceCharterDetail", "services", "detail", serviceText("charter", "detail"), ml({ area: "charter" })),
-  field("serviceCateringName", "services", "name", serviceText("catering", "name"), { area: "catering" }),
-  field("serviceCateringBody", "services", "text", serviceText("catering", "body"), ml({ area: "catering" })),
-  field("serviceCateringDetail", "services", "detail", serviceText("catering", "detail"), ml({ area: "catering" })),
-  field("servicePhotographyName", "services", "name", serviceText("photography", "name"), { area: "photography" }),
-  field("servicePhotographyBody", "services", "text", serviceText("photography", "body"), ml({ area: "photography" })),
-  field("servicePhotographyDetail", "services", "detail", serviceText("photography", "detail"), ml({ area: "photography" })),
-  field("servicesServiceLink", "services", "link", (l) => d(l).servicesPage.serviceLink, { area: "services" }),
-  field("transfersKicker", "services", "kicker", (l) => j(l).transferKicker, { area: "transfers" }),
-  field("transfersTitle", "services", "title", (l) => j(l).transferTitle, { area: "transfers" }),
-  field("transfersStatus", "services", "status", (l) => j(l).transferStatus, { area: "transfers" }),
-  field("transfersBody", "services", "text", (l) => j(l).transferBody, ml({ area: "transfers" })),
-  field("transfersAction", "services", "link", (l) => j(l).transferAction, { area: "transfers", n: 1 }),
-  field("requestsTitle", "services", "kicker", (l) => j(l).requestsTitle, { area: "requests" }),
-  field("pricingTitle", "services", "title", (l) => j(l).pricingTitle, { area: "requests" }),
-  field("servicesCtaButton", "services", "button", (l) => d(l).servicesPage.ctaButton, { area: "requests" }),
-  field("servicesRentalTitle", "services", "title", (l) => d(l).servicesPage.rentalTitle, { area: "rental" }),
-  field("servicesRentalBody", "services", "text", (l) => d(l).servicesPage.rentalBody, ml({ area: "rental" })),
-  field("servicesRentalButton", "services", "button", (l) => d(l).servicesPage.rentalButton, { area: "rental" }),
-  field("requestsBody", "services", "note", (l) => j(l).requestsBody, ml({ area: "requests" })),
+  // The request form (/quote): the names of its three request types and its note. (The older /services pages that also showed them
+  // were retired in December 2026 with their fields.)
+  field("serviceCharterName", "request", "name", serviceText("charter", "name"), { area: "charter" }),
+  field("serviceCateringName", "request", "name", serviceText("catering", "name"), { area: "catering" }),
+  field("servicePhotographyName", "request", "name", serviceText("photography", "name"), { area: "photography" }),
+  field("requestsTitle", "request", "kicker", (l) => j(l).requestsTitle, { area: "requests" }),
+  field("requestsBody", "request", "note", (l) => j(l).requestsBody, ml({ area: "requests" })),
 
-  // Individual service pages (/services/charter, /catering, /photography, /transfers)
-  field("serviceBackLink", "servicePages", "link", (l) => d(l).serviceDetail.back, { area: "page" }),
-  field("serviceRequestButton", "servicePages", "button", (l) => j(l).request, { area: "page" }),
-  field("serviceDetailKicker", "servicePages", "kicker", (l) => d(l).serviceDetail.eyebrow, { area: "page" }),
-  field("serviceDetailTitle", "servicePages", "title", (l) => d(l).serviceDetail.title, ml({ area: "page" })),
-  field("servicePlanTitle", "servicePages", "heading", (l) => d(l).serviceDetail.planTitle, { area: "page" }),
-  field("servicePrepCharter1", "servicePages", "item", prep("charter", 0), { area: "preparationCharter", n: 1 }),
-  field("servicePrepCharter2", "servicePages", "item", prep("charter", 1), { area: "preparationCharter", n: 2 }),
-  field("servicePrepCharter3", "servicePages", "item", prep("charter", 2), { area: "preparationCharter", n: 3 }),
-  field("servicePrepCatering1", "servicePages", "item", prep("catering", 0), { area: "preparationCatering", n: 1 }),
-  field("servicePrepCatering2", "servicePages", "item", prep("catering", 1), { area: "preparationCatering", n: 2 }),
-  field("servicePrepCatering3", "servicePages", "item", prep("catering", 2), { area: "preparationCatering", n: 3 }),
-  field("servicePrepPhotography1", "servicePages", "item", prep("photography", 0), { area: "preparationPhotography", n: 1 }),
-  field("servicePrepPhotography2", "servicePages", "item", prep("photography", 1), { area: "preparationPhotography", n: 2 }),
-  field("servicePrepPhotography3", "servicePages", "item", prep("photography", 2), { area: "preparationPhotography", n: 3 }),
-  field("servicePrepTransfers1", "servicePages", "item", prep("transfers", 0), { area: "preparationTransfers", n: 1 }),
-  field("servicePrepTransfers2", "servicePages", "item", prep("transfers", 1), { area: "preparationTransfers", n: 2 }),
-  field("servicePrepTransfers3", "servicePages", "item", prep("transfers", 2), { area: "preparationTransfers", n: 3 }),
-  field("servicePhotographyNote", "servicePages", "note", (l) => d(l).serviceDetail.photographyNote, ml({ area: "photography" })),
-  field("transfersName", "servicePages", "title", (l) => j(l).transfers, { area: "transfers" }),
-  field("transfersMetaTitle", "servicePages", "tabTitle", (l) => d(l).serviceDetail.transfersMetaTitle, { area: "transfers" }),
+  // The blog page (/blog). Posts are written on the admin Blog screen.
+  field("blogPageTitle", "blog", "title", (l) => blogCopy[l].title, { area: "intro" }),
+  field("blogPageIntro", "blog", "intro", (l) => blogCopy[l].intro, ml({ area: "intro" })),
+
+  // The Merch shop (/shop, the Lounge page and the cart). Products are edited on the admin Shop screen; the cart's own labels are not edited here.
+  field("shopKicker", "shop", "kicker", (l) => shopText[l].kicker, { area: "intro" }),
+  field("shopTitle", "shop", "title", (l) => shopText[l].title, { area: "intro" }),
+  field("shopIntro", "shop", "intro", (l) => shopText[l].intro, ml({ area: "intro" })),
+  field("shopBuyButton", "shop", "button", (l) => shopText[l].buy, { area: "shopSection" }),
+  field("shopCheckoutIntro", "shop", "intro", (l) => shopText[l].checkoutIntro, ml({ area: "shopCheckout" })),
+  field("shopSuccessTitle", "shop", "title", (l) => shopText[l].successTitle, { area: "shopCheckout" }),
+  field("shopSuccessBody", "shop", "text", (l) => shopText[l].successBody, ml({ area: "shopCheckout" })),
 
   // Fleet page
   field("fleetKicker", "fleet", "kicker", (l) => d(l).fleet.kicker, { area: "intro" }),
   field("fleetTitle", "fleet", "title", (l) => d(l).fleet.title, { area: "intro" }),
   field("fleetIntro", "fleet", "intro", (l) => d(l).fleet.intro, ml({ area: "intro" })),
   field("fleetBookButton", "fleet", "button", (l) => d(l).fleet.book, { area: "aircraft" }),
+  // The facts on the home page's EC145 slideshow. Range, cruise speed and payload show only once verified on the Aircraft screen.
+  field("fleetEnginesLabel", "fleet", "caption", (l) => fleetCopy[l].engines, { area: "aircraft", n: 1 }),
+  field("fleetSeatsLabel", "fleet", "caption", (l) => fleetCopy[l].seats, { area: "aircraft", n: 2 }),
+  field("fleetCountValue", "fleet", "title", () => "2", { area: "aircraft", n: 3 }),
+  field("fleetCountLabel", "fleet", "caption", (l) => fleetCopy[l].fleet, { area: "aircraft", n: 3 }),
+  field("fleetRangeLabel", "fleet", "caption", (l) => fleetCopy[l].range, { area: "aircraft", n: 4 }),
+  field("fleetCruiseLabel", "fleet", "caption", (l) => fleetCopy[l].cruise, { area: "aircraft", n: 5 }),
+  field("fleetPayloadLabel", "fleet", "caption", (l) => fleetCopy[l].payload, { area: "aircraft", n: 6 }),
   field("fleetNoPhoto", "fleet", "caption", (l) => d(l).fleet.noPhoto, { area: "aircraft" }),
   field("fleetEmpty", "fleet", "note", (l) => d(l).fleet.empty, { area: "aircraft" }),
   field("fleetGalleryKicker", "fleet", "kicker", (l) => d(l).aircraftGallery.eyebrow, { area: "gallery" }),
@@ -232,10 +148,14 @@ export const cmsFields = [
   field("guide3Answer", "fleet", "answer", (l) => d(l).passengerGuide.items[2][1], ml({ area: "guideItem", n: 3 })),
 
   // About page
-  field("aboutKicker", "about", "kicker", (l) => d(l).about.kicker),
   field("aboutTitle", "about", "title", (l) => d(l).about.title),
   field("aboutIntro", "about", "intro", (l) => d(l).about.intro, ml()),
   field("aboutBody", "about", "text", (l) => d(l).about.body, ml()),
+  // Social channels (About Us → Social Media): full addresses; an empty one is not shown.
+  field("socialFacebook", "about", "link", () => "", { area: "facebook" }),
+  field("socialInstagram", "about", "link", () => "", { area: "instagram" }),
+  field("socialYoutube", "about", "link", () => "", { area: "youtube" }),
+  field("socialLinkedin", "about", "link", () => "", { area: "linkedin" }),
 
   // Safety page (the checklist and certificates are not editable here)
   field("safetyKicker", "safety", "kicker", (l) => d(l).safety.kicker),
@@ -270,30 +190,28 @@ export const cmsFields = [
   field("lakeNotice", "destinations", "note", (l) => lakeTour[l].notice, ml({ area: "lakeTour" })),
   field("lakeCta", "destinations", "button", (l) => d(l).lake.cta, { area: "lakeTour" }),
 
-  // Airport Express page
-  field("expressName", "airportExpress", "kicker", (l) => x(l).expressName),
-  field("expressTitle", "airportExpress", "title", (l) => x(l).expressTitle),
-  field("expressIntro", "airportExpress", "intro", (l) => x(l).expressIntro, ml()),
-  field("expressDirections", "airportExpress", "caption", (l) => x(l).directions),
-  field("expressRequest", "airportExpress", "button", (l) => x(l).request),
-  field("expressPickup", "airportExpress", "note", (l) => x(l).pickup, ml({ n: 1 })),
-  field("expressFlightNote", "airportExpress", "note", (l) => x(l).flightNote, ml({ n: 2 })),
+  // (The older Airport Express page, /airport-express, now redirects to /services/airport-express; its fields were retired in December 2026.)
 
-  // Lounges page
-  field("loungeKicker", "lounges", "kicker", (l) => x(l).loungeKicker),
+  // Lounge section of the home page
   field("loungeTitle", "lounges", "title", (l) => x(l).loungeTitle),
-  field("loungeIntro", "lounges", "intro", (l) => x(l).loungeIntro, ml()),
+  field("loungeBadge", "lounges", "caption", (l) => (l === "mn" ? "Тун удахгүй" : "Coming soon"), { area: "opening" }),
   field("loungeStatus", "lounges", "status", (l) => x(l).loungeStatus),
   field("loungeImage1", "lounges", "caption", (l) => x(l).loungeImages[0], { area: "image", n: 1 }),
-  field("loungeImage2", "lounges", "caption", (l) => x(l).loungeImages[1], { area: "image", n: 2 }),
-  field("loungeImage3", "lounges", "caption", (l) => x(l).loungeImages[2], { area: "image", n: 3 }),
-  field("loungeNote", "lounges", "note", (l) => x(l).loungeNote, ml()),
-  field("loungeLink", "lounges", "link", (l) => d(l).loungeLink),
 
-  // Careers page (the interest form itself is not editable here)
-  field("careerKicker", "careers", "kicker", (l) => x(l).careerKicker),
-  field("careerTitle", "careers", "title", (l) => x(l).careerTitle),
-  field("careerIntro", "careers", "intro", (l) => x(l).careerIntro, ml()),
+  // Job openings on the Work With Us page (the interest form itself is not editable here)
+  // Work With Us (home #work and /work): the three pathways. The forms' own labels are not edited here.
+  field("workTitle", "careers", "title", (l) => workText[l].title, { area: "intro" }),
+  field("workIntro", "careers", "intro", (l) => workText[l].intro, ml({ area: "intro" })),
+  field("workSeekersTitle", "careers", "title", (l) => workText[l].seekers, { area: "workSeekers" }),
+  field("workSeekersIntro", "careers", "intro", (l) => workText[l].seekersIntro, ml({ area: "workSeekers" })),
+  field("workSeekersOpen", "careers", "button", (l) => workText[l].openSeekers, { area: "workSeekers" }),
+  field("workPartnersTitle", "careers", "title", (l) => workText[l].partners, { area: "workPartners" }),
+  field("workPartnersIntro", "careers", "intro", (l) => workText[l].partnersIntro, ml({ area: "workPartners" })),
+  field("workPartnersOpen", "careers", "button", (l) => workText[l].openPartners, { area: "workPartners" }),
+  field("workInvestorsTitle", "careers", "title", (l) => workText[l].investors, { area: "workInvestors" }),
+  field("workInvestorsIntro", "careers", "intro", (l) => workText[l].investorsIntro, ml({ area: "workInvestors" })),
+  field("workInvestorsOpen", "careers", "button", (l) => workText[l].openInvestors, { area: "workInvestors" }),
+  field("workInvestorsNote", "careers", "note", (l) => workText[l].investorNote, ml({ area: "workInvestors" })),
   field("careerOpenPositions", "careers", "heading", (l) => x(l).openPositions),
   field("careerNoPositions", "careers", "text", (l) => x(l).noPositions, ml()),
 
@@ -316,7 +234,6 @@ export const cmsFields = [
   field("navEstimate", "navigation", "link", (l) => d(l).nav.estimate, { n: 1 }),
   field("navFleet", "navigation", "link", (l) => d(l).nav.fleet, { n: 2 }),
   field("navServices", "navigation", "link", (l) => d(l).nav.services, { n: 3 }),
-  field("navAirportExpress", "navigation", "link", (l) => x(l).express, { n: 5 }),
   field("navLounges", "navigation", "link", (l) => x(l).lounges, { n: 6 }),
   field("navCareers", "navigation", "link", (l) => x(l).careers, { n: 7 }),
   field("navSafety", "navigation", "link", (l) => d(l).nav.safety, { n: 8 }),
@@ -325,12 +242,10 @@ export const cmsFields = [
   field("navQuote", "navigation", "button", (l) => d(l).nav.quote),
 
   // Footer and contact details
-  field("footerTagline", "footer", "tagline", (l) => d(l).foot.tagline, ml()),
   field("footerExplore", "footer", "heading", (l) => d(l).foot.explore, { area: "links", n: 1 }),
   field("footerCompany", "footer", "heading", (l) => d(l).foot.company, { area: "links", n: 2 }),
   field("footerFaqLink", "footer", "link", (l) => d(l).foot.faqLink, { area: "links", n: 1 }),
   field("footerPrivacyLink", "footer", "link", (l) => d(l).foot.privacyLink, { area: "links", n: 2 }),
-  field("footerContactLink", "footer", "link", (l) => d(l).nav.contact, { area: "links", n: 3 }),
   field("footerContactHeading", "footer", "heading", (l) => d(l).foot.contact, { area: "contact" }),
   field("footerAddress", "footer", "address", (l) => d(l).foot.address, { area: "contact" }),
   field("contactPhone", "footer", "phone", () => "+976 7272 5598, +976 7272 5499", { area: "contact", input: "tel" }),
@@ -346,6 +261,9 @@ export const cmsFields = [
   field("smsClientApproved", "staffAlerts", "text", (l) => smsTemplateDefaults.smsClientApproved[l], { area: "smsApproved" }),
   field("smsClientDeclined", "staffAlerts", "text", (l) => smsTemplateDefaults.smsClientDeclined[l], { area: "smsDeclined" }),
   field("smsFlightConfirmed", "staffAlerts", "text", (l) => smsTemplateDefaults.smsFlightConfirmed[l], { area: "smsConfirmed" }),
+  field("smsShopOrder", "staffAlerts", "text", (l) => smsTemplateDefaults.smsShopOrder[l], { area: "smsShopOrder" }),
+  field("smsPartnerInquiry", "staffAlerts", "text", (l) => smsTemplateDefaults.smsPartnerInquiry[l], { area: "smsPartner" }),
+  field("smsInvestorInquiry", "staffAlerts", "text", (l) => smsTemplateDefaults.smsInvestorInquiry[l], { area: "smsInvestor" }),
 ] as const;
 
 export type CmsCopyKey = (typeof cmsFields)[number]["key"];

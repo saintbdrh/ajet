@@ -231,3 +231,27 @@ suite('The database refuses malformed recipients', async ({ pool }) => {
   await insert('+97699112233', '');
   await insert('', 'ops@example.com', 'sms=0');
 });
+
+suite('A Merch order alert reaches the people told about requests, with no request link', async ({ db, pool }) => {
+  // Recipients created with the default events (migration 0035) get Merch orders and partnership enquiries.
+  await pool.query("INSERT INTO notification_recipients (name, phone, locale, sms) VALUES ('A', '+97699112233', 'mn', 1)");
+  const set = adapters();
+  const result = await notifyStaff(db, env, 'shop_order_received', { quoteId: 'S-20261202-AB12CD34', name: 'Бат', phone: '+97699112233', notes: 'Малгай × 2' }, { adapters: set });
+  assert.equal(result.sent, 1);
+  assert.match(set.sms.calls[0].body, /S-20261202-AB12CD34/);
+  const [row] = await outbox(pool);
+  assert.equal(row.quote_id, null, 'an order id is not a quotes.id');
+});
+
+suite('An investor enquiry goes only to people ticked for it, never to Telegram, and its SMS carries no name', async ({ db, pool }) => {
+  await pool.query(`INSERT INTO notification_recipients (name, phone, locale, sms, events) VALUES
+    ('Dispatcher', '+97699112233', 'mn', 1, DEFAULT),
+    ('Owner', '+97688001122', 'mn', 1, '["investor_inquiry_received"]'::jsonb)`);
+  const telegram = { configured: () => true, calls: [], send: async (m) => { telegram.calls.push(m); return { ok: true }; } };
+  const set = adapters({ telegram });
+  await notifyStaff(db, { ...env, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '-100123' }, 'investor_inquiry_received',
+    { quoteId: 'I-20261202-AB12CD34', name: 'Бат-Эрдэнэ', phone: '+97699000000', notes: 'Confidential' }, { adapters: set });
+  assert.deepEqual(set.sms.calls.map((call) => call.to), ['+97688001122']);
+  assert.doesNotMatch(set.sms.calls[0].body, /Бат-Эрдэнэ|99000000/);
+  assert.equal(telegram.calls.length, 0);
+});

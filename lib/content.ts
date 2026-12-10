@@ -4,7 +4,7 @@ import { isCmsCopyKey, siteText, type CmsCopy, type SiteText } from "@/lib/cms-f
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
 import type { Locale } from "@/lib/i18n";
-import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
+import { defaultMediaSlots, isKnownSlot, type Localized, type MediaSlot } from "@/lib/media";
 
 export { defaultMediaSlots, mediaUrl, slotStill, type Localized, type MediaSlot } from "@/lib/media";
 
@@ -37,7 +37,8 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   }>();
   if (!result.success) throw new Error(result.error ?? "Could not load section photos from the database.");
   // A saved row replaces the built-in photo of the same key; slots never saved keep their built-in photo.
-  const saved = result.results.map((row) => ({
+  // Rows for slots that were since removed (lib/media.ts) are left in the table but ignored.
+  const saved = result.results.filter((row) => isKnownSlot(row.slot_key)).map((row) => ({
     key: row.slot_key,
     imageKey: row.image_key,
     posterKey: row.poster_key,

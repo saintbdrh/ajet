@@ -6,6 +6,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import RequestChallenge from "@/components/RequestChallenge";
+import SubmitButton, { submitState } from "@/components/SubmitButton";
+import { shake, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { addToCart, clearCart, removeFromCart, setQuantity, useCart } from "@/lib/cart-store";
 import { mediaUrl } from "@/lib/media";
 import { requestId } from "@/lib/request-id";
@@ -69,13 +71,19 @@ export function AddToCart({ product, locale }: { product: ShopProduct; locale: L
   );
 }
 
-export function CartView({ locale, products, hideWhenEmpty = false }: { locale: Locale; products: ShopProduct[]; hideWhenEmpty?: boolean }) {
-  const t = shopText[locale];
+/** `copy`: the checkout wording from the admin Text screen (Merch shop · Order request); the built-in wording without it. */
+export function CartView({ locale, products, hideWhenEmpty = false, copy }: {
+  locale: Locale; products: ShopProduct[]; hideWhenEmpty?: boolean; copy?: { checkoutIntro: string; successTitle: string; successBody: string };
+}) {
+  const t = { ...shopText[locale], ...copy };
   const cart = useCart();
   const totals = priceCart(cart, products);
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
+  // The cart empties when the confirmation shows (after the button's "Sent"), or at once if the page is left before that.
+  const pendingClear = useRef(false);
+  useEffect(() => () => { if (pendingClear.current) clearCart(); }, []);
   const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", note: "" });
   const idempotencyKey = useRef<string | null>(null);
@@ -91,7 +99,7 @@ export function CartView({ locale, products, hideWhenEmpty = false }: { locale: 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === "sending" || totals.lines.length === 0) return;
+    if (state === "sending" || state === "sent" || totals.lines.length === 0) return;
     const data = new FormData(event.currentTarget);
     setState("sending");
     setMessage("");
@@ -111,8 +119,9 @@ export function CartView({ locale, products, hideWhenEmpty = false }: { locale: 
       if (response.ok && result.ok) {
         saveTrip({ name: form.name || undefined, phone: form.phone || undefined, email: form.email || undefined });
         setReference(result.id ?? "");
-        clearCart();
-        setState("ok");
+        pendingClear.current = true;
+        setState("sent");
+        window.setTimeout(() => { pendingClear.current = false; clearCart(); setState("ok"); }, SUCCESS_HOLD_MS);
         return;
       }
       setMessage(result.error === "items_changed" ? t.gone : result.error === "mixed_currency" ? t.mixed : requestFeedback(result.error, undefined, locale));
@@ -170,7 +179,7 @@ export function CartView({ locale, products, hideWhenEmpty = false }: { locale: 
         {totals.priceToConfirm && <span className="shop-note">{t.priceToConfirm}</span>}
       </p>
 
-      <form className="shop-form" onSubmit={submit}>
+      <form className="shop-form" onSubmit={submit} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
         <h2>{t.checkout}</h2>
         <p className="shop-note">{t.checkoutIntro}</p>
         <label className="shop-field"><span>{t.name}</span><input name="name" required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></label>
@@ -180,8 +189,8 @@ export function CartView({ locale, products, hideWhenEmpty = false }: { locale: 
         <label className="shop-field"><span>{t.note}</span><textarea name="note" rows={3} maxLength={1000} value={form.note} onChange={(event) => update("note", event.target.value)} /></label>
         {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-        <p className="shop-error" role="alert">{state === "error" ? message : ""}</p>
-        <button className="fig-button fig-button--light" type="submit" disabled={state === "sending" || totals.mixedCurrency}>{state === "sending" ? t.sending : t.send}</button>
+        <p className="shop-error" aria-live="polite">{state === "error" ? message : ""}</p>
+        <SubmitButton className="fig-button fig-button--light" state={submitState(state)} locale={locale} disabled={totals.mixedCurrency}>{t.send}</SubmitButton>
         {totals.mixedCurrency && <p className="shop-error" role="alert">{t.mixed}</p>}
       </form>
     </div>

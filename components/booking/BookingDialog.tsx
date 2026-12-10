@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import CharterBookingForm, { BOOKING_PREFILL_EVENT } from "@/components/booking/CharterBookingForm";
+import CharterBookingForm, { BOOKING_PREFILL_EVENT, type ExtraPhotos } from "@/components/booking/CharterBookingForm";
 import type { Locale } from "@/lib/i18n";
 
 /**
@@ -9,8 +9,8 @@ import type { Locale } from "@/lib/i18n";
  * in), "Book Now" in the header, every "#booking" link on the page, and a direct link to /#booking. Escape, the close button or a
  * click outside closes it; closing removes #booking from the address so the next link opens it again.
  */
-export default function BookingDialog({ locale, intro, replyTime, phone }: {
-  locale: Locale; intro: string; replyTime: string; phone: { label: string; href: string } | null;
+export default function BookingDialog({ locale, intro, replyTime, phone, extraPhotos }: {
+  locale: Locale; intro: string; replyTime: string; phone: { label: string; href: string } | null; extraPhotos?: ExtraPhotos;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const mn = locale === "mn";
@@ -45,13 +45,12 @@ export default function BookingDialog({ locale, intro, replyTime, phone }: {
       <div className="booking-dialog__inner">
         <div className="booking-dialog__head">
           <div>
-            <p className="eyebrow">{mn ? "Нислэгийн хүсэлт" : "Flight request"}</p>
             <h2 id="booking-title">{mn ? "Нислэгээ захиалах" : "Book your flight"}</h2>
             {intro && <p className="booking-dialog__intro">{intro}</p>}
           </div>
           <button type="button" className="booking-dialog__close" aria-label={mn ? "Хаах" : "Close"} onClick={() => dialog.current?.close()}>×</button>
         </div>
-        <CharterBookingForm locale={locale} replyTime={replyTime} phone={phone} />
+        <CharterBookingForm locale={locale} replyTime={replyTime} phone={phone} extraPhotos={extraPhotos} />
       </div>
     </dialog>
   );

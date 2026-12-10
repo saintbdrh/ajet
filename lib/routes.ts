@@ -56,9 +56,9 @@ export const getReferencePlaces = unstable_cache(async (): Promise<RefPlace[]> =
 export const getLandingSites = unstable_cache(async (): Promise<LandingSite[]> => {
   const db = await getDatabase();
   if (!db) return expressSites.map((site) => ({ ...site }));
-  const rows = (await db.prepare("SELECT id, name_mn, name_en FROM route_places WHERE kind = 'landing_site' AND is_published = 1 ORDER BY order_index, id")
-    .all<{ id: string; name_mn: string; name_en: string }>()).results;
-  return rows.length ? rows.map((row) => ({ id: row.id, mn: row.name_mn, en: row.name_en })) : expressSites.map((site) => ({ ...site }));
+  const rows = (await db.prepare("SELECT id, name_mn, name_en, latitude, longitude FROM route_places WHERE kind = 'landing_site' AND is_published = 1 ORDER BY order_index, id")
+    .all<{ id: string; name_mn: string; name_en: string; latitude: number | null; longitude: number | null }>()).results;
+  return rows.length ? rows.map((row) => ({ id: row.id, mn: row.name_mn, en: row.name_en, latitude: row.latitude, longitude: row.longitude })) : expressSites.map((site) => ({ ...site }));
 }, ["route-places-landing"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 /** The Khagiin Khar Lake tour: its stops and published package price. */

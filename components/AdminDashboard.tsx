@@ -18,29 +18,37 @@ import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
 import { FlightBaselineEditor, FlightCompletionScreen } from "@/components/FlightOperationsAdmin";
 import { defaultMediaSlots, mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
+import { photoLabels as slotLabels } from "@/lib/photo-slots";
 import { minorToMajor } from "@/lib/money";
 import type { AdminAircraft, AdminDestination, AdminQuote, DispatchAircraft, QuoteHistory, QuoteRevision } from "@/lib/admin-types";
 import type { AdminRole } from "@/lib/admin";
 import { formatShortDay, formatShortMoment } from "@/lib/format";
+import { DEPARTURE_TIMES, helicoptersNeeded } from "@/lib/flight-locations";
 
 // Screens other than Today and the requests are loaded when first opened, so a phone on mobile data downloads only
 // what it shows.
 const EmailTemplatesAdmin = dynamic(() => import("@/components/EmailTemplatesAdmin"));
 const MyProfile = dynamic(() => import("@/components/MyProfile"));
 const FlightCalendar = dynamic(() => import("@/components/FlightCalendar"));
+const FlightSchedule = dynamic(() => import("@/components/FlightSchedule"));
+const CoordinateTool = dynamic(() => import("@/components/CoordinateTool"), { ssr: false });
 const SettingsAdmin = dynamic(() => import("@/components/SettingsAdmin"));
 const ReportsAdmin = dynamic(() => import("@/components/ReportsAdmin"));
 const WebsiteEditor = dynamic(() => import("@/components/WebsiteEditor"));
 const MediaLibrary = dynamic(() => import("@/components/MediaLibrary"));
 const SeoAdmin = dynamic(() => import("@/components/SeoAdmin"));
 const BannerAdmin = dynamic(() => import("@/components/BannerAdmin"));
+const BlogAdmin = dynamic(() => import("@/components/BlogAdmin"));
+const ServicesAdmin = dynamic(() => import("@/components/ServicesAdmin"));
+const ShopAdmin = dynamic(() => import("@/components/ShopAdmin"));
+const InboxAdmin = dynamic(() => import("@/components/InboxAdmin"));
 const AdminUsers = dynamic(() => import("@/components/AdminUsers"));
 const NotificationsAdmin = dynamic(() => import("@/components/NotificationsAdmin"));
 const CustomersAdmin = dynamic(() => import("@/components/CustomersAdmin"));
 const HrAdmin = dynamic(() => import("@/components/HrAdmin"));
 const RoutesAdmin = dynamic(() => import("@/components/RoutesAdmin"));
 
-type Tab = "today" | "calendar" | "reports" | "website" | "media" | "seo" | "banner" | "content" | "photos" | "prices" | "aircraft" | "destinations" | "routes" | "quotes" | "customers" | "hr" | "flights" | "users" | "notifications" | "templates" | "settings" | "profile";
+type Tab = "today" | "calendar" | "schedule" | "coordinates" | "reports" | "website" | "media" | "seo" | "banner" | "blog" | "services" | "shop" | "inbox" | "content" | "photos" | "prices" | "aircraft" | "destinations" | "routes" | "quotes" | "customers" | "hr" | "flights" | "users" | "notifications" | "templates" | "settings" | "profile";
 type CopyResponse = { values: Record<Locale, Record<string, string>> };
 type ItemsResponse<T> = { items: T[] };
 type AdminPhoto = MediaSlot & { updatedAt?: string; previous?: Partial<MediaSlot> | null; previousRevisionId?: number | null };
@@ -74,13 +82,19 @@ const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
   { id: "destinations", label: "destinations" },
   { id: "routes", label: "routes" },
   { id: "quotes", label: "quotes" },
+  { id: "inbox", label: "inbox" },
   { id: "calendar", label: "calendar" },
+  { id: "schedule", label: "schedule" },
+  { id: "coordinates", label: "coordinates" },
   { id: "customers", label: "customers" },
   { id: "reports", label: "reports" },
   { id: "website", label: "website" },
   { id: "media", label: "media" },
   { id: "seo", label: "seo" },
   { id: "banner", label: "banner" },
+  { id: "services", label: "services" },
+  { id: "shop", label: "shop" },
+  { id: "blog", label: "blog" },
   { id: "hr", label: "hr" },
   { id: "flights", label: "flights" },
   { id: "users", label: "users" },
@@ -92,10 +106,11 @@ const allTabs: { id: Tab; label: Parameters<typeof adminText>[1] }[] = [
 /** The sidebar groups: what a person looks for ("my requests") rather than a flat list of screens. */
 const tabSections: { id: string; label: { mn: string; en: string }; tabs: Tab[] }[] = [
   { id: "start", label: { mn: "Эхлэл", en: "Start" }, tabs: ["today"] },
-  { id: "requests", label: { mn: "Хүсэлт ба үйлчлүүлэгч", en: "Requests & customers" }, tabs: ["quotes", "calendar", "customers", "flights", "reports"] },
-  { id: "website", label: { mn: "Вэбсайт", en: "Website" }, tabs: ["website", "content", "photos", "media", "seo", "banner"] },
+  { id: "requests", label: { mn: "Хүсэлт ба үйлчлүүлэгч", en: "Requests & customers" }, tabs: ["quotes", "inbox", "calendar", "schedule", "coordinates", "customers", "flights", "reports"] },
+  { id: "website", label: { mn: "Вэбсайт", en: "Website" }, tabs: ["website", "content", "photos", "services", "shop", "media", "blog", "seo", "banner"] },
   { id: "catalog", label: { mn: "Нисдэг тэрэг ба үнэ", en: "Fleet & prices" }, tabs: ["aircraft", "destinations", "routes", "prices"] },
-  { id: "team", label: { mn: "Баг", en: "Team" }, tabs: ["hr", "users", "notifications", "templates", "settings"] },
+  { id: "team", label: { mn: "Баг", en: "Team" }, tabs: ["hr", "users"] },
+  { id: "system", label: { mn: "Тохиргоо", en: "Settings" }, tabs: ["notifications", "templates", "settings"] },
   { id: "me", label: { mn: "Би", en: "Me" }, tabs: ["profile"] },
 ];
 /** Offers expire at the end of a day: the local date `days` from now at 23:59, as the datetime-local input expects. */
@@ -104,7 +119,6 @@ function expiryIn(days: number): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T23:59`;
 }
-const photoLabels = ["photoHero", "photoMembership", "photoCorporate", "photoJourney1", "photoJourney2", "photoJourney3", "photoJourney4", "photoJourney5", "photoJourney6", "photoJourney7"] as const;
 const blankAircraft = (orderIndex: number): AdminAircraft => ({
   id: "", name: "", descriptionMn: "", descriptionEn: "", seats: null,
   rangeKm: null, cruiseKmh: null, payloadKg: null, imageKey: null,
@@ -175,6 +189,8 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   }
   /** The request whose email form is open. */
   const [mailQuoteId, setMailQuoteId] = useState("");
+  /** The request the Coordinates screen opens with (from a request page). */
+  const [coordinateId, setCoordinateId] = useState("");
   /** The request shown on its own page (empty: the list). */
   const [detailId, setDetailId] = useState("");
   const [phoneDraft, setPhoneDraft] = useState<PhoneDraft | null>(null);
@@ -183,7 +199,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [menuOpen, setMenuOpen] = useState(false);
   /** Menu groups the person closed (remembered in this browser); the group of the open screen is always shown. */
   // Less-used groups start closed so the menu reads as a short list; what the person opens or closes is remembered.
-  const [closedGroups, setClosedGroups] = useState<string[]>(["catalog", "team"]);
+  const [closedGroups, setClosedGroups] = useState<string[]>(["catalog", "team", "system"]);
   useEffect(() => {
     const timer = setTimeout(() => { try { const saved = localStorage.getItem("ajet-admin-closed-groups"); if (saved) setClosedGroups(JSON.parse(saved) as string[]); } catch { /* storage blocked */ } }, 0);
     return () => clearTimeout(timer);
@@ -197,6 +213,15 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   /** Today's date in Ulaanbaatar (YYYY-MM-DD), to flag requests whose flight date has passed. */
   const todayInUlaanbaatar = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar" }).format(new Date());
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The account menu in the header (who is signed in, Recruitment, View site, Sign out) closes on a click elsewhere or Escape.
+  const accountRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => { const box = accountRef.current; if (box?.open && !box.contains(event.target as Node)) box.open = false; };
+    const escape = (event: KeyboardEvent) => { const box = accountRef.current; if (event.key === "Escape" && box?.open) { box.open = false; box.querySelector("summary")?.focus(); } };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, []);
   const firstView = useRef(true);
   /** Becomes true once the address has been read, so the first render cannot overwrite a link someone opened. */
   const urlRead = useRef(false);
@@ -271,7 +296,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [emailReady, setEmailReady] = useState(true);
   /** The offer form's second step: the staff member reads the offer as the client will get it, then sends. */
   const [quoteReview, setQuoteReview] = useState(false);
-  const [confirmation, setConfirmation] = useState<Record<string, { aircraftId: string; note: string; approved: boolean }>>({});
+  const [confirmation, setConfirmation] = useState<Record<string, { aircraftId: string; secondAircraftId?: string; note: string; approved: boolean; startTime?: string; endDate?: string; endTime?: string }>>({});
   const [aircraftForm, setAircraftForm] = useState<AdminAircraft | null>(null);
   const [destinationForm, setDestinationForm] = useState<AdminDestination | null>(null);
 
@@ -306,7 +331,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         } else if (tab === "destinations") {
           const response = await adminRequest<ItemsResponse<AdminDestination>>("/api/admin/destinations");
           if (active) setDestinations(response.items);
-        } else if (tab === "quotes") {
+        } else if (tab === "quotes" || tab === "coordinates") {
           const response = await adminRequest<ItemsResponse<AdminQuote> & {
             revisions: QuoteRevision[];
             history: QuoteHistory[];
@@ -719,8 +744,8 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     // The start page, the profile and the email templates need the live server, so they are not in the design preview.
     if (item.id === "today" || item.id === "profile") return !preview;
     if (item.id === "templates" || item.id === "settings") return !preview && role === "owner";
-    if (item.id === "calendar" || item.id === "reports") return !preview && can("dispatcher");
-    if (item.id === "website" || item.id === "media" || item.id === "seo" || item.id === "banner") return !preview && can("content_editor");
+    if (item.id === "calendar" || item.id === "schedule" || item.id === "coordinates" || item.id === "reports" || item.id === "inbox") return !preview && can("dispatcher");
+    if (item.id === "website" || item.id === "media" || item.id === "seo" || item.id === "banner" || item.id === "blog" || item.id === "services" || item.id === "shop") return !preview && can("content_editor");
     return (role === "owner" && (!preview || (item.id !== "flights" && item.id !== "customers" && item.id !== "hr" && item.id !== "users" && item.id !== "notifications"))) ||
       (!preview && can("hr") && item.id === "hr") ||
       (!preview && can("dispatcher") && (item.id === "quotes" || item.id === "flights" || item.id === "customers")) ||
@@ -731,10 +756,8 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     defaultMediaSlots.findIndex((item) => item.key === left.key) -
     defaultMediaSlots.findIndex((item) => item.key === right.key),
   );
-  const photoLabel = (key: string) => {
-    const index = defaultMediaSlots.findIndex((item) => item.key === key);
-    return adminText(locale, photoLabels[index] ?? "photos");
-  };
+  /** The plain name of a photo slot ("Home: top photo"), from lib/photo-slots.ts; an unlisted slot shows its key. */
+  const photoLabel = (key: string) => slotLabels[key]?.[locale] ?? key;
 
   /** Opens a screen; `filter` is the request status to show first (used by the Today page). */
   function openTab(next: Tab, filter = "all") {
@@ -747,7 +770,11 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
   // The workflow buttons and forms of one request, used both in the list and on its own page.
   const workflowActions = (item: AdminQuote, showStatus = true) => {
-    const confirm = confirmation[item.id] ?? { aircraftId: "", note: "", approved: false };
+    // The time the flight will hold its helicopter: by default the requested departure (or 09:00) for three hours, within 07:00–19:00.
+    const startDefault = DEPARTURE_TIMES.includes(item.flight_time) ? item.flight_time : "09:00";
+    const endDefault = DEPARTURE_TIMES[Math.min(DEPARTURE_TIMES.indexOf(startDefault) + 6, DEPARTURE_TIMES.length - 1)];
+    const confirm = { startTime: startDefault, endDate: item.flight_date, endTime: endDefault, ...(confirmation[item.id] ?? { aircraftId: "", note: "", approved: false }) };
+    const bothHelicopters = helicoptersNeeded(item.passengers) > 1;
     return (
       <>
         {showStatus && <strong className={`request-status status-${item.status}`}>{adminStatusText(locale, item.status)}</strong>}
@@ -762,22 +789,51 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
             {(!item.service || item.service === "charter") && <label>{adminText(locale, "assignAircraft")}
               <select value={confirm.aircraftId} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, aircraftId: event.target.value } }))}>
                 <option value="">{adminText(locale, "selectVerifiedAircraft")}</option>
-                {dispatchAircraft.filter((aircraftItem) => aircraftItem.seats !== null && aircraftItem.seats >= item.passengers).map((aircraftItem) =>
+                {dispatchAircraft.filter((aircraftItem) => aircraftItem.seats !== null && (bothHelicopters || aircraftItem.seats >= item.passengers)).map((aircraftItem) =>
                   <option value={aircraftItem.id} key={aircraftItem.id}>{aircraftItem.name} · {aircraftItem.seats} {adminText(locale, "seatsUnit")}</option>)}
               </select>
             </label>
             }
+            {/* 9 to 16 people fly in both helicopters (8 seats each): the second one holds the same booked time. */}
+            {bothHelicopters && <label>{adminText(locale, "secondAircraft")}
+              <select value={confirm.secondAircraftId ?? ""} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, secondAircraftId: event.target.value } }))}>
+                <option value="">{adminText(locale, "selectVerifiedAircraft")}</option>
+                {dispatchAircraft.filter((aircraftItem) => aircraftItem.seats !== null && aircraftItem.id !== confirm.aircraftId).map((aircraftItem) =>
+                  <option value={aircraftItem.id} key={aircraftItem.id}>{aircraftItem.name} · {aircraftItem.seats} {adminText(locale, "seatsUnit")}</option>)}
+              </select>
+              <small>{adminText(locale, "secondAircraftHint")}</small>
+            </label>}
+            {(!item.service || item.service === "charter") && (
+              <fieldset className="admin-booked-time">
+                <legend>{locale === "mn" ? "Нисдэг тэргийг захиалгад хаах хугацаа" : "Time the helicopter is held"}</legend>
+                <label>{locale === "mn" ? "Эхлэх" : "From"} ({item.flight_date})
+                  <select value={confirm.startTime} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, startTime: event.target.value } }))}>
+                    {DEPARTURE_TIMES.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+                  </select>
+                </label>
+                <label>{locale === "mn" ? "Дуусах өдөр" : "Until (day)"}
+                  <input type="date" min={item.flight_date} value={confirm.endDate} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, endDate: event.target.value } }))} />
+                </label>
+                <label>{locale === "mn" ? "Дуусах цаг" : "Until (time)"}
+                  <select value={confirm.endTime} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, endTime: event.target.value } }))}>
+                    {DEPARTURE_TIMES.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+                  </select>
+                </label>
+                <small>{locale === "mn" ? "Энэ хугацаанд тухайн нисдэг тэргэнд өөр захиалга баталгаажуулах боломжгүй. Хүсэлтийг цуцалбал хугацаа автоматаар нээгдэнэ." : "No other booking can be confirmed on this helicopter in this time. Cancelling the request frees it automatically."}</small>
+              </fieldset>
+            )}
             <label>{adminText(locale, "operationalNote")}
               <textarea required minLength={10} maxLength={500} value={confirm.note} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, note: event.target.value } }))} />
             </label>
             <label className="admin-check"><input type="checkbox" checked={confirm.approved} onChange={(event) => setConfirmation((current) => ({ ...current, [item.id]: { ...confirm, approved: event.target.checked } }))} />
               {!item.service || item.service === "charter" ? adminText(locale, "clientApproved") : (locale === "mn" ? "Үйлчилгээний хүрээ, багийн боломжийг баталгаажууллаа." : "Service scope and team availability are confirmed.")}
             </label>
-            <button type="button" className="btn sm" disabled={busy || ((!item.service || item.service === "charter") && !confirm.aircraftId) || !confirm.approved || confirm.note.trim().length < 10} onClick={() => void quoteAction({ action: "confirm", id: item.id, aircraftId: (!item.service || item.service === "charter") ? confirm.aircraftId : undefined, operationalApproval: true, note: confirm.note })}>{!item.service || item.service === "charter" ? adminText(locale, "confirmFlight") : (locale === "mn" ? "Үйлчилгээ баталгаажуулах" : "Confirm service")}</button>
+            <button type="button" className="btn sm" disabled={busy || ((!item.service || item.service === "charter") && (!confirm.aircraftId || (bothHelicopters && !confirm.secondAircraftId))) || !confirm.approved || confirm.note.trim().length < 10} onClick={() => void quoteAction({ action: "confirm", id: item.id, aircraftId: (!item.service || item.service === "charter") ? confirm.aircraftId : undefined, secondAircraftId: (!item.service || item.service === "charter") && bothHelicopters ? confirm.secondAircraftId : undefined, operationalApproval: true, note: confirm.note, ...((!item.service || item.service === "charter") ? { startTime: confirm.startTime, endDate: confirm.endDate, endTime: confirm.endTime } : {}) })}>{!item.service || item.service === "charter" ? adminText(locale, "confirmFlight") : (locale === "mn" ? "Үйлчилгээ баталгаажуулах" : "Confirm service")}</button>
           </div>
         )}
         {!preview && item.email && <button type="button" className="admin-link" onClick={() => setMailQuoteId(mailQuoteId === item.id ? "" : item.id)}>{locale === "mn" ? "Имэйл бичих" : "Write an email"}</button>}
-        {item.status === "confirmed" && <small>{adminText(locale, "operationallyApproved")} {item.operational_approved_by ?? adminText(locale, "dispatcher")}{item.assigned_aircraft_id ? ` · ${dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? ""}` : ""}</small>}
+        {item.status === "confirmed" && <small>{adminText(locale, "operationallyApproved")} {item.operational_approved_by ?? adminText(locale, "dispatcher")}{[item.assigned_aircraft_id, item.second_aircraft_id].filter(Boolean).map((id) => ` · ${dispatchAircraft.find((entry) => entry.id === id)?.name ?? id}`).join("")}</small>}
+        {item.status === "confirmed" && <button type="button" className="admin-link danger" disabled={busy} onClick={() => { if (window.confirm(locale === "mn" ? `${item.name}-ийн баталгаажсан захиалгыг цуцлах уу? Нисдэг тэрэгний цаг автоматаар нээгдэнэ. Үйлчлүүлэгчид өөрөө мэдэгдэнэ үү.` : `Cancel ${item.name}'s confirmed booking? The helicopter time is freed automatically. Please tell the client yourself.`)) void quoteAction({ action: "close", id: item.id, note: locale === "mn" ? "Баталгаажсан захиалгыг цуцалсан." : "Confirmed booking cancelled." }); }}>{locale === "mn" ? "Захиалга цуцлах" : "Cancel booking"}</button>}
         {!["confirmed", "closed", "declined", "expired"].includes(item.status) && <button type="button" className="admin-link danger" disabled={busy} onClick={() => { if (window.confirm(locale === "mn" ? `${item.name}-ийн хүсэлтийг хаах уу? Хаасан хүсэлтийг дахин нээх боломжгүй.` : `Close ${item.name}'s request? A closed request cannot be reopened.`)) void quoteAction({ action: "close", id: item.id, note: adminText(locale, "closedBy") }); }}>{adminText(locale, "closeRequest")}</button>}
       </>
     );
@@ -863,13 +919,21 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
               {workflowDetails(item)}
             </div>
             <div className="request-card">
+              <h3>{locale === "mn" ? "Буух цэгийн координат" : "Landing point"}</h3>
+              {item.landing_lat != null && item.landing_lng != null ? (
+                <p>{item.landing_label ? <>{item.landing_label} · </> : null}<strong>{item.landing_lat.toFixed(5)}, {item.landing_lng.toFixed(5)}</strong>{" "}
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${item.landing_lat},${item.landing_lng}`} target="_blank" rel="noreferrer">{locale === "mn" ? "Газрын зураг" : "Map"} ↗</a></p>
+              ) : <p>{locale === "mn" ? "Координат холбоогүй." : "No coordinates linked."}</p>}
+              {can("dispatcher") && <button type="button" className="admin-link" onClick={() => { setCoordinateId(item.id); openTab("coordinates"); }}>{locale === "mn" ? "Газрын зураг дээрээс сонгох" : "Choose on the map"}</button>}
+            </div>
+            <div className="request-card">
               <h3>{locale === "mn" ? "Аялал" : "Trip"}</h3>
               <dl className="request-facts">
                 <div><dt>{locale === "mn" ? "Үйлчилгээ" : "Service"}</dt><dd>{serviceName(locale, item.service ?? "charter")}</dd></div>
                 <div><dt>{adminText(locale, "routeAndDate")}</dt><dd>{item.origin} → {item.destination}{item.round_trip ? ` · ${adminText(locale, "return")}` : ""}</dd></div>
                 <div><dt>{locale === "mn" ? "Огноо" : "Date"}</dt><dd>{item.flight_date}{item.flight_time && ` · ${item.flight_time}`}</dd></div>
                 <div><dt>{charter ? (locale === "mn" ? "Зорчигч" : "Passengers") : (locale === "mn" ? "Зочин" : "Guests")}</dt><dd>{item.passengers}</dd></div>
-                {item.assigned_aircraft_id && <div><dt>{adminText(locale, "assignAircraft")}</dt><dd>{dispatchAircraft.find((entry) => entry.id === item.assigned_aircraft_id)?.name ?? item.assigned_aircraft_id}</dd></div>}
+                {item.assigned_aircraft_id && <div><dt>{adminText(locale, "assignAircraft")}</dt><dd>{[item.assigned_aircraft_id, item.second_aircraft_id].filter((id): id is string => !!id).map((id) => dispatchAircraft.find((entry) => entry.id === id)?.name ?? id).join(" + ")}</dd></div>}
               </dl>
               {item.notes && <p className="request-notes">{noteText(item.notes)}</p>}
             </div>
@@ -983,11 +1047,17 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     today: "Өнөөдөр танаас юу хүлээж байгааг эндээс хараарай.", templates: "Ажилтнуудын илгээдэг имэйлийн бэлэн загварыг Монгол, Англи хэлээр засах.", profile: "Таны нэр, утас, хэл. Имэйл дээр таны нэр гарын үсэг болно.",
     settings: "Компанийн мэдээлэл, холболтууд, илгээсэн мессеж, өөрчлөлтийн бүртгэл.",
     calendar: "Сар бүрийн нислэг: баталгаажсан болон зохион байгуулагдаж буй.",
+    schedule: "Нисдэг тэрэг бүрийн захиалга, хаалт, засвар үйлчилгээ. Давхар захиалга үүсэхгүй.",
+    coordinates: "Газрын зураг дээр координат хайж, хүсэлттэй холбоно.",
     reports: "Хүсэлт, нислэг, чиглэл, үнийн саналын сар бүрийн тоо баримт.",
     website: "Хуудсыг шууд засах, хэсгүүдийг нуух, харуулах.",
     media: "Байршуулсан бүх зураг, бичлэг, хаана ашиглагдаж буй.",
     seo: "Хуудас бүрийн Google-д харагдах гарчиг, тайлбар.",
     banner: "Бүх хуудсанд гарах богино зарлал.",
+    blog: "Нийтлэл бичиж, нүүр хуудас болон /blog-д карт хэлбэрээр нийтлэх.",
+    services: "Үйлчилгээний карт, хуудас бүрийн текст, зураг, дараалал.",
+    shop: "Merch дэлгүүрийн бараа: зураг, үнэ, үлдэгдэл, сонголт.",
+    inbox: "Merch дэлгүүрийн захиалга, хамтран ажиллах санал: хэн, юу хүссэн, хаана явж байгаа.",
     quotes: "Нислэгийн хүсэлт, үнийн санал, баталгаажуулалт.", content: "Вэбсайтын Монгол, Англи текстийг нэг дор засах.",
     photos: "Вэбсайтын зураг болон харагдах хэсгийг удирдах.", prices: "Дотоод үнийн мэдээлэл. Нийтийн вэбсайтад үнэ харуулахгүй.", aircraft: "Нисдэг тэрэгний мэдээлэл, зураг, нийтлэлт.", destinations: "Чиглэл, зураг, байршлын мэдээлэл.",
     routes: "Төлөвлөгч, нисэх буудлын шуурхай нислэг, аяллын газрууд, маршрут, багцын үнэ.",
@@ -1000,11 +1070,17 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     today: "See what is waiting for you today.", templates: "Edit the ready-made emails staff send, in Mongolian and English.", profile: "Your name, phone and language. Your name signs the emails you send.",
     settings: "Company details, integrations, sent messages and the audit log.",
     calendar: "Each month's flights: confirmed ones and the ones still being arranged.",
+    schedule: "Each helicopter's bookings, blocks and maintenance. No double bookings.",
+    coordinates: "Find coordinates on the map and link them to a request.",
     reports: "Monthly figures for requests, flights, routes and offers.",
     website: "Edit pages directly, and hide or show sections.",
     media: "Every uploaded photo and video, and where each is used.",
     seo: "The title and description each page shows on Google.",
     banner: "A short announcement on every page.",
+    blog: "Write posts and publish them as cards on the home page and /blog.",
+    services: "The service cards and each service page: text, photos, order.",
+    shop: "The Merch shop's products: photo, price, stock, options.",
+    inbox: "Merch shop orders and Work With Us enquiries: who asked for what, and where each one stands.",
     quotes: "Every journey starts here. Review requests and manage proposals.", content: "Your website, in your words. Edit Mongolian and English together.",
     photos: "Curate the imagery that tells your story.", prices: "Internal price references. Public catalogue pricing is currently withheld.", aircraft: "Aircraft details, photography and publication controls.", destinations: "The places you fly. Manage imagery and destination details.",
     routes: "Planner places, airport express sites, routes, and the tours' stops and price.",
@@ -1025,15 +1101,22 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         <Link className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></Link>
         <div className="admin-user">
           {!preview && <AdminTopTools locale={locale} screens={tabs.map((item) => ({ id: item.id, label: adminText(locale, item.label) }))} onOpen={(target) => { openTab(target.tab as Tab); if (target.requestId) setDetailId(target.requestId); }} />}
-          <span>{email}</span>
-        <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
-        {role === "owner" && <Link href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</Link>}
-        {!preview && (can("content_editor") || can("dispatcher")) && (
-          <a className="admin-edit-cta" href={`/api/edit-mode?to=/${locale}`}>
-            {locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}
-          </a>
-        )}
-        <a href={logoutUrl}>{adminText(locale, "logout")}</a>
+          <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
+          {!preview && (can("content_editor") || can("dispatcher")) && (
+            <a className="admin-edit-cta" href={`/api/edit-mode?to=/${locale}`}>
+              {locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}
+            </a>
+          )}
+          <details className="admin-account" ref={accountRef}>
+            <summary aria-label={locale === "mn" ? `Бүртгэл: ${email}` : `Account: ${email}`}>{(email.trim()[0] ?? "?").toUpperCase()}</summary>
+            <div className="admin-account__menu">
+              <p className="admin-account__who"><strong>{email}</strong><small>{[role, ...extraRoles].map((value) => adminText(locale, value)).join(" + ")}</small></p>
+              {!preview && (can("content_editor") || can("dispatcher")) && <a className="admin-account__edit" href={`/api/edit-mode?to=/${locale}`}>{locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}</a>}
+              {role === "owner" && <Link href="/admin/careers">{locale === "mn" ? "Хүний нөөц" : "Recruitment"}</Link>}
+              <a href={`/${locale}`} target="_blank" rel="noreferrer">{adminText(locale, "viewHome")} ↗</a>
+              <a href={logoutUrl}>{adminText(locale, "logout")}</a>
+            </div>
+          </details>
         </div>
       </header>
       <aside className="admin-side" id="admin-menu">
@@ -1069,8 +1152,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
       {menuOpen && <button type="button" className="admin-menu-scrim" aria-label={locale === "mn" ? "Цэс хаах" : "Close menu"} onClick={() => setMenuOpen(false)} />}
       <main className="admin-main" id="admin-main">
         <div className="admin-heading">
-          <div><h1 ref={headingRef} tabIndex={-1}>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
-          <a href={`/${locale}`} target="_blank" rel="noreferrer" className="btn ghost">{adminText(locale, "viewHome")} ↗</a>
+          <div>{tabSections.find((section) => section.tabs.includes(tab) && section.tabs.length > 1) && <p className="admin-eyebrow">{tabSections.find((section) => section.tabs.includes(tab))?.label[locale]}</p>}<h1 ref={headingRef} tabIndex={-1}>{adminText(locale, tab)}</h1><p>{tabDescriptions[tab]}</p>{!preview && <HelpTips screen={tab} locale={locale} />}</div>
         </div>
         {devSignIn && <p className="admin-preview-banner" role="note">{locale === "mn" ? `ХӨГЖҮҮЛЭЛТИЙН НЭВТРЭЛТ · ${email} (${role}). Зөвхөн next dev дээр ажиллана, Cloudflare Access алгасагдсан. Өөрчлөлт локал өгөгдөлд хадгалагдана.` : `DEVELOPMENT SIGN-IN · ${email} (${role}). next dev only; Cloudflare Access is bypassed. Changes are saved to your local data.`}</p>}
         {demo && <p className="admin-preview-banner" role="note">{locale === "mn" ? "ДЕМО · Туршилтын өгөгдөл. Чөлөөтэй туршина уу: имэйл, SMS илгээгдэхгүй." : "DEMO · Test data. Try anything: no email or SMS is sent."}</p>}
@@ -1141,10 +1223,10 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
                   altEn={photoForm.alt.en}
                   allowVideo
                   wide
-                  aspectRatio={photoForm.key === "hero" || photoForm.key.startsWith("journey") ? 16 / 9 : 4 / 3}
+                  aspectRatio={4 / 3}
                   onChange={updatePhoto}
                 />
-                <p className="image-picker-help">{adminText(locale, photoForm.key === "hero" || photoForm.key.startsWith("journey") ? "aspectLandscape" : "aspectPortrait")}</p>
+                <p className="image-picker-help">{adminText(locale, "aspectPortrait")}</p>
                 <div className="admin-two">
                   <label>{adminText(locale, "creditText")}<input maxLength={200} value={photoForm.creditText} onChange={(event) => setPhotoForm({ ...photoForm, creditText: event.target.value })} /></label>
                   <label>{adminText(locale, "creditUrl")}<input type="url" pattern="https://.*" maxLength={500} value={photoForm.creditUrl} onChange={(event) => setPhotoForm({ ...photoForm, creditUrl: event.target.value })} /></label>
@@ -1351,15 +1433,22 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
           {tab === "today" && !preview && <TodayPanel locale={locale} onOpen={(next, filter) => openTab(next, filter)} onOpenRequest={(id) => { openTab("quotes"); setDetailId(id); }} onNewRequest={can("dispatcher") ? () => { openTab("quotes"); setDetailId(""); setPhoneDraft(blankPhoneDraft()); } : undefined} onCalendar={can("dispatcher") ? () => openTab("calendar") : undefined} onAddCustomer={can("dispatcher") ? () => openTab("customers") : undefined} editSiteHref={can("content_editor") || can("dispatcher") ? `/api/edit-mode?to=/${locale}` : undefined} />}
           {tab === "settings" && !preview && role === "owner" && <SettingsAdmin locale={locale} />}
           {tab === "reports" && !preview && can("dispatcher") && <ReportsAdmin locale={locale} />}
+          {tab === "inbox" && !preview && can("dispatcher") && <InboxAdmin locale={locale} />}
           {!preview && can("content_editor") && (
             <>
               {tab === "website" && <WebsiteEditor locale={locale} />}
               {tab === "media" && <MediaLibrary locale={locale} />}
               {tab === "seo" && <SeoAdmin locale={locale} />}
               {tab === "banner" && <BannerAdmin locale={locale} />}
+              {tab === "blog" && <BlogAdmin locale={locale} />}
+              {tab === "services" && <ServicesAdmin locale={locale} />}
+              {tab === "shop" && <ShopAdmin locale={locale} />}
             </>
           )}
           {tab === "calendar" && !preview && can("dispatcher") && <FlightCalendar locale={locale} onOpen={(id) => { openTab("quotes"); setDetailId(id); }} />}
+          {tab === "schedule" && !preview && can("dispatcher") && <FlightSchedule locale={locale} onOpen={(id) => { openTab("quotes"); setDetailId(id); }} />}
+          {tab === "coordinates" && !preview && can("dispatcher") && <CoordinateTool locale={locale} quotes={quotes} initialId={coordinateId} busy={busy}
+            onSave={(id, point, label) => quoteAction({ action: "coordinates", id, lat: point?.lat ?? null, lng: point?.lng ?? null, label })} />}
           {tab === "templates" && role === "owner" && !preview && <EmailTemplatesAdmin locale={locale} />}
           {tab === "profile" && !preview && <MyProfile locale={locale} />}
           {tab === "notifications" && role === "owner" && <NotificationsAdmin locale={locale} />}

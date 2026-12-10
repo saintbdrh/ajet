@@ -2,7 +2,7 @@ import { publicSiteUrl } from "@/lib/site-url";
 import { contactPhones } from "@/lib/phone";
 import JsonLd from "@/components/JsonLd";
 import { OG_IMAGE, ogLocale, organizationJsonLd } from "@/lib/seo";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -10,6 +10,8 @@ import { displayStandIn, figureSerif, manrope } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import PlusMenu from "@/components/PlusMenu";
+import { features } from "@/lib/motion";
 import ScrollMotion from "@/components/ScrollMotion";
 import SiteEditor from "@/components/editor/SiteEditor";
 import SiteBanner from "@/components/SiteBanner";
@@ -21,12 +23,16 @@ import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
 import { mediaUrl } from "@/lib/media";
 import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
-import { placePhotoCredits } from "@/lib/place-photos";
 import { getMediaSlots, getSiteText } from "@/lib/content";
+import { getPublicBlogPosts } from "@/lib/blog";
+import { getCharterServices } from "@/lib/charter-services-store";
 
 const headerTextKeys = [
   "navEstimate", "navFleet", "navLounges", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
 ] as const;
+
+// The phone browser's bar takes the page's black (identity.css `.site { background: #000 }`).
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export const dynamicParams = false;
 export const dynamic = "force-dynamic";
@@ -47,10 +53,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, slots, banner] = await Promise.all([getSiteText(locale), getMediaSlots(), publicBanner(locale)]);
+  const [cms, slots, banner, posts, services] = await Promise.all([getSiteText(locale), getMediaSlots(), publicBanner(locale), getPublicBlogPosts(locale), getCharterServices()]);
+  // The Blog link (menu and footer) shows only once a post is published; until then the home page has no Blog section either.
+  const hasBlog = posts.length > 0;
   const d = t(locale);
+  // Credits an admin entered for a photo slot. The one Wikimedia photo in use is credited where it is shown (LakeTour, /estimate).
   const credits: [string, string][] = Array.from(new Map(
-    [...slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl] as [string, string]), ...placePhotoCredits],
+    slots.filter((slot) => slot.creditText).map((slot) => [slot.creditText, slot.creditUrl] as [string, string]),
   ));
 
   const rawPhone = cms.contactPhone.trim();
@@ -107,10 +116,13 @@ export default async function RootLayout({ children, params }: { children: React
           brandTag={d.brandTag}
           phone={phone}
           cms={pickText(cms, headerTextKeys)}
+          hasBlog={hasBlog}
         />
         <main id="main-content">{children}</main>
-        <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
+        <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} hasBlog={hasBlog}
+          services={services.map((service) => [service.id, service.title[locale]] as [string, string])} />
         {banner && <SiteBanner {...banner} closeLabel={locale === "mn" ? "Хаах" : "Close"} />}
+        {features.plusMenu && <PlusMenu locale={locale} phone={phone} facebook={cms.socialFacebook} />}
         {editor}
       </body>
     </html>

@@ -5,6 +5,7 @@ import { tourPrice, tourStops, tourVariantName, tourVariants, type TourData } fr
 import { placePhotos } from "@/lib/place-photos";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
+import RollLabel from "@/components/RollLabel";
 
 export type LakeText = Pick<SiteText, "lakeTitle" | "lakeLegend" | "lakeNotice" | "lakeCta">;
 
@@ -70,7 +71,7 @@ export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: L
               <strong>{price.total.toLocaleString("en-US")} <small>{price.currency}</small></strong>
               <p>{mn ? `${price.party} хүнээр тооцвол нэг хүний` : `Per person in a group of ${price.party}`} <b>{price.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {price.currency}</b></p>
             </>}
-            <Link className="btn" href={`/${locale}/quote?service=charter&tour=${tour.id}&via=${route}`}>{cms.lakeCta}</Link>
+            <Link className="btn" href={`/${locale}/quote?service=charter&tour=${tour.id}&via=${route}`}><RollLabel>{cms.lakeCta}</RollLabel></Link>
           </aside>
         </div>
 
@@ -78,6 +79,8 @@ export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: L
           {stops.map((stop, index) => <li key={index}>{stop}</li>)}
         </ol>
         <p className="lake-notice">{cms.lakeNotice}</p>
+        {/* The licence asks for the credit where the photo is shown, so it sits here rather than in every page's footer. */}
+        <p className="lake-credit">{mn ? "Зураг" : "Photo"}: <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a> ({photo.license}), Wikimedia Commons</p>
       </div>
     </section>
   );

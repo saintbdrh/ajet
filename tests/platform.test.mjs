@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { publicSiteUrl } from '../lib/site-url.ts';
-import { extraSitemapPaths, sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
+import { charterServicePaths, extraSitemapPaths, sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
 import { securityHeaders } from '../lib/security-headers.ts';
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -26,6 +26,13 @@ test('The site address only counts when it is a real https origin', () => {
   } finally {
     if (before === undefined) delete process.env.PUBLIC_SITE_URL; else process.env.PUBLIC_SITE_URL = before;
   }
+});
+
+test('Every service of the Services section has its page in the sitemap', () => {
+  // The ids come from the CharterServiceId type in lib/charter-services.ts; each one is a page at /services/<id>.
+  const union = source('lib/charter-services.ts').match(/export type CharterServiceId = ([^;]+);/)[1];
+  const ids = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => `/services/${match[1]}`).sort();
+  assert.deepEqual([...charterServicePaths].sort(), ids);
 });
 
 test('Sitemap lists every public page in both languages and leaves the quote form out', () => {

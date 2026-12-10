@@ -7,7 +7,8 @@ import { formatShortMoment } from "@/lib/format";
 // Who is told about what, and a list of the latest messages with their status (owners only).
 // SMS texts are edited on the Text screen, group "Staff alerts".
 
-type EventName = "request_received" | "client_approved" | "client_declined" | "flight_confirmed";
+type EventName = "request_received" | "client_approved" | "client_declined" | "flight_confirmed"
+  | "shop_order_received" | "partner_inquiry_received" | "investor_inquiry_received";
 type Recipient = {
   id: number; name: string; phone: string; email: string; locale: "mn" | "en"; sms: boolean; emailEnabled: boolean;
   events: EventName[]; active: boolean; updatedBy: string; updatedAt: string;
@@ -16,8 +17,12 @@ type Message = { id: number; quote_id: string | null; event: string; channel: st
 type Channels = { sms: "off" | "mock" | "operator"; email: boolean; telegram: boolean; legacyEmails: number };
 type Draft = Omit<Recipient, "id" | "updatedBy" | "updatedAt"> & { id?: number };
 
-const allEvents: EventName[] = ["request_received", "client_approved", "client_declined", "flight_confirmed"];
-const blank: Draft = { name: "", phone: "", email: "", locale: "mn", sms: true, emailEnabled: false, events: allEvents, active: true };
+const allEvents: EventName[] = [
+  "request_received", "client_approved", "client_declined", "flight_confirmed",
+  "shop_order_received", "partner_inquiry_received", "investor_inquiry_received",
+];
+// Investor enquiries are confidential: a new person gets them only when an owner ticks the box.
+const blank: Draft = { name: "", phone: "", email: "", locale: "mn", sms: true, emailEnabled: false, events: allEvents.filter((name) => name !== "investor_inquiry_received"), active: true };
 
 const words = {
   mn: {
@@ -30,7 +35,7 @@ const words = {
     saved: "Хадгаллаа.", loading: "Ачаалж байна…", empty: "Хүлээн авагч алга. Шинэ хүсэлтийг И-мэйлээр мэдэгдсээр байна.",
     off: "Идэвхгүй", recent: "Сүүлийн мэдэгдлүүд", when: "Хэзээ", channel: "Суваг", to: "Хэнд", status: "Төлөв", request: "Хүсэлт",
     statuses: { pending: "Дахин оролдоно", sent: "Илгээсэн", failed: "Амжилтгүй" } as Record<string, string>,
-    eventNames: { request_received: "Шинэ хүсэлт", client_approved: "Үнийн санал зөвшөөрсөн", client_declined: "Үнийн санал татгалзсан", flight_confirmed: "Захиалга баталгаажсан" } as Record<EventName, string>,
+    eventNames: { request_received: "Шинэ хүсэлт", client_approved: "Үнийн санал зөвшөөрсөн", client_declined: "Үнийн санал татгалзсан", flight_confirmed: "Захиалга баталгаажсан", shop_order_received: "Merch захиалга", partner_inquiry_received: "Хамтран ажиллах санал", investor_inquiry_received: "Хөрөнгө оруулалтын санал (нууц)" } as Record<EventName, string>,
     langs: { mn: "Монгол", en: "Англи" },
   },
   en: {
@@ -43,7 +48,7 @@ const words = {
     saved: "Saved.", loading: "Loading…", empty: "Nobody listed. New requests still alert by email.",
     off: "Off", recent: "Latest messages", when: "When", channel: "Channel", to: "To", status: "Status", request: "Request",
     statuses: { pending: "Will retry", sent: "Sent", failed: "Failed" } as Record<string, string>,
-    eventNames: { request_received: "New request", client_approved: "Quote approved", client_declined: "Quote declined", flight_confirmed: "Booking confirmed" } as Record<EventName, string>,
+    eventNames: { request_received: "New request", client_approved: "Quote approved", client_declined: "Quote declined", flight_confirmed: "Booking confirmed", shop_order_received: "Merch order", partner_inquiry_received: "Partnership enquiry", investor_inquiry_received: "Investor enquiry (confidential)" } as Record<EventName, string>,
     langs: { mn: "Mongolian", en: "English" },
   },
 };

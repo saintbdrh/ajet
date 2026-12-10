@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import RequestChallenge from "@/components/RequestChallenge";
+import SubmitButton, { submitState } from "@/components/SubmitButton";
+import { shake, SUCCESS_HOLD_MS } from "@/lib/motion";
 import type { Locale } from "@/lib/i18n";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
@@ -10,9 +12,10 @@ import { workText } from "@/lib/work-text";
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 /** The partner and investor enquiry form of the Work With Us section. Sends a first-contact enquiry; nothing is agreed here. */
-export default function BusinessInquiryForm({ locale, kind }: { locale: Locale; kind: "partner" | "investor" }) {
+/** `note`: the investor note from the admin Text screen (Work With Us); the built-in one without it. */
+export default function BusinessInquiryForm({ locale, kind, note }: { locale: Locale; kind: "partner" | "investor"; note?: string }) {
   const t = workText[locale];
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "ok" | "error">("idle");
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -20,7 +23,7 @@ export default function BusinessInquiryForm({ locale, kind }: { locale: Locale; 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (state === "sending") return;
+    if (state === "sending" || state === "sent") return;
     const form = new FormData(event.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "");
     setState("sending");
@@ -38,7 +41,7 @@ export default function BusinessInquiryForm({ locale, kind }: { locale: Locale; 
         }),
       });
       const result = (await response.json()) as { ok: boolean; id?: string; error?: string };
-      if (response.ok && result.ok) { setReference(result.id ?? ""); setState("ok"); return; }
+      if (response.ok && result.ok) { setReference(result.id ?? ""); setState("sent"); window.setTimeout(() => setState("ok"), SUCCESS_HOLD_MS); return; }
       setMessage(requestFeedback(result.error, undefined, locale));
     } catch {
       setMessage(t.error);
@@ -52,7 +55,8 @@ export default function BusinessInquiryForm({ locale, kind }: { locale: Locale; 
     return <div className="work-done" role="status"><h4>{t.okTitle}</h4><p>{t.reference}: <strong>{reference}</strong></p><p>{t.okBody}</p></div>;
   }
   return (
-    <form className="work-form" onSubmit={submit} onChange={() => { idempotencyKey.current = null; }}>
+    // A field the browser finds incomplete shakes once beside the browser's own message (lib/motion.ts).
+    <form className="work-form" onSubmit={submit} onChange={() => { idempotencyKey.current = null; }} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
       <label className="shop-field"><span>{t.name}</span><input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
       <label className="shop-field"><span>{t.organization}</span><input name="organization" maxLength={160} autoComplete="organization" /></label>
       <label className="shop-field"><span>{t.email}</span><input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
@@ -60,11 +64,11 @@ export default function BusinessInquiryForm({ locale, kind }: { locale: Locale; 
       <label className="shop-field"><span>{kind === "partner" ? t.interestPartner : t.interestInvestor}</span><input name="interest" maxLength={120} required={kind === "partner"} /></label>
       <label className="shop-field"><span>{t.message}</span><textarea name="message" required minLength={5} maxLength={3000} rows={4} /></label>
       <label className="check"><input name="consent" type="checkbox" required /><span>{t.consent}</span></label>
-      {kind === "investor" && <p className="shop-note">{t.investorNote}</p>}
+      {kind === "investor" && <p className="shop-note">{note ?? t.investorNote}</p>}
       {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      <p className="shop-error" role="alert">{state === "error" ? message : ""}</p>
-      <button className="fig-button fig-button--light" type="submit" disabled={state === "sending"}>{state === "sending" ? t.sending : t.send}</button>
+      <p className="shop-error" aria-live="polite">{state === "error" ? message : ""}</p>
+      <SubmitButton className="fig-button fig-button--light" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
     </form>
   );
 }

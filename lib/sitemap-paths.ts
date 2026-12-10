@@ -1,11 +1,16 @@
 /** Public pages listed in the sitemap, without the locale prefix. The quote form is left out on purpose. */
 export const sitemapPaths = [
-  "", "/fleet", "/services", "/services/charter", "/services/catering", "/services/photography", "/services/transfers",
-  "/airport-express", "/helipads", "/lounges", "/careers", "/about", "/safety", "/privacy", "/estimate", "/faq",
+  "", "/fleet", "/helipads", "/work", "/about", "/safety", "/privacy", "/estimate", "/faq", "/lounge",
+] as const;
+
+/** One page per service of the home page's Services section (lib/charter-services.ts, servicePath); a test keeps the two equal. */
+export const charterServicePaths = [
+  "/services/airport-express", "/services/air-ambulance", "/services/photo-film", "/services/scenic-tour",
+  "/services/special-events", "/services/resort-transfers", "/services/guest-transfers", "/services/hunting",
 ] as const;
 
 /** Pages with fixed wording (not editable on the Text screen), listed in the sitemap but not in the website editor's page switcher. */
-export const extraSitemapPaths = ["/shop", "/work"] as const;
+export const extraSitemapPaths = ["/shop", "/work", "/blog", "/services", ...charterServicePaths] as const;
 
 export type SitemapEntry = { url: string; alternates: { languages: { mn: string; en: string } } };
 

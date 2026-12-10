@@ -5,6 +5,7 @@ import { pickText } from "@/lib/cms-fields";
 import { getFleet, getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
 import { fleetGallerySlots, photoProps } from "@/lib/photos";
 import { t, type Locale } from "@/lib/i18n";
+import RollLabel from "@/components/RollLabel";
 
 // The fleet content (portrait, both aircraft with their specifications, gallery, passenger guide), used by the Fleet page and
 // by the Fleet section of the home page, so the two can never drift apart.
@@ -16,7 +17,7 @@ export default async function FleetSection({ locale }: { locale: Locale }) {
       <section className="section section--tight">
         <div className="wrap">
           {/* A photograph of the aircraft (the interactive 3D model was removed from this page). */}
-          <img className="fleet-photo" src="/img/ajet/ec145-forest-pad-side.webp" alt={locale === "mn" ? "Ойн дундах буух талбайд зогсож буй A-JET EC145 (JU5598)" : "The A-JET EC145 (JU5598) on a helipad among the forest"} width="1600" height="739" loading="lazy" />
+          <img className="fleet-photo" src="/img/ajet/ec145-forest-pad-side.webp" alt={locale === "mn" ? "Ойн дундах буух талбайд зогсож буй A-JET EC145 (JU5598)" : "The A-JET EC145 (JU5598) on a helipad among the forest"} width="1344" height="576" loading="lazy" />
         </div>
       </section>
 
@@ -63,7 +64,7 @@ export default async function FleetSection({ locale }: { locale: Locale }) {
                         <a href={aircraft.specificationSource} target="_blank" rel="noreferrer">{d.fleet.verified}</a>
                       </p>
                     )}
-                    <Link href={`/${locale}/quote`} className="btn">{cms.fleetBookButton}</Link>
+                    <Link href={`/${locale}/quote`} className="btn"><RollLabel>{cms.fleetBookButton}</RollLabel></Link>
                   </div>
                 </article>
               );
@@ -79,7 +80,7 @@ export default async function FleetSection({ locale }: { locale: Locale }) {
       <section className="cta cta--compact">
         <div className="wrap">
           <h2>{cms.ctaTitle}</h2>
-          <Link href={`/${locale}/quote`} className="btn">{cms.ctaButton}</Link>
+          <Link href={`/${locale}/quote`} className="btn"><RollLabel>{cms.ctaButton}</RollLabel></Link>
         </div>
       </section>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type Props = {
   src: string;
@@ -12,14 +12,65 @@ type Props = {
   style?: CSSProperties;
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
+  /** For an image: smaller copies (photoSrcSet in lib/media.ts) and the width it is shown at, so phones load a small file. */
+  srcSet?: string;
+  sizes?: string;
+  /**
+   * For a video: a CSS selector of the element (usually the card) whose hover plays it. The film then loads and plays only while the
+   * pointer or keyboard focus is on that element; touch screens and visitors who prefer reduced motion keep the poster.
+   */
+  hoverPlay?: string;
 };
 
-export default function MediaView({ src, video = false, poster, alt, className, style, loading = "lazy", fetchPriority }: Props) {
+export default function MediaView({ src, video = false, poster, alt, className, style, loading = "lazy", fetchPriority, srcSet, sizes, hoverPlay }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  // A lazy video gets its file only when it comes near the screen; until then the poster shows. With `autoPlay` the browser
+  // otherwise downloads the whole film (1.5 MB for the Services card) on page load, far below the first screen.
+  const [near, setNear] = useState(loading === "eager" && !hoverPlay);
+  const [hovering, setHovering] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || near || hoverPlay) return;
+    if (!("IntersectionObserver" in window)) { setNear(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { setNear(true); observer.disconnect(); }
+    }, { rootMargin: "400px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [near, video, hoverPlay]);
+
+  // Play on hover: listen on the card, and load the film the first time it is hovered.
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !hoverPlay) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = element.closest(hoverPlay) ?? element;
+    const enter = () => { setNear(true); setHovering(true); };
+    const leave = (event: Event) => {
+      if (event.type === "focusout" && target.contains((event as FocusEvent).relatedTarget as Node | null)) return;
+      setHovering(false);
+    };
+    target.addEventListener("mouseenter", enter);
+    target.addEventListener("mouseleave", leave);
+    target.addEventListener("focusin", enter);
+    target.addEventListener("focusout", leave);
+    return () => {
+      target.removeEventListener("mouseenter", enter);
+      target.removeEventListener("mouseleave", leave);
+      target.removeEventListener("focusin", enter);
+      target.removeEventListener("focusout", leave);
+    };
+  }, [hoverPlay]);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !near) return;
+    if (hoverPlay) {
+      if (hovering) void element.play().catch(() => {});
+      else element.pause();
+      return;
+    }
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
       if (query.matches) element.pause();
@@ -28,23 +79,23 @@ export default function MediaView({ src, video = false, poster, alt, className, 
     apply();
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
-  }, [src]);
+  }, [src, near, hoverPlay, hovering]);
 
   if (!video) {
-    return <img className={className} src={src} alt={alt} loading={loading} fetchPriority={fetchPriority} style={style} />;
+    return <img className={className} src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={loading} fetchPriority={fetchPriority} style={style} />;
   }
   return (
     <video
       ref={ref}
       className={className}
-      src={src}
+      src={near ? src : undefined}
       poster={poster}
       style={style}
       muted
       loop
       playsInline
-      autoPlay
-      preload={loading === "eager" ? "auto" : "metadata"}
+      autoPlay={near && !hoverPlay}
+      preload={near ? (loading === "eager" || hoverPlay ? "auto" : "metadata") : "none"}
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}

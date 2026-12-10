@@ -62,6 +62,9 @@ export default function HeroClouds({ fogColor = 0x4584b4 }: { fogColor?: number 
   useEffect(() => {
     const host = hostRef.current;
     if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Large screens with a mouse only (December 2026): on phones and tablets the 3D library (about 290 KB) and the drawing cost more
+    // than the faint clouds add, so they keep the still photo.
+    if (window.innerWidth < 1024 || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     // Some browsers or devices have no WebGL; the photo then stays as it is.
     const probe = document.createElement("canvas");
     if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;

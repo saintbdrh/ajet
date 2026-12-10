@@ -1,24 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AdminIcon from "@/components/AdminIcon";
 import { adminStatusText } from "@/lib/admin-dictionary";
 import type { Locale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 
 export type TopTarget = { tab: string; requestId?: string };
 type Hit = { kind: "request" | "customer" | "application" | "staff" | "aircraft" | "destination"; id: string; title: string; detail: string; status?: string };
-type BellItem = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message"; at: string; title: string; ref: string; status?: string; handled?: boolean };
+type BellItem = { key: string; kind: "new_request" | "client_approved" | "client_declined" | "application" | "failed_message" | "shop_order" | "inquiry"; at: string; title: string; ref: string; status?: string; handled?: boolean };
 
 const words = {
   mn: {
     now: "одоо", search: "Хайх… (/)", searchLabel: "Админд хайх", none: "Олдсонгүй.", screens: "Хэсгүүд", bell: "Мэдэгдэл", nothing: "Шинэ зүйл алга.", markRead: "Бүгдийг уншсан",
     kinds: { request: "Хүсэлт", customer: "Үйлчлүүлэгч", application: "Анкет", staff: "Ажилтан", aircraft: "Нисдэг тэрэг", destination: "Чиглэл" } as Record<Hit["kind"], string>,
-    bellKinds: { new_request: "Шинэ хүсэлт", client_approved: "Үйлчлүүлэгч зөвшөөрсөн", client_declined: "Үйлчлүүлэгч татгалзсан", application: "Шинэ анкет", failed_message: "Илгээгдээгүй мэдэгдэл" } as Record<BellItem["kind"], string>,
+    bellKinds: { new_request: "Шинэ хүсэлт", client_approved: "Үйлчлүүлэгч зөвшөөрсөн", client_declined: "Үйлчлүүлэгч татгалзсан", application: "Шинэ анкет", failed_message: "Илгээгдээгүй мэдэгдэл", shop_order: "Merch захиалга", inquiry: "Хамтран ажиллах санал" } as Record<BellItem["kind"], string>,
   },
   en: {
     now: "now", search: "Search… (/)", searchLabel: "Search the admin", none: "Nothing found.", screens: "Screens", bell: "Notifications", nothing: "Nothing new.", markRead: "Mark all as read",
     kinds: { request: "Request", customer: "Customer", application: "Application", staff: "Staff", aircraft: "Aircraft", destination: "Destination" } as Record<Hit["kind"], string>,
-    bellKinds: { new_request: "New request", client_approved: "Client approved", client_declined: "Client declined", application: "New application", failed_message: "Message not delivered" } as Record<BellItem["kind"], string>,
+    bellKinds: { new_request: "New request", client_approved: "Client approved", client_declined: "Client declined", application: "New application", failed_message: "Message not delivered", shop_order: "Merch order", inquiry: "Work With Us enquiry" } as Record<BellItem["kind"], string>,
   },
 };
 
@@ -28,7 +29,8 @@ const hitTarget = (hit: Hit): TopTarget =>
       : hit.kind === "aircraft" ? { tab: "aircraft" }
         : hit.kind === "destination" ? { tab: "destinations" } : { tab: "hr" };
 const bellTarget = (item: BellItem): TopTarget =>
-  item.kind === "application" ? { tab: "hr" } : item.kind === "failed_message" ? { tab: "settings" } : { tab: "quotes", requestId: item.ref };
+  item.kind === "application" ? { tab: "hr" } : item.kind === "failed_message" ? { tab: "settings" }
+    : item.kind === "shop_order" || item.kind === "inquiry" ? { tab: "inbox" } : { tab: "quotes", requestId: item.ref };
 
 const SEEN_KEY = "ajet-admin-bell-seen";
 const readSeen = (): string => { try { return localStorage.getItem(SEEN_KEY) ?? ""; } catch { return ""; } };
@@ -140,7 +142,7 @@ export default function AdminTopTools({ locale, screens, onOpen }: { locale: Loc
       </div>
       <div className="admin-top-bell">
         <button type="button" className="admin-top-bell__button" aria-label={`${w.bell}${unread ? ` (${unread})` : ""}`} aria-expanded={bellOpen} aria-controls="admin-bell-panel" onClick={() => setBellOpen((open) => !open)}>
-          🔔{unread > 0 && <span className="admin-top-bell__count">{unread > 9 ? "9+" : unread}</span>}
+          <AdminIcon name="notifications" />{unread > 0 && <span className="admin-top-bell__count">{unread > 9 ? "9+" : unread}</span>}
         </button>
         {bellOpen && (
           <div className="admin-top-panel admin-top-panel--bell" id="admin-bell-panel" role="region" aria-label={w.bell}>

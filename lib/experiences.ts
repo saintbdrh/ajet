@@ -11,7 +11,7 @@ export const experienceCopy = {
     toCity: "Airport → City", toAirport: "City → Airport", citySite: "Your city landing site",
     pickup: "The exact airport meeting point will be confirmed by our team.",
     request: "Plan this transfer", flightNote: "Flight time excludes ground transfers. Weather, landing permissions and aircraft availability are confirmed for each request. Pricing will be provided in your written quote.",
-    loungeKicker: "A-JET LOUNGE", loungeTitle: "Sparrow Lounge",
+    loungeKicker: "A-JET LOUNGE", loungeTitle: "Lounge",
     loungeIntro: "A place to pause, prepare and feel at ease. We are planning a dedicated A-JET lounge experience for 2027.",
     loungeStatus: "Planned for 2027", concept: "Brand design concept · not an operational facility",
     loungeImages: ["A space to unwind", "Comfort, considered", "Care in the details"],
@@ -26,6 +26,7 @@ export const experienceCopy = {
     submit: "Send interest", sending: "Sending…", sent: "Thank you. Your interest has been recorded for our recruitment team.",
     unavailable: "Online registration will open when our recruitment team is ready. Please check this page for updates.",
     position: "Position", generalInterest: "General interest (no specific role)", cvLabel: "CV (PDF, up to 3 MB, optional)", cvInvalid: "Attach a PDF file under 3 MB, or send without a CV.", jobClosed: "That position is no longer open. Choose another one, or register general interest.",
+    requirementTitle: "Requirement for every role", requirement: "Previous experience working at an airline or aviation company.",
     applyNow: "Apply for this role", applyBy: "Apply by", more: "Read the full description", jobTypes: { full_time: "Full-time", part_time: "Part-time", contract: "Contract", internship: "Internship" },
     error: "We could not save your information. Please try again later.",
     homeKicker: "More than the flight", homeTitle: "Every part of your journey.",
@@ -34,7 +35,7 @@ export const experienceCopy = {
     homeCareers: "Bring your experience to A-JET. Explore future opportunities and register your interest.",
   },
   mn: {
-    express: "Нисэх буудлын нислэг", lounges: "Лаунж", careers: "Ажлын байр", company: "A-JET-ийн тухай",
+    express: "Нисэх буудлын нислэг", lounges: "Лоунж", careers: "Ажлын байр", company: "A-JET-ийн тухай",
     expressTitle: "Нисэх буудал, хотын хооронд нисдэг тэргээр.",
     expressName: "Нисэх буудал, хотын хоорондох нислэг",
     expressIntro: "Чингис хаан олон улсын нисэх буудлаас Улаанбаатар хот руу, мөн хотоос нисэх буудал руу нисэх боломжийг лавлаарай. Хот дахь буух талбайгаа сонгоод хүсэлт илгээхэд манай баг хуваарь, боломжийг шалгаж хариу өгнө.",
@@ -43,11 +44,11 @@ export const experienceCopy = {
     toCity: "Нисэх буудлаас хот руу", toAirport: "Хотоос нисэх буудал руу", citySite: "Хот дахь буух талбай",
     pickup: "Нисэх буудалд хаана, хэдэн цагт уулзахыг манай баг урьдчилан мэдэгдэнэ.",
     request: "Нислэгийн хүсэлт илгээх", flightNote: "Дээрх хугацаа нь зөвхөн агаарт нисэх хугацаа бөгөөд автомашинаар зорчих хугацаа ороогүй. Цаг агаар, буух зөвшөөрөл, нисдэг тэрэгний бэлэн байдлыг хүсэлт бүрээр шалгана. Үнийг бичгээр өгөх саналд тусгана.",
-    loungeKicker: "A-JET ЛАУНЖ", loungeTitle: "Sparrow Lounge",
-    loungeIntro: "Түр амсхийж, аялалдаа бэлтгэх тав тухтай орчин. Бид A-JET-ийн лаунж үйлчилгээг 2027 онд нээхээр төлөвлөж байна.",
+    loungeKicker: "A-JET ЛОУНЖ", loungeTitle: "Лоунж",
+    loungeIntro: "Түр амсхийж, аялалдаа бэлтгэх тав тухтай орчин. Бид A-JET-ийн лоунж үйлчилгээг 2027 онд нээхээр төлөвлөж байна.",
     loungeStatus: "2027 онд нээхээр төлөвлөж байна", concept: "Загвар зураг · үйл ажиллагаа эхлээгүй",
     loungeImages: ["Амрах хэсэг", "Суудлын тохижилт", "Дотоод засал"],
-    loungeNote: "Зургууд нь ирээдүйн лаунжийн загварыг харуулсан бөгөөд одоо ашиглаж буй байгууламжийн зураг биш. Байршил, үйлчилгээ, нээлтийн тов тодорхой болмогц мэдээлнэ.",
+    loungeNote: "Зургууд нь ирээдүйн лоунжийн загварыг харуулсан бөгөөд одоо ашиглаж буй байгууламжийн зураг биш. Байршил, үйлчилгээ, нээлтийн тов тодорхой болмогц мэдээлнэ.",
     careerKicker: "A-JET-Д АЖИЛЛАХ", careerTitle: "Мэргэжил, туршлагаараа манай багт нэгдээрэй.",
     careerIntro: "A-JET шинэ ангар болон үйл ажиллагаагаа өргөжүүлэхээр бэлтгэж байна. Нисэхийн салбарт ажиллах ур чадвартай, хариуцлагатай мэргэжилтнүүдийг ирээдүйн ажлын байрны бүртгэлд урьж байна.",
     openPositions: "Нээлттэй ажлын байр", noPositions: "Сонгон шалгаруулалт эхлэхэд ажлын байрнуудыг энд нийтэлнэ. Тэр хүртэл та ирээдүйн ажлын байр сонирхож буйгаа бүртгүүлж болно.",
@@ -58,17 +59,19 @@ export const experienceCopy = {
     submit: "Хүсэлт илгээх", sending: "Илгээж байна…", sent: "Баярлалаа. Таны мэдээллийг бүртгэж авлаа. Тохирох ажлын байрны сонгон шалгаруулалт эхэлбэл хүний нөөцийн баг тантай холбогдоно.",
     unavailable: "Цахим бүртгэл одоогоор нээгдээгүй байна. Бүртгэл эхлэхэд энэ хуудсанд мэдээлнэ.",
     position: "Ажлын байр", generalInterest: "Ерөнхий сонирхол (тодорхой ажлын байргүй)", cvLabel: "Анкет, CV (PDF, 3 МБ хүртэл, заавал биш)", cvInvalid: "3 МБ-аас бага PDF файл хавсаргана уу, эсвэл CV-гүй илгээнэ үү.", jobClosed: "Энэ ажлын байр хаагдсан байна. Өөр ажлын байр сонгох эсвэл ерөнхий сонирхлоо бүртгүүлнэ үү.",
+    requirementTitle: "Бүх ажлын байранд тавигдах шаардлага", requirement: "Авиа компанид ажиллаж байсан туршлагатай байх.",
     applyNow: "Энэ ажилд өргөдөл гаргах", applyBy: "Өргөдлийн сүүлийн өдөр", more: "Дэлгэрэнгүй унших", jobTypes: { full_time: "Бүтэн цаг", part_time: "Хагас цаг", contract: "Гэрээт", internship: "Дадлага" },
     error: "Мэдээллийг хадгалж чадсангүй. Дараа дахин оролдоно уу.",
     homeKicker: "A-JET-ИЙН МЭДЭЭЛЭЛ", homeTitle: "Үйлчилгээ болон шинэ боломжууд.",
     homeExpress: "Нисэх буудал болон хотын хоорондох богино нислэг. Хоёр чиглэлийн аль алинд төлөвлөх боломжтой.",
-    homeLounge: "2027 онд нээхээр төлөвлөж буй лаунжтай танилцаарай.",
+    homeLounge: "2027 онд нээхээр төлөвлөж буй лоунжтой танилцаарай.",
     homeCareers: "A-JET-д ажиллах боломжтой танилцаж, ирээдүйн ажлын байрны бүртгэлд мэдээллээ үлдээгээрэй.",
   },
 } as const;
 
 /** A city landing site the airport express offers. */
-export type LandingSite = { id: string; en: string; mn: string };
+/** A city landing site. Coordinates are set on the admin Routes screen; the home page's helipad cards show them only when entered. */
+export type LandingSite = { id: string; en: string; mn: string; latitude?: number | null; longitude?: number | null };
 /** The built-in sites, used until the Routes screen has its own (and whenever there is no database). */
 export const expressSites: readonly LandingSite[] = [
   { id: "bogd-khan", en: "Bogd Khan Heliport (ZMBK)", mn: "Богд хан хэлипорт (ZMBK)" },

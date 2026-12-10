@@ -29,6 +29,15 @@ const config: NextConfig = {
       { source: "/", destination: "/mn", permanent: false },
       // Tour itineraries and destinations now live on the journey planner page.
       { source: "/:locale(mn|en)/destinations", destination: "/:locale/estimate#khagiin-khar", permanent: true },
+      // The lounge is a section of the home page and job openings are part of Work With Us (one page for each).
+      { source: "/:locale(mn|en)/lounges", destination: "/:locale/lounge", permanent: true },
+      { source: "/:locale(mn|en)/careers", destination: "/:locale/work", permanent: true },
+      // The older services overview's four pages were replaced by one page per service (December 2026); each goes to the closest new
+      // one. /services itself is a page again (the December 2026 design).
+      { source: "/:locale(mn|en)/services/charter", destination: "/:locale#charter", permanent: true },
+      { source: "/:locale(mn|en)/services/catering", destination: "/:locale/services/special-events", permanent: true },
+      { source: "/:locale(mn|en)/services/photography", destination: "/:locale/services/photo-film", permanent: true },
+      { source: "/:locale(mn|en)/services/transfers", destination: "/:locale/services/resort-transfers", permanent: true },
     ];
   },
 };

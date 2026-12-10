@@ -1,4 +1,5 @@
 import { journeyCopy } from "@/lib/journey";
+import { uiText } from "@/lib/ui-text";
 export const locales = ["mn", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
@@ -11,16 +12,18 @@ export const BRAND = process.env.NEXT_PUBLIC_BRAND ?? "A-JET Aviation";
 const dict = {
   mn: {
     brandTag: "Нислэг",
+    ui: uiText.mn,
     nav: {
       fleet: "Нисэх парк", services: "Үйлчилгээ", safety: "Аюулгүй ажиллагаа",
       about: "Бидний тухай", helipads: "Буух талбай", destinations: "Чиглэлүүд",
       quote: "Үнийн санал авах", estimate: "Аяллаа төлөвлөх", contact: "Холбогдох",
     },
     siteTitle: "Монгол дахь хувийн нисдэг тэрэгний үйлчилгээ",
-    desc: "Монгол дахь хувийн нисдэг тэрэгний үйлчилгээ, Sparrow-тай хамтарсан VIP кейтеринг, гэрэл зураг, видео. Аяллын зохицуулалтыг A-JET-ийн баг баталгаажуулна.",
+    desc: "Монгол дахь хувийн нисдэг тэрэгний үйлчилгээ, кейтеринг, Private Transfer, мэргэжлийн зураг авалт. Аяллын зохицуулалтыг A-JET-ийн баг баталгаажуулна.",
+    // cta: the hero booking bar's main button.
     hero: { cta: "Үнийн санал авах", phone: "Утсаар холбогдох" },
     home: {
-      title: "Таны аялал.\nБидний хариуцлага.",
+      title: "Бидний хариуцлага.",
       intro: "Монгол орноор нисдэг тэргээр аялаарай. Ажил, амралтын нислэгийг таны чиглэл, хуваарьт тохируулан төлөвлөнө.",
       bar: {
         label: "Аяллаа хурдан төлөвлөх", from: "Хаанаас", to: "Хаашаа", toPlaceholder: "Очих газар", toRequired: "Очих газраа сонгоно уу",
@@ -99,7 +102,7 @@ const dict = {
     lake: { legend: "Маршрутаа сонгоно уу", cta: "Энэ маршрутаар хүсэлт илгээх" },
     planner: { title: "Хаашаа\nнисэх вэ?", tourLink: "Хагийн Хар нуурын аяллыг үзэх" },
     toursTitle: "Аялал маршрут",
-    safetySubhead: "Нислэг бүрийн өмнө",
+    safetySubhead: "Нислэг бүрт шалгадаг зүйлс",
     loungeLink: "Аяллаа төлөвлөх",
     credentials: {
       label: "Үйл ажиллагааны мэдээлэл",
@@ -114,14 +117,14 @@ const dict = {
       seats: "Зорчигч", range: "Нислэгийн зай", speed: "Крейсер хурд",
       payload: "Ачаалал", engine: "Хөдөлгүүр", registration: "Бүртгэл",
       specificationsPending: "Нислэгийн тохиргоо, зорчигч болон ачааны боломжийг манай баг баталгаажуулна.",
-      book: "EC145-аар нисэх", detail: "Дэлгэрэнгүй",
+      book: "Захиалах", detail: "Дэлгэрэнгүй",
       verified: "Эх сурвалжаар баталгаажсан",
       noPhoto: "Зургийг захиалагч нийлүүлнэ",
     },
     services: {
       kicker: "Бидний нислэг",
       title: "Нислэг болон нэмэлт үйлчилгээ.",
-      intro: "Захиалгат нислэг, Sparrow хоолны үйлчилгээ, гэрэл зураг, видео бичлэг болон угтах, үдэх тээврээ манай багтай тохиролцоорой.",
+      intro: "Захиалгат нислэг, кейтеринг, мэргэжлийн зураг авалт, явуулын кампер болон Private Transfer үйлчилгээгээ манай багтай тохиролцоорой.",
       items: journeyCopy.mn.services,
       more: "Үйлчилгээний дэлгэрэнгүй",
     },
@@ -159,8 +162,7 @@ const dict = {
       },
     },
     about: {
-      kicker: "A-JET-ийн тухай",
-      title: "Монголд нисдэг тэрэгний үйлчилгээ үзүүлсэн 25 жил.",
+      title: "Бидний тухай",
       intro: "A-JET нь Монголд нисдэг тэрэгний үйлчилгээ үзүүлсэн 25 жилийн туршлагатай. Бид ажил хэргийн болон аяллын нислэгийг зорчигчдын хуваарь, хэрэгцээнд нийцүүлэн төлөвлөдөг.",
       body: "Нислэг бүрийн өмнө чиглэл, буух талбай, нисдэг тэрэг болон багийн бэлэн байдлыг шалгана. Аяллын төлөвлөгөө, нэмэлт үйлчилгээ, үнийн саналыг тантай урьдчилан тохиролцож, нислэгийн бэлтгэлийг манай баг хариуцна.",
       facts: [["[ӨНДӨР]","Талбайн өндөр"],["[ЦАГ]+","Нисгэгчийн нийт нислэгийн цаг"]],
@@ -168,16 +170,8 @@ const dict = {
     },
     pads: {
       kicker: "Буух талбай",
-      title: "Улаанбаатар дахь буух талбайнууд.",
-      intro: "Хот болон хотын ойролцоох буух талбайтай танилцаарай. Очих газраа хэлбэл манай баг тохирох талбай, буух боломжийг шалгаж мэдэгдэнэ.",
-      items: [
-        { name: "[БААЗЫН НЭР]", role: "Ajet · Үндсэн бааз", body: "Нислэгийн талбай, түлшний ажиллагаа, засварын цех бүхий өөрийн бааз. Ихэнх нислэг эндээс эхэлж, энд бууна.", coords: "[КООРДИНАТ]" },
-        { name: "[ХОТЫН НЭР]", role: "A-JET · Хотын төв", body: "Хотын төвийн буух талбай. Байршил, ашиглах боломж болон цаашдын автомашины тээврийг манай багтай урьдчилан тохиролцоно.", coords: "[КООРДИНАТ]" },
-        { name: "[НИСЭХ ОНГОЦНЫ БУУДАЛ]", role: "Түнш · Нисэх буудлын холболт", body: "Олон улсын нислэгээс буугаад нисдэг тэргээр аяллаа үргэлжлүүлэхэд ашиглах талбай. Уулзах цэг, шилжин суух дарааллыг манай баг мэдэгдэнэ.", coords: "[КООРДИНАТ]" },
-        { name: "[БИЗНЕС ТӨВ]", role: "Түнш · Хотын төв", body: "Бизнес төвийн дэргэдэх дээш өргөгдсөн талбай. Энэ талбайд буух төлбөрийг талбайн оператор тогтоодог — бид үнийн саналтай хамт баталгаажуулна.", coords: "[КООРДИНАТ]" },
-        { name: "[ЭМНЭЛЭГ]", role: "Зөвхөн эмнэлгийн нислэг", body: "Яаралтай эмнэлгийн нислэгт зориулсан хүлээн авах талбай. Захиалгат болон аяллын нислэгт ашиглахгүй.", coords: "[КООРДИНАТ]" },
-        { name: "[ОСЛЫН ТӨВ]", role: "Зөвхөн эмнэлгийн нислэг", body: "Гэмтэл, ослын үед өвчтөн хүлээн авах үндэсний төв. Захиалгат болон аяллын нислэгт ашиглахгүй.", coords: "[КООРДИНАТ]" },
-      ],
+      title: "Улаанбаатарт бид таныг хаана буулгах вэ.",
+      intro: "Очих газартаа хамгийн ойр буух цэгийг сонгоно уу. Буух зөвшөөрөл, боломжийг манай нислэгийн баг баталгаажуулна.",
       note: "Хотоос гадуурх байршилд нисэх хүсэлтийг мөн хүлээн авна. Буух боломж, зөвшөөрөл болон талбайн нэмэлт судалгаа хэрэгтэй эсэхийг манай баг шалгана.",
     },
     dest: {
@@ -194,7 +188,7 @@ const dict = {
       time: "Нислэгийн хугацаа", pending: "Хугацааг баталгаажуулна",
     },
     faq: { kicker: "Асуулт", title: "Аяллаа төлөвлөхөд", items: journeyCopy.mn.faq },
-    cta: { kicker: "Нислэгийн хүсэлт", title: "Аяллын мэдээллээ илгээгээрэй.", sub: "Чиглэл, явах өдөр, зорчигчдын тоо болон нэмэлт үйлчилгээний хэрэгцээгээ бичээрэй. Манай баг боломжийг шалгаж, үнийн саналыг бичгээр хүргэнэ.", btn: "Үнийн санал авах" },
+    cta: { kicker: "Нислэгийн хүсэлт", title: "Хаашаа нисэхийг хүсэж байгаагаа бидэнд хэлээрэй.", sub: "Чиглэл, явах өдөр, зорчигчдын тоо болон нэмэлт үйлчилгээний хэрэгцээгээ бичээрэй. Манай баг боломжийг шалгаж, үнийн саналыг бичгээр хүргэнэ.", btn: "Үнийн санал авах" },
     sample: "Жишээ өгөгдөл: захиалагч баталгаажуулна",
     more: "Бүгдийг харах",
     pending: "Баталгаажуулах",
@@ -203,13 +197,14 @@ const dict = {
       org: "Байгууллага (заавал биш)", from: "Хаанаас", to: "Хаашаа", round: "Хоёр чиглэлийн нислэг",
       date: "Огноо", time: "Цаг (заавал биш)", pax: "Зорчигчийн тоо",
       notes: "Нэмэлт мэдээлэл (ачаа гэх мэт)", submit: "Хүсэлт илгээх",
-      sending: "Илгээж байна...", ok: "Хүсэлт хүлээн авлаа. Дугаар:", okTail: "Диспетчер тантай холбогдоно.",
+      sending: "Илгээж байна…", ok: "Хүсэлт хүлээн авлаа. Дугаар:", okTail: "Диспетчер тантай холбогдоно.",
       replyTime: "Бид ажлын 2 цагийн дотор таны өгсөн утас эсвэл и-мэйлээр холбогдоно.",
       err: "Илгээж чадсангүй. Дахин оролдоно уу, эсвэл утсаар холбогдоно уу.",
     },
     foot: {
       tagline: "Улаанбаатараас эхлэх захиалгат нислэг. Ажил хэргийн болон аяллын нислэгээ A-JET-тэй төлөвлөөрэй.",
-      explore: "Аяллын мэдээлэл", company: "Компани", contact: "Холбогдох",
+      explore: "Аяллын мэдээлэл", company: "Компани", contact: "Холбогдох", groupServices: "Үйлчилгээ", groupHelp: "Тусламж",
+      work: "Бидэнтэй хамтран ажиллах", blog: "Блог, мэдээ",
       legal: "Нууцлал · Үйлчилгээний нөхцөл",
       note: "Нислэг бүр нисгэгч, үйл ажиллагааны албаны шалгалтын дараа баталгаажна.",
       rights: "© 2026 A-JET Aviation. Бүх эрх хуулиар хамгаалагдсан.",
@@ -220,16 +215,17 @@ const dict = {
   },
   en: {
     brandTag: "Charter",
+    ui: uiText.en,
     nav: {
       fleet: "Fleet", services: "Services", safety: "Safety",
-      about: "About", helipads: "Helipads", destinations: "Destinations",
+      about: "About Us", helipads: "Helipads", destinations: "Destinations",
       quote: "Request a quote", estimate: "Plan your journey", contact: "Contact",
     },
     siteTitle: "Private Helicopter Charter in Mongolia",
-    desc: "Private helicopter charter in Mongolia, VIP catering with Sparrow, photography and video. Personal travel arrangements, confirmed by the A-JET team.",
+    desc: "Private helicopter charter in Mongolia, catering, private transfers and professional photography. Personal travel arrangements, confirmed by the A-JET team.",
     hero: { cta: "Request a quote", phone: "Speak to us" },
     home: {
-      title: "Your journey.\nIn trusted hands.",
+      title: "In trusted hands",
       intro: "Explore Mongolia by helicopter. Private flights for business and leisure, planned around your route and schedule.",
       bar: {
         label: "Plan your journey", from: "From", to: "To", toPlaceholder: "Destination", toRequired: "Choose a destination",
@@ -308,7 +304,7 @@ const dict = {
     lake: { legend: "Choose your route", cta: "Enquire about this route" },
     planner: { title: "Where will we\ntake you?", tourLink: "Explore the Khagiin Khar Lake tour" },
     toursTitle: "Tour itineraries",
-    safetySubhead: "Before every flight",
+    safetySubhead: "What we check on every flight",
     loungeLink: "Plan your journey",
     credentials: {
       label: "Operating credentials",
@@ -323,14 +319,14 @@ const dict = {
       seats: "Passengers", range: "Range", speed: "Cruise speed",
       payload: "Payload", engine: "Engine", registration: "Registration",
       specificationsPending: "Our team confirms the aircraft configuration, passenger capacity and baggage allowance for your flight.",
-      book: "Fly the EC145", detail: "Full details",
+      book: "Book now", detail: "Full details",
       verified: "Verified against a source",
       noPhoto: "Photography to be supplied",
     },
     services: {
       kicker: "What we fly",
       title: "The flight is only the beginning.",
-      intro: "Arrange helicopter charter, catering with Sparrow, photography, video and ground transfers with our team.",
+      intro: "Arrange helicopter charter, catering, professional photography, a mobile camper and private transfers with our team.",
       items: journeyCopy.en.services,
       more: "All services",
     },
@@ -368,8 +364,7 @@ const dict = {
       },
     },
     about: {
-      kicker: "About A-JET",
-      title: "25 years of helicopter travel in Mongolia.",
+      title: "About Us",
       intro: "A-JET has 25 years of experience providing helicopter services in Mongolia. We plan business and leisure flights around our passengers’ schedules and travel needs.",
       body: "Before each flight, our team reviews the route, landing arrangements, aircraft and crew readiness. We agree your itinerary, additional services and written quote with you in advance, then take care of the flight preparations.",
       facts: [["[ELEV]","Field elevation"],["[HRS]+","Combined pilot flight hours"]],
@@ -377,16 +372,8 @@ const dict = {
     },
     pads: {
       kicker: "Landing sites",
-      title: "Landing sites in Ulaanbaatar.",
-      intro: "Explore landing sites in and around the city. Tell us your destination and our team will review suitable sites and landing availability.",
-      items: [
-        { name: "[BASE NAME]", role: "Ajet · Primary base", body: "Our own base with a landing area, fuel handling and an in-house maintenance floor. Most charters begin and end here.", coords: "[COORDINATES]" },
-        { name: "[CITY PAD]", role: "A-JET · City centre", body: "A city-centre landing site. Confirm the location, availability and onward ground transfers with our team in advance.", coords: "[COORDINATES]" },
-        { name: "[AIRPORT PAD]", role: "Partner · Airport transfers", body: "Immediately beside the international airport, where we meet arrivals and fly them onward without a road transfer into the city.", coords: "[COORDINATES]" },
-        { name: "[BUSINESS DISTRICT]", role: "Partner · City centre", body: "An elevated pad beside the central business district. Landing here carries a fee set by the site operator — we confirm it with your quote.", coords: "[COORDINATES]" },
-        { name: "[HOSPITAL]", role: "Medevac only", body: "A receiving pad used for emergency medical transfers. Not available for charter or scenic flights.", coords: "[COORDINATES]" },
-        { name: "[TRAUMA CENTRE]", role: "Medevac only", body: "The national receiving centre for casualty transfers, and our destination of choice when a patient needs trauma care on arrival.", coords: "[COORDINATES]" },
-      ],
+      title: "Where we can set you down in Ulaanbaatar.",
+      intro: "Choose the landing point closest to your destination. Landing permission and availability will be confirmed by our flight team.",
       note: "You can also request flights to locations outside the city. Our team will review landing conditions, permissions and whether an additional site survey is needed.",
     },
     dest: {
@@ -403,7 +390,7 @@ const dict = {
       time: "Flight time", pending: "To be confirmed",
     },
     faq: { kicker: "Questions", title: "Planning your journey", items: journeyCopy.en.faq },
-    cta: { kicker: "Ready when you are", title: "Where would you like to go?", sub: "Share your route, dates and service preferences. Our team will review availability and return a written quotation, including any catering, photography and ground arrangements.", btn: "Request a quote" },
+    cta: { kicker: "Ready when you are", title: "Tell us where you'd like to go.", sub: "Share your route, dates and service preferences. Our team will review availability and return a written quotation, including any catering, photography and ground arrangements.", btn: "Request a quote" },
     sample: "Sample data: to be confirmed by the client",
     more: "View all",
     pending: "To be confirmed",
@@ -412,13 +399,14 @@ const dict = {
       org: "Company (optional)", from: "Departure", to: "Destination", round: "Round trip",
       date: "Date", time: "Time (optional)", pax: "Passengers",
       notes: "Anything else we should know? (optional)", submit: "Send request",
-      sending: "Sending request...", ok: "Request received. Reference:", okTail: "Our dispatcher will contact you.",
+      sending: "Sending request…", ok: "Request received. Reference:", okTail: "Our dispatcher will contact you.",
       replyTime: "We reply within 2 working hours, by the phone or email you gave us.",
       err: "Could not send. Please try again or contact us by phone.",
     },
     foot: {
       tagline: "Your journey, in trusted hands. Private helicopter charter from Ulaanbaatar, Mongolia.",
-      explore: "Explore", company: "Company", contact: "Contact",
+      explore: "Explore", company: "Company", contact: "Contact", groupServices: "Services", groupHelp: "Help",
+      work: "Work With Us", blog: "Blog",
       legal: "Privacy · Terms of service",
       note: "Every flight is confirmed after a pilot and operations check.",
       rights: "© 2026 A-JET Aviation. All rights reserved.",

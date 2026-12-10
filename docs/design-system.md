@@ -115,3 +115,48 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
 - **Other pages** use the same background, headline face, column, cards and buttons through the shared rules after "Other pages in the Figma style".
 - **Photos:** the six photos embedded in the Figma file are in `public/img/design`, as supplied by the designer.
 - **Placeholder figures in the design are not published:** the Yargait hangar elevation, the 21,700+ pilot hours and the partner helipad names. The large photo band shows the "Everywhere in Mongolia" text, plus real flight statistics once any are recorded. The landing-site cards show the destinations from the admin.
+
+## Design of December 2026
+
+The designer's newer frames (SVG exports, not in the Figma file) cover the home page, Services (with the request pop-up), Plan Your Journey, Blog (list and post) and About Us. They are implemented in `app/identity.css` under "Design of December 2026" with `nd-*` classes, after the older `fig-*` rules so they win.
+
+- **Colours (tokens in `app/tokens.css`):** gold `#DDBA9E` (`--ajet-gold`), blue `#2E7DAC` (`--ajet-sky`), card navy `#022636` (`--ajet-card`), card line `#214454` (`--ajet-line`), muted text `#92A7B3` (`--ajet-muted`), slate `#3E5D6C` (`--ajet-slate`), mist `#C5D3DB` (`--ajet-mist`). Pages run from black to navy (`--ajet-page`).
+- **Page titles:** inner pages open with a gold display title (`.nd-page-title`) and a muted line under it (`.nd-lede`), in `.nd-pagehead`. Section titles with a white bar before them are `.nd-bar-title`.
+- **Cards:** photo cards with a dark gradient and the text on the photo (`.nd-photo-card`, `.nd-service-card`, `.nd-blog-card`); navy cards with a blue 1px border (`.nd-tile`, `.nd-partner`, `.nd-pad`). Card titles use the body face, not the display face. A whole card is clickable through its title link (`.nd-stretch`).
+- **Buttons:** outlined, 8px corners (`.nd-button`, `--small`, `--blue`); a full-width outlined link (`.nd-wide-link`); "Discover more →" (`.nd-more`).
+- **Closing band:** `CtaBand` (`components/home/HomeSections.tsx`) — "Tell us where you'd like to go." and Request a quote — ends Services, About and every blog post.
+- **Header and footer:** desktop links Home, Services, Plan Your Journey, Blog, About Us, Contact plus the language switch; the footer has the logo rule, Services / Company / Help / Contact columns and the social icons when their addresses are filled in.
+- **Photos:** helicopters are shown in the A-JET livery (`public/img/ajet/ec145-*`, edited from the client's photos). Photos saved on the admin screens override the defaults.
+- **Left out on purpose:** the design's "16 Passengers" (the site says 8 seats per helicopter, from the Fleet data), helipad descriptions and coordinates the data does not have (coordinates show once entered on the Routes screen), and the design's empty About page body (the existing About content stays under the new title).
+
+## Motion (December 2026)
+
+Interaction states only: nothing looks different at rest. The rules are in the "Motion" section at the end of `app/identity.css` (kept there rather than in a new stylesheet, as this file asks). The timings are tokens in `app/tokens.css`, and the shared helpers are in `lib/motion.ts`.
+
+- **Timing:** easing `--ajet-ease` (cubic-bezier(0.22, 1, 0.36, 1)), durations `--ajet-dur-fast` 150ms, `--ajet-dur-base` 300ms, `--ajet-dur-slow` 450ms.
+- **Press:** buttons scale to 98% for 100ms. This uses the separate `scale` property, so positioning transforms stay untouched.
+- **Hover:** hover effects apply only under `(hover: hover)`. They are:
+  - the text roll on primary buttons (`components/RollLabel.tsx`, with the arrow moving 4px)
+  - the fill wipe on outlined buttons
+  - the drawn underline on footer and secondary header links
+  - the desktop navigation links, dimmed until hovered (no underline: the current page's link is in full white)
+- **Submit buttons:** `components/SubmitButton.tsx` behaves the same in every public form.
+  - While sending it shows a spinner, keeps its width and ignores a second click.
+  - Then it shows a check and «Илгээгдлээ» / "Sent" for 1.4s.
+  - Errors are announced politely (`aria-live="polite"`).
+- **Errors:** a missing or invalid field shakes (3 times, 6px, 300ms) and takes focus (`flagInvalid` in `lib/motion.ts`). Request buttons are never left grey and silent: on click they say what is missing.
+- **Copy buttons** show a check and «Хуулагдлаа» / "Copied" for 1.5s, using `copyText` in `lib/motion.ts` (clipboard API, with a fallback).
+- **Offer approval** is a slide-to-confirm (`components/SlideToConfirm.tsx`).
+  - A tap shows the hint and does not approve.
+  - Enter or Space on the knob approves.
+  - If the answer fails, the knob returns to the start.
+- **Header:**
+  - The header turns solid after 80px of scroll.
+  - It hides while scrolling down and returns on scrolling up or on keyboard focus.
+  - It never hides while the menu is open or a header field is focused.
+  - The menu icon turns into ✕, labelled «Цэс нээх» / "Open menu" and «Цэс хаах» / "Close menu".
+  - The mobile menu's rows rise in 40ms apart. Focus stays inside the open menu, Escape closes it and returns focus, and the page behind does not scroll.
+- **Reduced motion:** nothing moves. States change instantly or with a plain fade. The spinner pulses instead of turning, fields do not shake, and the header fades instead of sliding (it stays focusable).
+- **Behind flags, off by default** (`NEXT_PUBLIC_FEATURE_*=1` at build time, see `.env.example`). Both appear only at 799px and below.
+  - `NEXT_PUBLIC_FEATURE_PLUS_MENU`: a floating contact button (`components/PlusMenu.tsx`) with Call, Messenger and Request a quote. Messenger appears only when the Facebook page is set on the Text screen.
+  - `NEXT_PUBLIC_FEATURE_PILL_NAV`: a floating "Menu · Request a quote" pill.

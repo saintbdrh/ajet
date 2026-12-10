@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SlideToConfirm from "@/components/SlideToConfirm";
 import type { Locale } from "@/lib/i18n";
+import { uiText } from "@/lib/ui-text";
 
 type Quote = {
   service?: "charter" | "catering" | "photography" | "vehicle";
@@ -191,7 +193,8 @@ export default function QuoteResponse({ locale }: { locale: Locale }) {
       {notificationPending && <p className="notice err" role="status">{text.dispatchPending}</p>}
       {quote && !complete && quote.status === "sent" && (
         <div className="concierge-actions">
-          <button className="btn" type="button" onClick={() => void decide("approve")} disabled={busy}>{busy ? text.sending : text.approve}</button>
+          {/* Approving is a slide, so it cannot happen by a stray tap; Enter or Space on the knob also approves. Decline stays a button. */}
+          <SlideToConfirm label={text.approve} name={uiText[locale].approveOffer} hint={uiText[locale].slideToApprove} busy={busy} busyLabel={text.sending} onConfirm={() => void decide("approve")} />
           <button className="concierge-back" type="button" onClick={() => void decide("decline")} disabled={busy}>{text.decline}</button>
         </div>
       )}
