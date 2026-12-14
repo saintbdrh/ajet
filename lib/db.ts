@@ -1,4 +1,5 @@
 import pg from "pg";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 // Portable Postgres access. Works with local Docker Postgres, Neon, or Postgres on a VPS: only DATABASE_URL changes.
 // Statements keep the prepare().bind().all() shape and "?" placeholders; they are rewritten to $1, $2, ... here.
@@ -128,15 +129,20 @@ export class Database {
   }
 }
 
-export async function getDatabase(): Promise<Database | null> {
-  const url = process.env.DATABASE_URL;
+export async function getDatabase(connectionString?: string): Promise<Database | null> {
+  let url = connectionString;
+  if (!url && onWorkers) {
+    const { env } = await getCloudflareContext({ async: true });
+    url = env.HYPERDRIVE?.connectionString;
+  }
+  url ??= process.env.DATABASE_URL;
   if (!url) {
     if (process.env.NODE_ENV !== "production" || isBuild) return null;
     throw new Error("DATABASE_URL is not configured.");
   }
   // Cloudflare Workers can't reuse a socket opened during another request (the request hangs),
   // so there each call gets its own pool and every connection is closed after one use.
-  // For speed on Workers, point DATABASE_URL at a pooler (Neon pooler, Supabase, or Hyperdrive).
+  // On Workers, Hyperdrive is preferred when bound; DATABASE_URL remains the fallback.
   if (onWorkers) return new Database(newPool({ connectionString: url, max: 5, maxUses: 1 }));
   // Elsewhere (Node, Docker, next dev) one pool is cached on globalThis so dev hot reloads reuse it;
   // it is rebuilt if DATABASE_URL changes.

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
+import { apiRequest } from "@/lib/api-client";
 
 // Who is told about what, and a list of the latest messages with their status (owners only).
 // SMS texts are edited on the Text screen, group "Staff alerts".
@@ -53,13 +54,6 @@ const words = {
   },
 };
 
-async function call<T>(init?: RequestInit): Promise<T> {
-  const response = await fetch("/api/admin/notifications", { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as ({ ok?: boolean; error?: string } & T) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
-
 export default function NotificationsAdmin({ locale }: { locale: Locale }) {
   const w = words[locale];
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -74,7 +68,7 @@ export default function NotificationsAdmin({ locale }: { locale: Locale }) {
 
   async function load() {
     try {
-      const data = await call<{ recipients: Recipient[]; recent: Message[]; channels: Channels; pending: number }>();
+      const data = await apiRequest<{ recipients: Recipient[]; recent: Message[]; channels: Channels; pending: number }>("/api/admin/notifications");
       setRecipients(data.recipients); setRecent(data.recent); setChannels(data.channels); setPending(data.pending);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -85,7 +79,7 @@ export default function NotificationsAdmin({ locale }: { locale: Locale }) {
   // First load: state is set from the promise callbacks, not synchronously in the effect.
   useEffect(() => {
     let current = true;
-    call<{ recipients: Recipient[]; recent: Message[]; channels: Channels; pending: number }>()
+    apiRequest<{ recipients: Recipient[]; recent: Message[]; channels: Channels; pending: number }>("/api/admin/notifications")
       .then((data) => { if (current) { setRecipients(data.recipients); setRecent(data.recent); setChannels(data.channels); setPending(data.pending); } })
       .catch((cause: unknown) => { if (current) setError(cause instanceof Error ? cause.message : String(cause)); })
       .finally(() => { if (current) setLoading(false); });
@@ -97,7 +91,7 @@ export default function NotificationsAdmin({ locale }: { locale: Locale }) {
     if (!draft) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await call({ method: "PUT", body: JSON.stringify(draft) });
+      await apiRequest("/api/admin/notifications", { method: "PUT", body: JSON.stringify(draft) });
       setNotice(w.saved); setDraft(null);
       await load();
     } catch (cause) {

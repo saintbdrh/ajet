@@ -3,12 +3,13 @@ import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import HeroClouds from "@/components/home/HeroClouds";
 import { getCharterServices } from "@/lib/charter-services-store";
-import { getMediaSlots, getSiteText } from "@/lib/content";
+import { getFleet, getMediaSlots, getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import HashScroll from "@/components/home/HashScroll";
 import AnimatedStats from "@/components/home/AnimatedStats";
 import { BookingSection } from "@/components/home/HomeFeatures";
-import { Destinations, Helipads, ServiceTiles } from "@/components/home/HomeSections";
+import { BlogSection, Destinations, Helipads, LoungeWeatherFeature, ServiceTiles } from "@/components/home/HomeSections";
+import { getPublicBlogPosts } from "@/lib/blog";
 import { companyStats } from "@/lib/company-stats";
 import HeroQuickBook from "@/components/booking/HeroQuickBook";
 import FleetShowcase from "@/components/sections/FleetShowcase";
@@ -17,15 +18,14 @@ import { pageText } from "@/lib/text/page-text";
 import WeatherBand from "@/components/home/WeatherBand";
 
 // Home page, built from the December 2026 design ("Home - Domestic Flights", "Home - International Flights", "Home - Section 02"):
-// the hero with the booking bar, the aircraft band, the figures, Popular Flight Destinations, the six services and the Ulaanbaatar
-// landing sites. The featured lake band, the blog teaser and the weather map of the November design were removed with it; the lake
-// is the first destination card and the blog has its own page (/blog).
+// the hero with the booking bar, the aircraft band, the figures, Popular Flight Destinations, the six services in an expandable photo
+// grid, and the Ulaanbaatar landing sites; then the latest three blog posts and the weather map (client requests, December 2026).
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [cms, slots, services, sites] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites()]);
+  const [cms, slots, services, sites, posts, fleet] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet()]);
   const mn = locale === "mn";
 
   return (
@@ -44,11 +44,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
       </div>
 
+      <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder))} />
       <FleetShowcase locale={locale} />
-      <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale)} />
       <Destinations locale={locale} cms={cms} services={services} slots={slots} />
       <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} />
       <Helipads locale={locale} cms={cms} sites={sites} slots={slots} />
+      <BlogSection locale={locale} cms={cms} posts={posts} />
+      <LoungeWeatherFeature locale={locale} cms={cms} slots={slots} />
       <WeatherBand locale={locale} />
     </div>
   );

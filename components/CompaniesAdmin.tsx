@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import type { CompanySummary } from "@/lib/companies";
 import type { CustomerSummary } from "@/lib/customers";
 import { formatShortDay } from "@/lib/format";
+import { apiRequest as call } from "@/lib/api-client";
 
 // Company accounts: a company groups the customers who fly for it (its contacts). Shown inside the Customers screen.
 
@@ -26,14 +27,6 @@ const words = {
     remove: "Delete company", removeConfirm: "Delete this company? Its contacts and their requests stay; only the link is removed.", removed: "Deleted.", ownerOnly: "Only an owner can delete.",
   },
 };
-
-type Json = { ok?: boolean; error?: string };
-async function call<T>(url: string, init?: RequestInit): Promise<T & Json> {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as (T & Json) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
 
 type Draft = { name: string; registerNumber: string; phone: string; email: string; address: string; notes: string };
 const blank: Draft = { name: "", registerNumber: "", phone: "", email: "", address: "", notes: "" };

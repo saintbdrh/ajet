@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { SERVICE_REQUEST_EVENT } from "@/components/booking/RequestForm";
+import type { CharterServiceId } from "@/lib/charter-services";
+import { growClose, growOpen } from "@/lib/grow-open";
+import Rail from "@/components/home/Rail";
+import ImageSlideshow from "@/components/home/ImageSlideshow";
+import styles from "@/components/home/HomeEditorial.module.css";
+
+// Services and destinations as full photo cards with only their names (the blog cards' look), in a grid or, with `rail`, a row that
+// slides sideways (the home page's Popular Flight Destinations). Pressing a card grows it into a window over the blurred page
+// (lib/grow-open.ts, as BlogPeek does) with the text, the facts, more photos and the request button (which swaps this window for
+// the request form), or for a card that is not a service (`book` unset) a link to its page. A click with Ctrl/Cmd/Shift, or without
+// script, still opens the card's own page.
+
+/** `slot`: the home photo slot, marked on the card so the on-site editor can swap it (components/editor/bind.ts). */
+type Photo = { src: string; srcSet?: string; alt: string; style?: CSSProperties; slot?: string };
+export type PeekService = {
+  id: string; book?: CharterServiceId; title: string; href: string; photo: Photo;
+  paragraphs: string[]; lists: { title?: string; items: string[] }[]; facts: string[]; gallery: Photo[];
+};
+
+type RailProps = { heading: ReactNode; label: string };
+
+export default function ServicePeek({ services, labels, rail, editorial = false, editorialLabel }: {
+  services: PeekService[]; labels: { close: string; book: string; more: string; previous: string; next: string }; rail?: RailProps; editorial?: boolean; editorialLabel?: string;
+}) {
+  const titleId = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [shown, setShown] = useState<PeekService | null>(null);
+  const close = () => growClose(dialog.current);
+  const slides = (service: PeekService) => [service.photo, ...service.gallery]
+    .map((photo) => ({ ...photo, alt: photo.alt || service.title }));
+
+  function peek(service: PeekService, event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    growOpen(dialog.current, event.currentTarget.closest("li"), () => flushSync(() => setShown(service)));
+  }
+
+  // The request form is its own dialog (ServiceRequestDialog): close this one first, then open that one without a grow, so the two
+  // never share the transition name.
+  function book(id: CharterServiceId) {
+    dialog.current?.close();
+    window.dispatchEvent(new CustomEvent(SERVICE_REQUEST_EVENT, { detail: { id, from: null } }));
+  }
+
+  // `anchors`: give each card its id as an anchor (the Services page grid; the home rail repeats some services, so it has none).
+  const cards = (anchors: boolean) => services.map((service, index) => (
+    editorial ? (
+      <li key={service.id} id={anchors ? service.id : undefined} className={styles.destinationRow}>
+        <Link className={styles.destinationPhoto} href={service.href} aria-label={service.title} onClick={(event) => peek(service, event)}>
+          <ImageSlideshow images={slides(service).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
+            labels={{ previous: labels.previous, next: labels.next }} imageClassName={styles.destinationSlideImage} />
+        </Link>
+        <div className={styles.destinationCopy}>
+          <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span>{editorialLabel}</p>
+          <h3><Link href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
+          {service.paragraphs[0] && <p className={styles.destinationDescription}>{service.paragraphs[0]}</p>}
+          <Link className={styles.destinationLink} href={service.href} onClick={(event) => peek(service, event)}>
+            {labels.more}<span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </li>
+    ) : (
+      <li key={service.id} id={anchors ? service.id : undefined} className="nd-blog-card">
+        <ImageSlideshow className={styles.cardSlideshow} images={slides(service).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
+          labels={{ previous: labels.previous, next: labels.next }} imageClassName={styles.destinationSlideImage} />
+        <div>
+          <h3><Link className="nd-stretch" href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
+        </div>
+      </li>
+    )
+  ));
+
+  return (
+    <>
+      {editorial ? (
+        <ol className={styles.destinationList}>{cards(false)}</ol>
+      ) : rail ? (
+        <Rail {...rail}>{cards(false)}</Rail>
+      ) : (
+        <div className="fig-wrap nd-service-peek"><ul className="nd-blog-cards nd-blog-cards--three">{cards(true)}</ul></div>
+      )}
+      <dialog ref={dialog} className="booking-dialog service-dialog blog-peek service-peek" aria-labelledby={titleId}
+        onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+        {shown && (
+          <div className="booking-dialog__inner">
+            <ImageSlideshow key={shown.id} className={`service-dialog__photo ${styles.dialogSlideshow}`}
+              imageClassName={styles.destinationSlideImage} images={slides(shown).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
+              labels={{ previous: labels.previous, next: labels.next }} controls />
+            <div className="booking-dialog__head">
+              <h2 id={titleId}>{shown.title}</h2>
+              <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>
+            </div>
+            {shown.facts.length > 0 && <p className="sr-facts">{shown.facts.join(" · ")}</p>}
+            <div className="blog-peek__text">
+              {shown.paragraphs.map((text) => <p key={text}>{text}</p>)}
+              {shown.lists.map((list, index) => (
+                <div key={index}>
+                  {list.title && <h3>{list.title}</h3>}
+                  <ul>{list.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+            {shown.book
+              ? <button type="button" className="nd-button nd-button--small" onClick={() => book(shown.book!)}>{labels.book}</button>
+              : <Link className="nd-button nd-button--small" href={shown.href}>{labels.more}</Link>}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

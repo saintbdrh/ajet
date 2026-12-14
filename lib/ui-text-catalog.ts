@@ -15,8 +15,6 @@ import "@/lib/safety-maintenance";
 import "@/lib/communication";
 import "@/lib/planner";
 import "@/lib/charter-services";
-import "@/lib/text/hero-booking";
-import "@/lib/text/booking-page";
 import "@/lib/text/charter-form";
 import "@/lib/text/quick-book";
 import "@/lib/text/service-request";
@@ -25,7 +23,6 @@ import "@/lib/text/trip-dates";
 import "@/lib/text/trip-time";
 import "@/lib/text/date-picker";
 import "@/lib/text/map-picker";
-import "@/lib/text/quote-form";
 import "@/lib/text/quote-response";
 import "@/lib/text/page-text";
 import "@/lib/text/planner-ui";
@@ -41,17 +38,14 @@ type L = Record<Locale, string>;
 /** Where each dictionary shows on the site, as the admin sees it. */
 export const uiTextSections: Record<string, L> = {
   pageText: { mn: "Цэс, жижиг текстүүд (дээд цэс, товч, тэмдэглэл)", en: "Menus and small text (top menu, buttons, notes)" },
-  heroBooking: { mn: "Захиалгын мөр (нүүр, хүсэлтийн хуудас)", en: "Booking bar (home and request page)" },
-  bookingPage: { mn: "Хүсэлтийн хуудас: таны мэдээлэл, таны аялал", en: "Request page: your details, your trip" },
   locationPicker: { mn: "Газар сонгох (аймаг, сум)", en: "Place picker (aimags, soums)" },
   mapPicker: { mn: "Газрын зураг дээр цэг сонгох", en: "Choosing a point on the map" },
   tripDates: { mn: "Огноо сонгох", en: "Date picker" },
   tripTime: { mn: "Хөөрөх цаг сонгох", en: "Departure time picker" },
   datePicker: { mn: "Хуанли", en: "Calendar" },
-  charterForm: { mn: "Нислэг захиалах цонх", en: "Charter booking pop-up" },
+  charterForm: { mn: "Нислэгийн хүсэлтийн маягт", en: "Flight request form" },
   quickBook: { mn: "Шуурхай захиалга", en: "Quick booking" },
-  serviceRequest: { mn: "Үйлчилгээ тус бүрийн хүсэлтийн маягт", en: "Per-service request forms" },
-  quoteForm: { mn: "Алхамтай хүсэлтийн маягт", en: "Step request form" },
+  serviceRequest: { mn: "Хүсэлтийн маягт: үйлчилгээ бүрийн сонголт", en: "Request form: each service's choices" },
   quoteResponse: { mn: "Үйлчлүүлэгчийн үнийн саналын хуудас", en: "Client's offer page" },
   site: { mn: "Сайтын ерөнхий текст (цэс, хуудаснууд, маягт)", en: "Site-wide text (menus, pages, forms)" },
   buttons: { mn: "Товч, туслах текст", en: "Buttons and helper text" },
@@ -75,6 +69,7 @@ export const uiTextSections: Record<string, L> = {
   planner: { mn: "Аяллын төлөвлөгч", en: "Journey planner" },
   charterSection: { mn: "Үйлчилгээний хэсэг", en: "Services section" },
   companyStats: { mn: "Тоон үзүүлэлтийн тайлбар", en: "Company stats captions" },
+  companyStatsAircraft: { mn: "Тоон үзүүлэлт: нисдэг тэрэг, суудал", en: "Company stats: aircraft and seats" },
   partners: { mn: "Хамтрагчдын үүрэг", en: "Partner roles" },
   placePhotos: { mn: "Газрын зургийн тайлбар", en: "Place photo descriptions" },
   nightNote: { mn: "Шөнийн нислэгийн тэмдэглэл", en: "Night flight note" },

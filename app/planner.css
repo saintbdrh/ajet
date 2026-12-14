@@ -236,4 +236,4 @@
 .site .atlas-map-shell--map .atlas-map-shade { background: linear-gradient(180deg, rgb(2 38 54 / 93%), rgb(2 38 54 / 53%) 28%, rgb(2 38 54 / 0%) 55%, rgb(2 38 54 / 60%)); }
 @media(max-width:900px){.site .atlas-map-instruction{bottom:350px;}.site .atlas-destination-art{height:54px;}}
 
-.atlas-heading .atlas-tour-shortcut { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#022636; text-decoration:underline; text-underline-offset:4px; }
+.atlas-heading .atlas-tour-shortcut { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#022636; text-decoration:none; }

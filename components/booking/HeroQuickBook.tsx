@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { BOOKING_PREFILL_EVENT, type BookingPrefill } from "@/components/booking/CharterBookingForm";
+import { BOOKING_PREFILL_EVENT, type BookingPrefill } from "@/components/booking/RequestForm";
 import LocationPicker from "@/components/booking/LocationPicker";
 import OptionPicker from "@/components/booking/OptionPicker";
 import TripDates, { TripTime } from "@/components/booking/TripDates";
@@ -16,7 +16,7 @@ import { quickBookText as text } from "@/lib/text/quick-book";
 // white bar, Domestic Flights · International Flights · Call for Inquiries (a phone link), then From · To · When · Take-Off · Passengers
 // and the blue "Request a quote". Under it the daylight note and "Choose on a Map", which opens the journey planner.
 // Nothing is sent from here: the button opens the full flight request (#booking, a pop-up) filled in, where stops, extras and contact
-// details are added (components/booking/BookingDialog).
+// details are added (components/booking/RequestForm).
 
 
 /** `submitLabel`: the main button's wording, editable on the admin Text screen (Opening · Button, `heroCta`). `phone`: the contact

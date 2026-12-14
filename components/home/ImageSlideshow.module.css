@@ -1,0 +1,66 @@
+.slideshow {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: image-arrive 850ms ease-out both;
+}
+
+.control {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 50%;
+  background: rgb(2 23 31 / 64%);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 180ms ease, border-color 180ms ease, scale 180ms ease;
+}
+
+.control:hover,
+.control:focus-visible {
+  border-color: var(--ajet-gold, #d7b98a);
+  background: rgb(2 23 31 / 88%);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--ajet-gold, #d7b98a);
+  outline-offset: 3px;
+}
+
+.control svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.previous { left: 14px; }
+.next { right: 14px; }
+
+@keyframes image-arrive {
+  from { opacity: .58; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image { animation: none; }
+  .control { transition: none; }
+}

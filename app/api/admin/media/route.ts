@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { apiRoute } from "@/lib/api-route";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { getDatabase } from "@/lib/db";
 import { MAX_VIDEO_SECONDS, MEDIA_TYPES, matchesSignature, mediaUrl } from "@/lib/media";
@@ -22,7 +23,7 @@ const bodySchema = z.discriminatedUnion("action", [startSchema, completeSchema])
 
 const uploadsPerHour = 30;
 
-export async function POST(request: Request) {
+export const POST = apiRoute("admin-media-upload", async (request: Request) => {
   const authorization = await requireAdmin(request, ["content_editor"]);
   if (isAdminResponse(authorization)) return authorization;
   let raw: unknown;
@@ -89,4 +90,4 @@ export async function POST(request: Request) {
   }
   await db.prepare("UPDATE media_assets SET status = 'ready' WHERE id = ?").bind(asset.id).run();
   return NextResponse.json({ ok: true, key: asset.key, kind: asset.kind, url: mediaUrl(asset.key) });
-}
+});

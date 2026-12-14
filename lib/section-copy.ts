@@ -2,10 +2,10 @@
 // Browser-safe. Pages read the live value as cms.<key>; these are only the defaults.
 import { registerUiText } from "@/lib/ui-text-registry";
 
-/** The /blog page (its kicker, title and intro on the admin Text screen). */
+/** The /blog page title and intro on the admin Text screen. */
 export const blogCopy = {
-  mn: { title: "Мэдээлэл", all: "Бүх нийтлэл", intro: "A-Jet-ийн нислэг, аялал, шинэ үйлчилгээний мэдээ." },
-  en: { title: "Blog", all: "All posts", intro: "News about A-Jet's flights, journeys and new services." },
+  mn: { title: "Мэдээлэл", intro: "A-Jet-ийн нислэг, аялал, шинэ үйлчилгээний мэдээ." },
+  en: { title: "Blog", intro: "News about A-Jet's flights, journeys and new services." },
 } as const;
 
 /** The Khagiin Khar Lake card of Popular Flight Destinations (components/home/HomeSections.tsx). */

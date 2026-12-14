@@ -3,7 +3,8 @@ import { serviceJsonLd, withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale } from "@/lib/i18n";
-import { getSiteText } from "@/lib/content";
+import { getMediaSlots, getSiteText } from "@/lib/content";
+import { BookingSection } from "@/components/home/HomeFeatures";
 import CharterServicePage from "@/components/sections/CharterServicePage";
 import { charterServices } from "@/lib/charter-services";
 import { getCharterServices } from "@/lib/charter-services-store";
@@ -32,12 +33,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Service({ params }: Props) {
   const { locale, service: id } = await params;
   if (!isLocale(locale)) notFound();
-  const [{ services, service }, cms] = await Promise.all([shown(id), getSiteText(locale)]);
+  const [{ services, service }, cms, slots] = await Promise.all([shown(id), getSiteText(locale), getMediaSlots()]);
   if (!service) notFound();
   return (
     <>
       <JsonLd data={serviceJsonLd(locale, service.title[locale], service.body[locale])} />
       <CharterServicePage locale={locale} service={service} services={services} cms={cms} />
+      <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
     </>
   );
 }

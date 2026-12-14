@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import AnimatedCounter from "@/components/home/AnimatedCounter";
 import { useBrowserValue } from "@/lib/use-browser-value";
 
-export type Stat = { value: string; label: string };
+/** `wide`: one of the home page's second-row figures (the aircraft and its seats), two to a row. */
+export type Stat = { value: string; label: string; wide?: boolean };
 
 /**
  * The key numbers of the company, each counting up once when the section scrolls into view. Without JavaScript, or for visitors who
@@ -32,7 +33,7 @@ export default function AnimatedStats({ stats, label, id, className }: { stats: 
       <div className="fig-wrap">
         <dl className="fig-facts__grid">
           {stats.map((stat) => (
-            <div key={stat.label}>
+            <div key={stat.label} className={stat.wide ? "is-wide" : undefined}>
               {/* Screen readers always get the final number, not the counting one. */}
               <dt aria-label={stat.value}><span aria-hidden="true">{still ? stat.value : <AnimatedCounter value={stat.value} run={run} />}</span></dt>
               <dd>{stat.label}</dd>

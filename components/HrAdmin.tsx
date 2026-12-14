@@ -6,6 +6,7 @@ import EmailComposer from "@/components/EmailComposer";
 import type { Application, Job, StaffMember } from "@/lib/hr";
 import { applicationStatuses, daysUntil, employmentTypes, jobStatuses, licenceNeedsAttention } from "@/lib/hr-shared";
 import { formatShortDay } from "@/lib/format";
+import { apiRequest as call } from "@/lib/api-client";
 
 // Хүний нөөц (HR): applications (with private CVs and a status flow), job postings shown on the Careers page, and staff records.
 // HR and owners only.
@@ -45,13 +46,6 @@ const words = {
   },
 };
 
-type Json = { ok?: boolean; error?: string };
-async function call<T>(url: string, init?: RequestInit): Promise<T & Json> {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as (T & Json) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ulaanbaatar" });
 type View = "applications" | "jobs" | "staff";
 

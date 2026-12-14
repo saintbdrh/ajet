@@ -3,7 +3,7 @@ import { registerUiText } from "@/lib/ui-text-registry";
 
 export const experienceCopy = {
   en: {
-    express: "Airport Express", lounges: "Lounge", careers: "Careers", company: "Explore A-JET",
+    express: "Airport Express", lounges: "Lounge", careers: "Careers", company: "Our company",
     expressTitle: "Fly between the airport and the city.",
     expressName: "Airport Helicopter Express Service",
     expressIntro: "A direct helicopter connection between Chinggis Khaan International Airport and Ulaanbaatar. Choose your city landing site; our team will coordinate your transfer.",
@@ -12,8 +12,8 @@ export const experienceCopy = {
     toCity: "Airport → City", toAirport: "City → Airport", citySite: "Your city landing site",
     pickup: "The exact airport meeting point will be confirmed by our team.",
     request: "Plan this transfer", flightNote: "Flight time excludes ground transfers. Weather, landing permissions and aircraft availability are confirmed for each request. Pricing will be provided in your written quote.",
-    loungeKicker: "A-JET LOUNGE", loungeTitle: "Lounge",
-    loungeIntro: "A place to pause, prepare and feel at ease. We are planning a dedicated A-JET lounge experience for 2027.",
+    loungeKicker: "A MOMENT BEFORE TAKE-OFF", loungeTitle: "Lounge",
+    loungeIntro: "A calm place to pause and prepare for your journey. A dedicated lounge experience is planned for 2027.",
     loungeStatus: "Planned for 2027", concept: "Brand design concept · not an operational facility",
     loungeImages: ["A space to unwind", "Comfort, considered", "Care in the details"],
     loungeNote: "These images come from our visual identity and illustrate the intended experience. Location, facilities and opening date will be announced once confirmed.",
@@ -36,7 +36,7 @@ export const experienceCopy = {
     homeCareers: "Bring your experience to A-JET. Explore future opportunities and register your interest.",
   },
   mn: {
-    express: "Нисэх буудлын нислэг", lounges: "Лоунж", careers: "Ажлын байр", company: "A-JET-ийн тухай",
+    express: "Нисэх буудлын нислэг", lounges: "Лоунж", careers: "Ажлын байр", company: "Манай компани",
     expressTitle: "Нисэх буудал, хотын хооронд нисдэг тэргээр.",
     expressName: "Нисэх буудал, хотын хоорондох нислэг",
     expressIntro: "Чингис хаан олон улсын нисэх буудлаас Улаанбаатар хот руу, мөн хотоос нисэх буудал руу нисэх боломжийг лавлаарай. Хот дахь буух талбайгаа сонгоод хүсэлт илгээхэд манай баг хуваарь, боломжийг шалгаж хариу өгнө.",
@@ -45,8 +45,8 @@ export const experienceCopy = {
     toCity: "Нисэх буудлаас хот руу", toAirport: "Хотоос нисэх буудал руу", citySite: "Хот дахь буух талбай",
     pickup: "Нисэх буудалд хаана, хэдэн цагт уулзахыг манай баг урьдчилан мэдэгдэнэ.",
     request: "Нислэгийн хүсэлт илгээх", flightNote: "Дээрх хугацаа нь зөвхөн агаарт нисэх хугацаа бөгөөд автомашинаар зорчих хугацаа ороогүй. Цаг агаар, буух зөвшөөрөл, нисдэг тэрэгний бэлэн байдлыг хүсэлт бүрээр шалгана. Үнийг бичгээр өгөх саналд тусгана.",
-    loungeKicker: "A-JET ЛОУНЖ", loungeTitle: "Лоунж",
-    loungeIntro: "Түр амсхийж, аялалдаа бэлтгэх тав тухтай орчин. Бид A-JET-ийн лоунж үйлчилгээг 2027 онд нээхээр төлөвлөж байна.",
+    loungeKicker: "НИСЛЭГИЙН ӨМНӨХ АМРАЛТ", loungeTitle: "Лоунж",
+    loungeIntro: "Нислэгийн өмнө түр амсхийж, ая тухтай бэлтгэх орчин. Тусгай лоунж үйлчилгээг 2027 онд нээхээр төлөвлөж байна.",
     loungeStatus: "2027 онд нээхээр төлөвлөж байна", concept: "Загвар зураг · үйл ажиллагаа эхлээгүй",
     loungeImages: ["Амрах хэсэг", "Суудлын тохижилт", "Дотоод засал"],
     loungeNote: "Зургууд нь ирээдүйн лоунжийн загварыг харуулсан бөгөөд одоо ашиглаж буй байгууламжийн зураг биш. Байршил, үйлчилгээ, нээлтийн тов тодорхой болмогц мэдээлнэ.",

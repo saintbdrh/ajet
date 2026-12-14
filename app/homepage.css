@@ -7,7 +7,7 @@
   --champ-bright: #e6d6b6;
   --champ-deep: #927b52;
   --home-display: "Noto Serif", Georgia, serif;
-  --home-sans: var(--font-manrope), "Noto Sans", Arial, sans-serif;
+  --home-sans: var(--font-text), "Noto Sans", Arial, sans-serif;
   --sans: var(--home-sans);
   --display: var(--home-display);
   font-family: var(--home-sans);
@@ -530,7 +530,7 @@
   padding: clamp(6rem, 12vw, 10rem) var(--home-gutter);
   background: var(--home-paper);
   color: var(--home-ink);
-  font-family: var(--font-manrope), "Noto Sans", Arial, sans-serif;
+  font-family: var(--font-text), "Noto Sans", Arial, sans-serif;
 }
 
 .home-faq-page__heading,

@@ -1,24 +1,24 @@
-// The charter booking pop-up form (components/booking/CharterBookingForm.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
+// The one request form (components/booking/RequestForm.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
 
 type Extra = "catering" | "transfers" | "camper" | "photography";
 export const charterFormText = {
   mn: {
-    kicker: "Нислэгийн хүсэлт", title: "Нислэгээ захиалах",
-    scope: "Нислэгийн чиглэл", domestic: "Орон нутгийн нислэг", international: "Олон улсын нислэг",
+    kicker: "Нислэгийн хүсэлт", title: "Нислэг хүсэх", service: "Үйлчилгээ", servicePrompt: "Та ямар нислэг хүсэж байна вэ?", charter: "Захиалгат нислэг",
+    moreOptions: "Нэмэлт хүсэлт (заавал биш)", scope: "Хаана нисэх вэ?", domestic: "Монгол дотор", international: "Олон улс",
     intlIntro: "Монгол Улсаас хоёр хөрш ОХУ, БНХАУ болон Казахстан руу олон улсын нислэг үйлдэх боломжтой.",
-    both: "8-аас олон хүн: та манай хоёр нисдэг тэргээр хоёуланг нь ашиглан нисэнэ (тус бүр 8 суудалтай).",
+    both: "8-аас олон зорчигчтой бол хоёр нисдэг тэргээр нисэх боломжтой. Манай баг нислэгийн боломжийг баталгаажуулна.",
     country: "Очих улс", city: "Хот, байршил (заавал биш)", cityPh: "Жишээ: Эрхүү",
     from: "Хаанаас", to: "Хаашаа", stop: "Зогсоол", add: "+ Зогсоол нэмэх",
-    up: "Дээш зөөх", down: "Доош зөөх", remove: "Хасах", date: "Хэзээ", pax: "Хэдэн хүн",
+    up: "Дээш шилжүүлэх", down: "Доош шилжүүлэх", remove: "Хасах", date: "Огноо", pax: "Зорчигчийн тоо",
     time: "Хөөрөх цаг", flexible: "Цаг уян хатан", nightTitle: "Яагаад шөнө нисэхгүй вэ?",
     fewer: "Нэгээр цөөлөх", more: "Нэгээр нэмэх", contact: "Холбоо барих мэдээлэл", name: "Овог нэр", phone: "Утас", email: "И-мэйл", org: "Байгууллага (заавал биш)",
     notes: "Аяллын тэмдэглэл (заавал биш)", notesPh: "Ачаа, тусгай хүсэлт, цагийн хуваарь",
     conditions: "Цаг агаар ба нислэгийн зөвшөөрөл",
     weatherTitle: "Цаг агаар",
-    weather: "Нислэг цаг агаараас хамаарна. Хүчтэй салхи, нам үүл, муу харагдац зэрэг нөхцөлд нислэгийг хойшлуулах эсвэл өөр цагт шилжүүлж болох бөгөөд энэ тухай танд урьдчилан мэдэгдэнэ.",
+    weather: "Хүчтэй салхи, нам үүл эсвэл үзэгдэх орчин муу үед нислэгийг хойшлуулах, өөр цагт шилжүүлэх боломжтой. Ийм тохиолдолд манай баг танд мэдэгдэнэ.",
     permitTitle: "Нислэг үйлдэх зөвшөөрөл",
-    permit: "Нислэг бүрийг холбогдох байгууллагын нислэгийн зөвшөөрөлтэйгээр үйлдэнэ. Олон улсын нислэг, хилийн бүс, тусгай хамгаалалттай газар болон хотын агаарын зайд буух нислэгт нэмэлт зөвшөөрөл, бичиг баримт (гадаад паспорт, виз гэх мэт) шаардлагатай байж болно. Шаардлагатай зөвшөөрлийг манай баг урьдчилан зохицуулж, танд мэдэгдэнэ.",
+    permit: "Нислэг бүрд холбогдох байгууллагын зөвшөөрөл шаардлагатай. Олон улсын нислэг, хилийн бүс, тусгай хамгаалалттай газар болон хот дотор буухад нэмэлт зөвшөөрөл, бичиг баримт (паспорт, виз зэрэг) хэрэгтэй байж болно. Шаардлагатай зүйлсийг манай баг урьдчилан зохицуулж, танд мэдээлнэ.",
     extras: "Нэмэлт үйлчилгээ (заавал биш)",
     extra: {
       catering: { name: "Кейтеринг" },
@@ -37,10 +37,10 @@ export const charterFormText = {
     reference: "Хүсэлтийн дугаар", again: "Шинэ хүсэлт",
   },
   en: {
-    kicker: "Flight request", title: "Book your flight",
-    scope: "Flight type", domestic: "Domestic flight", international: "International flight",
+    kicker: "Flight request", title: "Request a flight", service: "Service", servicePrompt: "What kind of flight do you need?", charter: "Private charter",
+    moreOptions: "More options (optional)", scope: "Where are you flying?", domestic: "Within Mongolia", international: "International",
     intlIntro: "We fly from Mongolia to our two neighbours, Russia and China, and to Kazakhstan.",
-    both: "More than 8 people: your group flies in both of our helicopters (8 seats each).",
+    both: "For groups larger than eight, we can arrange both helicopters, subject to availability.",
     country: "Country", city: "City or place (optional)", cityPh: "For example: Irkutsk",
     from: "From", to: "To", stop: "Stop", add: "+ Add a stop",
     up: "Move up", down: "Move down", remove: "Remove", date: "Departure date", pax: "Passengers",
@@ -49,9 +49,9 @@ export const charterFormText = {
     notes: "Travel notes (optional)", notesPh: "Luggage, special requests, timing",
     conditions: "Weather and flight permits",
     weatherTitle: "Weather",
-    weather: "Every flight depends on the weather. In strong wind, low cloud or poor visibility the flight may be postponed or moved to another time, and we will tell you in advance.",
+    weather: "Flights depend on the weather. Strong winds, low cloud or poor visibility may delay a flight. We’ll let you know if the time needs to change.",
     permitTitle: "Flight permits",
-    permit: "Every flight operates with a flight permit from the relevant authorities. International flights, border areas, protected areas and landings in city airspace may need additional permits and documents (passport, visa and similar). Our team arranges the permits needed in advance and keeps you informed.",
+    permit: "Flights require permits from the relevant authorities. International trips, border areas, protected areas and city landings may need additional approvals and documents, such as passports or visas. Our team will arrange what’s needed and let you know.",
     extras: "Extra services (optional)",
     extra: {
       catering: { name: "Catering" },
@@ -59,7 +59,7 @@ export const charterFormText = {
       camper: { name: "Mobile camper" },
       photography: { name: "Photography" },
     } as Record<Extra, { name: string }>,
-    notConfirmed: "This is a request: our team confirms the route, time and price.", send: "Send request", sending: "Sending…",
+    notConfirmed: "Sending this request does not confirm a flight. Our team will confirm the route, time and price.", send: "Send request", sending: "Sending…",
     summary: "Flight request", sFrom: "From", sStops: "Destinations", sScope: "Flight", sRoute: "Full route", sPax: "Passengers", sDate: "Departure",
     sTime: "Departure time", sExtras: "Extras", none: "None", sContact: "Contact", notSet: "Choose your route",
     needFrom: "Please choose the departure.", needStops: "Please choose every destination.", needCountry: "Please choose the country.", sameAsFrom: "The first destination must differ from the departure.",

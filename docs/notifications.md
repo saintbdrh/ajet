@@ -19,7 +19,7 @@ Call sites say what happened, nothing more: `notifyStaff(db, env, event, data)`,
 ## Guarantees
 
 - **Saved first.** Every message is written to `notification_outbox` before anything is sent. A request or an answer is never lost or blocked because a message failed.
-- **Retried.** A failed send is retried after 30 s, 2 min, 10 min, 1 h, 6 h (SMS gives up after 4 attempts, email after 6). Retries run when staff open the admin, after each new request, and when a scheduler calls `POST /api/notifications/run`.
+- **Retried.** A failed send is retried after 30 s, 2 min, 10 min, 1 h, 6 h (SMS gives up after 4 attempts, email after 6). Retries run when staff open the admin, after each new request, and on the scheduled Cloudflare Worker or a VPS call to `POST /api/notifications/run`.
 - **Never twice.** Each message has an idempotency key (event, request, revision, channel, recipient). Submitting the same request again, retrying the event, or two servers running the retry job together cannot send the same message twice.
 - **SMS falls back to email.** The first time an SMS fails, the same person gets the alert by email (their own address, otherwise `QUOTE_TO_EMAIL`), once. If the SMS is retried and arrives later, they get both. That is deliberate: a missed alert costs more than a duplicate.
 - **Logged.** Every attempt is a row in `quote_notification_attempts`; the owner sees the latest messages and their status on the admin **Notifications** screen.
@@ -30,13 +30,11 @@ Call sites say what happened, nothing more: `notifyStaff(db, env, event, data)`,
 1. **Recipients** (admin, owners only, Notifications): name, phone (`+976` and 8 digits, any way of typing it), email, language, SMS and/or email, and which events. Until the first recipient is added, alerts go to `QUOTE_TO_EMAIL` as before. New recipients get every event except investor enquiries, which an owner ticks per person; migration 0035 gave everyone who was told about new requests the Merch order and partnership enquiry alerts too. With nobody ticked for an event, it goes to `QUOTE_TO_EMAIL`. Merch orders and enquiries are not quotes, so their outbox rows have no `quote_id`, and their form still succeeds when no alert channel is set up (the order or enquiry is saved and shows in the admin).
 2. **SMS texts** (admin, Text, group "Staff alerts"): one per event and language. Placeholders `{id} {name} {phone} {date} {route} {revision} {aircraft}`.
 3. **Settings** (server environment, see `.env.example`): `SMS_PROVIDER` (`mock` or `operator`), `SMS_API_BASE_URL`, `SMS_API_KEY` or `SMS_API_USERNAME` + `SMS_API_PASSWORD`, `SMS_SENDER`, and `NOTIFY_CRON_SECRET` for the scheduler.
-4. **Scheduler** (optional safety net for quiet periods), every 1 to 2 minutes:
+4. **Scheduler** (safety net for quiet periods), every 1 to 2 minutes:
 
-   ```bash
-   curl -X POST -H "Authorization: Bearer $NOTIFY_CRON_SECRET" https://your-site/api/notifications/run
-   ```
-
-   On Cloudflare use a Cron Trigger; on a VPS use cron. Without `NOTIFY_CRON_SECRET` the endpoint does not exist.
+   - On Cloudflare, deploy the standalone Cron Worker with `npm run cf:deploy:notifications`; it reads the outbox directly and needs its own `DATABASE_URL` (or Hyperdrive) and delivery-channel bindings.
+   - On a VPS, schedule a `curl` POST to `/api/notifications/run` with `Authorization: Bearer $NOTIFY_CRON_SECRET`. Store the secret in the service's protected environment, not in the crontab. Without `NOTIFY_CRON_SECRET` the endpoint does not exist.
+   - Use one scheduler per database environment. The outbox uses row locks to prevent duplicate sends if jobs overlap.
 
 `SMS_PROVIDER=mock` accepts every SMS and keeps it on the server, so the whole flow can be tried end to end with nothing leaving the building. With no `SMS_PROVIDER`, SMS is off and recipients who chose SMS are emailed instead.
 

@@ -11,7 +11,7 @@ import { root } from './helpers/ts-resolve.mjs';
 const { uiTextFields, uiTextSections, isUiTextKey } = await import('../lib/ui-text-catalog.ts');
 const { applyUiText, registeredUiText } = await import('../lib/ui-text-registry.ts');
 const { cmsFields } = await import('../lib/cms-fields.ts');
-const { heroBookingText } = await import('../lib/text/hero-booking.ts');
+const { quickBookText } = await import('../lib/text/quick-book.ts');
 
 test('every offered string has one key, made of letters and digits, apart from the named fields', () => {
   const keys = uiTextFields.map((field) => field.key);
@@ -35,14 +35,14 @@ test('every lib/text dictionary is loaded by the catalog', () => {
 });
 
 test('saved wording replaces the default and removing it puts the default back', () => {
-  const field = uiTextFields.find((item) => item.source === 'heroBooking' && item.defaults.mn === heroBookingText.mn.pax);
+  const field = uiTextFields.find((item) => item.source === 'quickBook' && item.defaults.mn === quickBookText.mn.passengers);
   assert.ok(field, 'passenger label not offered');
   applyUiText('mn', { [field.key]: 'Хэдэн хүн' });
-  assert.equal(heroBookingText.mn.pax, 'Хэдэн хүн');
+  assert.equal(quickBookText.mn.passengers, 'Хэдэн хүн');
   applyUiText('mn', { [field.key]: '   ' });
-  assert.equal(heroBookingText.mn.pax, field.defaults.mn, 'blank counts as unset');
+  assert.equal(quickBookText.mn.passengers, field.defaults.mn, 'blank counts as unset');
   applyUiText('mn', {});
-  assert.equal(heroBookingText.mn.pax, field.defaults.mn);
+  assert.equal(quickBookText.mn.passengers, field.defaults.mn);
 });
 
 test('placeholders such as {n} exist in both languages', () => {
@@ -56,7 +56,7 @@ test('placeholders such as {n} exist in both languages', () => {
 // shows the other language's own short name; those are formatting, not wording an editor would change.
 const allowed = [/оны \$\{/, /-р сар/, /^МН$/];
 const publicCode = ['components/home', 'components/booking', 'components/sections', 'app/[locale]',
-  'components/SiteHeader.tsx', 'components/SiteFooter.tsx', 'components/LangSwitch.tsx', 'components/QuoteForm.tsx', 'components/QuoteResponse.tsx',
+  'components/SiteHeader.tsx', 'components/SiteFooter.tsx', 'components/LangSwitch.tsx', 'components/QuoteResponse.tsx',
   'components/LakeTour.tsx', 'components/FlightPlanner.tsx', 'components/PlannerMap.tsx', 'components/AircraftGallery.tsx', 'components/DatePicker.tsx',
   'components/shop/ShopCarousel.tsx', 'components/Value.tsx'];
 const files = (path) => (statSync(path).isDirectory() ? readdirSync(path).flatMap((name) => files(join(path, name))) : /\.tsx?$/.test(path) ? [path] : []);

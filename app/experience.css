@@ -1,7 +1,4 @@
-/* Studio and passenger experiences. All controls stay outside the aircraft viewport. */
-.site .brand-hero__window--studio { border-radius: 20px; background: var(--ajet-black); height: clamp(380px, 40vw, 590px); }
-.site .brand-hero__studio-film { width: 100%; height: 100%; object-fit: contain; }
-.site .hero-film-control { position: absolute; top: 1rem; right: 1rem; z-index: 2; min-height: 44px; padding: .6rem 1rem; border: 1px solid rgb(255 255 255 / 20%); border-radius: 30px; background: rgb(0 0 0 / 60%); color: white; font: 500 .65rem var(--sans); cursor: pointer; }
+/* Passenger experiences and service cards. */
 .site .hdr__explore { position: relative; }
 .site .hdr__explore summary { list-style: none; display: flex; align-items: center; gap: .8rem; min-height: 44px; cursor: pointer; font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; }
 .site .hdr__explore summary::-webkit-details-marker { display: none; }
@@ -12,28 +9,6 @@
 .site .hdr__explore > div a::after { display: none; }
 .site .hdr__explore > div a:hover { background: rgb(255 255 255 / 4%); }
 .site .hdr__drawer a:not(.btn) { min-height: 48px; }
-.site .studio-viewer { background: var(--ajet-black); border-color: rgb(255 255 255 / 10%); isolation: isolate; overflow: hidden; margin-bottom: 0; }
-.site .studio-viewer .portrait-meta { color: #a9bdc8; padding: 1rem 1.5rem; }
-.site .studio-stage { position: relative; width: 100%; height: clamp(360px, 47vw, 660px); background: var(--ajet-black); overflow: hidden; isolation: isolate; }
-.site .studio-poster, .site .studio-film { width: 100%; height: 100%; object-fit: contain; display: block; }
-.site .studio-live, .site .studio-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.site .studio-canvas canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
-.site .studio-live { transition: opacity .6s ease; }
-.site .studio-viewer [hidden] { display: none !important; }
-.site .studio-loading { position: absolute; bottom: 1.5rem; left: 1.5rem; color: var(--ajet-grey); padding: .6rem 1rem; background: rgb(0 0 0 / 80%); border-radius: 2rem; font-size: .75rem; }
-.site .studio-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; border-top: 1px solid rgb(255 255 255 / 10%); padding: 1rem 1.5rem; }
-.site .studio-views, .site .studio-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
-.site .studio-viewer button { min-width: 44px; min-height: 44px; padding: .6rem .9rem; border: 1px solid rgb(255 255 255 / 15%); background: transparent; color: #d9e5ec; font: 600 .68rem/1.4 var(--sans); cursor: pointer; border-radius: 3px; }
-.site .studio-viewer button:hover { border-color: var(--champ); color: white; }
-.site .studio-viewer button[aria-pressed="true"] { background: var(--champ); color: #022636; border-color: var(--champ); }
-.site .studio-viewer button:disabled { opacity: .4; cursor: default; }
-.site .studio-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding: .25rem 1.5rem 1rem; }
-.site .studio-caption p { max-width: 68ch; font-size: .7rem; color: #9eb5c3; line-height: 1.7; }
-.site .studio-caption > div { display: flex; gap: .5rem; }
-.site .studio-caption button { border-color: transparent; padding-inline: .3rem; color: var(--champ); }
-.site .studio-viewer:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100dvh; margin: 0; background: var(--ajet-black); border: 0; }
-.site .studio-viewer:fullscreen .studio-stage { flex: 1; height: auto; min-height: 0; }
-.site .studio-viewer:fullscreen .portrait-meta, .site .studio-viewer:fullscreen .studio-controls, .site .studio-viewer:fullscreen .studio-caption { flex: none; }
 .site .experience-head h1 { max-width: 19ch; }
 .site .experience-head .eyebrow { max-width: 65ch; }
 .site .experience-head .lede { max-width: 57ch; margin-top: 1.8rem; }
@@ -99,12 +74,6 @@
   .site .experience-cards > a > div { padding: 1.5rem; }
 }
 @media (max-width: 760px) {
-  .site .brand-hero__window--studio { height: 310px; }
-  .site .studio-stage { height: clamp(260px, 78vw, 440px); }
-  .site .studio-controls, .site .studio-caption { padding-inline: 1rem; }
-  .site .studio-controls { align-items: flex-start; flex-direction: column; }
-  .site .studio-viewer button { font-size: .64rem; padding-inline: .7rem; }
-  .site .studio-viewer .portrait-meta { padding-inline: 1rem; font-size: .5rem; }
   .site .experience-cards { grid-template-columns: 1fr; gap: 1.5rem; margin-top: 2rem; }
   .site .experience-cards img { height: 250px; }
   .site .express-layout, .site .careers-layout { grid-template-columns: 1fr; }
@@ -117,5 +86,5 @@
   .site .experience-head h1 { font-size: clamp(2.2rem, 9vw, 4rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .site .experience-cards > a, .site .experience-cards img, .site .studio-live { transition: none; }
+  .site .experience-cards > a, .site .experience-cards img { transition: none; }
 }

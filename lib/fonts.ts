@@ -1,4 +1,5 @@
-import { Manrope, Noto_Serif, Roboto_Flex } from "next/font/google";
+import localFont from "next/font/local";
+import { Noto_Serif, Roboto_Flex } from "next/font/google";
 
 /**
  * Noto Serif — the elegant serif for the big company figures on the home page (the statistics band), one weight only.
@@ -12,20 +13,17 @@ export const figureSerif = Noto_Serif({
 });
 
 /**
- * Manrope — secondary typeface (VI p.16).
+ * TT Commons Pro — the public site's text face (body, buttons, navigation, card titles), supplied by the client in December 2026.
  *
- * `cyrillic-ext` is required: the Mongolian Cyrillic letters Ө and Ү are not
- * present in Google's `cyrillic` subset, so loading only `cyrillic` silently
- * falls back to Arial/Times for those glyphs.
- *
- * `next/font` self-hosts the files, generates unicode-range rules and
- * preloads the subsets used above the fold, so there is no layout shift.
+ * A licensed TypeType font: the web files need TypeType's web licence. app/fonts/tt-commons-pro-variable.woff2 is the variable
+ * font cut to its weight axis (100–950; width 100, upright) and to Latin, Cyrillic (with the Mongolian Ө and Ү) and punctuation.
+ * `next/font/local` self-hosts and preloads it and sizes the fallback, so there is no layout shift.
  */
-export const manrope = Manrope({
-  subsets: ["latin", "cyrillic-ext"],
-  variable: "--font-manrope",
+export const textFace = localFont({
+  src: [{ path: "../app/fonts/tt-commons-pro-variable.woff2", weight: "100 950", style: "normal" }],
+  variable: "--font-text",
   display: "swap",
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
 });
 
 /**

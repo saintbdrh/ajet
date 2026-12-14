@@ -2,6 +2,8 @@
 
 declare global {
   interface CloudflareEnv {
+    DATABASE_URL?: string;
+    HYPERDRIVE?: Hyperdrive;
     CF_ACCESS_TEAM_DOMAIN: string;
     CF_ACCESS_AUD: string;
     ADMIN_ALLOWED_EMAILS: string;

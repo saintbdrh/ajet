@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { apiRequest as call } from "@/lib/api-client";
 
 type Version = { subject: string; body: string; custom: boolean };
 type Item = { key: string; kind: "quote" | "customer" | "application"; label: Record<Locale, string>; mn: Version; en: Version };
@@ -26,13 +27,6 @@ const words = {
     helpNames: { name: "the person's name", reference: "request number", route: "route", date: "date", staff: "the sender's name" } as Record<string, string>,
   },
 };
-
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as ({ ok?: boolean; error?: string } & T) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
 
 export default function EmailTemplatesAdmin({ locale }: { locale: Locale }) {
   const w = words[locale];

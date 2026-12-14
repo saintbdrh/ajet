@@ -5,21 +5,21 @@ import { registerUiText } from "@/lib/ui-text-registry";
 
 export const homeCopy = {
   mn: {
-    aircraftIntro: "Хоёр хөдөлгүүртэй, олон төрлийн нислэгт зориулсан нисдэг тэргээр хувийн аялалын эрх чөлөөг мэдрээрэй.",
+    aircraftIntro: "Хоёр хөдөлгүүрт нисдэг тэргээр тав тухтай, хувийн нислэг үйлдээрэй.",
     aircraftBook: "Энэ нисдэг тэргийг захиалах", aircraftLabel: "Нисдэг тэрэг", prev: "Өмнөх", next: "Дараах",
     passengers: "зорчигч", engines: "Хоёр хөдөлгүүртэй",
-    destinationsTitle: "Алдартай чиглэлүүд", discover: "Дэлгэрэнгүй",
-    servicesIntro: "Удирдлагын багаа зөөхөөс эхлээд өвчтөн тээвэрлэх хүртэл — нислэг бүрийн ард тусгай баг ажиллана.",
-    allServices: "Бүх үйлчилгээг харах",
+    destinationsTitle: "Түгээмэл нислэгийн чиглэлүүд", discover: "Дэлгэрэнгүй үзэх",
+    destinationLabel: "Чиглэл", loungeLink: "Лоунжтой танилцах",
+    servicesIntro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
     directions: "Чиглэл харах",
   },
   en: {
     aircraftIntro: "Discover the freedom of private helicopter travel, with a twin-engine aircraft designed for a range of missions.",
     aircraftBook: "Book this aircraft", aircraftLabel: "Aircraft", prev: "Previous", next: "Next",
     passengers: "passengers", engines: "Twin-engine",
-    destinationsTitle: "Popular Flight Destinations", discover: "Discover more",
-    servicesIntro: "From moving your executive team to carrying a patient — a dedicated crew stands behind every flight.",
-    allServices: "Explore all services",
+    destinationsTitle: "Popular destinations", discover: "Discover more",
+    destinationLabel: "Destination", loungeLink: "Discover the lounge",
+    servicesIntro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
     directions: "Directions",
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -28,7 +28,7 @@ export const homeCopy = {
 export const servicesPageCopy = {
   mn: {
     title: "Таныг нисгэх зургаан арга.",
-    intro: "Удирдлагын багаа зөөхөөс эхлээд өвчтөн тээвэрлэх хүртэл — нислэг бүрийн ард тусгай баг ажиллана.",
+    intro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
     discover: "Дэлгэрэнгүй", onRequest: "Хүсэлтээр", priceOnRequest: "Үнэ хүсэлтээр",
     additionalTitle: "Нэмэлт үйлчилгээ",
     additional: [
@@ -47,7 +47,7 @@ export const servicesPageCopy = {
   },
   en: {
     title: "Six ways we take you flying.",
-    intro: "From moving your executive team to carrying a patient — a dedicated crew stands behind every flight.",
+    intro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
     discover: "Discover More", onRequest: "On Request", priceOnRequest: "Price on Request",
     additionalTitle: "Additional services",
     additional: [
@@ -68,14 +68,14 @@ export const servicesPageCopy = {
 
 /** The journey planner page (/estimate): the line under its title. */
 export const planCopy = {
-  mn: { intro: "Хувийн нислэгээ төлөвлөж, очих газруудтай танилцаад, танд тохирсон аяллын санал аваарай." },
-  en: { intro: "Plan your private flight, explore destinations, and get a tailored travel arrangement." },
+  mn: { intro: "Нислэгээ төлөвлөж, чиглэлүүдтэй танилцаад, аялалдаа тохирсон үнийн санал аваарай." },
+  en: { intro: "Plan your private flight, explore destinations and request a tailored quote." },
 } satisfies Record<Locale, Record<string, string>>;
 
 /** The blog pages (/blog and /blog/<id>). */
 export const blogPageCopy = {
-  mn: { discover: "Дэлгэрэнгүй", empty: "Одоогоор нийтлэл алга. Удахгүй нэмэгдэнэ." },
-  en: { discover: "Discover more", empty: "No posts yet. They are coming soon." },
+  mn: { discover: "Дэлгэрэнгүй", empty: "Одоогоор нийтлэл алга. Удахгүй нэмэгдэнэ.", readFull: "Бүтнээр нь унших", close: "Хаах" },
+  en: { discover: "Discover more", empty: "No posts yet. They are coming soon.", readFull: "Read the full post", close: "Close" },
 } satisfies Record<Locale, Record<string, string>>;
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).

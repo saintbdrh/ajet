@@ -3,17 +3,20 @@ import type { ReactNode } from "react";
 import { servicePath, type CharterService, type CharterServiceId } from "@/lib/charter-services";
 import type { SiteText } from "@/lib/cms-fields";
 import type { LandingSite } from "@/lib/experiences";
-import { homeCopy } from "@/lib/home-copy";
+import { blogPageCopy, homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
-import { photoSrcSet, type MediaSlot } from "@/lib/media";
+import { mediaUrl, photoSrcSet, type MediaSlot } from "@/lib/media";
 import { slotPhoto } from "@/lib/photos";
-import ServiceShowcase from "@/components/home/ServiceShowcase";
-import Rail from "@/components/home/Rail";
+import ServicePeek, { type PeekService } from "@/components/home/ServicePeek";
+import BlogPeek from "@/components/home/BlogPeek";
+import { paragraphs, type PublicBlogPost } from "@/lib/blog-types";
 import { pageText } from "@/lib/text/page-text";
+import { experienceCopy } from "@/lib/experiences";
+import styles from "./HomeEditorial.module.css";
 
 // The home page sections of the December 2026 design ("Home - Section 02"), below the aircraft band and the figures:
-// Popular Flight Destinations (a row of photo cards that scrolls sideways), the six service tiles with an icon, and the Ulaanbaatar
-// landing sites. Photographs are the A-JET livery edits.
+// Popular Flight Destinations (a row of photo cards that scrolls sideways), the six service cards (full photo cards that grow into a
+// window with the details and more photos, ServicePeek), the Ulaanbaatar landing sites and the latest blog posts (BlogPeek). Photographs are the A-JET livery edits.
 
 const arrow = <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
@@ -22,37 +25,68 @@ export function BarHeading({ id, children, gold = false }: { id: string; childre
   return <h2 id={id} className={`nd-bar-title${gold ? " nd-bar-title--gold" : ""}`}>{children}</h2>;
 }
 
-type Destination = { id: string; title: string; line: string; href: string; image: string; alt: string; slot: string };
-
-/** Popular Flight Destinations: the Khagiin Khar Lake tour, then the published trip services. */
+/** Popular destinations as alternating editorial image-and-copy rows. Each image remains editable in the site photo editor. */
 export function Destinations({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
   const t = homeCopy[locale];
-  const trip = (id: CharterServiceId, slot: string, image?: string): Destination[] => {
+  const trip = (id: CharterServiceId, slot: string, image?: string): PeekService[] => {
     const service = services.find((item) => item.id === id);
-    return service ? [{ id, title: service.title[locale], line: service.tagline[locale], href: servicePath(locale, id), image: image ?? service.image, alt: service.imageAlt[locale], slot }] : [];
+    return service ? [peekService(service, locale, slots, { key: slot, image })] : [];
   };
-  const cards: Destination[] = [
-    { id: "khagiin-khar", title: cms.homeLakeTitle, line: cms.homeLakeBody, href: `/${locale}/estimate#tours`, image: "/img/ajet/ec145-lake-allterrain.webp",
-      alt: pageText[locale === "mn" ? "mn" : "en"].homeSections.theAJetEc145, slot: "home-dest-lake" },
+  const lake = slotPhoto(slots, "home-dest-lake", "/img/ajet/ec145-lake-allterrain.webp");
+  const cards: PeekService[] = [
+    {
+      id: "khagiin-khar", title: cms.homeLakeTitle, href: `/${locale}/estimate#tours`,
+      photo: { src: lake.src, srcSet: photoSrcSet(lake.image), alt: pageText[locale === "mn" ? "mn" : "en"].homeSections.theAJetEc145, style: lake.style, slot: lake["data-slot"] },
+      paragraphs: [cms.homeLakeBody], lists: [], facts: [],
+      gallery: ["/img/ajet/ec145-alpine-lake.webp", "/img/ajet/ec145-lakeshore-rocks.webp"].map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
+    },
     ...trip("scenic-tour", "home-dest-scenic", "/img/ajet/ec145-rooftop-clouds.webp"),
     ...trip("resort-transfers", "home-dest-resort"),
     ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-reindeer-camp.webp"),
-    ...trip("special-events", "home-dest-events", "/img/ajet/ec145-forest-pad.webp"),
   ];
+  // Some older CMS entries lead with the company name. Keep this editorial feature focused on the experience.
+  const editorialCards = cards.map((card) => ({
+    ...card,
+    paragraphs: card.paragraphs.map((text) => locale === "en"
+      ? text.replace(/^A-JET Aviation flies\b/i, "We fly")
+        .replace(/^A-JET Aviation arranges\b/i, "We arrange")
+        .replace(/, and collects them\b/i, ", and collect them")
+      : text.replace(/^A-JET Aviation нь\b/i, "Манай компани")),
+  }));
   return (
-    <section className="nd-section nd-destinations" aria-labelledby="destinations-title">
-      <Rail heading={<BarHeading id="destinations-title" gold>{t.destinationsTitle}</BarHeading>} prev={t.prev} next={t.next} label={t.destinationsTitle}>
-        {cards.map((card) => { const photo = slotPhoto(slots, card.slot, card.image); return (
-          <li key={card.id} className="nd-photo-card">
-            <img src={photo.src} srcSet={photoSrcSet(photo.image)} style={photo.style} data-slot={photo["data-slot"]} sizes="(max-width: 640px) 84vw, 476px" alt={card.alt} loading="lazy" width="476" height="552" draggable={false} />
-            <div className="nd-photo-card__body">
-              <h3><Link href={card.href} className="nd-stretch">{card.title}</Link></h3>
-              <p>{card.line}</p>
-              <span className="nd-more" aria-hidden="true">{t.discover} {arrow}</span>
-            </div>
-          </li>
-        ); })}
-      </Rail>
+    <section className={`nd-section nd-destinations ${styles.destinations}`} aria-labelledby="destinations-title">
+      <div className="fig-wrap">
+        <header className={styles.destinationHeader}>
+          <BarHeading id="destinations-title" gold>{t.destinationsTitle}</BarHeading>
+        </header>
+        <ServicePeek services={editorialCards} editorial editorialLabel={t.destinationLabel}
+          labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook, more: t.discover, previous: t.prev, next: t.next }} />
+      </div>
+    </section>
+  );
+}
+
+/** Lounge story card with an image-led layout and a blurred, readable text side, placed just above the live weather section. */
+export function LoungeWeatherFeature({ locale, cms, slots }: { locale: Locale; cms: SiteText; slots: readonly MediaSlot[] }) {
+  const copy = experienceCopy[locale];
+  const photo = slotPhoto(slots, "lounge-1");
+  return (
+    <section className={`fig-section ${styles.loungeSection}`} aria-labelledby="home-lounge-title">
+      <div className={`fig-wrap ${styles.loungeWrap}`}>
+        <div className={styles.loungeFeature}>
+          <img className={styles.loungePhoto} src={photo.src} srcSet={photoSrcSet(photo.image)} sizes="(max-width: 760px) 100vw, 1100px"
+            alt={photo.alt[locale]} loading="lazy" decoding="async" style={photo.style} data-slot={photo["data-slot"]} />
+          <div className={styles.loungeBlur} aria-hidden="true" />
+          <div className={styles.loungeScrim} aria-hidden="true" />
+          <div className={styles.loungeCopy}>
+            <p className={styles.loungeEyebrow}>{copy.loungeKicker}</p>
+            <h2 id="home-lounge-title">{cms.loungeTitle}</h2>
+            <p>{copy.loungeIntro}</p>
+            {cms.loungeStatus && <p className={styles.loungeStatus}>{cms.loungeStatus} · {copy.concept}</p>}
+            <Link href={`/${locale}/lounge`} className={styles.loungeLink}>{homeCopy[locale].loungeLink}<span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -77,28 +111,79 @@ export function ServiceIcon({ id }: { id: string }) {
   return <svg className="nd-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{serviceIcons[id] ?? serviceIcons["airport-express"]}</svg>;
 }
 
-/** The six services of the design, as a numbered list beside a large photo (ServiceShowcase); each row opens the service's page. */
+/** The six services of the home design; they are grouped by their existing category below. */
 export const SIX_SERVICES: CharterServiceId[] = ["airport-express", "air-ambulance", "photo-film", "scenic-tour", "special-events", "resort-transfers"];
 
-/** The tile's photo: the service's own photo, or for a service whose page plays a film, its first gallery photo (the film's poster is a still of the film). */
-const tilePhoto = (service: CharterService) => (service.video && service.gallery?.[0]) || service.image;
+/** A service as ServicePeek shows it: the card photo (with `slots`, a home photo slot: home-service-<id>, or `card` for another
+ *  slot and its photo), the text, facts and the service's other photos. */
+export function peekService(service: CharterService, locale: Locale, slots?: readonly MediaSlot[], card?: { key: string; image?: string }): PeekService {
+  const still = card?.image ?? ((service.video && service.gallery?.[0]) || service.image);
+  const slot = slots ? slotPhoto(slots, card?.key ?? `home-service-${service.id}`, still) : null;
+  const image = slot?.image ?? still;
+  const style = slot?.style ?? (service.imagePosition ? { objectPosition: service.imagePosition } : undefined);
+  const lists = [
+    ...(service.groups ?? []).map((group) => ({ title: group.label[locale], items: group.items.map((item) => item[locale]) })),
+    ...(service.details?.list?.length ? [{ title: service.details.listTitle?.[locale], items: service.details.list.map((item) => item[locale]) }] : []),
+  ];
+  return {
+    id: service.id, book: service.id, title: service.title[locale], href: servicePath(locale, service.id),
+    photo: { src: mediaUrl(image), srcSet: photoSrcSet(image), alt: service.imageAlt[locale], style, slot: slot?.["data-slot"] },
+    paragraphs: service.details?.paragraphs?.length ? service.details.paragraphs.map((text) => text[locale]) : [service.body[locale]],
+    lists,
+    facts: service.facts.map((fact) => fact.value[locale]),
+    gallery: (service.gallery ?? []).filter((src) => src !== image).map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
+  };
+}
 
 export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
-  const t = homeCopy[locale];
   const shown = SIX_SERVICES.flatMap((id) => services.filter((service) => service.id === id));
   return (
     <section id="charter" className="nd-section onepage-section" aria-labelledby="charter-title">
       <div className="fig-wrap">
         <div className="nd-head">
           <h2 id="charter-title" className="nd-title">{cms.charterSectionTitle}</h2>
-          <p className="nd-lede">{t.servicesIntro}</p>
+          <p className="nd-lede">{homeCopy[locale].servicesIntro}</p>
         </div>
-        <ServiceShowcase items={shown.map((service) => ({
-          id: service.id, title: service.title[locale], line: service.tagline[locale], href: servicePath(locale, service.id),
-          ...(({ image, style, "data-slot": slot }) => ({ photo: image, style, slot }))(slotPhoto(slots, `home-service-${service.id}`, tilePhoto(service))), alt: service.imageAlt[locale],
-        }))} />
-        <Link className="nd-wide-link" href={`/${locale}/services`}>{t.allServices}</Link>
       </div>
+      <ServicePeek services={shown.map((service) => peekService(service, locale, slots))}
+        labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook, more: homeCopy[locale].discover,
+          previous: homeCopy[locale].prev, next: homeCopy[locale].next }} />
+    </section>
+  );
+}
+
+/** The latest three blog posts, above the weather. Pressing a card grows it into a window with the post's opening (BlogPeek). */
+export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteText; posts: PublicBlogPost[] }) {
+  if (posts.length === 0) return null;
+  const t = blogPageCopy[locale];
+  return (
+    <section id="home-blog" className="nd-section" aria-labelledby="home-blog-title">
+      <BlogPeek heading={<h2 id="home-blog-title" className="nd-title nd-rail__title">{cms.blogPageTitle}</h2>}
+        label={cms.blogPageTitle}
+        labels={{ discover: t.discover, readFull: t.readFull, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next }}
+        posts={posts.map((post) => {
+          const title = post.id === "ec145-helicopter"
+            ? (locale === "en" ? "The Airbus EC145" : "Airbus EC145 нисдэг тэрэг")
+            : post.title;
+          const opening = paragraphs(post.body).slice(0, 2).map((text) => locale === "en"
+            ? text.replace(/^Every A-JET flight is flown/i, "We fly every trip")
+              .replace(/^A-JET flies medical flights/i, "We coordinate medical flights")
+            : text.replace(/^A-JET-ийн нислэг бүрийг/i, "Нислэг бүрийг")
+              .replace(/^A-JET нь/i, "Бид"));
+          const related = post.id === "ec145-helicopter"
+            ? ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-lake-allterrain.webp"]
+            : post.id === "ec145-medical-flights"
+              ? ["/img/ajet/service-air-ambulance.webp", "/img/ajet/ec145-rooftop.webp"]
+              : [];
+          const images = [
+            ...(post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : []),
+            ...related.map((src) => ({
+              src: mediaUrl(src),
+              alt: locale === "mn" ? "Манай EC145 нисдэг тэрэг" : "Our Airbus EC145 helicopter",
+            })),
+          ].filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
+          return { id: post.id, title, href: `/${locale}/blog/${post.id}`, image: post.image, images, opening };
+        })} />
     </section>
   );
 }

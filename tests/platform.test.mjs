@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { publicSiteUrl } from '../lib/site-url.ts';
 import { charterServicePaths, extraSitemapPaths, sitemapEntries, sitemapPaths } from '../lib/sitemap-paths.ts';
 import { securityHeaders } from '../lib/security-headers.ts';
+import { getSettingsFromBindings } from '../lib/env.ts';
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -25,6 +26,24 @@ test('The site address only counts when it is a real https origin', () => {
     }
   } finally {
     if (before === undefined) delete process.env.PUBLIC_SITE_URL; else process.env.PUBLIC_SITE_URL = before;
+  }
+});
+
+test('Worker settings override process settings, while blank bindings use the process fallback', () => {
+  const before = {
+    PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+  };
+  try {
+    process.env.PUBLIC_SITE_URL = 'https://fallback.example';
+    process.env.RESEND_API_KEY = 'fallback-key';
+    const settings = getSettingsFromBindings({ PUBLIC_SITE_URL: 'https://worker.example', RESEND_API_KEY: ' ' });
+    assert.equal(settings.PUBLIC_SITE_URL, 'https://worker.example');
+    assert.equal(settings.RESEND_API_KEY, 'fallback-key');
+  } finally {
+    for (const [key, value] of Object.entries(before)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
   }
 });
 

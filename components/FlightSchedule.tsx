@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
+import { apiRequest as call } from "@/lib/api-client";
 
 // The helicopter schedule (client brief 10.1): two weeks at a time, one row per helicopter and one for requests without a helicopter
 // yet. Each day shows the confirmed flights (holding their time), requests still being arranged (Pending), cancelled ones
@@ -49,13 +50,6 @@ const todayUb = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/U
 const addDays = (day: string, count: number) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
 const covers = (from: Span, until: Span, day: string) => from.day <= day && until.day >= day && !(until.day === day && until.time === "00:00" && from.day !== day);
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { cache: "no-store", ...init });
-  const body = (await response.json().catch(() => null)) as ({ ok?: boolean; error?: string } & T) | null;
-  if (!response.ok || !body?.ok) throw new Error(body?.error ?? "The request failed.");
-  return body;
-}
-
 export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onOpen: (id: string) => void }) {
   const w = words[locale];
   const [start, setStart] = useState(() => todayUb());
@@ -71,7 +65,7 @@ export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onO
 
   const load = useCallback(async () => {
     try {
-      const body = await call<Data>(`/api/admin/schedule?from=${start}&to=${end}`);
+      const body = await call<Data>(`/api/admin/schedule?from=${start}&to=${end}`, undefined, { cache: "no-store", fallbackError: "The request failed." });
       setData({ aircraft: body.aircraft, bookings: body.bookings, blocks: body.blocks }); setError("");
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : w.failed);
@@ -86,7 +80,7 @@ export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onO
       await call("/api/admin/schedule", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, aircraftId: form.aircraftId || null }),
-      });
+      }, { cache: "no-store", fallbackError: "The request failed." });
       setNotice(w.added); setForm((current) => ({ ...current, note: "" })); await load();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : w.failed);
@@ -96,7 +90,7 @@ export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onO
     if (!window.confirm(w.confirmRemove)) return;
     setBusy(true); setNotice(""); setError("");
     try {
-      await call(`/api/admin/schedule?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      await call(`/api/admin/schedule?id=${encodeURIComponent(id)}`, { method: "DELETE" }, { cache: "no-store", fallbackError: "The request failed." });
       setNotice(w.removed); await load();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : w.failed);

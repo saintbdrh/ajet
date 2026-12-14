@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
+import { apiRequest as call } from "@/lib/api-client";
 
 type View = "company" | "integrations" | "messages" | "audit";
 type Service = { ready: boolean; detail: string };
@@ -59,13 +60,6 @@ const words = {
   },
 };
 
-async function call<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { cache: "no-store", ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as ({ ok?: boolean; error?: string } & T) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
-
 /** Owners' settings: company details, the connected services with test buttons, the sent-messages log and the audit log. */
 export default function SettingsAdmin({ locale }: { locale: Locale }) {
   const w = words[locale];
@@ -88,16 +82,16 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
     let current = true;
     const fail = (cause: unknown) => { if (current) setError(cause instanceof Error ? cause.message : w.failed); };
     if (view === "company") {
-      call<{ values: Record<Locale, Record<string, string>> }>("/api/admin/content").then((data) => {
+      call<{ values: Record<Locale, Record<string, string>> }>("/api/admin/content", undefined, { cache: "no-store" }).then((data) => {
         if (current) setCompany({ phone: data.values.mn.contactPhone ?? data.values.en.contactPhone ?? "", email: data.values.mn.contactEmail ?? data.values.en.contactEmail ?? "", addressMn: data.values.mn.footerAddress ?? "", addressEn: data.values.en.footerAddress ?? "" });
       }).catch(fail);
     } else if (view === "integrations") {
-      call<Status>("/api/admin/settings/status").then((data) => { if (current) setStatus(data); }).catch(fail);
+      call<Status>("/api/admin/settings/status", undefined, { cache: "no-store" }).then((data) => { if (current) setStatus(data); }).catch(fail);
     } else if (view === "messages") {
-      call<{ items: Message[] }>(`/api/admin/messages${failedOnly ? "?status=failed" : ""}`).then((data) => { if (current) setMessages(data.items); }).catch(fail);
+      call<{ items: Message[] }>(`/api/admin/messages${failedOnly ? "?status=failed" : ""}`, undefined, { cache: "no-store" }).then((data) => { if (current) setMessages(data.items); }).catch(fail);
     } else {
       const timer = setTimeout(() => {
-        call<{ items: AuditRow[] }>(`/api/admin/audit?q=${encodeURIComponent(query)}${showAll ? "&all=1" : ""}`).then((data) => { if (current) setAudit(data.items); }).catch(fail);
+        call<{ items: AuditRow[] }>(`/api/admin/audit?q=${encodeURIComponent(query)}${showAll ? "&all=1" : ""}`, undefined, { cache: "no-store" }).then((data) => { if (current) setAudit(data.items); }).catch(fail);
       }, query ? 250 : 0);
       return () => { current = false; clearTimeout(timer); };
     }
@@ -116,8 +110,8 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
     if (!company) return;
     void run("company", async () => {
       const shared = { contactPhone: company.phone.trim() || null, contactEmail: company.email.trim() || null };
-      await call("/api/admin/content", { method: "PUT", body: JSON.stringify({ locale: "mn", values: { ...shared, footerAddress: company.addressMn.trim() || null } }) });
-      await call("/api/admin/content", { method: "PUT", body: JSON.stringify({ locale: "en", values: { ...shared, footerAddress: company.addressEn.trim() || null } }) });
+      await call("/api/admin/content", { method: "PUT", body: JSON.stringify({ locale: "mn", values: { ...shared, footerAddress: company.addressMn.trim() || null } }) }, { cache: "no-store" });
+      await call("/api/admin/content", { method: "PUT", body: JSON.stringify({ locale: "en", values: { ...shared, footerAddress: company.addressEn.trim() || null } }) }, { cache: "no-store" });
       setNotice(w.saved);
     });
   }
@@ -158,7 +152,7 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
                   <span className="settings-services__state">{service.ready ? `● ${w.ready}` : `○ ${w.missing}`}</span>
                   {testable && service.ready && (
                     <button type="button" className="admin-link" disabled={busy === key} onClick={() => void run(key, async () => {
-                      const result = await call<{ to: string }>("/api/admin/settings/status", { method: "POST", body: JSON.stringify({ channel: key }) });
+                      const result = await call<{ to: string }>("/api/admin/settings/status", { method: "POST", body: JSON.stringify({ channel: key }) }, { cache: "no-store" });
                       setNotice(w.testSent(result.to));
                     })}>{busy === key ? w.testing : w.test}</button>
                   )}
@@ -185,7 +179,7 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
                   <td data-label={w.status}><span className={`admin-state settings-msg--${item.status}`}>{w.statuses[item.status] ?? item.status}</span>{item.error && <small>{item.error.slice(0, 140)}</small>}</td>
                   <td>{item.source === "auto" && item.status === "failed" && (
                     <button type="button" className="admin-link" disabled={busy === item.id} onClick={() => void run(item.id, async () => {
-                      await call("/api/admin/messages", { method: "POST", body: JSON.stringify({ id: Number(item.id) }) });
+                      await call("/api/admin/messages", { method: "POST", body: JSON.stringify({ id: Number(item.id) }) }, { cache: "no-store" });
                       setNotice(w.retried); setMessages(null); setRound((value) => value + 1);
                     })}>{w.retry}</button>
                   )}</td>

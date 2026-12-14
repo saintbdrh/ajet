@@ -12,8 +12,9 @@ export type AircraftSpec = { label: string; value: string };
  * A thin vertical line and the A-JET mark sit at the right edge, as in the design. Arrow keys and a swipe also move it.
  * It replaced the photo slideshow (FleetSlideshow) in December 2026.
  */
-export default function AircraftBand({ title, name, intro, specs, photos, action, prevLabel, nextLabel }: {
+export default function AircraftBand({ title, name, intro, specs, highlights, photos, action, prevLabel, nextLabel }: {
   title: string; name: string; intro: string; specs: AircraftSpec[]; photos: { src: string; alt: string; image?: string; slot?: string; style?: React.CSSProperties }[];
+  highlights: AircraftSpec[];
   action: { href: string; label: string }; prevLabel: string; nextLabel: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -40,13 +41,18 @@ export default function AircraftBand({ title, name, intro, specs, photos, action
         <div className="nd-aircraft__panel" aria-live="polite">
           <h2 className={index === 0 ? "nd-aircraft__name" : "sr-only"}>{name}</h2>
           {index === 0 ? (
-            <p className="nd-aircraft__intro">{intro}</p>
+            <>
+              <p className="nd-aircraft__intro">{intro}</p>
+              <dl className="nd-aircraft__highlights">
+                {highlights.map((item) => <div key={item.label}><dt>{item.value}</dt><dd>{item.label}</dd></div>)}
+              </dl>
+            </>
           ) : (
             <dl className="nd-aircraft__specs">
               {specs.map((spec) => <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}
             </dl>
           )}
-          <Link className="nd-button" href={action.href}>{action.label}</Link>
+          {index !== 0 && <Link className="nd-button" href={action.href}>{action.label}</Link>}
         </div>
       </div>
       <button type="button" className="nd-aircraft__arrow nd-aircraft__arrow--prev" aria-label={prevLabel} onClick={() => move(-1)}>

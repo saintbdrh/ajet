@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
+import { apiRoute } from "@/lib/api-route";
 import { getObject, getStorage } from "@/lib/storage";
 
 export const runtime = "nodejs";
 
 // Fallback proxy for uploaded media when NEXT_PUBLIC_MEDIA_BASE_URL is not set.
 // In production, serve files straight from the bucket's public URL instead (no function time, CDN cached).
-export async function GET(
+export const GET = apiRoute("media-proxy", async (
   request: Request,
   { params }: { params: Promise<{ key: string[] }> },
-) {
+) => {
   const { key: segments } = await params;
   const key = segments.join("/");
   if (
@@ -40,4 +41,4 @@ export async function GET(
   if (object.ETag) headers.set("ETag", object.ETag);
   if (object.ContentRange) headers.set("Content-Range", object.ContentRange);
   return new NextResponse(object.Body.transformToWebStream(), { status: object.ContentRange ? 206 : 200, headers });
-}
+});

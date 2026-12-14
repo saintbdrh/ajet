@@ -68,9 +68,13 @@ export type CharterService = {
 const resorts: L[] = resortPlaces.map((place) => ({ mn: place.mn, en: place.en }));
 
 /** Photos for each resort's card in the resort transfer form, shown as a slideshow. Only photos the client supplied for that resort;
- *  a resort without any shows its name alone. Butele: client's winter set, December 2026. */
+ *  a resort without any shows its name alone. Butele: client's winter set, December 2026. Toilogt, Baatarvan and Caravan: one photo
+ *  each, supplied by the client on 14 December 2026. */
 const resortPhotos: Partial<Record<(typeof resortPlaces)[number]["id"], string[]>> = {
   butele: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-lodge.webp", "/img/ajet/butele-winter-deck.webp"],
+  toilogt: ["/img/ajet/toilogt-camp.webp"],
+  baatarvan: ["/img/ajet/baatarvan-resort.webp"],
+  caravan: ["/img/ajet/caravan-resort.webp"],
 };
 /** The A-JET cars a guest can choose for a pick-up or drop-off (Guest Pick-up and Drop-off form), shown as cards with the car cut out on
  *  white (public/img/ajet/vehicles). Seat counts are not shown until A-JET confirms them; the team confirms the car with each request. */
@@ -223,7 +227,9 @@ export const charterServices: CharterService[] = [
     // "Өвлийн онцгой аялал" poster (4 December 2026), cropped without its text: the EC145 in the snow before the cabins.
     image: "/img/ajet/service-resort-transfers.webp",
     imageAlt: { mn: "A-JET EC145-аас гэр амралтын газар руу алхаж буй зочид", en: "Guests walking from the A-JET EC145 to a ger resort and lodge" },
-    gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-lodge.webp", "/img/ajet/butele-winter-deck.webp"],
+    // Then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
+    gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-lodge.webp", "/img/ajet/butele-winter-deck.webp",
+      "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
     logos: ["butele"],
     title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
     body: {
@@ -299,8 +305,8 @@ export const charterServices: CharterService[] = [
       heading: { mn: "Ан агнуурын аяллын нисдэг тэрэгний чартер", en: "Helicopter Charter for Hunting Trips" },
       paragraphs: [
         {
-          mn: "A-JET Aviation нь ан агнуурын аяллаар зорчих үйлчлүүлэгчдэд зориулан алслагдсан бүсийн зөвшөөрөгдсөн буух цэг хүртэл хүргэх, аяллын дараа урьдчилан тохиролцсон газраас тосож авах захиалгат нислэгийн үйлчилгээ үзүүлнэ.",
-          en: "A-JET Aviation flies clients on hunting trips to an approved landing point in a remote area, and collects them after the trip from a place agreed in advance.",
+          mn: "Алслагдсан бүсийн зөвшөөрөгдсөн буух цэгт хүргэж, аяллын дараа урьдчилан тохиролцсон газраас тосох захиалгат нислэг.",
+          en: "We arrange charter flights to approved landing points in remote areas, then collect guests from a location agreed in advance.",
         },
         {
           mn: "Нислэгийн маршрут, буух цэг, хуваарийг цаг агаар, нислэгийн аюулгүй ажиллагааны нөхцөл болон тухайн бүсэд мөрдөх шаардлагад нийцүүлэн төлөвлөнө. Тусгай хамгаалалттай газар нутагт буух хүсэлтийг тухайн бүсийн дэглэм болон эрх бүхий байгууллагаас шаардсан зөвшөөрөлд үндэслэн шийдвэрлэнэ.",

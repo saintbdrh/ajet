@@ -1,6 +1,6 @@
 import Link from "next/link";
 import MediaView from "@/components/MediaView";
-import { PartnerBadge, ServiceRequestButton, ServiceRequestDialog } from "@/components/booking/ServiceRequest";
+import { PartnerBadge, ServiceRequestButton } from "@/components/booking/RequestForm";
 import { CharterTile } from "@/components/sections/CharterSection";
 import type { CharterGroupId, CharterService } from "@/lib/charter-services";
 import type { SiteText } from "@/lib/cms-fields";
@@ -12,7 +12,7 @@ import RollLabel from "@/components/RollLabel";
  * The page of one service (/services/<id>), the same layout for all eight: a full-width photo (the medical film for Medical
  * Transport) with the name, tagline and "Book now"; the wording and lists beside a navy card with the facts, partner and terms;
  * the service's photos; then three other services as tiles. The service comes from the admin Services screen (built-in wording in
- * lib/charter-services.ts), the page's own words from the Text screen. "Book now" opens the service's own request pop-up.
+ * lib/charter-services.ts), the page's own words from the Text screen. "Book now" opens the request pop-up with this service chosen.
  */
 export default function CharterServicePage({ locale, service, services, cms }: { locale: Locale; service: CharterService; services: CharterService[]; cms: SiteText }) {
   const t = { back: cms.charterSectionTitle, book: cms.servicePageBook, facts: cms.servicePageFacts, photos: cms.servicePagePhotos, more: cms.servicePageMore };
@@ -100,7 +100,6 @@ export default function CharterServicePage({ locale, service, services, cms }: {
         </div>
       </section>
 
-      <ServiceRequestDialog locale={locale} replyTime={cms.quoteReplyTime} services={services} />
     </>
   );
 }

@@ -11,6 +11,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 const config = [
   {
     ignores: [
+      ".agents/**",
       ".next/**",
       ".open-next/**",
       ".wrangler/**",

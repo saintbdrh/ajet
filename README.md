@@ -16,7 +16,17 @@ The staff workspace has persistent navigation, a light interface, section search
 
 For a local design review, run `npm run dev -- --webpack` and visit `/admin/design-preview`. This development-only page uses clearly labelled illustrative records and disables its dashboard save operations. It returns 404 in production. The real `/admin` and all admin API routes retain their existing authentication and authorisation.
 
-Fonts are served from the installed Noto Sans package, including Cyrillic, without build-time Google Fonts downloads. No database schema changes are needed for this redesign.
+The admin serves Manrope from the installed `@fontsource/manrope` package. Public typography uses `next/font/google` for Manrope, Noto Serif and the Roboto Flex display stand-in. No database schema changes are needed for this redesign.
+
+## Project structure
+
+- `app/` contains the Next.js App Router: localized public pages in `[locale]/`, the admin shell in `admin/`, HTTP handlers in `api/`, and the uploaded-media proxy in `media/`.
+- `components/` contains shared UI and feature components, grouped into folders such as `admin/`, `booking/`, `editor/`, `home/`, and `sections/`.
+- `lib/` holds server and client utilities, domain logic, data access, validation, and bilingual content.
+- `migrations/` contains the ordered Postgres schema changes; `scripts/` contains database, storage, deployment, and maintenance commands.
+- `public/` contains static images, fonts, and other assets. `docs/` holds operational and content references.
+- `workers/` contains the standalone Cloudflare notification-outbox scheduler.
+- `tests/` contains Node test-runner suites, including database-backed tests that use disposable databases.
 
 ## Local preview
 
@@ -53,7 +63,7 @@ If `DATABASE_URL` is empty, public pages fall back to clearly marked sample flee
    S3_CORS_ORIGINS=https://your-domain node --env-file=.env.production.local scripts/storage-setup.mjs
    ```
 
-   While still deploying with OpenNext, also create its cache bucket: `npx wrangler r2 bucket create tenger-opennext-cache`.
+   While still deploying with OpenNext, create its cache bucket: `npx wrangler r2 bucket create tenger-opennext-cache`. Workers cache bindings and the outbox scheduler are documented in [DEPLOY.md](DEPLOY.md).
 
 4. Apply the schema to the production database before launch (only after reviewing the migrations for the client-owned database):
 

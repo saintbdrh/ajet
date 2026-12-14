@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 
 // "25+" -> prefix "", number 25, suffix "+"; "2,500+" -> 2500 written with a thousands separator; "100%" -> 100 and "%".
-// A value without a number ("Safety First") is not a counter and is shown as it is.
+// A value without a number ("Safety First") or with words before it ("Airbus EC145", a name) is not a counter and is shown as it is.
 function splitFigure(value: string) {
-  const match = /^([^\d]*)([\d][\d,]*(?:\.\d+)?)(.*)$/.exec(value.trim());
+  const match = /^([^\d\p{L}]*)([\d][\d,]*(?:\.\d+)?)(.*)$/u.exec(value.trim());
   if (!match) return null;
   const target = Number(match[2].replaceAll(",", ""));
   return Number.isFinite(target) ? { prefix: match[1], target, suffix: match[3], grouped: match[2].includes(","), decimals: (match[2].split(".")[1] ?? "").length } : null;

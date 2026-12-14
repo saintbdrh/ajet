@@ -6,7 +6,7 @@ import { pageText } from "@/lib/text/page-text";
 
 // The footer of the December 2026 design: the logo on a hairline that ends in the A-JET mark, four columns (services, company, help,
 // contact) and one line with the copyright and the social links (Facebook and Instagram, when entered on the admin Text screen).
-// Credits an admin gives a photo stay, folded away.
+// Service links open their expandable cards on the home page; credits an admin gives a photo stay folded away.
 const socialIcons = {
   facebook: <path d="M14 8.5V7c0-.8.4-1.2 1.3-1.2H17V3h-2.6C11.8 3 11 4.6 11 6.8v1.7H9V11h2v10h3V11h2.4l.4-2.5z" />,
   instagram: <><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="17.2" cy="6.8" r="1.1" /></>,
@@ -46,7 +46,7 @@ export default function SiteFooter({
       [`/${locale}/helipads`, cms.navHelipads],
       [`/${locale}/lounge`, cms.navLounges],
       [`/${locale}/work`, d.foot.work],
-      ...(hasBlog ? [[`/${locale}/blog`, d.foot.blog] as [string, string]] : []),
+      ...(hasBlog ? [[`/${locale}#home-blog`, d.foot.blog] as [string, string]] : []),
     ] },
     { label: d.foot.groupHelp, links: [
       [`/${locale}/estimate`, cms.navEstimate],
@@ -72,7 +72,9 @@ export default function SiteFooter({
             {columns.map((column) => (
               <div className="fig-foot__col" key={column.label}>
                 <p className="fig-foot__heading">{column.label}</p>
-                <ul>{column.links.map(([href, label]) => <li key={href}>{href.startsWith("#") ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>)}</ul>
+                <ul>{column.links.map(([href, label]) => <li key={href}>
+                  {href.startsWith("#") || href.startsWith(`/${locale}#`) ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}
+                </li>)}</ul>
               </div>
             ))}
           </nav>

@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
+import { apiRequest } from "@/lib/api-client";
 
 type Role = "owner" | "dispatcher" | "content_editor" | "hr";
 type Account = { email: string; role: Role; extraRoles: Role[]; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: Locale };
@@ -51,13 +52,6 @@ const words = {
   },
 };
 
-async function call<T>(init?: RequestInit): Promise<T> {
-  const response = await fetch("/api/admin/users", { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as ({ ok?: boolean; error?: string } & T) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
-
 export default function AdminUsers({ locale }: { locale: Locale }) {
   const w = words[locale];
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -74,7 +68,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
 
   async function load() {
     try {
-      const data = await call<{ items: Account[]; events: Event[]; me: string }>();
+      const data = await apiRequest<{ items: Account[]; events: Event[]; me: string }>("/api/admin/users");
       setAccounts(data.items); setEvents(data.events); setMe(data.me);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -87,7 +81,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
   async function save(change: { email: string; role: Role; active: boolean; extraRoles?: Role[]; profile?: { name: string; phone: string; locale: Locale }; welcome?: boolean }) {
     setBusy(true); setError(""); setNotice(""); setReminder("");
     try {
-      const result = await call<{ action: string | null; welcome?: "sent" | "failed" | "skipped" }>({ method: "PUT", body: JSON.stringify(change) });
+      const result = await apiRequest<{ action: string | null; welcome?: "sent" | "failed" | "skipped" }>("/api/admin/users", { method: "PUT", body: JSON.stringify(change) });
       setNotice(result.welcome === "sent" ? `${w.saved} ${w.welcomeSent}` : result.welcome === "failed" ? w.welcomeFailed : w.saved);
       if (result.action === "added") setReminder(w.access(change.email));
       await load();

@@ -6,7 +6,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
-import { displayStandIn, figureSerif, manrope } from "@/lib/fonts";
+import { displayStandIn, figureSerif, textFace } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -140,7 +140,7 @@ export default async function RootLayout({ children, params }: { children: React
   }
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable} ${figureSerif.variable}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${textFace.variable} ${displayStandIn.variable} ${figureSerif.variable}`}>
       <body className="site">
         <UiTextScope locale={locale} copy={uiCopy}>
         <div id="top" />

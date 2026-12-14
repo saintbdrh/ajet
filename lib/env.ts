@@ -58,12 +58,15 @@ async function workerBindings(): Promise<Record<string, unknown> | null> {
 
 const clean = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
-export async function getSettings(): Promise<Settings> {
-  const bindings = await workerBindings();
+export function getSettingsFromBindings(bindings: object | null): Settings {
   const settings: Settings = {};
   for (const key of settingKeys) {
-    const value = clean(bindings?.[key]) ?? clean(process.env[key]);
+    const value = clean(bindings ? Reflect.get(bindings, key) : undefined) ?? clean(process.env[key]);
     if (value !== undefined) settings[key] = value;
   }
   return settings;
+}
+
+export async function getSettings(): Promise<Settings> {
+  return getSettingsFromBindings(await workerBindings());
 }

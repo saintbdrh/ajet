@@ -1,18 +1,18 @@
 import { withSeo } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ServiceRequestButton, ServiceRequestDialog } from "@/components/booking/ServiceRequest";
-import { BarHeading, CtaBand, SIX_SERVICES, ServiceIcon } from "@/components/home/HomeSections";
+import { ServiceRequestButton } from "@/components/booking/RequestForm";
+import { BookingSection } from "@/components/home/HomeFeatures";
+import { BarHeading, CtaBand, SIX_SERVICES, ServiceIcon, peekService } from "@/components/home/HomeSections";
+import ServicePeek from "@/components/home/ServicePeek";
 import { getCharterServices } from "@/lib/charter-services-store";
-import { getSiteText } from "@/lib/content";
-import { homeCopy, servicesPageCopy } from "@/lib/home-copy";
-import { isLocale, type Locale } from "@/lib/i18n";
-import { mediaUrl, photoSrcSet } from "@/lib/media";
+import { getMediaSlots, getSiteText } from "@/lib/content";
+import { blogPageCopy, homeCopy, servicesPageCopy } from "@/lib/home-copy";
+import { isLocale } from "@/lib/i18n";
 import { partners } from "@/lib/partners";
-import type { CharterService } from "@/lib/charter-services";
 
-// The services page of the December 2026 design ("Services"): the six services as photo cards whose "Discover More" opens the
-// service's request pop-up, the additional services, medical and urgent transport with the two partner hospitals, the notice times,
+// The services page of the December 2026 design ("Services"): the six services as full photo cards (ServicePeek) that grow into a
+// window with the service's details and photos, the additional services, medical and urgent transport with the two partner hospitals, the notice times,
 // and the closing band. Service names, texts and photos come from the admin Services screen; the rest is lib/home-copy.ts.
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -27,20 +27,12 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return withSeo(locale, "/services", await baseMetadata(props));
 }
 
-/** The card's line under the text: how long (from the service's facts) and the price, or "On Request" for either. */
-function meta(service: CharterService, locale: Locale) {
-  const t = servicesPageCopy[locale];
-  const fact = (pattern: RegExp) => service.facts.find((item) => pattern.test(item.label.en))?.value[locale];
-  const price = fact(/price/i);
-  return { time: fact(/time|duration/i) ?? t.onRequest, price: price && /\d/.test(price) ? price : t.priceOnRequest };
-}
-
 const clock = <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>;
 
 export default async function Services({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, services] = await Promise.all([getSiteText(locale), getCharterServices()]);
+  const [cms, services, slots] = await Promise.all([getSiteText(locale), getCharterServices(), getMediaSlots()]);
   const t = servicesPageCopy[locale];
   const shown = SIX_SERVICES.flatMap((id) => services.filter((service) => service.id === id));
   const medical = services.find((service) => service.id === "air-ambulance");
@@ -52,27 +44,9 @@ export default async function Services({ params }: { params: Promise<{ locale: s
         <p className="nd-lede">{homeCopy[locale].servicesIntro}</p>
       </header>
 
-      <section className="fig-wrap" aria-label={cms.navServices}>
-        <ul className="nd-service-cards">
-          {shown.map((service) => {
-            const line = meta(service, locale);
-            return (
-              <li key={service.id} id={service.id} className="nd-service-card">
-                <img src={mediaUrl(service.image)} srcSet={photoSrcSet(service.image)} sizes="(max-width: 760px) 92vw, 585px" alt={service.imageAlt[locale]}
-                  loading="lazy" width="585" height="553" style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />
-                <div className="nd-service-card__body">
-                  <h2>{service.title[locale]}</h2>
-                  <p>{service.body[locale]}</p>
-                  <p className="nd-service-card__meta">
-                    <span>{clock}<span className="sr-only">{t.duration}: </span>{line.time}</span>
-                    <span>{line.price}</span>
-                  </p>
-                  <ServiceRequestButton serviceId={service.id} className="nd-button nd-button--small">{t.discover}</ServiceRequestButton>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      <section aria-label={cms.navServices}>
+        <ServicePeek services={shown.map((service) => peekService(service, locale))} labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook,
+          more: homeCopy[locale].discover, previous: homeCopy[locale].prev, next: homeCopy[locale].next }} />
       </section>
 
       <section className="fig-wrap nd-section" aria-labelledby="additional-title">
@@ -115,7 +89,7 @@ export default async function Services({ params }: { params: Promise<{ locale: s
       )}
 
       <CtaBand locale={locale} cms={cms} />
-      <ServiceRequestDialog locale={locale} replyTime={cms.quoteReplyTime} services={services} />
+      <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
     </div>
   );
 }

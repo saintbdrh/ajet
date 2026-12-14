@@ -7,7 +7,7 @@ import { tripDatesText as text } from "@/lib/text/trip-dates";
 import { tripTimeText as timeText } from "@/lib/text/trip-time";
 
 // The dates of a flight request, with the two-month calendar from the designer's Claude Design "Ajet booking controls" canvas (the same
-// calendar and classes as components/home/HeroBooking.tsx): one field; for a round trip the first day picked is the departure and the
+// calendar and classes as the hero booking bar): one field; for a round trip the first day picked is the departure and the
 // second the return, with the days between shaded; one way picks a single day. Days before today cannot be picked.
 
 

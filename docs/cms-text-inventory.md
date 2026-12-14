@@ -33,7 +33,7 @@ Legal and safety wording (privacy policy, safety points, certificates, operation
 | Place names: aimags, soums, districts, resorts, countries, route stops | `lib/mongolia-locations.ts`, `lib/flight-locations.ts`, `lib/route-data.ts` | Location data. |
 | Full aircraft, destination, service, and helipad records (descriptions, coordinates, specifications, visibility, ordering, and photos) | their admin screens | Only the displayed names are currently bound in the live editor; use the relevant admin tab for the rest. |
 | News posts, shop products, named routes, lake-tour stops, prices | their admin screens | Database content beyond the live editor's supported name fields. |
-| Mongolian date format ("2026 оны 12-р сарын 10") | `components/DatePicker.tsx`, `CharterBookingForm.tsx` | Grammar around numbers; the weekday names are editable. |
+| Mongolian date format ("2026 оны 12-р сарын 10") | `components/DatePicker.tsx`, `components/booking/RequestForm.tsx` | Grammar around numbers; the weekday names are editable. |
 | Brand marks ("A-JET", "AIRBUS EC145"), the language switch's "МН" / "EN" | various | Brand and language names. |
 | Admin screens | `lib/admin-dictionary.ts` | Staff interface, not the public site. |
 

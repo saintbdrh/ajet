@@ -8,6 +8,7 @@ import type { CompanySummary } from "@/lib/companies";
 import { customerTags, type CustomerTag } from "@/lib/customer-keys";
 import type { CustomerDetail, CustomerSummary } from "@/lib/customers";
 import { formatShortDay } from "@/lib/format";
+import { apiRequest as call } from "@/lib/api-client";
 
 // Customers: who has asked for a flight, how many times they have flown, and a place for staff notes.
 // Owners and dispatchers only. Customers are created from requests; flights are counted from completed legs plus
@@ -41,14 +42,6 @@ const words = {
     tags: { vip: "VIP", corporate: "Corporate", agency: "Travel agency", government: "Government" } as Record<CustomerTag, string>,
   },
 };
-
-type Json = { ok?: boolean; error?: string };
-async function call<T>(url: string, init?: RequestInit): Promise<T & Json> {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as (T & Json) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
 
 type Draft = { fullName: string; phone: string; email: string; organization: string; notes: string; tags: CustomerTag[]; companyId: string | null };
 const blank: Draft = { fullName: "", phone: "", email: "", organization: "", notes: "", tags: [], companyId: null };

@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import type { AdminPlace, AdminRoute } from "@/lib/routes";
+import { apiRequest as call } from "@/lib/api-client";
 
 // Маршрут (Routes): the places the planner and the airport express offer, named routes (optionally linked to an internal
 // price), and the tours' stops and package price. Content editors and owners.
@@ -33,14 +34,6 @@ const words = {
     addStop: "Add a stop", tourHelp: "The first 5 stops are drawn on the sketch. The tour's title and notice are edited on the Text screen.", total: "total", person: "people",
   },
 };
-
-type Json = { ok?: boolean; error?: string };
-async function call<T>(url: string, init?: RequestInit): Promise<T & Json> {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  const value = await response.json().catch(() => null) as (T & Json) | null;
-  if (!response.ok || !value?.ok) throw new Error(value?.error ?? "Request failed.");
-  return value;
-}
 
 type Price = { id: string; labelMn: string; labelEn: string; amountMinor: number; currency: string };
 type View = "places" | "routes" | "tours";

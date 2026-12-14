@@ -20,13 +20,13 @@ const row = (index: number) => ({ "--i": index }) as CSSProperties;
 type HeaderText = Pick<SiteText,
   | "navEstimate" | "navFleet" | "navLounges" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
 
-// Main links (design of December 2026): Home, Services (/services), Plan Your Journey (the journey planner), Blog (/blog), About Us
+// Main links (design of December 2026): Home, Services (home section), Plan Your Journey (the journey planner), Blog (home section), About Us
 // (a drop-down: Company Profile, Fleet, Safety Certificates, Lounge, Work With Us, Social Media) and Contact (the footer's contact
 // column, #contact, on every page). Desktop: logo, those links and the language switch; the phone number and Book Now left the desktop
 // bar with that design (the hero has the booking bar and "Call for Inquiries").
 // Phones and small tablets (below 800px): the Figma header, one box with the language switch and "Menu"; the panel lists the main
 // links large and the About Us links under their heading.
-const sectionIds = ["home"];
+const sectionIds = ["home", "charter", "home-blog"];
 
 export default function SiteHeader({
   locale,
@@ -52,6 +52,7 @@ export default function SiteHeader({
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   const pathname = usePathname();
   const isHome = pathname === `/${locale}`;
+  const isServicesRoute = pathname === `/${locale}/services` || pathname.startsWith(`/${locale}/services/`);
   const mn = locale === "mn";
   const ui = uiText[locale];
   const close = () => setOpen(false);
@@ -147,14 +148,12 @@ export default function SiteHeader({
 
   // The main sections of the one-page site, in page order. Merch sits inside the A-Jet Lounge section.
   const primary: [string, string][] = [["home", pageText[mn ? "mn" : "en"].header.home]];
-  // Pages of their own, after Home: Services, Plan Your Journey, Blog (only once a post is published).
+  // Pages of their own, after the home-section links: Plan Your Journey.
   const pages: [string, string][] = [
-    [`/${locale}/services`, cms.navServices],
     [`/${locale}/estimate`, cms.navEstimate],
-    ...(hasBlog ? [[`/${locale}/blog`, pageText[mn ? "mn" : "en"].header.blog] as [string, string]] : []),
   ];
   const contactLabel = pageText[mn ? "mn" : "en"].header.contact;
-  // About Us (client brief 9.1): company profile, blog, work with us, safety certificates, social media and the fleet.
+  // About Us (client brief 9.1): company profile, work with us, safety certificates, social media and the fleet.
   const aboutLabel = cms.navAbout;
   const about: [string, string][] = [
     [`/${locale}/about`, pageText[mn ? "mn" : "en"].header.companyProfile],
@@ -177,6 +176,8 @@ export default function SiteHeader({
     ? <a key={id} href={`#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)} aria-current={active === id ? "location" : undefined}>{label}</a>
     : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)}>{label}</Link>);
   const bookNow = pageText[mn ? "mn" : "en"].header.bookNow;
+  const blogLabel = pageText[mn ? "mn" : "en"].header.blog;
+  const menuIndex = primary.length + pages.length + 1 + (hasBlog ? 1 : 0);
   // Book Now scrolls to the flight request form at the top of the home page.
   const bookHref = isHome ? "#booking" : `/${locale}#booking`;
 
@@ -222,7 +223,9 @@ export default function SiteHeader({
         {/* No underline: the current page's link is in full white, the others dimmed until hovered (identity.css, "Motion" 11). */}
         <nav className="hdr__nav fig-hdr__desktop" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation}>
           {primary.map(([id, label]) => sectionLink(id, label, isHome && (active === id || active === "") ? "is-active" : undefined))}
+          {sectionLink("charter", cms.navServices, (isHome && active === "charter") || isServicesRoute ? "is-active" : undefined)}
           {pages.map((page) => pageLink(page, (on) => (on ? "is-active" : undefined)))}
+          {hasBlog && sectionLink("home-blog", blogLabel, isHome && active === "home-blog" ? "is-active" : undefined)}
           <div className={`hdr-about${aboutOpen ? " is-open" : ""}`}>
             <button type="button" className={aboutActive ? "is-active" : undefined} aria-expanded={aboutOpen} aria-controls="hdr-about-menu" onClick={() => setAboutOpen((value) => !value)}>
               {aboutLabel}
@@ -266,21 +269,23 @@ export default function SiteHeader({
         <div className="fig-wrap fig-hdr__panel-inner">
           <ul className="fig-hdr__primary">
             {primary.map(([id, label], index) => <li key={id} style={row(index)}>{sectionLink(id, label, undefined, isHome ? id : true)}</li>)}
-            {pages.map((page, index) => <li key={page[0]} style={row(1 + index)}>{pageLink(page, undefined, true)}</li>)}
-            <li style={row(1 + pages.length)}><a href="#contact" onClick={() => follow("contact")}>{contactLabel}</a></li>
+            <li style={row(1)}>{sectionLink("charter", cms.navServices, undefined, isHome ? "charter" : true)}</li>
+            {pages.map((page, index) => <li key={page[0]} style={row(2 + index)}>{pageLink(page, undefined, true)}</li>)}
+            {hasBlog && <li style={row(2 + pages.length)}>{sectionLink("home-blog", blogLabel, undefined, isHome ? "home-blog" : true)}</li>}
+            <li style={row(menuIndex)}><a href="#contact" onClick={() => follow("contact")}>{contactLabel}</a></li>
           </ul>
-          <p className="fig-hdr__group" style={row(primary.length + 1)}>{aboutLabel}</p>
-          <ul className="fig-hdr__secondary fig-hdr__about" style={row(primary.length + 2)}>
+          <p className="fig-hdr__group" style={row(menuIndex + 1)}>{aboutLabel}</p>
+          <ul className="fig-hdr__secondary fig-hdr__about" style={row(menuIndex + 2)}>
             {about.map(([href, label]) => (
               <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={href.includes("#") ? undefined : current(href)}>{label}</Link></li>
             ))}
           </ul>
-          <ul className="fig-hdr__secondary" style={row(primary.length + 3)}>
+          <ul className="fig-hdr__secondary" style={row(menuIndex + 3)}>
             {secondary.map(([href, label]) => (
               <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={current(href)}>{label}</Link></li>
             ))}
           </ul>
-          <div className="fig-hdr__actions" style={row(primary.length + 4)}>
+          <div className="fig-hdr__actions" style={row(menuIndex + 4)}>
             <Link className="fig-button fig-button--light" href={bookHref} onClick={() => follow(isHome ? "booking" : true)} title={cms.navQuote}><RollLabel>{bookNow}</RollLabel></Link>
             {contactPhones(phone).map((item) => <a key={item.href} className="fig-button fig-button--outline" href={item.href}>{item.label}</a>)}
           </div>

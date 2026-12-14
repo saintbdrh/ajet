@@ -76,7 +76,6 @@
 .site .section--alt { background: var(--ink-2); }
 .site .section--fleet { background: #022636; }
 .site .svc__index, .site .acft__index { color: var(--champ); }
-.site .aircraft-portrait { background: var(--ajet-space); }
 .site .about__media { border-radius: 36% 4% 4% 4%; }
 .site .cta { background: var(--ajet-space); position: relative; isolation: isolate; overflow: hidden; }
 .site .cta::after { content: ""; position: absolute; right: -3rem; top: 10%; width: min(40vw, 470px); height: 80%; background: url('/img/brand/ajet-symbol.svg') center / contain no-repeat; opacity: .04; pointer-events: none; z-index: -1; }

@@ -36,6 +36,7 @@ typecheck-and-test:
     - npm run lint
     - npm run typecheck
     - npm test
+    - npm audit --audit-level=high
 
 site-check:
   stage: build
