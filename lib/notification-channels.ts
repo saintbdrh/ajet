@@ -5,6 +5,7 @@
 //   telegram  the previous staff alert channel; stays until SMS is verified end to end
 //
 // Dependency-free apart from fetch, so tests can run every adapter against a fake.
+import { demoMode } from "./admin-dev";
 import type { Settings } from "@/lib/env";
 import { isMnPhone } from "./phone";
 
@@ -146,10 +147,10 @@ export function smsAdapter(transport?: SmsTransport): ChannelAdapter {
   };
 }
 
-/** Client demo (ADMIN_DEMO_MODE=1): every channel reports "not set up" and sends nothing, so test data never reaches anyone. */
+/** Client demo (lib/admin-dev.ts demoMode): every channel reports "not set up" and sends nothing, so test data never reaches anyone. */
 const demoOff = (adapter: ChannelAdapter): ChannelAdapter => ({
-  configured: (env) => env.ADMIN_DEMO_MODE?.trim() !== "1" && adapter.configured(env),
-  send: (message, env) => env.ADMIN_DEMO_MODE?.trim() === "1"
+  configured: (env) => !demoMode(env) && adapter.configured(env),
+  send: (message, env) => demoMode(env)
     ? Promise.resolve({ ok: false, error: "Demo mode: messages are not sent.", retryable: false })
     : adapter.send(message, env),
 });

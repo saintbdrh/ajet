@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
-import { cleanExtraRoles, devAdmin, isAdminRole, type AdminRole } from "@/lib/admin-dev";
+import { cleanExtraRoles, demoMode, devAdmin, isAdminRole, type AdminRole } from "@/lib/admin-dev";
 import { parseSettingsAccess, settingsRole } from "@/lib/admin-access";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
@@ -12,9 +12,6 @@ export type AdminAuthorization =
   | { status: 401 | 403 | 503; error: string };
 
 let devNoticeShown = false;
-
-/** The client-demo switch (see authorizeAdmin). Off unless the setting is exactly "1". */
-export const demoMode = (env: { ADMIN_DEMO_MODE?: string }) => env.ADMIN_DEMO_MODE?.trim() === "1";
 
 const jwksByIssuer = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
@@ -31,9 +28,8 @@ export async function authorizeAdmin(headers: Headers): Promise<AdminAuthorizati
     return { ...dev, dev: true };
   }
 
-  // Client demo (ADMIN_DEMO_MODE=1, set only on the preview with test data): every visitor is let in as owner (whether or
+  // Client demo (ADMIN_DEMO_MODE=1 on a preview host only, see demoMode): every visitor is let in as owner (whether or
   // not a Cloudflare Access login sits in front), and lib/notification-channels.ts sends no email, SMS or Telegram.
-  // Never set it on the real site.
   if (demoMode(env)) return { email: "demo@preview", role: "owner", demo: true };
 
   const teamDomain = env.CF_ACCESS_TEAM_DOMAIN?.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");

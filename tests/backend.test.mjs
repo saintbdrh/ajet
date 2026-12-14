@@ -1,6 +1,7 @@
 // Backend portability guards: the development admin sign-in can never apply outside `next dev`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './helpers/ts-resolve.mjs';
 
 const { devAdmin, isAdminRole } = await import('../lib/admin-dev.ts');
 
@@ -103,7 +104,7 @@ test('Development sign-in can try combined roles', () => {
 test('Client demo mode sends no email, SMS or Telegram, and is off unless set to "1"', async () => {
   const { channelAdapters } = await import('../lib/notification-channels.ts');
   const adapters = channelAdapters();
-  const demo = { ADMIN_DEMO_MODE: '1', RESEND_API_KEY: 'test-key', QUOTE_FROM_EMAIL: 'team@example.com' };
+  const demo = { ADMIN_DEMO_MODE: '1', PUBLIC_SITE_URL: 'https://ajet-preview.example.workers.dev', RESEND_API_KEY: 'test-key', QUOTE_FROM_EMAIL: 'team@example.com' };
   for (const channel of ['email', 'sms', 'telegram']) {
     assert.equal(adapters[channel].configured(demo), false, `${channel} reports not set up in demo`);
     const result = await adapters[channel].send({ to: 'client@example.com', subject: 'Offer', body: 'Test' }, demo);
@@ -112,4 +113,30 @@ test('Client demo mode sends no email, SMS or Telegram, and is off unless set to
   }
   assert.equal(adapters.email.configured({ ...demo, ADMIN_DEMO_MODE: '' }), true, 'without the switch, email works as before');
   assert.equal(adapters.email.configured({ ...demo, ADMIN_DEMO_MODE: 'true' }), true, 'only the exact value "1" switches demo on');
+});
+
+test('Demo mode works only on a preview host, so the real site can never be opened to every visitor', async () => {
+  const { demoMode } = await import('../lib/admin-dev.ts');
+  for (const url of ['https://ajet-preview.tenger-air-ub.workers.dev', 'http://localhost:3000', 'http://127.0.0.1:3100']) {
+    assert.equal(demoMode({ ADMIN_DEMO_MODE: '1', PUBLIC_SITE_URL: url }), true, url);
+  }
+  for (const url of ['https://ajet.mn', 'https://www.ajet.mn', 'https://workers.dev.ajet.mn', 'https://evilworkers.dev', '', undefined, 'not a url']) {
+    assert.equal(demoMode({ ADMIN_DEMO_MODE: '1', PUBLIC_SITE_URL: url }), false, String(url));
+  }
+  assert.equal(demoMode({ ADMIN_DEMO_MODE: '0', PUBLIC_SITE_URL: 'http://localhost:3000' }), false);
+
+  // End to end: the admin sign-in ignores the switch on a real domain and asks for Cloudflare Access instead.
+  const keys = ['NODE_ENV', 'ADMIN_DEMO_MODE', 'PUBLIC_SITE_URL', 'CF_ACCESS_TEAM_DOMAIN', 'CF_ACCESS_AUD', 'ADMIN_ALLOWED_EMAILS', 'ADMIN_DEV_EMAIL'];
+  const saved = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  try {
+    Object.assign(process.env, { NODE_ENV: 'production', ADMIN_DEMO_MODE: '1', CF_ACCESS_TEAM_DOMAIN: 'ajet-test.cloudflareaccess.com', CF_ACCESS_AUD: 'aud', ADMIN_ALLOWED_EMAILS: 'owner@example.com' });
+    delete process.env.ADMIN_DEV_EMAIL;
+    const { authorizeAdmin } = await import('../lib/admin.ts');
+    process.env.PUBLIC_SITE_URL = 'https://ajet.mn';
+    assert.deepEqual(await authorizeAdmin(new Headers()), { status: 401, error: 'Authentication required.' });
+    process.env.PUBLIC_SITE_URL = 'https://ajet-preview.tenger-air-ub.workers.dev';
+    assert.equal((await authorizeAdmin(new Headers())).role, 'owner');
+  } finally {
+    for (const key of keys) if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key];
+  }
 });

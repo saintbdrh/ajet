@@ -30,6 +30,27 @@ export function hasRole(who: { role: AdminRole; extraRoles?: readonly AdminRole[
   return who.role === "owner" || who.role === wanted || (who.extraRoles?.includes(wanted) ?? false);
 }
 
+/** Hosts where the client-demo switch may work: the Workers preview and local machines, never a real domain. */
+const isPreviewHost = (host: string) => host === "localhost" || host === "127.0.0.1" || host.endsWith(".workers.dev");
+let demoRefusalLogged = false;
+
+/**
+ * The client-demo switch (lib/admin.ts lets every visitor in as owner; lib/notification-channels.ts sends nothing).
+ * On only when ADMIN_DEMO_MODE is exactly "1" AND PUBLIC_SITE_URL is a preview host, so the same setting copied to the
+ * real site (custom domain, VPS) is ignored and the normal Access sign-in applies.
+ */
+export function demoMode(settings: { ADMIN_DEMO_MODE?: string; PUBLIC_SITE_URL?: string }): boolean {
+  if (settings.ADMIN_DEMO_MODE?.trim() !== "1") return false;
+  let host = "";
+  try { host = new URL(settings.PUBLIC_SITE_URL ?? "").hostname.toLowerCase(); } catch { /* missing or invalid: not a preview */ }
+  if (isPreviewHost(host)) return true;
+  if (!demoRefusalLogged) {
+    demoRefusalLogged = true;
+    console.error("[admin] ADMIN_DEMO_MODE=1 is ignored: PUBLIC_SITE_URL is not a preview host (*.workers.dev or localhost).");
+  }
+  return false;
+}
+
 export type DevAdmin = { email: string; role: AdminRole; extraRoles?: ExtraRole[] };
 
 /** ADMIN_DEV_ROLE may list extras after the main role ("dispatcher,content_editor") to try combined roles locally. */
