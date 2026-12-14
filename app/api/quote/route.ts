@@ -7,7 +7,7 @@ import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { getDatabase } from "@/lib/db";
 import { notifyStaff, processOutbox } from "@/lib/notifications";
 import { createPlannedLegs } from "@/lib/flight-stats";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { readJson, verifyTurnstile } from "@/lib/intake";
 import { administrativePlace, helicoptersNeeded, isDepartureTime, MAX_PASSENGERS, MAX_STOPS, placeKey, routeLine, routeNames, type FlightLocation } from "@/lib/flight-locations";
 import { unavailableDays } from "@/lib/availability";
 import type { Locale } from "@/lib/i18n";
@@ -95,16 +95,13 @@ export const POST = apiRoute("quote-request", async (request: Request) => {
   if (await rateLimited(await getDatabase().catch(() => null), "quote", ip, 5, 600)) {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
-  if (Number(request.headers.get("content-length") ?? 0) > 16_384) {
-    return NextResponse.json({ ok: false, error: "request_too_large" }, { status: 413 });
+  const body = await readJson(request, 16_384);
+  if ("error" in body) {
+    return body.error === "too_large"
+      ? NextResponse.json({ ok: false, error: "request_too_large" }, { status: 413 })
+      : NextResponse.json({ ok: false, error: "bad_json" }, { status: 400 });
   }
-
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "bad_json" }, { status: 400 });
-  }
+  const raw = body.value;
   if (typeof raw === "object" && raw !== null && "website" in raw &&
     typeof raw.website === "string" && raw.website.length > 0) {
     return NextResponse.json({ ok: true, id: "Q-0" });
@@ -117,6 +114,7 @@ export const POST = apiRoute("quote-request", async (request: Request) => {
     parsed.data.token,
     ip,
     env.TURNSTILE_SECRET_KEY,
+    new URL(request.url).hostname,
   );
   if (captcha === null) {
     console.error("[quote] Turnstile is required in production but is not configured.");

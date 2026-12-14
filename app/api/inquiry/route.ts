@@ -5,7 +5,7 @@ import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
 import { notifyStaff } from "@/lib/notifications";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { readJson, verifyTurnstile } from "@/lib/intake";
 
 // Partner and investor enquiries from the Work With Us section (public). First contact only: the team answers by phone or email.
 export const runtime = "nodejs";
@@ -29,14 +29,9 @@ const fail = (error: string, status: number) => NextResponse.json({ ok: false, e
 export const POST = apiRoute("business-inquiry", async (request: Request) => {
   const ip = clientIp(request, await getSettings());
   if (await rateLimited(await getDatabase().catch(() => null), "inquiry", ip, 5, 600)) return fail("rate_limited", 429);
-  if (Number(request.headers.get("content-length") ?? 0) > 16_384) return fail("request_too_large", 413);
-
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return fail("bad_json", 400);
-  }
+  const body = await readJson(request, 16_384);
+  if ("error" in body) return body.error === "too_large" ? fail("request_too_large", 413) : fail("bad_json", 400);
+  const raw = body.value;
   // A hidden field only bots fill in: pretend it worked and store nothing.
   if (typeof raw === "object" && raw !== null && "website" in raw && typeof raw.website === "string" && raw.website.length > 0) {
     return NextResponse.json({ ok: true, id: "B-0" });
@@ -47,7 +42,7 @@ export const POST = apiRoute("business-inquiry", async (request: Request) => {
   const d = parsed.data;
 
   const env = await getSettings();
-  const captcha = await verifyTurnstile(d.token, ip, env.TURNSTILE_SECRET_KEY);
+  const captcha = await verifyTurnstile(d.token, ip, env.TURNSTILE_SECRET_KEY, new URL(request.url).hostname);
   if (captcha === null) {
     console.error("[inquiry] Turnstile is required in production but is not configured.");
     return fail("protection_not_configured", 503);

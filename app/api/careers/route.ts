@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/env";
+import { readBody, verifyTurnstile } from "@/lib/intake";
 import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { MAX_CV_BYTES, looksLikePdf, safeFilename } from "@/lib/hr-shared";
 import { ulaanbaatarToday } from "@/lib/hr";
@@ -24,19 +25,19 @@ export async function POST(request: Request) {
   // The form sends multipart (so a CV can be attached); plain JSON without a file is still accepted.
   let data: unknown;
   let cv: File | null = null;
-  const multipart = (request.headers.get("content-type") ?? "").startsWith("multipart/form-data");
-  if (Number(request.headers.get("content-length") ?? 0) > (multipart ? MAX_CV_BYTES + 100_000 : 12_000)) return NextResponse.json({ error: "size" }, { status: 413 });
+  const contentType = request.headers.get("content-type") ?? "";
+  const multipart = contentType.startsWith("multipart/form-data");
+  const body = await readBody(request, multipart ? MAX_CV_BYTES + 100_000 : 12_000);
+  if (!body) return NextResponse.json({ error: "size" }, { status: 413 });
   try {
     if (multipart) {
-      const form = await request.formData();
+      const form = await new Response(body, { headers: { "content-type": contentType } }).formData();
       const fields = Object.fromEntries([...form.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
       data = { ...fields, consent: fields.consent === "true" || fields.consent === "on" };
       const file = form.get("cv");
       if (file instanceof File && file.size > 0) cv = file;
     } else {
-      const text = await request.text();
-      if (text.length > 12_000) return NextResponse.json({ error: "size" }, { status: 413 });
-      data = JSON.parse(text);
+      data = JSON.parse(new TextDecoder().decode(body));
     }
   } catch { return NextResponse.json({ error: "invalid" }, { status: 400 }); }
   const parsed = schema.safeParse(data);
@@ -48,15 +49,9 @@ export async function POST(request: Request) {
     if (!looksLikePdf(cvBytes)) return NextResponse.json({ error: "cv_invalid" }, { status: 400 });
   }
   try {
-    const env = await getSettings();
-    const secret = env.TURNSTILE_SECRET_KEY;
-    if (process.env.NODE_ENV === "production" && !secret) return NextResponse.json({ error: "unavailable" }, { status: 503 });
-    if (secret) {
-      if (!parsed.data.token) return NextResponse.json({ error: "verification" }, { status: 400 });
-      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret, response: parsed.data.token }), signal: AbortSignal.timeout(5000) });
-      const result = await response.json() as { success?: boolean; hostname?: string };
-      if (!result.success || result.hostname !== new URL(request.url).hostname) return NextResponse.json({ error: "verification" }, { status: 400 });
-    }
+    const captcha = await verifyTurnstile(parsed.data.token || undefined, ip, (await getSettings()).TURNSTILE_SECRET_KEY, new URL(request.url).hostname);
+    if (captcha === null) return NextResponse.json({ error: "unavailable" }, { status: 503 });
+    if (!captcha) return NextResponse.json({ error: "verification" }, { status: 400 });
     const db = await getDatabase();
     if (!db) return NextResponse.json({ error: "unavailable" }, { status: 503 });
     const d = parsed.data;
