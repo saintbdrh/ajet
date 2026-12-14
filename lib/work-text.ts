@@ -2,6 +2,7 @@
 // (lib/experiences.ts and the Text screen); nothing here promises a reply time, a deal, or any investment terms.
 
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export const workText = {
   mn: {
@@ -35,3 +36,6 @@ export const workText = {
 } as const;
 
 export type WorkText = (typeof workText)[Locale];
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("work", workText);

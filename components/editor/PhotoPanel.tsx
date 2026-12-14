@@ -3,10 +3,12 @@
 import { photoLabels } from "@/lib/photo-slots";
 import { useRef, useState } from "react";
 import type { EditorSlot } from "@/lib/editor-fields";
+import type { ElementStyle } from "@/lib/element-styles";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { optimizedImage, uploadFile } from "@/lib/media-upload";
 import { editorText } from "./strings";
+import StyleControls from "./StyleControls";
 import type { PhotoDraft } from "./types";
 
 type Props = {
@@ -14,21 +16,26 @@ type Props = {
   slot: EditorSlot;
   saving: boolean;
   error: string;
+  styleTarget: string | null;
+  style: ElementStyle | null;
   /** Live preview: updates the real page image while the focal point is dragged. */
   onPreview: (draft: PhotoDraft) => void;
-  onSave: (draft: PhotoDraft) => void;
+  onStylePreview: (style: ElementStyle | null) => void;
+  onSave: (draft: PhotoDraft, style: ElementStyle | null) => void;
   onClose: () => void;
 };
 
 const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(value)));
 
 /** The photo drawer: replace the file, drag the focal point, fix the alt text, save. */
-export default function PhotoPanel({ locale, slot, saving, error, onPreview, onSave, onClose }: Props) {
+export default function PhotoPanel({ locale, slot, saving, error, styleTarget, style, onPreview, onStylePreview, onSave, onClose }: Props) {
   const [draft, setDraft] = useState<PhotoDraft>({ imageKey: slot.imageKey, focalX: slot.focalX, focalY: slot.focalY, altMn: slot.altMn, altEn: slot.altEn });
+  const [draftStyle, setDraftStyle] = useState(style);
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const frame = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const styleChanged = JSON.stringify(draftStyle) !== JSON.stringify(style);
   const next = (patch: Partial<PhotoDraft>) => {
     const value = { ...draft, ...patch };
     setDraft(value);
@@ -42,6 +49,11 @@ export default function PhotoPanel({ locale, slot, saving, error, onPreview, onS
       focalX: clamp(((event.clientX - rect.left) / rect.width) * 100),
       focalY: clamp(((event.clientY - rect.top) / rect.height) * 100),
     });
+  }
+
+  function changeStyle(value: ElementStyle | null) {
+    setDraftStyle(value);
+    onStylePreview(value);
   }
 
   async function choose(file?: File) {
@@ -64,7 +76,7 @@ export default function PhotoPanel({ locale, slot, saving, error, onPreview, onS
       <header className="ajet-panel__head">
         <div>
           <p className="ajet-panel__kind">{editorText(locale, "photo")}</p>
-          <h2>{photoLabels[slot.key]?.[locale] ?? slot.key}</h2>
+          <h2>{photoLabels[slot.key]?.[locale] ?? slot.label ?? slot.key}</h2>
         </div>
         <button type="button" className="ajet-icon" onClick={onClose} aria-label={editorText(locale, "close")}>×</button>
       </header>
@@ -109,11 +121,15 @@ export default function PhotoPanel({ locale, slot, saving, error, onPreview, onS
         <input value={draft.altEn} maxLength={300} onChange={(event) => next({ altEn: event.currentTarget.value })} />
       </label>
 
+      {styleTarget && (
+        <StyleControls locale={locale} kind="image" value={draftStyle} onChange={changeStyle} />
+      )}
+
       {(uploadError || error) && <p className="ajet-panel__error" role="alert">{uploadError || error}</p>}
 
       <footer className="ajet-panel__foot">
         <button type="button" className="ajet-button ajet-button--quiet" onClick={onClose}>{editorText(locale, "cancel")}</button>
-        <button type="button" className="ajet-button" disabled={saving || busy || !draft.altMn.trim() || !draft.altEn.trim()} onClick={() => onSave(draft)}>
+        <button type="button" className="ajet-button" disabled={saving || busy || !draft.altMn.trim() || !draft.altEn.trim() || (!styleChanged && draft.imageKey === slot.imageKey && draft.focalX === slot.focalX && draft.focalY === slot.focalY && draft.altMn === slot.altMn && draft.altEn === slot.altEn)} onClick={() => onSave(draft, draftStyle)}>
           {saving ? editorText(locale, "saving") : editorText(locale, "apply")}
         </button>
       </footer>

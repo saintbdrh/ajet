@@ -10,6 +10,7 @@ import Value from "@/components/Value";
 import { getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
 import { isLocale, t } from "@/lib/i18n";
 import { CtaBand } from "@/components/home/HomeSections";
+import { pageText } from "@/lib/text/page-text";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -69,7 +70,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       {/* Partners (client brief, section 6): each shows its logo once supplied (lib/partners.ts), otherwise its name. */}
       <section className="section about-partners" id="partners" aria-labelledby="partners-title">
         <div className="wrap">
-          <h2 id="partners-title">{mn ? "Хамтрагч байгууллагууд" : "Partners"}</h2>
+          <h2 id="partners-title">{pageText[mn ? "mn" : "en"].about.partners}</h2>
           <ul className="partner-strip">
             {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" /><small>{partners[id].role[locale]}</small></li>)}
           </ul>
@@ -79,10 +80,10 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       {/* Social Media (About Us menu): the channels filled in on the Text screen. */}
       <section className="section section--alt about-social" id="social" aria-labelledby="social-title">
         <div className="wrap">
-          <h2 id="social-title">{mn ? "Сошиал сувгууд" : "Social media"}</h2>
+          <h2 id="social-title">{pageText[mn ? "mn" : "en"].about.socialMedia}</h2>
           {social.length > 0
             ? <ul className="social-list">{social.map(([label, href]) => <li key={label}><a href={href} target="_blank" rel="noreferrer">{label}</a></li>)}</ul>
-            : <p className="lede">{mn ? "Манай сошиал сувгуудын холбоос удахгүй нэмэгдэнэ." : "Links to our social channels are coming soon."}</p>}
+            : <p className="lede">{pageText[mn ? "mn" : "en"].about.linksToOurSocial}</p>}
         </div>
       </section>
 

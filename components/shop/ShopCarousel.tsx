@@ -5,6 +5,7 @@ import { useAutoSlide } from "@/lib/use-auto-slide";
 import { ProductImage } from "@/components/shop/ShopClient";
 import type { Locale } from "@/lib/i18n";
 import { inStock, priceLabel, shopText, type ShopProduct } from "@/lib/shop-types";
+import { pageText } from "@/lib/text/page-text";
 
 /**
  * The shop on the home page: the products in one row that slides sideways (touch, trackpad, or the arrow keys once the row has focus),
@@ -21,7 +22,7 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
   const looping = products.length > 1;
   useAutoSlide(track, { paused: openId !== null, loop: looping ? products.length : undefined });
   const copies = looping ? products : [];
-  const callText = locale === "mn" ? "Захиалахын тулд залгана уу:" : "To order, call";
+  const callText = pageText[locale === "mn" ? "mn" : "en"].shop.toOrderCall;
   return (
     <div className="shop-carousel">
       <ul ref={track} className="shop-track slide-track" tabIndex={0} aria-label={t.title}>

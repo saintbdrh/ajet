@@ -6,6 +6,7 @@ import { editorText } from "./strings";
 /** One unpublished change, ready to show: what the site says now and what it will say. */
 export type ChangeRow =
   | { kind: "text"; key: string; label: string; before: string; after: string }
+  | { kind: "style"; key: string; page: string; target: string; label: string; before: string; after: string }
   | { kind: "photo"; key: string; label: string; beforeUrl: string; afterUrl: string }
   /** A list or section order; `before`/`after` are the item names in order. */
   | { kind: "order"; key: string; label: string; before: string[]; after: string[] };
@@ -47,7 +48,7 @@ export default function ChangesPanel({ locale, rows, onJump, onRevert, onClose }
                   <ol>{row.after.map((name, position) => <li key={`${position}:${name}`}>{name}</li>)}</ol>
                 </div>
               </div>
-            ) : row.kind === "text" ? (
+            ) : row.kind === "text" || row.kind === "style" ? (
               <div className="ajet-change__pair">
                 <div className="ajet-change__side ajet-change__side--before">
                   <span>{editorText(locale, "before")}</span>

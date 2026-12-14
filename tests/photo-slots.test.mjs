@@ -7,6 +7,7 @@ import './helpers/ts-resolve.mjs';
 
 const { defaultMediaSlots, STATIC_IMAGE_PATTERN } = await import('../lib/media.ts');
 const { siteSlotDefaults, photoLabels, SLOT_KEY_PATTERN } = await import('../lib/photo-slots.ts');
+const { slotPhoto, photoSlotKeyForImage, mediaKeyFromUrl } = await import('../lib/photos.ts');
 
 function sources(dir, out = []) {
   for (const name of readdirSync(dir)) {
@@ -40,11 +41,32 @@ test('Every slot has a readable name in the editor', () => {
 test('Every page photo slot is used by a page or component', () => {
   const code = sources('.').join('\n');
   // Slots the pages build from an id (home-why-1..3, service-<id>, ...) are found by their shared prefix.
-  const dynamic = ['home-why-', 'home-journey-', 'lounge-', 'service-', 'choice-'];
+  const dynamic = ['home-why-', 'home-journey-', 'home-service-', 'lounge-', 'service-', 'choice-'];
   for (const { key } of siteSlotDefaults) {
     const literal = [`"${key}"`, `'${key}'`, `\`${key}\``].some((needle) => code.includes(needle));
     const prefix = dynamic.find((p) => key.startsWith(p));
     const viaPrefix = prefix && (code.includes(`"${prefix}"`) || code.includes(`\`${prefix}\${`) || code.includes(`'${prefix}'`));
     assert.ok(literal || viaPrefix, `${key}: no page shows this photo`);
   }
+});
+
+test('Unslotted page images receive valid, stable editor keys and can be overridden', () => {
+  const image = '/img/shop/cap-navy.jpg';
+  const key = photoSlotKeyForImage(image);
+  assert.match(key, SLOT_KEY_PATTERN);
+  assert.equal(photoSlotKeyForImage(image), key);
+  assert.equal(mediaKeyFromUrl('http://localhost:3000/media/uploads/87dc7cc1-4220-44bb-b6de-4e63100dc123.webp'), 'uploads/87dc7cc1-4220-44bb-b6de-4e63100dc123.webp');
+
+  const fallback = slotPhoto([], key, image, { alt: { mn: 'Малгай', en: 'Cap' }, focalX: 35, focalY: 62 });
+  assert.equal(fallback.src, image);
+  assert.equal(fallback['data-slot'], key);
+  assert.equal(fallback['data-focal-x'], '35');
+  assert.equal(STATIC_IMAGE_PATTERN.test(image), true);
+
+  const saved = slotPhoto([{
+    key, imageKey: 'uploads/87dc7cc1-4220-44bb-b6de-4e63100dc123.webp', posterKey: null,
+    focalX: 10, focalY: 90, alt: { mn: 'Шинэ малгай', en: 'New cap' }, creditText: '', creditUrl: '', saved: true,
+  }], key, image, { alt: { mn: 'Малгай', en: 'Cap' } });
+  assert.equal(saved.image, 'uploads/87dc7cc1-4220-44bb-b6de-4e63100dc123.webp');
+  assert.deepEqual(saved.alt, { mn: 'Шинэ малгай', en: 'New cap' });
 });

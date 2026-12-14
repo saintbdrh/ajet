@@ -4,9 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   afterPublish, contentPayload, countChanges, effectiveText, emptyChanges, emptyHistory, layoutPayload, redo as redoStep, remember,
-  removeChange, stageOrder, stagePhoto, stageText, undo as undoStep, type Changes, type History, type PhotoValue,
+  removeChange, stageOrder, stagePhoto, stageStyle, stageText, undo as undoStep, type Changes, type History, type PhotoValue,
 } from "@/lib/editor-changes";
 import type { EditorField, EditorPage, EditorSlot } from "@/lib/editor-fields";
+import { elementStyleKey, normalizeElementStyle, type ElementStyle, type ElementStyleRule } from "@/lib/element-styles";
+import { applyElementStyle, assignElementStyleTargets, pageStylePath, styleTargetSelector } from "@/lib/element-style-dom";
 import type { Locale } from "@/lib/i18n";
 import { isVideoKey, mediaUrl } from "@/lib/media";
 import { photoLabels } from "@/lib/photo-slots";
@@ -17,13 +19,13 @@ import ReorderLayer from "./ReorderLayer";
 import TextPanel from "./TextPanel";
 import { clearOrders, itemLabel, paintOrders, readOrders } from "./reorder";
 import type { PhotoDraft } from "./types";
-import { applyPhoto, applyText, bindInputs, bindPhotos, bindText, buildTextIndex, INPUT_CLASS, normalizeText, PHOTO_CLASS, TEXT_CLASS } from "./bind";
+import { applyPhoto, applyText, bindInputs, bindPhotos, bindText, buildTextIndex, discoverPhotoSlots, INPUT_CLASS, normalizeText, PHOTO_CLASS, prepareUnassignedPhotos, TEXT_CLASS } from "./bind";
 import { editorText, listLabel } from "./strings";
 import "./editor.css";
 
 type Panel =
-  | { kind: "text"; key: string; candidates: string[] }
-  | { kind: "photo"; key: string }
+  | { kind: "text"; key: string; candidates: string[]; styleTarget: string | null }
+  | { kind: "photo"; key: string; styleTarget: string | null }
   | null;
 
 type Props = {
@@ -36,11 +38,28 @@ type Props = {
   pages: EditorPage[];
   /** Public path → copy group, so two fields with the same text can be told apart. */
   pageGroups: Record<string, string>;
+  styles: ElementStyleRule[];
 };
 
 const slotValue = (slot: EditorSlot): PhotoValue => ({ imageKey: slot.imageKey, focalX: slot.focalX, focalY: slot.focalY, altMn: slot.altMn, altEn: slot.altEn });
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+
+function styleSummary(locale: Locale, style: ElementStyle | null): string {
+  if (!style) return editorText(locale, "defaultStyle");
+  const parts: string[] = [];
+  if (style.kind === "text") {
+    if (style.align) parts.push(editorText(locale, style.align));
+    if (style.size !== undefined) parts.push(`${style.size}%`);
+    if (style.bold !== undefined) parts.push(editorText(locale, style.bold ? "bold" : "regular"));
+  } else {
+    if (style.width !== undefined) parts.push(`${style.width}%`);
+    if (style.position) parts.push(editorText(locale, style.position));
+  }
+  if (style.x) parts.push(`X ${style.x}px`);
+  if (style.y) parts.push(`Y ${style.y}px`);
+  return parts.join(" · ") || editorText(locale, "defaultStyle");
+}
 
 /**
  * The on-site editor.
@@ -54,9 +73,10 @@ const isTyping = (target: EventTarget | null): boolean =>
  * reaches visitors until Publish, which goes through the existing admin APIs (they keep their own
  * authorisation, validation and revision history, so every publish can still be restored).
  */
-export default function SiteEditor({ locale, email, readOnly, fields, slots: initialSlots, pages, pageGroups }: Props) {
+export default function SiteEditor({ locale, email, readOnly, fields, slots: initialSlots, pages, pageGroups, styles: initialStyles }: Props) {
   const pathname = usePathname() ?? `/${locale}`;
   const path = pathname.replace(/^\/(mn|en)/, "");
+  const stylePage = pageStylePath(pathname, locale);
   const pageGroup = pageGroups[path] ?? null;
   const router = useRouter();
 
@@ -65,7 +85,11 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const [slots, setSlots] = useState<EditorSlot[]>(initialSlots);
   // The published order of each list on the pages seen so far (read from the page as it was rendered).
   const [savedOrders, setSavedOrders] = useState<Record<string, string[]>>({});
+  const [savedStyles, setSavedStyles] = useState<Record<string, ElementStyle>>(() => Object.fromEntries(
+    initialStyles.map((rule) => [elementStyleKey(rule.page, rule.target), rule.style]),
+  ));
   const savedOrdersRef = useRef(savedOrders);
+  const savedStylesRef = useRef(savedStyles);
   const dragBefore = useRef<Changes | null>(null);
   // The draft on top of it.
   const [changes, setChangesState] = useState<Changes>(emptyChanges);
@@ -84,6 +108,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const changesRef = useRef(changes);
   const historyRef = useRef(history);
   const compareRef = useRef(compare);
+  const stylePreviewsRef = useRef(new Map<string, ElementStyle | null>());
 
   const fieldByKey = useMemo(() => new Map(fields.map((field) => [field.key, field])), [fields]);
   const liveFields = useMemo(() => fields.map((field) => ({ ...field, value: values[field.key] ?? field.value })), [fields, values]);
@@ -106,7 +131,18 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const commitText = useCallback((key: string, value: string | null) => {
     const field = fieldByKey.get(key);
     if (!field) return;
-    edit(stageText(changesRef.current, key, value, savedText(key), field.defaultValue));
+    // Plain wording ("All other text") is often the same in several places ("Зорчигчийн тоо" on the booking bar and in the
+    // forms), and the click can't tell which entry drew it: change every entry that shows exactly this wording, so the
+    // text that was clicked always changes. Named fields keep changing one at a time.
+    const same = field.group === "other"
+      ? (indexRef.current.get(normalizeText(savedText(key))) ?? []).filter((other) => fieldByKey.get(other)?.group === "other")
+      : [];
+    let next = changesRef.current;
+    for (const target of new Set([key, ...same])) {
+      const item = fieldByKey.get(target);
+      if (item) next = stageText(next, target, value, savedText(target), item.defaultValue);
+    }
+    if (JSON.stringify(next.text) !== JSON.stringify(changesRef.current.text)) edit(next);
   }, [edit, fieldByKey, savedText]);
 
   const commitPhoto = useCallback((key: string, draft: PhotoDraft) => {
@@ -114,8 +150,23 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     if (saved) edit(stagePhoto(changesRef.current, key, draft, slotValue(saved)));
   }, [edit]);
 
+  const commitStyle = useCallback((target: string | null, style: ElementStyle | null) => {
+    if (!target) return;
+    stylePreviewsRef.current.delete(target);
+    const key = elementStyleKey(stylePage, target);
+    const next = stageStyle(changesRef.current, { page: stylePage, target, style: normalizeElementStyle(style) }, savedStylesRef.current[key] ?? null);
+    if (JSON.stringify(next.styles) !== JSON.stringify(changesRef.current.styles)) edit(next);
+  }, [edit, stylePage]);
+  const previewStyle = useCallback((target: string | null, style: ElementStyle | null) => {
+    if (!target) return;
+    const normalized = normalizeElementStyle(style);
+    stylePreviewsRef.current.set(target, normalized);
+    const element = document.querySelector<HTMLElement>(styleTargetSelector(target));
+    if (element) applyElementStyle(element, normalized);
+  }, []);
+
   // --- Painting the draft onto the page --------------------------------------
-  const painted = useRef({ text: new Set<string>(), photos: new Set<string>() });
+  const painted = useRef({ text: new Set<string>(), photos: new Set<string>(), styles: new Set<string>() });
   const editing = useRef<{ el: HTMLElement; key: string; original: string; multiline: boolean; cleanup: () => void } | null>(null);
 
   /** Shows the draft (or, while comparing, what is published) and marks every edited element. */
@@ -137,15 +188,36 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       const slot = slotsRef.current.find((item) => item.key === key);
       if (!slot) continue;
       const value = !showBefore && draft.photos[key] ? draft.photos[key] : slotValue(slot);
-      applyPhoto(key, mediaUrl(value.imageKey), value.focalX, value.focalY);
+      applyPhoto(key, mediaUrl(value.imageKey), value.focalX, value.focalY, locale === "mn" ? value.altMn : value.altEn);
       for (const element of document.querySelectorAll(`[data-ajet-slot="${CSS.escape(key)}"]`)) {
         if (key in draft.photos) element.setAttribute("data-ajet-changed", "true");
         else element.removeAttribute("data-ajet-changed");
       }
     }
     painted.current.photos = new Set(Object.keys(draft.photos));
+    const styleTargets = new Set([
+      ...initialStyles.filter((rule) => rule.page === stylePage).map((rule) => rule.target),
+      ...Object.values(draft.styles).filter((change) => change.page === stylePage).map((change) => change.target),
+      ...stylePreviewsRef.current.keys(),
+      ...painted.current.styles,
+    ]);
+    for (const target of styleTargets) {
+      const key = elementStyleKey(stylePage, target);
+      const pending = draft.styles[key];
+      const style = showBefore
+        ? savedStylesRef.current[key] ?? null
+        : stylePreviewsRef.current.has(target)
+          ? stylePreviewsRef.current.get(target) ?? null
+          : pending ? pending.style : savedStylesRef.current[key] ?? null;
+      const element = document.querySelector<HTMLElement>(styleTargetSelector(target));
+      if (!element) continue;
+      applyElementStyle(element, style);
+      if (pending && !showBefore) element.setAttribute("data-ajet-changed", "true");
+      else element.removeAttribute("data-ajet-changed");
+    }
+    painted.current.styles = new Set(styleTargets);
     paintOrders(showBefore ? savedOrdersRef.current : { ...savedOrdersRef.current, ...draft.order });
-  }, [fieldByKey, savedText]);
+  }, [fieldByKey, initialStyles, locale, savedText, stylePage]);
   const paintRef = useRef(paint);
 
   // Keep the refs current. Done after render (not during it), and before the effects below use them.
@@ -156,6 +228,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     indexRef.current = index;
     paintRef.current = paint;
     savedOrdersRef.current = savedOrders;
+    savedStylesRef.current = savedStyles;
   });
 
   useEffect(() => {
@@ -184,7 +257,15 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       frame = 0;
       bindText(document.body, index);
       bindInputs(document.body, index);
-      bindPhotos(document.body, slots);
+      prepareUnassignedPhotos(document.body);
+      const discovered = discoverPhotoSlots(document.body, slotsRef.current);
+      if (discovered.length) {
+        const next = [...slotsRef.current, ...discovered];
+        slotsRef.current = next;
+        setSlots(next);
+      }
+      bindPhotos(document.body, slotsRef.current);
+      assignElementStyleTargets(document.body);
       // A list seen for the first time: the order it was rendered in is the published order.
       const found = readOrders();
       const unseen = Object.keys(found).filter((scope) => !(scope in savedOrdersRef.current));
@@ -203,8 +284,10 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     // for new text instead of guessing when it will be there. Edits are repainted onto new elements too.
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("resize", schedule);
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [index, slots, readOnly]);
@@ -269,9 +352,11 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     const key = element.getAttribute("data-ajet-key");
     if (!key) return;
     const text = normalizeText(element.textContent ?? element.getAttribute("placeholder") ?? "");
+    stylePreviewsRef.current.clear();
+    paintRef.current();
     setError("");
     setReview(false);
-    setPanel({ kind: "text", key, candidates: indexRef.current.get(text) ?? [key] });
+    setPanel({ kind: "text", key, candidates: indexRef.current.get(text) ?? [key], styleTarget: element.getAttribute("data-ajet-style-target") });
   }, []);
 
   useEffect(() => {
@@ -291,13 +376,44 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
         if (!key) return;
         event.preventDefault();
         event.stopPropagation();
+        stylePreviewsRef.current.clear();
+        paintRef.current();
         setError("");
         setReview(false);
-        setPanel({ kind: "photo", key });
+        setPanel({ kind: "photo", key, styleTarget: photo.getAttribute("data-ajet-style-target") });
         return;
       }
+      const coveredPhoto = target.closest("a.nd-stretch")
+        ? document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.classList.contains(PHOTO_CLASS))
+        : undefined;
+      if (coveredPhoto) {
+        const key = coveredPhoto.getAttribute("data-ajet-slot");
+        if (key) {
+          event.preventDefault();
+          event.stopPropagation();
+          stylePreviewsRef.current.clear();
+          paintRef.current();
+          setError("");
+          setReview(false);
+          setPanel({ kind: "photo", key, styleTarget: coveredPhoto.getAttribute("data-ajet-style-target") });
+          return;
+        }
+      }
       const text = target.closest<HTMLElement>(`.${TEXT_CLASS}, .${INPUT_CLASS}`);
-      if (!text) return;
+      if (!text) {
+        // A card whose whole area is a link (stretched over its photo) would otherwise be followed: open the photo underneath.
+        const under = document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.classList.contains(PHOTO_CLASS));
+        const key = under?.getAttribute("data-ajet-slot");
+        if (!key) return;
+        event.preventDefault();
+        event.stopPropagation();
+        stylePreviewsRef.current.clear();
+        paintRef.current();
+        setError("");
+        setReview(false);
+        setPanel({ kind: "photo", key, styleTarget: under?.getAttribute("data-ajet-style-target") ?? null });
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       const key = text.getAttribute("data-ajet-key");
@@ -311,6 +427,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   }, [openText, startInline, readOnly]);
 
   const closePanel = useCallback(() => {
+    stylePreviewsRef.current.clear();
     setPanel(null);
     setError("");
     paintRef.current(); // a photo preview that was not applied goes back to the draft or the published photo
@@ -386,7 +503,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     if (countChanges(draft) === 0) return;
     setPublishing(true);
     setError("");
-    const done = { text: false, photos: [] as string[], order: false };
+    const done = { text: false, textKeys: [] as string[], photos: [] as string[], order: false, styles: [] as string[] };
     let failed = false;
     try {
       if (Object.keys(draft.order).length === 0) done.order = true;
@@ -403,15 +520,35 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
         }
       }
-      if (Object.keys(draft.text).length === 0) done.text = true;
+      const contentKeys = Object.keys(draft.text).filter((key) => !fieldByKey.get(key)?.record);
+      if (contentKeys.length === 0) done.text = true;
       else {
         const response = await fetch("/api/admin/content", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(contentPayload(locale, draft)),
+          body: JSON.stringify(contentPayload(locale, draft, contentKeys)),
         });
         const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-        if (response.ok && data.ok) done.text = true;
+        if (response.ok && data.ok) {
+          done.text = true;
+          done.textKeys.push(...contentKeys);
+        }
+        else {
+          failed = true;
+          setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
+        }
+      }
+      for (const [key, value] of Object.entries(draft.text)) {
+        const field = fieldByKey.get(key);
+        const record = field?.record;
+        if (!field || !record) continue;
+        const response = await fetch("/api/admin/inline-text", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...record, value: value ?? field.defaultValue }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (response.ok && data.ok) done.textKeys.push(key);
         else {
           failed = true;
           setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
@@ -436,6 +573,19 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
         }
       }
+      if (Object.keys(draft.styles).length) {
+        const response = await fetch("/api/admin/styles", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ changes: Object.values(draft.styles) }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (response.ok && data.ok) done.styles.push(...Object.keys(draft.styles));
+        else {
+          failed = true;
+          setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
+        }
+      }
     } catch {
       failed = true;
       setError(editorText(locale, "saveFailed"));
@@ -446,10 +596,10 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       savedOrdersRef.current = next;
       setSavedOrders(next);
     }
-    if (done.text) {
+    if (done.textKeys.length) {
       setValues((current) => {
         const next = { ...current };
-        for (const key of Object.keys(draft.text)) next[key] = effectiveText(draft, key, current[key] ?? "", fieldByKey.get(key)?.defaultValue ?? "");
+        for (const key of done.textKeys) next[key] = effectiveText(draft, key, current[key] ?? "", fieldByKey.get(key)?.defaultValue ?? "");
         return next;
       });
     }
@@ -461,7 +611,23 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           : slot;
       }));
     }
-    const left = afterPublish(draft, done);
+    if (done.styles.length) {
+      setSavedStyles((current) => {
+        const next = { ...current };
+        for (const key of done.styles) {
+          const change = draft.styles[key];
+          if (change?.style) next[key] = change.style;
+          else delete next[key];
+        }
+        savedStylesRef.current = next;
+        return next;
+      });
+    }
+    const left = afterPublish(draft, {
+      ...done,
+      text: done.text && done.textKeys.length === Object.keys(draft.text).filter((key) => !fieldByKey.get(key)?.record).length,
+      textKeys: done.textKeys,
+    });
     if (countChanges(left) === 0) setDraft(left, emptyHistory);
     else setDraft(left);
     setCompare(false);
@@ -490,9 +656,22 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       before: (savedOrders[scope] ?? []).map((id) => itemLabel(scope, id)),
       after: changes.order[scope].map((id) => itemLabel(scope, id)),
     })),
+    ...Object.entries(changes.styles).map(([key, change]): ChangeRow => {
+      const targetName = change.target.split(":").slice(1, -1).join(":");
+      return {
+        kind: "style",
+        key,
+        page: change.page,
+        target: change.target,
+        label: `${editorText(locale, change.target.startsWith("text:") ? "textStyle" : "imageStyle")} · ${targetName}`,
+        before: styleSummary(locale, savedStyles[key] ?? null),
+        after: styleSummary(locale, change.style),
+      };
+    }),
   ];
   const jump = (row: ChangeRow) => {
-    const selector = row.kind === "text" ? `[data-ajet-key="${CSS.escape(row.key)}"]`
+    const selector = row.kind === "style" ? styleTargetSelector(row.target)
+      : row.kind === "text" ? `[data-ajet-key="${CSS.escape(row.key)}"]`
       : row.kind === "order" ? `[data-ajet-list="${CSS.escape(row.key)}"]` : `[data-ajet-slot="${CSS.escape(row.key)}"]`;
     const element = document.querySelector(selector);
     if (!element) return;
@@ -509,6 +688,11 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const candidates = panel?.kind === "text" ? panel.candidates.map((key) => fieldByKey.get(key)).filter((item): item is EditorField => Boolean(item)).map(shown) : [];
   const slotSaved = panel?.kind === "photo" ? slots.find((item) => item.key === panel.key) ?? null : null;
   const slot = slotSaved ? { ...slotSaved, ...(changes.photos[slotSaved.key] ?? {}) } : null;
+  const panelStyleTarget = panel?.styleTarget ?? null;
+  const panelStyleKey = panelStyleTarget ? elementStyleKey(stylePage, panelStyleTarget) : "";
+  const panelStyle = panelStyleTarget && panelStyleKey in changes.styles
+    ? changes.styles[panelStyleKey].style
+    : savedStyles[panelStyleKey] ?? null;
 
   return (
     <>
@@ -550,14 +734,22 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
 
       {field && (
         <TextPanel
-          key={field.key}
+          key={`${field.key}:${panelStyleTarget ?? ""}`}
           locale={locale}
           field={field}
           candidates={candidates}
-          saving={false}
+          saving={publishing}
           error={error}
-          onChoose={(key) => setPanel({ kind: "text", key, candidates: panel?.kind === "text" ? panel.candidates : [key] })}
-          onSave={(value) => { commitText(field.key, value); setPanel(null); }}
+          styleTarget={panelStyleTarget}
+          style={panelStyle}
+          onChoose={(key) => setPanel({
+            kind: "text",
+            key,
+            candidates: panel?.kind === "text" ? panel.candidates : [key],
+            styleTarget: panel?.kind === "text" ? panel.styleTarget : null,
+          })}
+          onStylePreview={(style) => previewStyle(panelStyleTarget, style)}
+          onSave={(value, style) => { commitText(field.key, value); commitStyle(panelStyleTarget, style); setPanel(null); }}
           onClose={closePanel}
         />
       )}
@@ -567,10 +759,13 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           key={slot.key}
           locale={locale}
           slot={slot}
-          saving={false}
+          saving={publishing}
           error={error}
-          onPreview={(draft) => applyPhoto(slot.key, mediaUrl(draft.imageKey), draft.focalX, draft.focalY)}
-          onSave={(draft) => { commitPhoto(slot.key, draft); setPanel(null); }}
+          styleTarget={panelStyleTarget}
+          style={panelStyle}
+          onPreview={(draft) => applyPhoto(slot.key, mediaUrl(draft.imageKey), draft.focalX, draft.focalY, locale === "mn" ? draft.altMn : draft.altEn)}
+          onStylePreview={(style) => previewStyle(panelStyleTarget, style)}
+          onSave={(draft, style) => { commitPhoto(slot.key, draft); commitStyle(panelStyleTarget, style); setPanel(null); }}
           onClose={closePanel}
         />
       )}

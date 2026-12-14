@@ -6,6 +6,7 @@ import { placePhotos } from "@/lib/place-photos";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 import RollLabel from "@/components/RollLabel";
+import { pageText } from "@/lib/text/page-text";
 
 export type LakeText = Pick<SiteText, "lakeTitle" | "lakeLegend" | "lakeNotice" | "lakeCta">;
 
@@ -62,14 +63,14 @@ export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: L
               <span className="lake-pin__label">{stops[index]}</span>
             </div>
           ))}
-          <p className="lake-stage__note">{mn ? "Схем зураг · бодит нислэгийн зам биш" : "Schematic · not the actual flight path"}</p>
+          <p className="lake-stage__note">{pageText[mn ? "mn" : "en"].lakeTour.schematicNotTheActual}</p>
         </div>
 
-          <aside className="lake-fare" aria-label={mn ? "Аяллын үнэ" : "Tour price"}>
+          <aside className="lake-fare" aria-label={pageText[mn ? "mn" : "en"].lakeTour.tourPrice}>
             {price && <>
-              <p>{mn ? `${price.party} хүний нийт үнэ` : `Total for ${price.party} people`}</p>
+              <p>{pageText[mn ? "mn" : "en"].lakeTour.totalFor.replace("{n}", String(price.party))}</p>
               <strong>{price.total.toLocaleString("en-US")} <small>{price.currency}</small></strong>
-              <p>{mn ? `${price.party} хүнээр тооцвол нэг хүний` : `Per person in a group of ${price.party}`} <b>{price.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {price.currency}</b></p>
+              <p>{pageText[mn ? "mn" : "en"].lakeTour.perPersonIn.replace("{n}", String(price.party))} <b>{price.perPerson.toLocaleString("en-US", { minimumFractionDigits: 2 })} {price.currency}</b></p>
             </>}
             <Link className="btn" href={`/${locale}/quote?service=charter&tour=${tour.id}&via=${route}`}><RollLabel>{cms.lakeCta}</RollLabel></Link>
           </aside>
@@ -80,7 +81,7 @@ export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: L
         </ol>
         <p className="lake-notice">{cms.lakeNotice}</p>
         {/* The licence asks for the credit where the photo is shown, so it sits here rather than in every page's footer. */}
-        <p className="lake-credit">{mn ? "Зураг" : "Photo"}: <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a> ({photo.license}), Wikimedia Commons</p>
+        <p className="lake-credit">{pageText[mn ? "mn" : "en"].lakeTour.photo}: <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a> ({photo.license}), Wikimedia Commons</p>
       </div>
     </section>
   );

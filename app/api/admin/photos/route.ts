@@ -7,7 +7,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { defaultMediaSlots } from "@/lib/content";
 import { contentRevisionStatement } from "@/lib/content-revisions";
 import { usableMediaKind } from "@/lib/media-assets";
-import { isKnownSlot, STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
+import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
 import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
 export const runtime = "nodejs";
@@ -34,8 +34,8 @@ export async function GET(request: Request) {
      FROM media_slots ORDER BY slot_key`,
   ).all();
   if (!result.success) return NextResponse.json({ ok: false, error: "Could not load section photos." }, { status: 500 });
-  // Saved rows of slots that were since removed (lib/media.ts) are not listed.
-  const items = await Promise.all(result.results.filter((row) => isKnownSlot(String(row.slot_key))).map(async (row) => {
+  // Saved slot keys must remain valid even when they were generated from a page image rather than declared in photo-slots.ts.
+  const items = await Promise.all(result.results.filter((row) => SLOT_KEY_PATTERN.test(String(row.slot_key))).map(async (row) => {
     const revision = await db.prepare(
       "SELECT id, snapshot_json FROM content_revisions WHERE entity_type = 'photo' AND entity_id = ? ORDER BY id DESC LIMIT 1",
     ).bind(row.slot_key).first<{ id: number; snapshot_json: string }>();
@@ -100,10 +100,6 @@ export async function PUT(request: Request) {
   const previous = await db.prepare(
     "SELECT slot_key, image_key, poster_key, focal_x, focal_y, alt_mn, alt_en, credit_text, credit_url FROM media_slots WHERE slot_key = ?",
   ).bind(item.key).first();
-  if (!previous) {
-    const fallback = defaultMediaSlots.find((slot) => slot.key === item.key);
-    if (!fallback) return NextResponse.json({ ok: false, error: "Photo section not found." }, { status: 404 });
-  }
   const current = {
     slot_key: item.key,
     image_key: item.imageKey,

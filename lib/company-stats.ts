@@ -6,6 +6,7 @@
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 import { mongoliaLocations } from "@/lib/mongolia-locations";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 type L = Record<Locale, string>;
 type StatSource =
@@ -40,3 +41,6 @@ export function companyStats(cms: SiteText, locale: Locale): { value: string; la
     return value && caption ? [{ value, label: caption }] : [];
   }).slice(0, MAX_COMPANY_STATS);
 }
+
+// The stat captions can be changed on the admin Text screen ("All other text"); the numbers are not wording and stay out.
+registerUiText("companyStats", companyStatsConfig);

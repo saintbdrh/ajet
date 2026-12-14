@@ -172,8 +172,8 @@
 .site .atlas-map-actions > button { font-size: 11px; }
 .site .atlas-page :is(button,input,select,summary,a):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
 @media (min-width: 1700px) { .site .atlas-workspace { grid-template-columns: 420px minmax(0,1fr); } .site .atlas-panel-scroll { padding: 26px 34px 0; } .site .atlas-panel-footer { padding-inline: 34px; } }
-@media (max-width: 1050px) and (min-width: 761px) { .site .atlas-workspace { grid-template-columns: 340px minmax(0,1fr); } .site .atlas-panel-scroll { padding-inline: 20px; } .site .atlas-panel-footer { padding-inline: 20px; } .site .atlas-map-heading { left: 24px; max-width: 70%; top: 132px; } .site .atlas-map-heading h2 { font-size: 2.7rem; } .site .atlas-discover { left: 20px; right: 64px; } .site .atlas-map-instruction { left: 20px; } .site .atlas-map-instruction small, .site .atlas-discover-heading > span { display: none; } }
-@media (max-width: 760px) {
+@media (max-width: 1050px) and (min-width: 901px) { .site .atlas-workspace { grid-template-columns: 340px minmax(0,1fr); } .site .atlas-panel-scroll { padding-inline: 20px; } .site .atlas-panel-footer { padding-inline: 20px; } .site .atlas-map-heading { left: 24px; max-width: 70%; top: 132px; } .site .atlas-map-heading h2 { font-size: 2.7rem; } .site .atlas-discover { left: 20px; right: 64px; } .site .atlas-map-instruction { left: 20px; } .site .atlas-map-instruction small, .site .atlas-discover-heading > span { display: none; } }
+@media (max-width: 900px) {
   .site .atlas-page { padding-top: 78px; }
   .site .atlas-workspace { display: block; height: auto; min-height: 0; }
   .site .atlas-mobile-tabs { display: flex; background: var(--ajet-space); padding: 8px 16px; gap: 6px; position: sticky; top: 76px; z-index: 15; border-bottom: 1px solid rgb(255 255 255 / 9%); }
@@ -234,6 +234,6 @@
 @media (prefers-reduced-motion: reduce) { .site .atlas-flight-path { animation: none; } .site .atlas-destination { transition: none; } }
 
 .site .atlas-map-shell--map .atlas-map-shade { background: linear-gradient(180deg, rgb(2 38 54 / 93%), rgb(2 38 54 / 53%) 28%, rgb(2 38 54 / 0%) 55%, rgb(2 38 54 / 60%)); }
-@media(max-width:760px){.site .atlas-map-instruction{bottom:350px;}.site .atlas-destination-art{height:54px;}}
+@media(max-width:900px){.site .atlas-map-instruction{bottom:350px;}.site .atlas-destination-art{height:54px;}}
 
 .atlas-heading .atlas-tour-shortcut { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#022636; text-decoration:underline; text-underline-offset:4px; }

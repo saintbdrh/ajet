@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import SlideToConfirm from "@/components/SlideToConfirm";
 import type { Locale } from "@/lib/i18n";
 import { uiText } from "@/lib/ui-text";
+import { quoteResponseText as copy } from "@/lib/text/quote-response";
+import { pageText } from "@/lib/text/page-text";
 
 type Quote = {
   service?: "charter" | "catering" | "photography" | "vehicle";
@@ -23,72 +25,18 @@ type Quote = {
   bookingStatus: string;
 };
 
-const copy = {
-  en: {
-    eyebrow: "PRIVATE FLIGHT QUOTE",
-    title: "Review your flight proposal",
-    loading: "Retrieving your private quote…",
-    error: "We could not retrieve this quote. Please contact the dispatch team.",
-    itinerary: "Itinerary",
-    passengers: "Passengers",
-    validUntil: "Valid until",
-    terms: "Quote terms",
-    approve: "Approve this quote",
-    decline: "Decline",
-    sending: "Saving your response…",
-    approved: "Quote approved. Our dispatch team must still confirm the aircraft, crew and operational conditions. Your flight is not yet confirmed.",
-    declined: "Your response has been recorded.",
-    notAvailable: "This quote cannot be changed from this link.",
-    confirmed: "Your flight has been confirmed by operations.",
-    dispatchPending: "Your response was recorded, but dispatch may not have been notified. Please contact the team directly.",
-    expired: "This quote has expired. Please contact the dispatch team.",
-    answered: "This quote has already been answered or replaced.",
-    serviceUnavailable: "The quote service is temporarily unavailable. Please contact dispatch.",
-    date: "Flight date",
-    time: "Departure time",
-    quote: "Quote",
-    revision: "Revision",
-    return: "Return flight",
-  },
-  mn: {
-    eyebrow: "ХУВИЙ НИСЛЭГИЙН ҮНИЙН САНАЛ",
-    title: "Нислэгийн саналаа шалгана уу",
-    loading: "Таны хувийн үнийн саналыг ачаалж байна…",
-    error: "Үнийн саналыг ачаалж чадсангүй. Диспетчер багтай холбогдоно уу.",
-    itinerary: "Аяллын чиглэл",
-    passengers: "Зорчигч",
-    validUntil: "Хүчинтэй хугацаа",
-    terms: "Үнийн саналын нөхцөл",
-    approve: "Үнийн саналыг зөвшөөрөх",
-    decline: "Татгалзах",
-    sending: "Хариуг хадгалж байна…",
-    approved: "Үнийн саналыг зөвшөөрлөө. Диспетчер баг онгоц, экипаж болон үйл ажиллагааны нөхцөлийг баталгаажуулах шаардлагатай. Нислэг одоогоор баталгаажаагүй.",
-    declined: "Таны хариуг хадгаллаа.",
-    notAvailable: "Энэ холбоосоор үнийн саналыг өөрчлөх боломжгүй.",
-    confirmed: "Нислэгийг үйл ажиллагааны баг баталгаажууллаа.",
-    dispatchPending: "Таны хариуг хадгалсан боловч диспетчер багт мэдэгдээгүй байж болзошгүй. Багтай шууд холбогдоно уу.",
-    expired: "Үнийн саналын хугацаа дууссан. Диспетчер багтай холбогдоно уу.",
-    answered: "Энэ үнийн саналд аль хэдийн хариу өгсөн эсвэл шинэ хувилбараар солигдсон байна.",
-    serviceUnavailable: "Үнийн саналын үйлчилгээ түр боломжгүй байна. Диспетчертэй холбогдоно уу.",
-    date: "Нисэх өдөр",
-    time: "Нисэх цаг",
-    quote: "Үнийн санал",
-    revision: "Хувилбар",
-    return: "Буцах нислэгтэй",
-  },
-} as const;
 
 export default function QuoteResponse({ locale }: { locale: Locale }) {
   const baseText = copy[locale];
   const [quote, setQuote] = useState<Quote | null>(null);
   const text = quote?.service && quote.service !== "charter" ? { ...baseText,
-    eyebrow: locale === "mn" ? "ҮЙЛЧИЛГЭЭНИЙ ҮНИЙН САНАЛ" : "PRIVATE SERVICE QUOTE",
-    title: locale === "mn" ? "Үйлчилгээний саналаа шалгана уу" : "Review your service proposal",
-    passengers: locale === "mn" ? "Зочин / оролцогч" : "Guests / participants",
-    itinerary: locale === "mn" ? "Байршил / төслийн товч" : "Location / brief",
-    date: locale === "mn" ? "Огноо" : "Date", time: locale === "mn" ? "Цаг" : "Time",
-    approved: locale === "mn" ? "Саналыг зөвшөөрлөө. Үйлчилгээний баг захиалгыг тусад нь баталгаажуулна." : "Quote approved. Our service team must still confirm the booking.",
-    confirmed: locale === "mn" ? "Үйлчилгээний захиалга баталгаажлаа." : "Your service booking has been confirmed.",
+    eyebrow: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.privateServiceQuote,
+    title: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.reviewYourServiceProposal,
+    passengers: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.guestsParticipants,
+    itinerary: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.locationBrief,
+    date: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.date, time: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.time,
+    approved: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.quoteApprovedOurService,
+    confirmed: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.yourServiceBookingHas,
   } : baseText;
   const [token, setToken] = useState("");
   const linkToken = useRef<string | null>(null);

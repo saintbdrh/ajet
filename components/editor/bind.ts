@@ -1,4 +1,6 @@
 import type { EditorField, EditorSlot } from "@/lib/editor-fields";
+import { mediaUrl } from "@/lib/media";
+import { mediaKeyFromUrl, photoSlotKeyForImage } from "@/lib/photos";
 
 /**
  * Binding the live page to CMS keys.
@@ -43,7 +45,16 @@ export function buildTextIndex(fields: EditorField[], pageGroup: string | null):
   if (pageGroup) {
     const fieldsByKey = new Map(fields.map((field) => [field.key, field]));
     for (const keys of index.values()) {
-      keys.sort((a, b) => Number(fieldsByKey.get(b)?.group === pageGroup) - Number(fieldsByKey.get(a)?.group === pageGroup));
+      keys.sort((a, b) => {
+        const rank = (key: string) => {
+          const group = fieldsByKey.get(key)?.group;
+          if (group === pageGroup) return 0;
+          if (group === "record") return 1;
+          if (group === "other") return 3;
+          return 2;
+        };
+        return rank(a) - rank(b);
+      });
     }
   }
   return index;
@@ -63,8 +74,19 @@ function ownText(element: Element): string {
     if (node.nodeType === Node.TEXT_NODE) own += node.nodeValue ?? "";
   }
   if (!own.trim()) return "";
-  if (normalizeText(element.textContent ?? "") !== normalizeText(own)) return "";
+  if (normalizeText(shownText(element)) !== normalizeText(own)) return "";
   return normalizeText(own);
+}
+
+/** The element's text without parts that are not its words: screen-reader-only and aria-hidden extras (a submit button's
+ *  hidden "Sent" tick, an icon's label) would otherwise keep "Хүсэлт илгээх" from matching. */
+function shownText(element: Element): string {
+  let text = "";
+  for (const node of Array.from(element.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE) text += node.nodeValue ?? "";
+    else if (node instanceof Element && !node.matches(".sr-only, [aria-hidden='true']")) text += shownText(node);
+  }
+  return text;
 }
 
 /** Marks every element that renders a CMS string. Returns how many are now editable. */
@@ -115,13 +137,58 @@ export function bindPhotos(root: HTMLElement, slots: EditorSlot[]): number {
     bound += 1;
   }
   for (const video of root.querySelectorAll("video")) {
-    const slot = byPoster.get(video.getAttribute("poster") ?? "");
+    const slot = byKey.get(video.getAttribute("data-slot") ?? "") ?? byPoster.get(video.getAttribute("poster") ?? "");
     if (!slot || video.hasAttribute("data-ajet-slot") || ignore(video)) continue;
     video.setAttribute("data-ajet-slot", slot.key);
     video.classList.add(PHOTO_CLASS);
     bound += 1;
   }
   return bound;
+}
+
+/** Give unassigned page photos stable slot keys, so the editor can bind them without page-specific wrappers. */
+export function prepareUnassignedPhotos(root: HTMLElement): void {
+  for (const element of root.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img, video")) {
+    if (element.hasAttribute("data-slot") || ignore(element)) continue;
+    const source = element instanceof HTMLVideoElement ? element.getAttribute("poster") : element.getAttribute("src");
+    const imageKey = source ? mediaKeyFromUrl(source, window.location.origin) : null;
+    if (!imageKey) continue;
+    element.setAttribute("data-slot", photoSlotKeyForImage(imageKey));
+    element.setAttribute("data-image-key", imageKey);
+    element.setAttribute("data-alt-mn", element instanceof HTMLImageElement ? element.alt : element.getAttribute("aria-label") ?? "");
+    element.setAttribute("data-alt-en", element instanceof HTMLImageElement ? element.alt : element.getAttribute("aria-label") ?? "");
+    const [x, y] = focalPoint(element instanceof HTMLImageElement || element instanceof HTMLVideoElement ? element.style.objectPosition : "");
+    element.setAttribute("data-focal-x", String(x));
+    element.setAttribute("data-focal-y", String(y));
+  }
+}
+
+/** Read dynamically assigned slots before binding, preserving the visible image's saved focal point and alt text. */
+export function discoverPhotoSlots(root: HTMLElement, known: readonly EditorSlot[]): EditorSlot[] {
+  const keys = new Set(known.map((slot) => slot.key));
+  const discovered: EditorSlot[] = [];
+  for (const element of root.querySelectorAll<HTMLImageElement | HTMLVideoElement>("img[data-slot], video[data-slot]")) {
+    const key = element.getAttribute("data-slot");
+    const imageKey = element.getAttribute("data-image-key");
+    if (!key || !imageKey || keys.has(key) || ignore(element)) continue;
+    const [focalX, focalY] = focalPoint(`${element.getAttribute("data-focal-x") ?? "50"}% ${element.getAttribute("data-focal-y") ?? "50"}%`);
+    const alt = element instanceof HTMLImageElement ? element.alt : element.getAttribute("aria-label") ?? "";
+    discovered.push({
+      key, label: alt || imageKey.split("/").pop() || key, imageKey, path: mediaUrl(imageKey), posterKey: null, posterPath: null,
+      focalX, focalY, altMn: element.getAttribute("data-alt-mn") ?? alt,
+      altEn: element.getAttribute("data-alt-en") ?? alt, creditText: "", creditUrl: "",
+    });
+    keys.add(key);
+  }
+  return discovered;
+}
+
+function focalPoint(position: string): [number, number] {
+  const values = position.split(/\s+/).slice(0, 2).map((part) => {
+    const number = Number.parseFloat(part);
+    return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : 50;
+  });
+  return [values[0] ?? 50, values[1] ?? 50];
 }
 
 /**
@@ -146,10 +213,15 @@ export function applyText(key: string, value: string): void {
   }
 }
 
-export function applyPhoto(slotKey: string, url: string, focalX: number, focalY: number): void {
+export function applyPhoto(slotKey: string, url: string, focalX: number, focalY: number, alt?: string): void {
   for (const element of document.querySelectorAll(`[data-ajet-slot="${CSS.escape(slotKey)}"]`)) {
-    if (element instanceof HTMLImageElement) element.src = url;
+    if (element instanceof HTMLImageElement) {
+      element.src = url;
+      element.removeAttribute("srcset");
+      if (alt !== undefined) element.alt = alt;
+    }
     if (element instanceof HTMLImageElement || element instanceof HTMLVideoElement) {
+      if (element instanceof HTMLVideoElement) element.poster = url;
       element.style.objectPosition = `${focalX}% ${focalY}%`;
     }
   }

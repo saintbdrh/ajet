@@ -13,6 +13,8 @@ import { companyStats } from "@/lib/company-stats";
 import HeroQuickBook from "@/components/booking/HeroQuickBook";
 import FleetShowcase from "@/components/sections/FleetShowcase";
 import { getLandingSites } from "@/lib/routes";
+import { pageText } from "@/lib/text/page-text";
+import WeatherBand from "@/components/home/WeatherBand";
 
 // Home page, built from the December 2026 design ("Home - Domestic Flights", "Home - International Flights", "Home - Section 02"):
 // the hero with the booking bar, the aircraft band, the figures, Popular Flight Destinations, the six services and the Ulaanbaatar
@@ -43,10 +45,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
 
       <FleetShowcase locale={locale} />
-      <AnimatedStats id="stats" className="nd-stats" label={mn ? "A-JET тоогоор" : "A-JET in numbers"} stats={companyStats(cms, locale)} />
-      <Destinations locale={locale} cms={cms} services={services} />
-      <ServiceTiles locale={locale} cms={cms} services={services} />
-      <Helipads locale={locale} cms={cms} sites={sites} />
+      <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale)} />
+      <Destinations locale={locale} cms={cms} services={services} slots={slots} />
+      <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} />
+      <Helipads locale={locale} cms={cms} sites={sites} slots={slots} />
+      <WeatherBand locale={locale} />
     </div>
   );
 }

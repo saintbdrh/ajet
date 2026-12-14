@@ -12,6 +12,7 @@ import type { PlannerPoint } from "@/lib/planner";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
 import { forgetTrip, readTrip, saveTrip } from "@/lib/trip-memory";
+import { bookingPageText as text } from "@/lib/text/booking-page";
 
 // The booking page from the designer's Claude Design canvas ("Booking page"): the booking bar (route, dates, passengers), then one short
 // "Your details" step with add-ons and Send request, and a summary of the trip beside it. It sends the same request as the step form
@@ -23,34 +24,6 @@ type Addon = (typeof ADDONS)[number];
 // The partner shown on a card, under the add-on's name.
 const ADDON_PARTNER: Partial<Record<Addon, string>> = { camper: "The Apollo Restaurant", photography: "March Nine" };
 
-const text = {
-  en: {
-    continue: "Continue to your details", step: "Step 2 of 2", title: "Your details", intro: "How should we reach you with the quote?",
-    name: "Full name", namePh: "Your name", phone: "Phone", phonePh: "9911 2233", email: "Email (optional)", emailPh: "name@example.com",
-    org: "Company (optional)", orgPh: "Company name", addons: "Add to your flight (optional)",
-    addon: { catering: "Catering", transfers: "Private transfer", camper: "Mobile camper", photography: "Photography" } as Record<Addon, string>,
-    notes: "Anything we should know? (optional)", notesPh: "Luggage, special requests, landing site details",
-    notConfirmed: "This is a request, not a confirmed booking.", send: "Send request", sending: "Sending…",
-    tripTitle: "Your trip", tripType: "Trip", oneWay: "One way", ret: "Return", dates: "Dates", departure: "Departure", passengers: "Passengers", none: "None",
-    addonsLabel: "Add-ons", edit: "Edit trip", talk: "Prefer to talk?", chooseRoute: "Choose a route", noDate: "No date yet",
-    needTrip: "Choose where you fly to and the day first, in the bar above.", needName: "Please fill in your name.", needPhone: "Please enter a valid phone number (for example 9911 2233).",
-    needEmail: "Please enter a valid email (for example name@example.com).",
-    okTitle: "We have received your request", reference: "Reference", okBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.", home: "Back to the home page",
-  },
-  mn: {
-    continue: "Мэдээллээ оруулах", step: "Алхам 2 / 2", title: "Таны мэдээлэл", intro: "Үнийн саналаа бид танд хэрхэн хүргэх вэ?",
-    name: "Овог нэр", namePh: "Таны нэр", phone: "Утас", phonePh: "9911 2233", email: "И-мэйл (заавал биш)", emailPh: "name@example.com",
-    org: "Байгууллага (заавал биш)", orgPh: "Байгууллагын нэр", addons: "Нислэгтээ нэмэх (заавал биш)",
-    addon: { catering: "Кейтеринг", transfers: "Хувийн тээвэр", camper: "Явуулын кампер", photography: "Зураг авалт" } as Record<Addon, string>,
-    notes: "Бидэнд мэдэгдэх зүйл байна уу? (заавал биш)", notesPh: "Ачаа, тусгай хүсэлт, буух талбайн мэдээлэл",
-    notConfirmed: "Энэ нь хүсэлт бөгөөд баталгаажсан захиалга биш.", send: "Хүсэлт илгээх", sending: "Илгээж байна…",
-    tripTitle: "Таны аялал", tripType: "Төрөл", oneWay: "Нэг тийш", ret: "Буцах", dates: "Огноо", departure: "Хөөрөх цаг", passengers: "Зорчигч", none: "Үгүй",
-    addonsLabel: "Нэмэлт", edit: "Аяллаа засах", talk: "Утсаар ярих уу?", chooseRoute: "Чиглэлээ сонгоно уу", noDate: "Огноо сонгоогүй",
-    needTrip: "Эхлээд дээрх мөрөөс хаашаа, хэзээ нисэхээ сонгоно уу.", needName: "Нэрээ бичнэ үү.", needPhone: "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233).",
-    needEmail: "И-мэйл хаягаа зөв бичнэ үү (жишээ: name@example.com).",
-    okTitle: "Таны хүсэлтийг хүлээн авлаа", reference: "Дугаар", okBody: "Манай баг хүсэлтийг хянаад тантай холбогдоно. Үйлчилгээний боломж болон захиалгыг тусад нь баталгаажуулна.", home: "Нүүр хуудас руу буцах",
-  },
-} as const;
 
 const prettyDate = (value: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
@@ -194,7 +167,8 @@ export default function BookingPage({ locale, places, initial, replyTime, phone,
           <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
 
           <div className="bk-send">
-            <p className="bk-muted">{t.notConfirmed} {replyTime}</p>
+            {/* Two texts in their own spans, so the on-site editor can bind and change each one. */}
+            <p className="bk-muted"><span>{t.notConfirmed}</span> <span>{replyTime}</span></p>
             <SubmitButton className="hb-go bk-send__button" state={submitState(state)} locale={locale}>{t.send}
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </SubmitButton>
@@ -211,7 +185,7 @@ export default function BookingPage({ locale, places, initial, replyTime, phone,
             <div><dt>{t.addonsLabel}</dt><dd>{addons.length ? addons.map((id) => t.addon[id]).join(", ") : t.none}</dd></div>
           </dl>
           <button type="button" className="hb-link bk-summary__edit" onClick={() => reveal(bar.current)}>{t.edit}</button>
-          {phone && <p className="bk-summary__talk">{t.talk} <a className="bk-summary__call" href={phone.href}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>{phone.label}</a></p>}
+          {phone && <p className="bk-summary__talk"><span>{t.talk}</span> <a className="bk-summary__call" href={phone.href}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>{phone.label}</a></p>}
         </aside>
       </div>
     </div>

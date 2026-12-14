@@ -6,6 +6,8 @@ import type { Locale } from "@/lib/i18n";
 import { mongoliaLocations } from "@/lib/mongolia-locations";
 import MapPicker, { formatPoint, type MapPoint } from "@/components/MapPicker";
 import { referencePlaces } from "@/lib/planner";
+import { locationPickerText as text } from "@/lib/text/location-picker";
+import { pageText } from "@/lib/text/page-text";
 
 // One departure or destination field of the booking form: a button showing the chosen place, which opens a searchable list of
 // the resorts (one row at the top that opens to the camps, like an aimag opens to its soums), Ulaanbaatar, the 21 aimags and their
@@ -15,28 +17,6 @@ import { referencePlaces } from "@/lib/planner";
 // The "area" that the resorts row opens; aimag codes never take this value.
 const RESORTS = "resorts";
 
-const text = {
-  mn: {
-    choose: "Байршил сонгох", search: "Аймаг, сум, дүүргээр хайх", soums: "Сумууд", districts: "Дүүргүүд", back: "Бүх аймаг",
-    whole: "бүхэлдээ", custom: "Бусад байршил оруулах", customTitle: "Өөр байршил", name: "Байршлын нэр", namePh: "Жишээ: Хагийн Хар нуур",
-    region: "Аймаг / бүс (заавал биш)", regionPh: "Жишээ: Төв аймаг", landing: "Буух газрын тайлбар (заавал биш)", landingPh: "Тэгш талбай, гол, зам, барилгаас зай гэх мэт",
-    notes: "Нэмэлт тэмдэглэл (заавал биш)", save: "Хадгалах", cancel: "Болих", needName: "Байршлын нэрээ бичнэ үү.", none: "Олдсонгүй. Доорх “Бусад байршил оруулах”-аар бичнэ үү.",
-    open: "сумууд", close: "Хаах", resorts: "Амралтын газрууд", areas: "Аймаг, нийслэл", resort: "Амралтын газар", resortCount: "амралтын газар", openResorts: "амралтын газрууд", backList: "Буцах",
-    onMap: "Газрын зураг дээрээс сонгох", mapName: "Байршлын нэр (заавал биш)", mapNamePh: "Жишээ: Голын эрэг дээрх талбай",
-    mapUse: "Энэ цэгийг сонгох", mapPoint: "Газрын зураг дээрх цэг", needPoint: "Газрын зураг дээр цэгээ сонгоно уу.",
-    mapNote: "Сонгосон цэг нь баталгаажсан буух талбай биш. Буух боломжийг манай баг шалгана.",
-  },
-  en: {
-    choose: "Choose a place", search: "Search aimag, soum or district", soums: "Soums", districts: "Districts", back: "All aimags",
-    whole: "(whole area)", custom: "Enter another location", customTitle: "Another location", name: "Location name", namePh: "For example: Khagiin Khar Lake",
-    region: "Aimag / region (optional)", regionPh: "For example: Töv aimag", landing: "Landing site description (optional)", landingPh: "Flat ground, river, roads, distance to buildings",
-    notes: "Additional notes (optional)", save: "Save", cancel: "Cancel", needName: "Please enter the location name.", none: "No match. Use “Enter another location” below.",
-    open: "soums", close: "Close", resorts: "Resorts", areas: "Aimags and the capital", resort: "Resort", resortCount: "resorts", openResorts: "resorts", backList: "Back",
-    onMap: "Choose on the map", mapName: "Name of the place (optional)", mapNamePh: "For example: Field by the river",
-    mapUse: "Use this point", mapPoint: "Point on the map", needPoint: "Please choose a point on the map.",
-    mapNote: "A point on the map is not an approved landing site. Our team checks where we can land.",
-  },
-} as const;
 
 type Row =
   | { kind: "place"; key: string; provinceCode: string; soumCode?: string; label: string; hint: string; drill: boolean }
@@ -76,7 +56,7 @@ export default function LocationPicker({ locale, label, value, onChange, entryId
     if (area === RESORTS) return [{ kind: "back", key: "back" }, ...resortRows(() => true), customRow];
     const current = area ? areaByCode.get(area) : undefined;
     if (current) {
-      const subWord = current.kind === "capital" ? (locale === "mn" ? "дүүрэг" : "District") : (locale === "mn" ? "сум" : "Soum");
+      const subWord = current.kind === "capital" ? (pageText[locale === "mn" ? "mn" : "en"].locationPicker.district) : (pageText[locale === "mn" ? "mn" : "en"].locationPicker.soum);
       return [
         { kind: "back", key: "back" },
         { kind: "place", key: current.code, provinceCode: current.code, label: `${placeName(current, undefined, locale)} ${t.whole}`, hint: "", drill: false },

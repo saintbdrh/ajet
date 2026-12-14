@@ -64,6 +64,8 @@ These checks used Playwright from outside the repository; they are not part of `
 
 ## Home page (11 November 2026)
 
+This earlier Figma layout is superseded by the December 2026 home-page design below.
+
 - The hero film fills the screen with the words bottom-left over a gradient; on phones the whole film frame sits above the copy in normal flow, so long Mongolian text and large text sizes cannot overlap or clip.
 - Service cards lead with a photograph, then a title and two lines. Routes below are text columns with the link under its text.
 - The header is flat and full width, and the page uses one 1200px container.
@@ -92,7 +94,7 @@ Forms use `components/DatePicker.tsx` instead of the browser's date and time box
 The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (1440 × 8466). The design is implemented in `app/identity.css` under "Figma design" with `fig-*` classes. The home page is `app/[locale]/page.tsx` plus `components/home/*`; the header and footer are `components/SiteHeader.tsx` and `components/SiteFooter.tsx`.
 
 - **Colours (exact Figma values):**
-  - navy `#002739` (`--ajet-space`)
+  - navy `#022636` (`--ajet-space`, Space Blue in the Style Guide; the November file had `#002739`)
   - blue `#007FB0` (`--ajet-sky`)
   - gold `#E4B89B` (`--ajet-gold`)
   - text `#E0E0E0`
@@ -120,14 +122,20 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
 
 The designer's newer frames (SVG exports, not in the Figma file) cover the home page, Services (with the request pop-up), Plan Your Journey, Blog (list and post) and About Us. They are implemented in `app/identity.css` under "Design of December 2026" with `nd-*` classes, after the older `fig-*` rules so they win.
 
+- **System colours (Style Guide):** Error `#F0A39C` (`--ajet-error`, error text on dark panels), Success `#9BC9B4` (`--ajet-success`), Warning `#E3C68B` (`--ajet-warning`). Error text on white fields and in the admin keeps the darker `--ajet-danger` `#A04024`, because `#F0A39C` is unreadable on white.
 - **Colours (tokens in `app/tokens.css`):** gold `#DDBA9E` (`--ajet-gold`), blue `#2E7DAC` (`--ajet-sky`), card navy `#022636` (`--ajet-card`), card line `#214454` (`--ajet-line`), muted text `#92A7B3` (`--ajet-muted`), slate `#3E5D6C` (`--ajet-slate`), mist `#C5D3DB` (`--ajet-mist`). Pages run from black to navy (`--ajet-page`).
 - **Page titles:** inner pages open with a gold display title (`.nd-page-title`) and a muted line under it (`.nd-lede`), in `.nd-pagehead`. Section titles with a white bar before them are `.nd-bar-title`.
 - **Cards:** photo cards with a dark gradient and the text on the photo (`.nd-photo-card`, `.nd-service-card`, `.nd-blog-card`); navy cards with a blue 1px border (`.nd-tile`, `.nd-partner`, `.nd-pad`). Card titles use the body face, not the display face. A whole card is clickable through its title link (`.nd-stretch`).
 - **Buttons:** outlined, 8px corners (`.nd-button`, `--small`, `--blue`); a full-width outlined link (`.nd-wide-link`); "Discover more →" (`.nd-more`).
 - **Closing band:** `CtaBand` (`components/home/HomeSections.tsx`) — "Tell us where you'd like to go." and Request a quote — ends Services, About and every blog post.
+- **Home weather:** a lazy-loaded Windy wind map centered on Ulaanbaatar, with a link to the Aviation Meteorological Center and an informational-only flight-safety disclaimer.
 - **Header and footer:** desktop links Home, Services, Plan Your Journey, Blog, About Us, Contact plus the language switch; the footer has the logo rule, Services / Company / Help / Contact columns and the social icons when their addresses are filled in.
 - **Photos:** helicopters are shown in the A-JET livery (`public/img/ajet/ec145-*`, edited from the client's photos). Photos saved on the admin screens override the defaults.
 - **Left out on purpose:** the design's "16 Passengers" (the site says 8 seats per helicopter, from the Fleet data), helipad descriptions and coordinates the data does not have (coordinates show once entered on the Routes screen), and the design's empty About page body (the existing About content stays under the new title).
+
+## Temporary copy density
+
+Secondary descriptions under section headings and card titles are hidden by the final block in `app/identity.css`; their saved wording is unchanged. Section heads collapse to one column, and the home service list and card spacing stay compact when those lines are absent. Booking labels, prices, statistics, and operational or safety notes remain visible. The home hero fills one viewport; on phones its booking fields use a compact two-column layout.
 
 ## Motion (December 2026)
 

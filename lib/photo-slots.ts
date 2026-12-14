@@ -21,6 +21,26 @@ export const siteSlotDefaults: MediaSlot[] = [
   // went with them in December 2026.)
   slot({ key: "home-hero", image: "/img/ajet/ec145-in-flight.webp", mn: "Цэлмэг тэнгэрт нисэж буй A-JET EC145", en: "The A-JET EC145 flying in a clear sky" }),
 
+  // Home page: the aircraft band, the destination cards, the six services and the helipad cards (December 2026). Each starts as the
+  // picture the page showed before; the service rows and the resort card follow the Services screen's photo until a slot is saved.
+  slot({ key: "home-fleet-1", image: "/img/ajet/ec145-steppe-storm.webp", mn: "Шуурганы өмнөх тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe under a storm sky" }),
+  slot({ key: "home-fleet-2", image: "/img/ajet/ec145-lakeshore-rocks.webp", mn: "Нуурын хадан эрэгт буусан A-JET EC145", en: "The A-JET EC145 on a rocky lakeshore" }),
+  slot({ key: "home-dest-lake", image: "/img/ajet/ec145-lake-allterrain.webp", mn: "Нуурын эрэгт буусан A-JET EC145", en: "The A-JET EC145 landed on a lakeshore" }),
+  slot({ key: "home-dest-scenic", image: "/img/ajet/ec145-rooftop-clouds.webp", mn: "Хотын дээврийн буух талбай", en: "City rooftop helipad" }),
+  slot({ key: "home-dest-resort", image: "/img/ajet/service-resort-transfers.webp", mn: "Амралтын газар руу нислэг", en: "Flight to a resort" }),
+  slot({ key: "home-dest-hunting", image: "/img/ajet/ec145-reindeer-camp.webp", mn: "Цаа бугын малчдын хуаранд", en: "At a reindeer herders' camp" }),
+  slot({ key: "home-dest-events", image: "/img/ajet/ec145-forest-pad.webp", mn: "Ойн дундах буух талбай", en: "A helipad among the forest" }),
+  slot({ key: "home-service-airport-express", image: "/img/ajet/service-airport-express.webp", mn: "Нисэх буудлын шуурхай нислэг", en: "Airport express" }),
+  slot({ key: "home-service-air-ambulance", image: "/img/ajet/service-air-ambulance.webp", mn: "Эмнэлгийн тээвэр", en: "Air ambulance" }),
+  slot({ key: "home-service-photo-film", image: "/img/ajet/service-photo-film.webp", mn: "Агаарын зураг авалт", en: "Aerial photo and film" }),
+  slot({ key: "home-service-scenic-tour", image: "/img/ajet/service-scenic-tour.webp", mn: "Улаанбаатар дээрээс", en: "Scenic tour" }),
+  slot({ key: "home-service-special-events", image: "/img/ajet/service-special-events.webp", mn: "Онцгой мөчүүд", en: "Special events" }),
+  slot({ key: "home-service-resort-transfers", image: "/img/ajet/service-resort-transfers.webp", mn: "Амралтын газар руу", en: "Resort transfers" }),
+  slot({ key: "home-pad-1", image: "/img/ajet/ec145-ub-helipad.webp", mn: "Буух талбай", en: "Helipad" }),
+  slot({ key: "home-pad-2", image: "/img/ajet/ec145-ub-helipad-pilot.webp", mn: "Буух талбай", en: "Helipad" }),
+  slot({ key: "home-pad-3", image: "/img/ajet/ec145-rooftop.webp", mn: "Буух талбай", en: "Helipad" }),
+  slot({ key: "home-pad-4", image: "/img/ajet/ec145-rooftop-sun.webp", mn: "Буух талбай", en: "Helipad" }),
+
   // Other pages (express-hero went with the old /airport-express page in December 2026)
   slot({ key: "careers-intro", image: "/img/ajet/ec145-ub-helipad.webp", x: 40, mn: "A-JET-ийн ажилтан EC145-ийн дэргэд", en: "A member of the A-JET team beside the EC145" }),
   slot({ key: "quote-side", image: "/img/ajet/ec145-cabin.webp", mn: "A-JET EC145-ийн бүхээг", en: "Inside the A-JET EC145" }),
@@ -48,6 +68,23 @@ export const siteSlotDefaults: MediaSlot[] = [
 /** Plain names for the editor (which photo is this?), keyed by slot key. Slots not listed show their key. */
 export const photoLabels: Record<string, { mn: string; en: string }> = {
   corporate: { mn: "Бидний тухай: зураг", en: "About: photo" },
+  "home-fleet-1": { mn: "Нүүр, нисэх парк: зураг 1", en: "Home, fleet: photo 1" },
+  "home-fleet-2": { mn: "Нүүр, нисэх парк: зураг 2", en: "Home, fleet: photo 2" },
+  "home-dest-lake": { mn: "Нүүр, чиглэл: Хагийн Хар нуур", en: "Home, destinations: Khagiin Khar Lake" },
+  "home-dest-scenic": { mn: "Нүүр, чиглэл: Улаанбаатар дээрээс", en: "Home, destinations: scenic tour" },
+  "home-dest-resort": { mn: "Нүүр, чиглэл: амралтын газар", en: "Home, destinations: resorts" },
+  "home-dest-hunting": { mn: "Нүүр, чиглэл: ан агнуур", en: "Home, destinations: hunting" },
+  "home-dest-events": { mn: "Нүүр, чиглэл: онцгой мөчүүд", en: "Home, destinations: special events" },
+  "home-service-airport-express": { mn: "Нүүр, үйлчилгээ: нисэх буудал", en: "Home, services: airport express" },
+  "home-service-air-ambulance": { mn: "Нүүр, үйлчилгээ: эмнэлгийн тээвэр", en: "Home, services: air ambulance" },
+  "home-service-photo-film": { mn: "Нүүр, үйлчилгээ: зураг авалт", en: "Home, services: photo and film" },
+  "home-service-scenic-tour": { mn: "Нүүр, үйлчилгээ: Улаанбаатар дээрээс", en: "Home, services: scenic tour" },
+  "home-service-special-events": { mn: "Нүүр, үйлчилгээ: онцгой мөчүүд", en: "Home, services: special events" },
+  "home-service-resort-transfers": { mn: "Нүүр, үйлчилгээ: амралтын газар", en: "Home, services: resort transfers" },
+  "home-pad-1": { mn: "Нүүр, буух талбай: зураг 1", en: "Home, helipads: photo 1" },
+  "home-pad-2": { mn: "Нүүр, буух талбай: зураг 2", en: "Home, helipads: photo 2" },
+  "home-pad-3": { mn: "Нүүр, буух талбай: зураг 3", en: "Home, helipads: photo 3" },
+  "home-pad-4": { mn: "Нүүр, буух талбай: зураг 4", en: "Home, helipads: photo 4" },
   "home-hero": { mn: "Нүүр: дээд зураг", en: "Home: top photo" },
   "careers-intro": { mn: "Ажлын байр: зураг", en: "Careers: photo" },
   "quote-side": { mn: "Хүсэлт: хажуугийн зураг", en: "Request form: side photo" },

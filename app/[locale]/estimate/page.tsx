@@ -10,10 +10,11 @@ import { getWeather } from "@/lib/weather";
 import { plannerCopy, plannerEnquiry, plannerPlaces } from "@/lib/planner";
 import { getLakeTour, getPublishedRoutes, getReferencePlaces } from "@/lib/routes";
 import { planCopy } from "@/lib/home-copy";
+import { pageText } from "@/lib/text/page-text";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return { title: locale === "mn" ? "Аяллаа төлөвлөх" : "Plan your journey", description: isLocale(locale) ? plannerCopy[locale].intro : "" };
+  return { title: pageText[locale === "mn" ? "mn" : "en"].estimate.planYourJourney, description: isLocale(locale) ? plannerCopy[locale].intro : "" };
 }
 export default async function Estimate({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { locale } = await params;

@@ -11,5 +11,7 @@ export default function SlotImage({ slots, slot, locale, alt, style, ...rest }: 
   slots: readonly MediaSlot[]; slot: string; locale: Locale; alt?: string;
 } & Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "alt">) {
   const photo = photoProps(slots, slot, locale, style);
-  return <img {...rest} src={photo.src} alt={alt ?? photo.alt} style={photo.style} data-slot={photo["data-slot"]} />;
+  return <img {...rest} src={photo.src} alt={alt ?? photo.alt} style={photo.style} data-slot={photo["data-slot"]}
+    data-image-key={photo["data-image-key"]} data-alt-mn={photo["data-alt-mn"]} data-alt-en={photo["data-alt-en"]}
+    data-focal-x={photo["data-focal-x"]} data-focal-y={photo["data-focal-y"]} />;
 }

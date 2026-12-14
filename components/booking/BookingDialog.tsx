@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import CharterBookingForm, { BOOKING_PREFILL_EVENT, type ExtraPhotos } from "@/components/booking/CharterBookingForm";
 import type { Locale } from "@/lib/i18n";
+import { pageText } from "@/lib/text/page-text";
 
 /**
  * The full flight request as a pop-up, so the home page stays short. It opens from the hero booking bar ("Get a price", which fills it
@@ -45,10 +46,10 @@ export default function BookingDialog({ locale, intro, replyTime, phone, extraPh
       <div className="booking-dialog__inner">
         <div className="booking-dialog__head">
           <div>
-            <h2 id="booking-title">{mn ? "Нислэгээ захиалах" : "Book your flight"}</h2>
+            <h2 id="booking-title">{pageText[mn ? "mn" : "en"].bookingDialog.bookYourFlight}</h2>
             {intro && <p className="booking-dialog__intro">{intro}</p>}
           </div>
-          <button type="button" className="booking-dialog__close" aria-label={mn ? "Хаах" : "Close"} onClick={() => dialog.current?.close()}>×</button>
+          <button type="button" className="booking-dialog__close" aria-label={pageText[mn ? "mn" : "en"].bookingDialog.close} onClick={() => dialog.current?.close()}>×</button>
         </div>
         <CharterBookingForm locale={locale} replyTime={replyTime} phone={phone} extraPhotos={extraPhotos} />
       </div>

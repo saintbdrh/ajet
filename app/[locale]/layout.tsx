@@ -10,22 +10,28 @@ import { displayStandIn, figureSerif, manrope } from "@/lib/fonts";
 import "../public.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import MediaSlotOverrides from "@/components/MediaSlotOverrides";
 import PlusMenu from "@/components/PlusMenu";
 import { features } from "@/lib/motion";
 import ScrollMotion from "@/components/ScrollMotion";
 import SiteEditor from "@/components/editor/SiteEditor";
 import SiteBanner from "@/components/SiteBanner";
+import UiTextScope from "@/components/UiTextScope";
+import ElementStyleScope from "@/components/ElementStyleScope";
 import { publicBanner } from "@/lib/site-banner";
 import { authorizeAdmin } from "@/lib/admin";
 import { hasRole } from "@/lib/admin-dev";
-import { editorFields, editorPageGroups, editorPages, type EditorSlot } from "@/lib/editor-fields";
+import { editorFields, editorRecordFields, editorUiFields, editorPageGroups, editorPages, type EditorSlot } from "@/lib/editor-fields";
 import { EDIT_MODE_COOKIE } from "@/lib/editor-mode";
 import { mediaUrl } from "@/lib/media";
 import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
-import { getMediaSlots, getSiteText } from "@/lib/content";
+import { getDestinations, getElementStyles, getFleet, getMediaSlots, getSiteText, getUiCopy } from "@/lib/content";
 import { getPublicBlogPosts } from "@/lib/blog";
 import { getCharterServices } from "@/lib/charter-services-store";
+import { pageText } from "@/lib/text/page-text";
+import { getDatabase } from "@/lib/db";
+import { listPlaces } from "@/lib/routes";
 
 const headerTextKeys = [
   "navEstimate", "navFleet", "navLounges", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
@@ -53,7 +59,26 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, slots, banner, posts, services] = await Promise.all([getSiteText(locale), getMediaSlots(), publicBanner(locale), getPublicBlogPosts(locale), getCharterServices()]);
+  const [cms, slots, banner, posts, services, uiCopy, styles] = await Promise.all([
+    getSiteText(locale), getMediaSlots(), publicBanner(locale), getPublicBlogPosts(locale), getCharterServices(), getUiCopy(locale), getElementStyles(),
+  ]);
+  const needsRecordFields = styles.some((rule) => rule.target.startsWith("text:db:"));
+  const recordFieldsForStyles = await (async () => {
+    if (!needsRecordFields) return [];
+    const [fleet, destinations, db] = await Promise.all([getFleet(), getDestinations(), getDatabase()]);
+    const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
+    return editorRecordFields(locale, services, fleet, destinations, places);
+  })();
+  // Visitors only need the fields that saved styles point at, plus any field showing the same words (they decide which key an
+  // element binds to, so the occurrence numbers match the editor's). Sending every field made each page ~600 KB heavier.
+  const styledKeys = new Set(styles.flatMap((rule) => /^text:(.+):\d+$/.exec(rule.target)?.slice(1) ?? []));
+  const words = (value: string) => value.replace(/\s+/g, " ").trim();
+  const styleFields = (() => {
+    if (!styledKeys.size) return [];
+    const all = [...editorFields(locale, cms), ...editorUiFields(locale, uiCopy), ...recordFieldsForStyles];
+    const styledWords = new Set(all.filter((field) => styledKeys.has(field.key)).map((field) => words(field.value)));
+    return all.filter((field) => styledWords.has(words(field.value)));
+  })();
   // The Blog link (menu and footer) shows only once a post is published; until then the home page has no Blog section either.
   const hasBlog = posts.length > 0;
   const d = t(locale);
@@ -72,10 +97,20 @@ export default async function RootLayout({ children, params }: { children: React
   // The editor renders only for a verified admin who turned edit mode on from the dashboard.
   // Reading the cookie is cheap; the Access check runs only when the cookie is present.
   let editor: ReactNode = null;
+  let editorOwnsStyleBinding = false;
   if ((await cookies()).get(EDIT_MODE_COOKIE)?.value === "1") {
     const authorization = await authorizeAdmin(await headers());
     if ("email" in authorization) {
       const canEdit = hasRole(authorization, "content_editor");
+      editorOwnsStyleBinding = canEdit;
+      const recordFields = canEdit
+        ? await (async () => {
+          if (recordFieldsForStyles.length) return recordFieldsForStyles;
+          const [fleet, destinations, db] = await Promise.all([getFleet(), getDestinations(), getDatabase()]);
+          const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
+          return editorRecordFields(locale, services, fleet, destinations, places);
+        })()
+        : [];
       const editorSlots: EditorSlot[] = slots.map((slot) => ({
         key: slot.key,
         imageKey: slot.imageKey,
@@ -94,10 +129,11 @@ export default async function RootLayout({ children, params }: { children: React
           locale={locale}
           email={authorization.email}
           readOnly={!canEdit}
-          fields={editorFields(locale, cms)}
+          fields={[...editorFields(locale, cms), ...editorUiFields(locale, uiCopy), ...recordFields]}
           slots={editorSlots}
           pages={editorPages(locale)}
           pageGroups={editorPageGroups}
+          styles={styles}
         />
       );
     }
@@ -106,9 +142,10 @@ export default async function RootLayout({ children, params }: { children: React
   return (
     <html lang={locale} data-scroll-behavior="smooth" className={`${manrope.variable} ${displayStandIn.variable} ${figureSerif.variable}`}>
       <body className="site">
+        <UiTextScope locale={locale} copy={uiCopy}>
         <div id="top" />
         <JsonLd data={organizationJsonLd(locale, { phone: contactPhones(phone)[0]?.label, email })} />
-        <a className="skip-link" href="#main-content">{locale === "mn" ? "Үндсэн агуулга руу" : "Skip to content"}</a>
+        <a className="skip-link" href="#main-content">{pageText[locale === "mn" ? "mn" : "en"].layout.skipToContent}</a>
         <ScrollMotion />
         <SiteHeader
           locale={locale}
@@ -121,9 +158,12 @@ export default async function RootLayout({ children, params }: { children: React
         <main id="main-content">{children}</main>
         <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} hasBlog={hasBlog}
           services={services.map((service) => [service.id, service.title[locale]] as [string, string])} />
-        {banner && <SiteBanner {...banner} closeLabel={locale === "mn" ? "Хаах" : "Close"} />}
+        <MediaSlotOverrides slots={slots} locale={locale} />
+        {!editorOwnsStyleBinding && styles.length > 0 && <ElementStyleScope locale={locale} fields={styleFields} pageGroups={editorPageGroups} rules={styles} />}
+        {banner && <SiteBanner {...banner} closeLabel={pageText[locale === "mn" ? "mn" : "en"].layout.close} />}
         {features.plusMenu && <PlusMenu locale={locale} phone={phone} facebook={cms.socialFacebook} />}
         {editor}
+        </UiTextScope>
       </body>
     </html>
   );

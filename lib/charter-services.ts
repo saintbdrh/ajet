@@ -6,6 +6,7 @@
 import { resortPlaces } from "@/lib/flight-locations";
 import type { Locale } from "@/lib/i18n";
 import type { PartnerId } from "@/lib/partners";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 /** A landing site's short name for the airport flight's route line ("ZMCK — Chinggis Khaan International Airport" → "Chinggis Khaan (ZMCK)",
  *  "Khiimori Helipad" → "Khiimori"). Sites come from the admin Routes screen; a name it cannot shorten stays whole. */
@@ -397,3 +398,6 @@ export const requestHref = (locale: Locale, request: CharterService["request"]) 
   if (request.destination) query.set("destination", request.destination);
   return `/${locale}/quote?${query}`;
 };
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("charterSection", charterSectionText);

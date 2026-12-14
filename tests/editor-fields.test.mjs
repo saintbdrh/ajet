@@ -27,7 +27,7 @@ registerHooks({
 
 const load = (path) => import(pathToFileURL(join(root, path)).href);
 const { cmsFields, siteText } = await load('lib/cms-fields.ts');
-const { editorFields, editorGroupForPath, editorPageGroups, editorPages } = await load('lib/editor-fields.ts');
+const { editorFields, editorRecordFields, editorGroupForPath, editorPageGroups, editorPages } = await load('lib/editor-fields.ts');
 const { sitemapPaths } = await load('lib/sitemap-paths.ts');
 const { cmsGroups } = await load('lib/cms-fields.ts');
 
@@ -63,4 +63,33 @@ test('every CMS field is exposed to the editor, with its current and default tex
       assert.ok(field.label.includes(field.groupLabel), `label for ${field.key} should name its section`);
     }
   }
+});
+
+test('public database names get stable live-editor targets for each locale', () => {
+  const services = [{ id: 'airport-express', title: { mn: 'Нисэх буудлын нислэг', en: 'Airport express' } }];
+  const aircraft = [{ id: 'ec145', name: 'Airbus EC145' }];
+  const destinations = [{ id: 'terelj', name: { mn: 'Тэрэлж', en: 'Terelj' } }];
+  const places = [
+    { id: 'city-pad', nameMn: 'Хотын буух талбай', nameEn: 'City pad', isPublished: true },
+    { id: 'hidden-pad', nameMn: 'Нууц', nameEn: 'Hidden', isPublished: false },
+  ];
+
+  const fields = editorRecordFields('mn', services, aircraft, destinations, places);
+  assert.deepEqual(fields.map((field) => field.key), [
+    'db:service:airport-express:title:mn',
+    'db:aircraft:ec145:name',
+    'db:destination:terelj:name:mn',
+    'db:route-place:city-pad:name:mn',
+  ]);
+  assert.deepEqual(fields.map((field) => field.value), [
+    'Нисэх буудлын нислэг',
+    'Airbus EC145',
+    'Тэрэлж',
+    'Хотын буух талбай',
+  ]);
+  assert.equal(fields.every((field) => field.group === 'record' && field.record), true);
+
+  const english = editorRecordFields('en', services, aircraft, destinations, places);
+  assert.equal(english[0].value, 'Airport express');
+  assert.deepEqual(english[0].record, { type: 'service', id: 'airport-express', locale: 'en' });
 });

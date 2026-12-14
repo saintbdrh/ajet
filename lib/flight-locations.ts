@@ -6,6 +6,7 @@
 // request can never store a place name that is not in the list under an administrative code.
 import type { Locale } from "@/lib/i18n";
 import { mongoliaLocations, type LocationArea } from "@/lib/mongolia-locations";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export type FlightLocation = {
   /** A stable id for this entry in the form (not the place): reordering keeps it, so React and the request keep each stop's identity. */
@@ -173,3 +174,6 @@ export function routeNames(departure: FlightLocation | null, stops: FlightLocati
 
 /** "Улаанбаатар → Завхан аймаг → Хөвсгөл аймаг → Улаанбаатар" */
 export const routeLine = (departure: FlightLocation | null, stops: FlightLocation[], roundTrip: boolean) => routeNames(departure, stops, roundTrip).join(" → ");
+
+// The night-flight note can be changed on the admin Text screen ("All other text"). Place names stay data.
+registerUiText("nightNote", { nightNote });

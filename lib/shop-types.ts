@@ -5,6 +5,8 @@
 
 import { formatMinorAmount } from "@/lib/money";
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
+import { pageText } from "@/lib/text/page-text";
 
 export type Localized = { mn: string; en: string };
 export type ShopVariant = { id: string; label: Localized };
@@ -53,7 +55,7 @@ export const defaultProducts: ShopProduct[] = [
 
 export const priceLabel = (product: Pick<ShopProduct, "priceMinor" | "currency">, locale: Locale): string =>
   product.priceMinor === null
-    ? (locale === "mn" ? "Үнийг лавлана уу" : "Price on request")
+    ? (pageText[locale === "mn" ? "mn" : "en"].shopPrice.priceOnRequest)
     : formatMinorAmount(product.priceMinor, product.currency, locale);
 
 /** Can this much be ordered? Untracked stock (null) always can; the limit per line applies either way. */
@@ -148,3 +150,6 @@ export const shopText = {
     gone: "Some items in your cart are no longer available and were removed.", tooMany: "You cannot order more than is in stock.",
   },
 } as const;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("shop", shopText);

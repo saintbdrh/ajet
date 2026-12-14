@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export const serviceIds = ["charter", "catering", "photography"] as const;
 export type ServiceId = (typeof serviceIds)[number];
@@ -88,3 +89,7 @@ export const journeyCopy = {
 
 export const serviceName = (locale: Locale, id: RequestServiceId) =>
   id === "vehicle" ? vehicleRentalName[locale] : journeyCopy[locale].services.find((s) => s.id === id)!.name;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("journey", journeyCopy);
+registerUiText("vehicleRental", vehicleRentalName);

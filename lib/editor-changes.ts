@@ -4,7 +4,10 @@
 // components/editor/SiteEditor.tsx owns one `Changes` value and one `History`, paints it onto the page,
 // and sends it to the admin APIs when the editor presses Publish.
 
+import { elementStyleKey, normalizeElementStyle, type ElementStyle } from "@/lib/element-styles";
+
 export type PhotoValue = { imageKey: string; focalX: number; focalY: number; altMn: string; altEn: string };
+export type StyleChange = { page: string; target: string; style: ElementStyle | null };
 
 export type Changes = {
   /** CMS key to new text. `null` means "go back to the built-in text" (the saved override is removed). */
@@ -13,12 +16,14 @@ export type Changes = {
   photos: Record<string, PhotoValue>;
   /** List scope (see lib/layout-order.ts) to the item ids in their new order; only lists that differ from what is saved. */
   order: Record<string, string[]>;
+  /** Per-page element adjustments, staged for the same review, undo and publish flow as content. */
+  styles: Record<string, StyleChange>;
 };
 
-export const emptyChanges: Changes = { text: {}, photos: {}, order: {} };
+export const emptyChanges: Changes = { text: {}, photos: {}, order: {}, styles: {} };
 
 export const countChanges = (changes: Changes): number =>
-  Object.keys(changes.text).length + Object.keys(changes.photos).length + Object.keys(changes.order).length;
+  Object.keys(changes.text).length + Object.keys(changes.photos).length + Object.keys(changes.order).length + Object.keys(changes.styles).length;
 
 export const samePhoto = (a: PhotoValue, b: PhotoValue): boolean =>
   a.imageKey === b.imageKey && a.focalX === b.focalX && a.focalY === b.focalY && a.altMn === b.altMn && a.altEn === b.altEn;
@@ -58,7 +63,25 @@ export function stageOrder(changes: Changes, scope: string, ids: string[], saved
   return { ...changes, order };
 }
 
-export function removeChange(changes: Changes, kind: "text" | "photo" | "order", key: string): Changes {
+function sameStyle(a: ElementStyle | null, b: ElementStyle | null): boolean {
+  const normalize = (style: ElementStyle | null) => {
+    const value = normalizeElementStyle(style);
+    return value ? JSON.stringify(Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right)))) : null;
+  };
+  return normalize(a) === normalize(b);
+}
+
+/** Stages a style adjustment, or removes it when it is back at its published values. */
+export function stageStyle(changes: Changes, value: StyleChange, saved: ElementStyle | null): Changes {
+  const key = elementStyleKey(value.page, value.target);
+  const style = normalizeElementStyle(value.style);
+  const styles = { ...changes.styles };
+  if (sameStyle(style, saved)) delete styles[key];
+  else styles[key] = { ...value, style };
+  return { ...changes, styles };
+}
+
+export function removeChange(changes: Changes, kind: "text" | "photo" | "order" | "style", key: string): Changes {
   if (kind === "text") {
     const text = { ...changes.text };
     delete text[key];
@@ -68,6 +91,11 @@ export function removeChange(changes: Changes, kind: "text" | "photo" | "order",
     const order = { ...changes.order };
     delete order[key];
     return { ...changes, order };
+  }
+  if (kind === "style") {
+    const styles = { ...changes.styles };
+    delete styles[key];
+    return { ...changes, styles };
   }
   const photos = { ...changes.photos };
   delete photos[key];
@@ -100,16 +128,25 @@ export function redo(history: History, current: Changes): { history: History; ch
 // --- Publishing ------------------------------------------------------------
 
 /** The request body for PUT /api/admin/content: every staged text in one all-or-nothing call. */
-export const contentPayload = (locale: "mn" | "en", changes: Changes) => ({ locale, values: changes.text });
+export const contentPayload = (locale: "mn" | "en", changes: Changes, keys?: readonly string[]) => ({
+  locale,
+  values: keys
+    ? Object.fromEntries(keys.filter((key) => key in changes.text).map((key) => [key, changes.text[key]]))
+    : changes.text,
+});
 
 /** The request body for PUT /api/admin/layout. */
 export const layoutPayload = (changes: Changes) => ({ lists: changes.order });
 
 /** After a publish: what failed stays in the draft, what succeeded is cleared. */
-export function afterPublish(changes: Changes, published: { text: boolean; photos: string[]; order?: boolean }): Changes {
+export function afterPublish(changes: Changes, published: { text: boolean; textKeys?: string[]; photos: string[]; order?: boolean; styles?: string[] }): Changes {
+  const text = published.textKeys
+    ? Object.fromEntries(Object.entries(changes.text).filter(([key]) => !published.textKeys!.includes(key)))
+    : published.text ? {} : changes.text;
   return {
     order: published.order ? {} : changes.order,
-    text: published.text ? {} : changes.text,
+    text,
     photos: Object.fromEntries(Object.entries(changes.photos).filter(([key]) => !published.photos.includes(key))),
+    styles: Object.fromEntries(Object.entries(changes.styles).filter(([key]) => !(published.styles ?? []).includes(key))),
   };
 }

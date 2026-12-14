@@ -1,6 +1,6 @@
 # Public text inventory
 
-Every user-visible string on the public pages (`app/[locale]/**` and the components they render), where it lives, and whether staff can change it on the admin **Text** screen. Last reviewed 16 November 2026 (branch `feat/figma-design`).
+Every user-visible string on the public pages (`app/[locale]/**` and the components they render), where it lives, and whether staff can change it on the admin **Text** screen. Last reviewed during the live-editor rollout.
 
 ## How editable text works
 
@@ -10,32 +10,32 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 - Client components (header, cabin, gallery, lake tour, planner) receive only the keys they render, via `pickText()`.
 - `tests/cms-fields-used.test.mjs` fails if any field is not read as `cms.<key>` by a file reachable from a public page.
 
-## Not editable on the Text screen
+## All other text
+
+Every other string the public site shows is editable too, under **All other text** at the bottom of the Text screen (December 2026), grouped by where it shows (booking bar, request forms, menus and small text, privacy policy, planner, …). Search finds a string by the words seen on the site.
+
+- Built-in dictionaries register themselves with `registerUiText(id, dictionary)` (`lib/ui-text-registry.ts`): `lib/i18n.ts`, `lib/ui-text.ts`, `lib/home-copy.ts`, `lib/section-copy.ts`, `lib/journey.ts`, `lib/experiences.ts`, `lib/lake-tour.ts`, `lib/shop-types.ts`, `lib/work-text.ts`, `lib/privacy.ts`, `lib/safety-maintenance.ts`, `lib/communication.ts`, `lib/planner.ts`, `lib/charter-services.ts`, `lib/company-stats.ts`, `lib/partners.ts`, `lib/place-photos.ts`, `lib/flight-locations.ts` (night note) and every file in `lib/text/` (the wording of the client components: booking bar, request page, pickers, forms, offer page, planner and map, and `page-text.ts` for menus, labels and notes that used to sit in the markup).
+- Each string gets a key `ui` + dictionary id + path, e.g. `uiHeroBookingPax`; overrides are `site_copy` rows like the named fields. `lib/ui-text-catalog.ts` lists them for the admin and the API, leaving out strings that are already a named field above (same Mongolian and English default) and things that are not wording (links, codes, numbers).
+- Saved wording is written into the dictionaries in place: on the server by `getSiteText()`, in the browser by `components/UiTextScope.tsx` in the public layout. A blank or removed value brings the default back.
+- `{n}`, `{max}`, `{seats}`, `{label}` in a string are filled in by the page; keep them when editing.
+- The home weather section's heading, source-link label and accessible map title are registered from `lib/text/page-text.ts`; its safety disclaimer reuses the destination-weather text in `lib/i18n.ts`.
+- `tests/ui-text.test.mjs` checks the keys (unique, letters and digits, never a named field's key), saving and resetting, placeholders, and that the public components keep their Mongolian wording in dictionaries.
+
+The live editor also binds published database names in place: service titles, aircraft names, destination names, and published planner/helipad place names. It stages these alongside text edits, includes them in review and undo, and saves only the selected locale (aircraft names are shared). The save uses the same database record as the corresponding admin screen; it does not overwrite coordinates, photos, visibility, or other record fields. Public raster images without a declared slot are assigned a stable live-editor photo slot by asset path and saved to `media_slots`; identical source files share that slot.
+
+Legal and safety wording (privacy policy, safety points, certificates, operations note) is editable here as well: change it only after the same review as before.
+
+## Still not editable
 
 | What | Where | Why |
 | --- | --- | --- |
-| Privacy page (all text) | `lib/privacy.ts` (contact details from the Text screen footer contact) | Legal text. Change it in code after review; update it when a form, outside service or browser storage changes. |
-| Copyright line, "Privacy · Terms of service" footer label | `lib/i18n.ts` `foot.rights`, `foot.legal` | Legal text. |
-| Request form: step titles, field labels, placeholders, validation and error messages, summary labels, extras checkboxes | `components/QuoteForm.tsx`, `lib/i18n.ts` `form.*`, `lib/journey.ts` `serviceLabel`, `extrasLabel`, `extrasNote`, extras names | Form labels and validation. (The three service names in the form's service menu do follow the edited names.) |
-| Careers interest form | `components/CareerInterestForm.tsx`, `lib/experiences.ts` (`name`, `email`, `areas`, `consent`, `privacy`, `submit`, …) | Form labels and consent wording. |
-| Journey planner controls, map labels, distance and review dialog text | `components/FlightPlanner.tsx`, `lib/planner.ts` `plannerCopy` | Tool controls and form labels. Only the planner heading and the lake-tour link are editable. |
-| Safety checklist (six points, also on `/quote`), certificate cards (AOC, AMO, crew, insurance), "When we don't fly" section, operating credentials and their note | `lib/i18n.ts` `safety.points`, `safety.certs`, `safety.noFly`, `credentials.*` | Safety claims and credentials must stay verified. The old `credential1–4` fields were removed for this reason. |
-| Footer operations note "Every flight is confirmed after a pilot and operations check." (footer, `/quote`) | `lib/i18n.ts` `foot.note` | Safety claim. The old `footerNote` field was removed for this reason. |
-| Weather, coordinate and sample-data notes on destinations; "Coordinate source" | `lib/i18n.ts` `dest.disclaimer`, `wx*`, `coordinates*`, `locationDisclaimer`, `sample` | Operational/verification disclaimers tied to data checks. |
-| Aircraft names, descriptions, specs, spec labels (Seats, Cruise km/h, Range, Payload), "verified" and "specifications pending" notes; home aircraft fallback sentence; "AIRBUS EC145" | `fleet/page.tsx`, `app/[locale]/page.tsx`, `lib/i18n.ts` `fleet.*` | Data from the Aircraft screen and labels for verified figures. |
-| Cabin facts "Up to 8 / 2" and their labels | `lib/journey.ts` `seats`, `engines` | Aircraft specification from the client summary; must stay verified. |
-| Destination names, descriptions, "Flight time · To be confirmed" | `destinations/page.tsx`, Destinations screen | Database content and its labels. |
-| Helipad names on `/helipads` and in the airport flight's city-side list | admin **Routes** screen (landing sites) | Location data, written once. |
-| The facts on `/about` | `lib/i18n.ts` `about.facts` | Claims that need verification (see the client brief). |
-| Lake tour price, "Total for 8 people", "Per person…", route stop names | `components/LakeTour.tsx`, `lib/lake-tour.ts` | Prices and route data. |
-| Flight statistics number and "km flown since {year}" | `components/KmFlownStat.tsx` | Number computed from the database. |
-| Labels that mark imagery as studio renders or concepts: gallery captions, "A-JET studio visualisation", "Brand design concept · not an operational facility", experiences imagery note | `AircraftGallery`, `ServiceCollection`, `lib/experiences.ts` `concept`, `ExperienceCollection` | The brief requires these to stay clearly labelled. |
-| Image alt text | pages and components | Belongs with the image (Photos/Aircraft/Destinations screens or code). |
-| 3D studio viewer controls, film play/pause, menu open/close, skip link, aria labels, "Back to top", "Additional photography:" credit line | `AircraftPortrait`, `SiteHeader`, `layout.tsx`, `SiteFooter` | Interface controls and accessibility labels. |
-| Quote response page, error page | `components/QuoteResponse.tsx`, `app/[locale]/error.tsx` | Transactional and system messages. |
-| The older `/airport-express` page (now a redirect to `/services/airport-express`), the footer's Airport Express and Contact links (December 2026) | — | Their 9 fields (`express*`, `navAirportExpress`, `footerContactLink`) are retired keys. |
-| Sections removed in the November 2026 simplification: home route cards, the home three-step section, services missions, the fleet cabin section, the tours heading and experience cards, the header Explore menu, duplicate footer tours link, and the planner lake-tour shortcut | — | Removed for a simpler site; their 46 Text fields are retired; 11 more home fields were retired when the Figma home design replaced the old home sections (listed in `tests/cms-fields-used.test.mjs`). Saved values stay in `site_copy` but are not shown. |
-| Brand name and logo text ("A-JET AVIATION" eyebrow on the lake tour, "A-JET / JOURNEY PLANNER") | various | Brand marks. |
+| Sentences built in code around a number or name (for example "Total for 8 people" counts built by functions, the trip summary lines) | dictionary functions in `lib/text/*`, `lib/i18n.ts` | The wording is code. Strings with `{n}`-style gaps are editable. |
+| Place names: aimags, soums, districts, resorts, countries, route stops | `lib/mongolia-locations.ts`, `lib/flight-locations.ts`, `lib/route-data.ts` | Location data. |
+| Full aircraft, destination, service, and helipad records (descriptions, coordinates, specifications, visibility, ordering, and photos) | their admin screens | Only the displayed names are currently bound in the live editor; use the relevant admin tab for the rest. |
+| News posts, shop products, named routes, lake-tour stops, prices | their admin screens | Database content beyond the live editor's supported name fields. |
+| Mongolian date format ("2026 оны 12-р сарын 10") | `components/DatePicker.tsx`, `CharterBookingForm.tsx` | Grammar around numbers; the weekday names are editable. |
+| Brand marks ("A-JET", "AIRBUS EC145"), the language switch's "МН" / "EN" | various | Brand and language names. |
+| Admin screens | `lib/admin-dictionary.ts` | Staff interface, not the public site. |
 
 ## Editable fields by page
 
@@ -49,7 +49,7 @@ Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (design of Decemb
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `homeTitle` | Opening · Heading | In trusted hands | i18n.ts |
+| `homeTitle` | Opening · Heading | The safe choice in the air | i18n.ts |
 | `homeIntro` | Opening · Introduction | Explore Mongolia by helicopter. Private flights for business and leisure, planned around your route and schedule. | i18n.ts |
 | `heroCta` | Opening · Button | Request a quote (the hero booking bar's button) | i18n.ts |
 | `homeLakeTitle` | Khagiin Khar Lake tour · Heading | Khagiin Khar Lake Charter | section-copy.ts |

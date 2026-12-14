@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceKm, validCoordinates, plannerEnquiry } from '../lib/planner.ts';
-import { requestFeedback } from '../lib/request-feedback.ts';
-import { journeyEnquiry, journeyIdeas } from '../lib/communication.ts';
+import './helpers/ts-resolve.mjs';
+
+const { distanceKm, validCoordinates, plannerEnquiry } = await import('../lib/planner.ts');
+const { requestFeedback } = await import('../lib/request-feedback.ts');
+const { journeyEnquiry, journeyIdeas } = await import('../lib/communication.ts');
 
 test('Journey ideas seed localized enquiry notes only from known identifiers', () => {
   for (const id of Object.keys(journeyIdeas)) {

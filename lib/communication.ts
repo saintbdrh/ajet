@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 /** Only these public journey ideas can seed an enquiry; URL text is never trusted as copy. */
 export const journeyIdeas = {
@@ -83,3 +84,7 @@ export const communicationCopy = {
     commClosingLink: "Үнийн санал авах",
   },
 } as const;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("communication", communicationCopy);
+registerUiText("journeyIdeas", journeyIdeas);

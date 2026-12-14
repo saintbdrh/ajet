@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isCmsCopyKey } from "@/lib/cms-fields";
+import { isUiTextKey } from "@/lib/ui-text-catalog";
+
+// A named field (lib/cms-fields.ts) or a dictionary string ("All other text", lib/ui-text-catalog.ts).
+const isEditableKey = (key: string) => isCmsCopyKey(key) || isUiTextKey(key);
 import { isLocale } from "@/lib/i18n";
 import { getDatabase } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
@@ -29,7 +33,7 @@ export async function GET(request: Request) {
   }
   const values: Record<"mn" | "en", Record<string, string>> = { mn: {}, en: {} };
   for (const row of result.results) {
-    if (isLocale(row.locale) && isCmsCopyKey(row.key)) {
+    if (isLocale(row.locale) && isEditableKey(row.key)) {
       values[row.locale][row.key] = row.value;
     }
   }
@@ -50,7 +54,7 @@ export async function PUT(request: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid content data." }, { status: 400 });
   const { locale, values } = parsed.data;
   const entries = Object.entries(values);
-  if (entries.length === 0 || entries.some(([key]) => !isCmsCopyKey(key))) {
+  if (entries.length === 0 || entries.some(([key]) => !isEditableKey(key))) {
     return NextResponse.json({ ok: false, error: "Unsupported content field." }, { status: 400 });
   }
 

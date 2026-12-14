@@ -10,6 +10,7 @@ import { DEPARTURE_TIMES, internationalCountries, MAX_PASSENGERS, placeKey, type
 import type { Locale } from "@/lib/i18n";
 import { flagInvalid } from "@/lib/motion";
 import { contactPhones } from "@/lib/phone";
+import { quickBookText as text } from "@/lib/text/quick-book";
 
 // The hero's booking bar (design of December 2026, "Home - Domestic Flights" and "Home - International Flights"): three tabs above a
 // white bar, Domestic Flights · International Flights · Call for Inquiries (a phone link), then From · To · When · Take-Off · Passengers
@@ -17,20 +18,6 @@ import { contactPhones } from "@/lib/phone";
 // Nothing is sent from here: the button opens the full flight request (#booking, a pop-up) filled in, where stops, extras and contact
 // details are added (components/booking/BookingDialog).
 
-const text = {
-  mn: {
-    label: "Нислэгээ төлөвлөх", trip: "Нислэгийн төрөл", domestic: "Дотоодын нислэг", international: "Олон улсын нислэг", call: "Утсаар лавлах",
-    from: "Хаанаас", to: "Хаашаа", country: "Улс сонгох", when: "Хэзээ", takeOff: "Хөөрөх цаг", flexible: "Цаг уян хатан", passengers: "Зорчигч",
-    submit: "Үнийн санал авах", needTo: "Хаашаа нисэхээ сонгоно уу.", same: "Хаашаа нь хаанаасаас өөр байх ёстой.",
-    note: "Зөвхөн өдрийн цагаар нисэх хүсэлт авна. Шөнийн нислэг хийхгүй; нислэгийн цагийг A-Jet баталгаажуулна.", map: "Газрын зураг дээр сонгох",
-  },
-  en: {
-    label: "Plan your flight", trip: "Flight type", domestic: "Domestic Flights", international: "International Flights", call: "Call for Inquiries",
-    from: "From", to: "To", country: "Choose a country", when: "When", takeOff: "Take-Off", flexible: "Flexible time", passengers: "Passengers",
-    submit: "Request a quote", needTo: "Please choose where you are flying to.", same: "The destination must differ from the departure.",
-    note: "Daylight flight requests only. Night slots are not available; the operating reason and hours require A-Jet confirmation.", map: "Choose on a Map",
-  },
-} as const;
 
 /** `submitLabel`: the main button's wording, editable on the admin Text screen (Opening · Button, `heroCta`). `phone`: the contact
  *  numbers from the Text screen; the first one is the "Call for Inquiries" tab. */

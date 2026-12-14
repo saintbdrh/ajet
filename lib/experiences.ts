@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export const experienceCopy = {
   en: {
@@ -84,3 +85,6 @@ export function expressItinerary(locale: Locale, siteId: string, direction: stri
   const airport = experienceCopy[locale].airport;
   return direction === "to-airport" ? { from: site[locale], to: airport } : { from: airport, to: site[locale] };
 }
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("experiences", experienceCopy);

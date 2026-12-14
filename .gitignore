@@ -15,3 +15,8 @@ BS2610_AJET_Visual_Identity.pdf
 
 # Database dumps (npm run db:dump)
 backups/
+
+# Local leftovers: backups of secrets and config, scratch scripts
+.env*.backup
+*.bak
+tmp-*.mjs

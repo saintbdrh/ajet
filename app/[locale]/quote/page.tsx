@@ -7,7 +7,7 @@ import { plannerEnquiry, plannerPlaces } from "@/lib/planner";
 import { allAreaPoints } from "@/lib/place-points";
 import { isRequestServiceId } from "@/lib/journey";
 import BookingPage from "@/components/booking/BookingPage";
-import QuoteForm, { type ChoicePhoto } from "@/components/QuoteForm";
+import QuoteForm from "@/components/QuoteForm";
 import { expressItinerary, experienceCopy } from "@/lib/experiences";
 import { getDestinations, getFleet, getMediaSlots, getSiteText } from "@/lib/content";
 import { photoProps } from "@/lib/photos";
@@ -101,7 +101,14 @@ export default async function Quote({ params, searchParams }: { params: Promise<
               initialRoute={route ? { ...route, notes: experienceCopy[locale].expressName } : lake ?? plannedRoute ?? (destinationRoute ? { ...journey, ...destinationRoute } : journey)}
               places={[...new Set([...dest.map((p) => p.name[locale]), experienceCopy[locale].airport, ...sites.map((p) => p[locale])])]}
               aircraft={fleet.filter((item) => !item.placeholder).map((item) => item.name)}
-              photos={Object.fromEntries(["charter", "catering", "photography", "vehicle", "transfers", "camper"].map((id) => [id, photoProps(slots, `choice-${id}`, locale)])) as Record<"charter" | "catering" | "photography" | "vehicle" | "transfers" | "camper", ChoicePhoto>}
+              photos={{
+                charter: photoProps(slots, "choice-charter", locale),
+                catering: photoProps(slots, "choice-catering", locale),
+                photography: photoProps(slots, "choice-photography", locale),
+                vehicle: photoProps(slots, "choice-vehicle", locale),
+                transfers: photoProps(slots, "choice-transfers", locale),
+                camper: photoProps(slots, "choice-camper", locale),
+              }}
             />
             <p className="note note--block">{d.foot.note}</p>
           </div>

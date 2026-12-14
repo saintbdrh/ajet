@@ -5,6 +5,10 @@ import { z } from "zod";
 import { getDatabase, type Statement } from "@/lib/db";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { isCmsCopyKey } from "@/lib/cms-fields";
+import { isUiTextKey } from "@/lib/ui-text-catalog";
+
+// A named field (lib/cms-fields.ts) or a dictionary string ("All other text", lib/ui-text-catalog.ts).
+const isEditableKey = (key: string) => isCmsCopyKey(key) || isUiTextKey(key);
 import { defaultMediaSlots } from "@/lib/media";
 
 export const runtime = "nodejs";
@@ -103,7 +107,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Choose a valid previous version." }, { status: 400 });
   const { entityType: type, entityId: id, revisionId } = parsed.data;
   if (
-    (type === "copy" && (!/^(mn|en):[A-Za-z0-9]+$/.test(id) || !isCmsCopyKey(id.slice(3)))) ||
+    (type === "copy" && (!/^(mn|en):[A-Za-z0-9]+$/.test(id) || !isEditableKey(id.slice(3)))) ||
     (type === "photo" && !/^(hero|membership|corporate|journey-0[1-7])$/.test(id)) ||
     (type !== "copy" && type !== "photo" && !/^[a-z0-9-]{2,80}$/.test(id))
   ) return NextResponse.json({ ok: false, error: "Choose a valid item." }, { status: 400 });

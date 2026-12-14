@@ -14,6 +14,8 @@ import { flagInvalid, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
 import { readTrip, saveTrip } from "@/lib/trip-memory";
+import { charterFormText as text } from "@/lib/text/charter-form";
+import { pageText } from "@/lib/text/page-text";
 
 // The home page flight request (#booking): domestic (any departure in Mongolia, several destinations in order) or international
 // (to Russia, China or Kazakhstan), the day and a daylight departure time, 1–16 passengers, the extra services and contact details,
@@ -30,74 +32,6 @@ export type ExtraPhotos = Partial<Record<Extra, ExtraPhoto>>;
 // The partner shown on a card, under the service name.
 const EXTRA_PARTNER: Partial<Record<Extra, string>> = { camper: "The Apollo", photography: "March Nine" };
 
-const text = {
-  mn: {
-    kicker: "Нислэгийн хүсэлт", title: "Нислэгээ захиалах",
-    scope: "Нислэгийн чиглэл", domestic: "Орон нутгийн нислэг", international: "Олон улсын нислэг",
-    intlIntro: "Монгол Улсаас хоёр хөрш ОХУ, БНХАУ болон Казахстан руу олон улсын нислэг үйлдэх боломжтой.",
-    both: "8-аас олон хүн: та манай хоёр нисдэг тэргээр хоёуланг нь ашиглан нисэнэ (тус бүр 8 суудалтай).",
-    country: "Очих улс", city: "Хот, байршил (заавал биш)", cityPh: "Жишээ: Эрхүү",
-    from: "Хаанаас", to: "Хаашаа", stop: "Зогсоол", add: "+ Зогсоол нэмэх",
-    up: "Дээш зөөх", down: "Доош зөөх", remove: "Хасах", date: "Хэзээ", pax: "Хэдэн хүн",
-    time: "Хөөрөх цаг", flexible: "Цаг уян хатан", nightTitle: "Яагаад шөнө нисэхгүй вэ?",
-    fewer: "Нэгээр цөөлөх", more: "Нэгээр нэмэх", contact: "Холбоо барих мэдээлэл", name: "Овог нэр", phone: "Утас", email: "И-мэйл", org: "Байгууллага (заавал биш)",
-    notes: "Аяллын тэмдэглэл (заавал биш)", notesPh: "Ачаа, тусгай хүсэлт, цагийн хуваарь",
-    conditions: "Цаг агаар ба нислэгийн зөвшөөрөл",
-    weatherTitle: "Цаг агаар",
-    weather: "Нислэг цаг агаараас хамаарна. Хүчтэй салхи, нам үүл, муу харагдац зэрэг нөхцөлд нислэгийг хойшлуулах эсвэл өөр цагт шилжүүлж болох бөгөөд энэ тухай танд урьдчилан мэдэгдэнэ.",
-    permitTitle: "Нислэг үйлдэх зөвшөөрөл",
-    permit: "Нислэг бүрийг холбогдох байгууллагын нислэгийн зөвшөөрөлтэйгээр үйлдэнэ. Олон улсын нислэг, хилийн бүс, тусгай хамгаалалттай газар болон хотын агаарын зайд буух нислэгт нэмэлт зөвшөөрөл, бичиг баримт (гадаад паспорт, виз гэх мэт) шаардлагатай байж болно. Шаардлагатай зөвшөөрлийг манай баг урьдчилан зохицуулж, танд мэдэгдэнэ.",
-    extras: "Нэмэлт үйлчилгээ (заавал биш)",
-    extra: {
-      catering: { name: "Кейтеринг" },
-      transfers: { name: "Хувийн тээвэр" },
-      camper: { name: "Явуулын кампер" },
-      photography: { name: "Зураг авалт" },
-    } as Record<Extra, { name: string }>,
-    notConfirmed: "Энэ бол хүсэлт: маршрут, цаг, үнийг манай баг баталгаажуулна.", send: "Хүсэлт илгээх", sending: "Илгээж байна…",
-    summary: "Нислэгийн хүсэлт", sFrom: "Хаанаас", sStops: "Очих газрууд", sScope: "Чиглэл", sRoute: "Бүтэн чиглэл", sPax: "Зорчигч", sDate: "Хөөрөх өдөр",
-    sTime: "Хөөрөх цаг", sExtras: "Нэмэлт", none: "Үгүй", sContact: "Холбоо барих", notSet: "Чиглэлээ сонгоно уу",
-    needFrom: "Хөөрөх байршлаа сонгоно уу.", needStops: "Очих газар бүрээ сонгоно уу.", needCountry: "Очих улсаа сонгоно уу.", sameAsFrom: "Эхний очих газар хөөрөх байршлаас өөр байх ёстой.",
-    repeated: "Нэг газар дараалан хоёр удаа орсон байна. Зогсоолоо шалгана уу.", needDate: "Хөөрөх өдрөө сонгоно уу.", pastDate: "Хөөрөх өдөр өнөөдрөөс хойш байх ёстой.",
-    needName: "Нэрээ бичнэ үү.", needPhone: "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233).", needEmail: "И-мэйл хаягаа зөв бичнэ үү.",
-    fullDay: "Энэ өдөр захиалгаар дүүрсэн байна. Өөр өдөр сонгоно уу.",
-    okTitle: "Хүсэлтийг хүлээн авлаа", ok: "Таны нислэгийн хүсэлтийг хүлээн авлаа. Манай баг нислэгийн боломж, маршрут болон үнийн мэдээллийг шалган тантай холбогдох болно.",
-    reference: "Хүсэлтийн дугаар", again: "Шинэ хүсэлт",
-  },
-  en: {
-    kicker: "Flight request", title: "Book your flight",
-    scope: "Flight type", domestic: "Domestic flight", international: "International flight",
-    intlIntro: "We fly from Mongolia to our two neighbours, Russia and China, and to Kazakhstan.",
-    both: "More than 8 people: your group flies in both of our helicopters (8 seats each).",
-    country: "Country", city: "City or place (optional)", cityPh: "For example: Irkutsk",
-    from: "From", to: "To", stop: "Stop", add: "+ Add a stop",
-    up: "Move up", down: "Move down", remove: "Remove", date: "Departure date", pax: "Passengers",
-    time: "Departure time", flexible: "Flexible time", nightTitle: "Why no night flights?",
-    fewer: "One fewer", more: "One more", contact: "Contact details", name: "Full name", phone: "Phone", email: "Email", org: "Company (optional)",
-    notes: "Travel notes (optional)", notesPh: "Luggage, special requests, timing",
-    conditions: "Weather and flight permits",
-    weatherTitle: "Weather",
-    weather: "Every flight depends on the weather. In strong wind, low cloud or poor visibility the flight may be postponed or moved to another time, and we will tell you in advance.",
-    permitTitle: "Flight permits",
-    permit: "Every flight operates with a flight permit from the relevant authorities. International flights, border areas, protected areas and landings in city airspace may need additional permits and documents (passport, visa and similar). Our team arranges the permits needed in advance and keeps you informed.",
-    extras: "Extra services (optional)",
-    extra: {
-      catering: { name: "Catering" },
-      transfers: { name: "Private transfer" },
-      camper: { name: "Mobile camper" },
-      photography: { name: "Photography" },
-    } as Record<Extra, { name: string }>,
-    notConfirmed: "This is a request: our team confirms the route, time and price.", send: "Send request", sending: "Sending…",
-    summary: "Flight request", sFrom: "From", sStops: "Destinations", sScope: "Flight", sRoute: "Full route", sPax: "Passengers", sDate: "Departure",
-    sTime: "Departure time", sExtras: "Extras", none: "None", sContact: "Contact", notSet: "Choose your route",
-    needFrom: "Please choose the departure.", needStops: "Please choose every destination.", needCountry: "Please choose the country.", sameAsFrom: "The first destination must differ from the departure.",
-    repeated: "The same place appears twice in a row. Please check the stops.", needDate: "Please choose the departure date.", pastDate: "The departure date cannot be in the past.",
-    needName: "Please enter your name.", needPhone: "Please enter a valid phone number (for example 9911 2233).", needEmail: "Please enter a valid email address.",
-    fullDay: "That day is fully booked. Please choose another day.",
-    okTitle: "Request received", ok: "Your flight request has been received. Our team will review the route, availability, and pricing before contacting you.",
-    reference: "Request number", again: "New request",
-  },
-} as const;
 
 type Stop = { id: string; place: FlightLocation | null };
 /**
@@ -112,7 +46,7 @@ export const BOOKING_PREFILL_EVENT = "ajet:booking-prefill";
 
 const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 // Mongolian dates are written out here: browsers often have no Mongolian date data and would print English.
-const mnWeekdays = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
+const mnWeekdays = pageText.mn.calendar.weekdays;
 const prettyDay = (value: string, locale: Locale) => {
   if (!value) return "";
   const date = new Date(`${value}T00:00:00Z`);
@@ -386,7 +320,7 @@ export default function CharterBookingForm({ locale, replyTime, phone, extraPhot
         <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
         <div className="bk-send">
           <div className="bk-muted">
-            <p>{t.notConfirmed} {replyTime}</p>
+            <p><span>{t.notConfirmed}</span> <span>{replyTime}</span></p>
             {/* Weather and permits stay one click away instead of two paragraphs in the form. */}
             <details className="cf-conditions">
               <summary>{t.conditions}</summary>

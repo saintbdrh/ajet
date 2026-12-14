@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export type PlannerPoint = { id: string; name: string; lat: number; lng: number };
 /** A place the planner offers by name, with coordinates. */
@@ -138,3 +139,6 @@ export const plannerCopy = {
     reset: "Шинээр төлөвлөх", saved: "Координатыг орууллаа.", point: "Зураг дээр тэмдэглэх", small: "A-JET · Аялал төлөвлөлт",
   },
 } satisfies Record<Locale, Record<string, string>>;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("planner", plannerCopy);

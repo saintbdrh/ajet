@@ -354,6 +354,73 @@ body[data-ajet-highlight="true"] .ajet-edit-text {
   background: rgb(0 39 57 / 13%);
 }
 
+/* --- Per-element style controls ------------------------------------------ */
+
+.ajet-style-tools {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgb(0 39 57 / 12%);
+  border-radius: 12px;
+  background: rgb(0 39 57 / 3%);
+}
+
+.ajet-style-tools__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ajet-style-tools__head h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ajet-style-tools__head .ajet-button {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.ajet-style-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 42%);
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: rgb(0 39 57 / 72%);
+}
+
+.ajet-style-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--ajet-sky);
+}
+
+.ajet-style-control input[type="checkbox"] {
+  justify-self: start;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ajet-sky);
+}
+
+.ajet-style-control input[type="number"],
+.ajet-style-control select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d5dde3;
+  border-radius: 9px;
+  padding: 7px 9px;
+  color: var(--ajet-space);
+  background: #fff;
+  font: inherit;
+}
+
+.ajet-style-tools__move {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
 /* --- Photo focal point ---------------------------------------------------- */
 
 .ajet-photo {

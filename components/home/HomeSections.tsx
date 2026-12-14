@@ -5,9 +5,11 @@ import type { SiteText } from "@/lib/cms-fields";
 import type { LandingSite } from "@/lib/experiences";
 import { homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
-import { mediaUrl, photoSrcSet } from "@/lib/media";
+import { photoSrcSet, type MediaSlot } from "@/lib/media";
+import { slotPhoto } from "@/lib/photos";
 import ServiceShowcase from "@/components/home/ServiceShowcase";
 import Rail from "@/components/home/Rail";
+import { pageText } from "@/lib/text/page-text";
 
 // The home page sections of the December 2026 design ("Home - Section 02"), below the aircraft band and the figures:
 // Popular Flight Destinations (a row of photo cards that scrolls sideways), the six service tiles with an icon, and the Ulaanbaatar
@@ -20,36 +22,36 @@ export function BarHeading({ id, children, gold = false }: { id: string; childre
   return <h2 id={id} className={`nd-bar-title${gold ? " nd-bar-title--gold" : ""}`}>{children}</h2>;
 }
 
-type Destination = { id: string; title: string; line: string; href: string; image: string; alt: string };
+type Destination = { id: string; title: string; line: string; href: string; image: string; alt: string; slot: string };
 
 /** Popular Flight Destinations: the Khagiin Khar Lake tour, then the published trip services. */
-export function Destinations({ locale, cms, services }: { locale: Locale; cms: SiteText; services: CharterService[] }) {
+export function Destinations({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
   const t = homeCopy[locale];
-  const trip = (id: CharterServiceId, image?: string): Destination[] => {
+  const trip = (id: CharterServiceId, slot: string, image?: string): Destination[] => {
     const service = services.find((item) => item.id === id);
-    return service ? [{ id, title: service.title[locale], line: service.tagline[locale], href: servicePath(locale, id), image: image ?? service.image, alt: service.imageAlt[locale] }] : [];
+    return service ? [{ id, title: service.title[locale], line: service.tagline[locale], href: servicePath(locale, id), image: image ?? service.image, alt: service.imageAlt[locale], slot }] : [];
   };
   const cards: Destination[] = [
     { id: "khagiin-khar", title: cms.homeLakeTitle, line: cms.homeLakeBody, href: `/${locale}/estimate#tours`, image: "/img/ajet/ec145-lake-allterrain.webp",
-      alt: locale === "mn" ? "Нуурын эрэгт буусан A-JET EC145" : "The A-JET EC145 landed on a lakeshore" },
-    ...trip("scenic-tour", "/img/ajet/ec145-rooftop-clouds.webp"),
-    ...trip("resort-transfers"),
-    ...trip("hunting", "/img/ajet/ec145-reindeer-camp.webp"),
-    ...trip("special-events", "/img/ajet/ec145-forest-pad.webp"),
+      alt: pageText[locale === "mn" ? "mn" : "en"].homeSections.theAJetEc145, slot: "home-dest-lake" },
+    ...trip("scenic-tour", "home-dest-scenic", "/img/ajet/ec145-rooftop-clouds.webp"),
+    ...trip("resort-transfers", "home-dest-resort"),
+    ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-reindeer-camp.webp"),
+    ...trip("special-events", "home-dest-events", "/img/ajet/ec145-forest-pad.webp"),
   ];
   return (
     <section className="nd-section nd-destinations" aria-labelledby="destinations-title">
       <Rail heading={<BarHeading id="destinations-title" gold>{t.destinationsTitle}</BarHeading>} prev={t.prev} next={t.next} label={t.destinationsTitle}>
-        {cards.map((card) => (
+        {cards.map((card) => { const photo = slotPhoto(slots, card.slot, card.image); return (
           <li key={card.id} className="nd-photo-card">
-            <img src={mediaUrl(card.image)} srcSet={photoSrcSet(card.image)} sizes="(max-width: 640px) 84vw, 476px" alt={card.alt} loading="lazy" width="476" height="552" draggable={false} />
+            <img src={photo.src} srcSet={photoSrcSet(photo.image)} style={photo.style} data-slot={photo["data-slot"]} sizes="(max-width: 640px) 84vw, 476px" alt={card.alt} loading="lazy" width="476" height="552" draggable={false} />
             <div className="nd-photo-card__body">
               <h3><Link href={card.href} className="nd-stretch">{card.title}</Link></h3>
               <p>{card.line}</p>
               <span className="nd-more" aria-hidden="true">{t.discover} {arrow}</span>
             </div>
           </li>
-        ))}
+        ); })}
       </Rail>
     </section>
   );
@@ -81,7 +83,7 @@ export const SIX_SERVICES: CharterServiceId[] = ["airport-express", "air-ambulan
 /** The tile's photo: the service's own photo, or for a service whose page plays a film, its first gallery photo (the film's poster is a still of the film). */
 const tilePhoto = (service: CharterService) => (service.video && service.gallery?.[0]) || service.image;
 
-export function ServiceTiles({ locale, cms, services }: { locale: Locale; cms: SiteText; services: CharterService[] }) {
+export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
   const t = homeCopy[locale];
   const shown = SIX_SERVICES.flatMap((id) => services.filter((service) => service.id === id));
   return (
@@ -93,7 +95,7 @@ export function ServiceTiles({ locale, cms, services }: { locale: Locale; cms: S
         </div>
         <ServiceShowcase items={shown.map((service) => ({
           id: service.id, title: service.title[locale], line: service.tagline[locale], href: servicePath(locale, service.id),
-          photo: tilePhoto(service), alt: service.imageAlt[locale],
+          ...(({ image, style, "data-slot": slot }) => ({ photo: image, style, slot }))(slotPhoto(slots, `home-service-${service.id}`, tilePhoto(service))), alt: service.imageAlt[locale],
         }))} />
         <Link className="nd-wide-link" href={`/${locale}/services`}>{t.allServices}</Link>
       </div>
@@ -101,11 +103,12 @@ export function ServiceTiles({ locale, cms, services }: { locale: Locale; cms: S
   );
 }
 
-const padPhotos = ["/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-ub-helipad-pilot.webp", "/img/ajet/ec145-rooftop.webp", "/img/ajet/ec145-rooftop-sun.webp"];
+/** The four helipad photo slots (lib/photo-slots.ts), repeated when there are more sites. */
+const padSlots = ["home-pad-1", "home-pad-2", "home-pad-3", "home-pad-4"];
 
 /** "Where we can set you down in Ulaanbaatar": the landing sites from the admin Routes screen. Coordinates and the Directions link
  *  show only for a site whose coordinates are entered there. */
-export function Helipads({ locale, cms, sites }: { locale: Locale; cms: SiteText; sites: LandingSite[] }) {
+export function Helipads({ locale, cms, sites, slots }: { locale: Locale; cms: SiteText; sites: LandingSite[]; slots: readonly MediaSlot[] }) {
   const t = homeCopy[locale];
   if (sites.length === 0) return null;
   return (
@@ -117,11 +120,11 @@ export function Helipads({ locale, cms, sites }: { locale: Locale; cms: SiteText
         </div>
         <ul className="nd-pads">
           {sites.map((site, index) => {
-            const image = padPhotos[index % padPhotos.length];
+            const photo = slotPhoto(slots, padSlots[index % padSlots.length]);
             const located = site.latitude != null && site.longitude != null;
             return (
               <li key={site.id} className="nd-pad">
-                <img src={image} srcSet={photoSrcSet(image)} sizes="(max-width: 640px) 90vw, 384px" alt="" loading="lazy" width="384" height="566" />
+                <img src={photo.src} srcSet={photoSrcSet(photo.image)} style={photo.style} data-slot={photo["data-slot"]} sizes="(max-width: 640px) 90vw, 384px" alt="" loading="lazy" width="384" height="566" />
                 <div className="nd-pad__body">
                   <h3>{site[locale]}</h3>
                   {located && (

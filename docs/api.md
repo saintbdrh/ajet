@@ -27,6 +27,8 @@ flowchart LR
             C5["/api/admin/destinations<br/>GET · POST · PUT · DELETE"]
             C6["/api/admin/prices<br/>GET · PUT"]
             C7["/api/admin/history<br/>GET · POST"]
+            C8["/api/admin/inline-text<br/>PATCH"]
+            C9["/api/admin/styles<br/>GET · PUT"]
         end
         subgraph di[dispatcher]
             D1["/api/admin/quotes<br/>GET · POST · PATCH"]
@@ -68,8 +70,11 @@ flowchart LR
 | GET | `/admin` | staff | Admin dashboard |
 | GET | `/api/admin/content` | content_editor | All saved text overrides |
 | PUT | `/api/admin/content` | content_editor | Save or reset text overrides |
-| GET | `/api/admin/photos` | content_editor | Photo slots + previous image per slot |
-| PUT | `/api/admin/photos` | content_editor | Save one photo slot |
+| GET | `/api/admin/photos` | content_editor | Declared photo slots, saved live-image slots, and previous image per slot |
+| PUT | `/api/admin/photos` | content_editor | Save one declared or generated live-image slot |
+| PATCH | `/api/admin/inline-text` | content_editor | Save a public service, aircraft, destination, or route-place name edited from the live page |
+| GET | `/api/admin/styles` | content_editor | Read the saved, per-element style rules |
+| PUT | `/api/admin/styles` | content_editor | Save or reset staged text/image style rules |
 | POST | `/api/admin/media` | content_editor | Start a direct upload (signed URL) / verify a finished upload |
 | GET | `/api/admin/aircraft` | content_editor | All aircraft (incl. hidden) |
 | POST / PUT | `/api/admin/aircraft` | content_editor | Create or update aircraft (upsert) |
@@ -196,6 +201,10 @@ Every admin endpoint:
 
 **Routes** (content editor and owner): `GET/POST /api/admin/route-places`, `PATCH/DELETE /api/admin/route-places/{id}` (a planner place needs coordinates; a landing site does not). `GET /api/admin/routes` returns routes, places and the internal prices to link; `POST /api/admin/routes`, `PATCH/DELETE /api/admin/routes/{id}` (a tour's stops are replaced as a whole; the lake tour `khagiin-khar` can be edited but not deleted). Every write refreshes the public pages and is logged in `admin_audit_log`.
 
+**Live editor record names** (content editor and owner): `PATCH /api/admin/inline-text` accepts `{ type, id, locale?, value }`. `type` is `service` (localized title), `aircraft` (shared name), `destination` (localized name), or `route-place` (localized helipad/planner-place name). The service row is updated in `charter_services` and audited; aircraft and destination updates use `content_revisions`; route-place updates use `admin_audit_log`. A failed save remains staged in the editor.
+
+**Live editor styles** (content editor and owner): `GET /api/admin/styles` returns `{ ok, rules: [{ page, target, style }] }`. `PUT /api/admin/styles` accepts `{ changes: [{ page, target, style }] }`; `page` is the route without locale (`/` for home), `target` is a bound text/photo key plus its occurrence index, and `style: null` resets that element. Text styles accept `align` (`left|center|right|justify`), `size` (50–300 percent), `bold`, and `x`/`y` (−600..600 px); image styles accept `width` (20–200 percent), `position` (`left|center|right`), and `x`/`y`. The editor stages changes for undo/review and publishes the batch in one transaction. Each saved/reset style is audit logged; style rules are not part of text/photo revision history.
+
 **Human resources** (role `hr` and owners): `GET/POST /api/admin/jobs`, `PATCH/DELETE /api/admin/jobs/{id}` (only a draft with no applications can be deleted; otherwise close it). `GET /api/admin/applications?status=&job=&q=` (`job` is a posting id or `general`), `PATCH /api/admin/applications/{id}` `{ status, hrNotes }`, `DELETE ...?confirm=erase` (erases the application and its CV), `GET /api/admin/applications/{id}/cv` (private PDF download, logged). `GET/POST /api/admin/staff`, `PATCH/DELETE /api/admin/staff/{id}?confirm=erase`. The public `POST /api/careers` now takes multipart form data with an optional `cv` (PDF, 3 MB, checked by its first bytes) and an optional `job` (an open posting); plain JSON without a CV still works.
 
 **Customers** (owner, dispatcher): `GET /api/admin/customers?q=` lists customers with their flight counts (first matching any request that has no customer yet to one, by phone then email); `POST` adds one by hand (409 if the phone or email already belongs to someone). `GET /api/admin/customers/{id}` returns the details (requests, completed flights, earlier flights); with `?format=export` it downloads everything stored as JSON. `PATCH` edits; `DELETE ?confirm=erase` (owner only) deletes the customer, notes and earlier flights and removes name, phone and email from their completed or closed requests; open requests keep theirs and are listed in the answer. `POST /api/admin/customers/{id}/flights` adds earlier flights `{ flownOn?, flights, origin?, destination?, note? }` (date not in the future); `DELETE ...?flightId=` removes one.
@@ -218,8 +227,8 @@ Content changes write a `content_revisions` row in the same transaction and reva
 
 ### `/api/admin/content`
 
-- `GET` → `{ ok, values: { mn: {key: value}, en: {key: value} } }` (only keys in `CMS_COPY_KEYS` from `lib/cms-fields.ts`; rows for retired keys stay in `site_copy` but are not returned).
-- `PUT` body `{ locale: "mn" | "en", values: { [key]: string (≤2000) | null } }`. `null` resets the key to the built-in default (deletes the row); the Text screen sends `null` for blank fields, and public pages also treat a blank saved value as "use the default". → `{ ok, changed, page }`. 400 if a key is not in `CMS_COPY_KEYS`. Revalidates the whole `/[locale]` layout, since copy appears on every page.
+- `GET` → `{ ok, values: { mn: {key: value}, en: {key: value} } }` (only keys in `CMS_COPY_KEYS` from `lib/cms-fields.ts` and the `ui*` keys of "All other text" from `lib/ui-text-catalog.ts`; rows for retired keys stay in `site_copy` but are not returned).
+- `PUT` body `{ locale: "mn" | "en", values: { [key]: string (≤2000) | null } }`. `null` resets the key to the built-in default (deletes the row); the Text screen sends `null` for blank fields, and public pages also treat a blank saved value as "use the default". → `{ ok, changed, page }`. 400 if a key is neither in `CMS_COPY_KEYS` nor an "All other text" key (`isUiTextKey`). Revalidates the whole `/[locale]` layout, since copy appears on every page.
 - Field list, defaults and where each one appears: [cms-text-inventory.md](cms-text-inventory.md).
 
 ### `/api/admin/photos`

@@ -1,6 +1,7 @@
 // Licensed landscape photography from Wikimedia Commons, stored in public/img/places.
 // Every photo must keep its author, licence and source here, and the page that shows a photo credits it (LakeTour does).
 import type { Locale } from "./i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export type PlacePhoto = {
   src: string;
@@ -51,3 +52,6 @@ export const placePhotos = {
 } satisfies Record<string, PlacePhoto>;
 
 export const heroPhotos: PlacePhoto[] = [placePhotos.tereljValley, placePhotos.orkhonValley, placePhotos.khongorynEls, placePhotos.khuvsgulShore];
+
+// Photo descriptions can be changed on the admin Text screen ("All other text").
+registerUiText("placePhotos", placePhotos);

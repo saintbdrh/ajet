@@ -3,29 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useUnavailableDays } from "@/lib/use-unavailable-days";
+import { tripDatesText as text } from "@/lib/text/trip-dates";
+import { tripTimeText as timeText } from "@/lib/text/trip-time";
 
 // The dates of a flight request, with the two-month calendar from the designer's Claude Design "Ajet booking controls" canvas (the same
 // calendar and classes as components/home/HeroBooking.tsx): one field; for a round trip the first day picked is the departure and the
 // second the return, with the days between shaded; one way picks a single day. Days before today cannot be picked.
 
-const text = {
-  mn: {
-    dates: "Огноо", choose: "Огноо сонгох", returnQ: "буцах өдөр?", prev: "Өмнөх сар", next: "Дараагийн сар", clear: "Огноо арилгах", done: "Болсон",
-    pickDep: "Нисэх өдрөө сонгоно уу", pickRet: "Одоо буцах өдрөө сонгоно уу", today: "өнөөдөр",
-    booked: "захиалга дүүрсэн", bookedLegend: "Бүдэг өдрүүд захиалгаар дүүрсэн тул сонгох боломжгүй",
-    months: ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"],
-    mon: ["1 сар", "2 сар", "3 сар", "4 сар", "5 сар", "6 сар", "7 сар", "8 сар", "9 сар", "10 сар", "11 сар", "12 сар"],
-    wd: ["Ня", "Да", "Мя", "Лх", "Пү", "Ба", "Бя"], wdShort: ["Да", "Мя", "Лх", "Пү", "Ба", "Бя", "Ня"],
-  },
-  en: {
-    dates: "Dates", choose: "Choose dates", returnQ: "return?", prev: "Previous month", next: "Next month", clear: "Clear dates", done: "Done",
-    pickDep: "Pick a departure day", pickRet: "Now pick the return day", today: "today",
-    booked: "fully booked", bookedLegend: "Faded days are fully booked and cannot be chosen",
-    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-    mon: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], wdShort: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-  },
-} as const;
 
 const toTime = (value: string) => (value ? new Date(`${value}T00:00:00`).getTime() : null);
 const toDay = (time: number) => { const d = new Date(time); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -137,10 +121,6 @@ export default function TripDates({ locale, roundTrip, departure, returnDate, on
   );
 }
 
-const timeText = {
-  mn: { pick: "Хөөрөх цагаа сонгоно уу", groups: ["Өглөө", "Өдөр", "Орой"], done: "Болсон" },
-  en: { pick: "Pick a departure time", groups: ["Morning", "Midday", "Evening"], done: "Done" },
-} as const;
 
 /**
  * The departure time as a field like TripDates: the box shows the chosen time, and opens a panel with the hours grouped by part of the
@@ -160,7 +140,7 @@ export function TripTime({ locale, label, flexible, times, value, onChange, note
     <div className="td tt" ref={root}>
       <button type="button" className="lp-trigger td-trigger" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <span className="lp-trigger__label">{label}</span>
-        <span className="lp-trigger__value">{value || flexible}</span>
+        <span className="lp-trigger__value">{value || t.choose}</span>
       </button>
       {open && (
         <div className="td-pop tt-pop" role="dialog" aria-label={label}>

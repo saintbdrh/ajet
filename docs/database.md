@@ -215,6 +215,13 @@ erDiagram
         text uploaded_by
         timestamptz created_at
     }
+    element_styles {
+        text page PK
+        text target PK
+        jsonb style
+        text updated_by
+        timestamptz updated_at
+    }
     content_revisions {
         int id PK
         text entity_type
@@ -239,6 +246,7 @@ erDiagram
 ```
 
 - `content_revisions.entity_type` + `entity_id` point at a row in `site_copy` (`entity_id` = `locale:key`), `media_slots`, `pricing_items`, `aircraft` or `destinations`. `snapshot_json` = `{"before": {...} | null, "after": {...} | null}`.
+- Live-editor name edits write to the same `aircraft`, `destinations`, `route_places`, and `charter_services` records as the admin screens. Aircraft and destination changes use `content_revisions`; service and route-place name changes are recorded in `admin_audit_log`.
 - `admin_audit_log.entity_id` holds a quote id for quote actions.
 - `media_slots.image_key` / `aircraft.image_key` / `destinations.image_key` / `media_slots.poster_key`: `/img/...` = static file in `public/`; `uploads/<uuid>.<ext>` = object in the bucket, matching a `media_assets.key` with `status = 'ready'` (checked on save). A slot whose `image_key` ends in `.mp4`/`.webm` is a video and must have a `poster_key` image.
 - `media_slots.credit_text` / `credit_url`: attribution shown in the site footer (deduplicated). Cleared in the admin when a new file is uploaded to the slot.
@@ -247,7 +255,7 @@ erDiagram
 
 | Group | Tables | Written by |
 |---|---|---|
-| Website content | `site_copy`, `media_slots` | Admin: Text, Photos |
+| Website content | `site_copy`, `media_slots`, `element_styles` | Admin: Text, Photos, live editor |
 | Uploads | `media_assets` | Admin upload (any photo picker) |
 | Catalog | `aircraft`, `aircraft_display`, `destinations`, `destination_display`, `pricing_items` | Admin: Fleet, Destinations, Prices |
 | Quote workflow | `quotes`, `quote_revisions`, `quote_status_history`, `quote_notification_attempts` | Public form, client link, Admin: Requests |
@@ -269,7 +277,8 @@ erDiagram
 | `pricing_items.unit` | `per_flight`, `per_hour`, `per_package` |
 | `content_revisions.entity_type` | `copy`, `photo`, `price`, `aircraft`, `destination` |
 | `media_assets.kind` / `status` | `image`, `video` / `pending`, `ready` |
-| `media_slots.slot_key` | the slots in `lib/media.ts` and `lib/photo-slots.ts`; rows for removed slots (`hero`, `journey-01` …, `home-why-*`, December 2026) are ignored |
+| `media_slots.slot_key` | declared slots in `lib/media.ts` and `lib/photo-slots.ts`, or valid generated keys (`photo-*`) for public page images; retired rows are ignored unless a current image resolves to their key |
+| `element_styles` (migration 0039) | One JSONB style per public route and bound element occurrence. Text: alignment, 50–300% size, bold, and x/y (−600..600 px). Image: 20–200% width, left/center/right position, and x/y. `page` excludes locale; `target` combines the bound CMS/photo key and DOM occurrence index. The editor publishes through `PUT /api/admin/styles`; writes/resets are audit logged. A style follows its element only while the page structure and same-key element order remain stable. |
 | `locale` | `mn`, `en` |
 | `quotes.passengers` | 1–20 |
 | `quotes.departure` / `quotes.stops` / `quotes.return_date` | Migration 0027. `departure`: the departure place (JSON object) or NULL for older requests; `stops`: the destinations in flight order (JSON array, at most 8, `[]` for older requests; the round-trip return is never stored); `return_date`: `YYYY-MM-DD`, not before `flight_date`. `origin`/`destination` stay filled for every request (`destination` joins the stops with " → "). Rollback: migrations/rollback/0027_quote_route_stops.sql |
@@ -337,6 +346,8 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 `route_places` holds the places the public site offers by name: `planner` places (the home bar and the planner; they need coordinates, both or neither, within range) and `landing_site` places (the airport express's city sites; no coordinates, because none are verified). `routes` holds named routes (`standard`: two planner places, an optional flight time, an optional link to an internal price in `pricing_items` and a flag for whether visitors may see it) and tours (`tour`: a published package price, its currency and party size, and a notice). `route_stops` holds a tour's stops in order; a stop's `variant` marks the stops of one version (for the lake tour: `tuul` or `city`). All of it is seeded from what was in the code, so the site is unchanged until someone edits it. Detailed places with photos stay in `destinations`; the internal price list stays in `pricing_items`.
 
+The live editor can change the displayed bilingual names of published route places without replacing their coordinates, visibility, or order. The update writes only the selected locale column and adds an `admin_audit_log` entry.
+
 Migration 0038 adds 28 more `planner` places (the airport, Tsonjin Boldog, Khagiin Khar, Kharkhorin, the Orkhon waterfall, Khongoryn Els, Toilogt, Baatarvan and the aimag centres), with coordinates from OpenStreetMap. They are reference points for distance, not approved landing sites. `referencePlaces` in `lib/planner.ts` holds the same list, and `tests/routes.db.test.mjs` checks that the two match. On the map, a place's name is hidden while it would overlap a name earlier in the list, and it shows when the pointer is on the dot.
 
 ## Shop (migration 0021)
@@ -351,7 +362,7 @@ Migration 0036 adds the first two published posts, the helicopter information (`
 
 ## Services (migration 0037)
 
-`charter_services` holds what editors changed on the admin Services screen for the eight services of the home page's Services section (built into `lib/charter-services.ts`): `id` (the service id), `content` (JSONB, the whole edited version: group, title, tagline, body, note, image, imageAlt, focalX/focalY, video, gallery, facts, groups, details; `NULL` = the built-in wording), `published` (0/1; 0 hides the tile, the page and the footer link), `sort_order`, `updated_by`, `updated_at`. A service without a row shows as built in. A saved version that no longer fits the schema is ignored (logged) and the built-in one shows. Saves, resets and reorders go to `admin_audit_log` (`service_updated`, `service_reset`, `services_reordered`) with the version before. The admin Shop screen writes `shop_products` (above) the same way (`shop_product_created`, `shop_product_updated`, `shop_product_deleted`, `shop_products_reordered`).
+`charter_services` holds what editors changed on the admin Services screen for the eight services of the home page's Services section (built into `lib/charter-services.ts`): `id` (the service id), `content` (JSONB, the whole edited version: group, title, tagline, body, note, image, imageAlt, focalX/focalY, video, gallery, facts, groups, details; `NULL` = the built-in wording), `published` (0/1; 0 hides the tile, the page and the footer link), `sort_order`, `updated_by`, `updated_at`. A service without a row shows as built in. A saved version that no longer fits the schema is ignored (logged) and the built-in one shows. Saves, resets and reorders go to `admin_audit_log` (`service_updated`, `service_reset`, `services_reordered`) with the version before. The live editor's service-name save updates only `content.title` and preserves the remaining content and publication state. The admin Shop screen writes `shop_products` (above) the same way (`shop_product_created`, `shop_product_updated`, `shop_product_deleted`, `shop_products_reordered`).
 
 ## Partner and investor enquiries (migration 0022)
 

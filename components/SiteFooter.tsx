@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SiteText } from "@/lib/cms-fields";
 import { contactPhones } from "@/lib/phone";
 import type { Dict, Locale } from "@/lib/i18n";
+import { pageText } from "@/lib/text/page-text";
 
 // The footer of the December 2026 design: the logo on a hairline that ends in the A-JET mark, four columns (services, company, help,
 // contact) and one line with the copyright and the social links (Facebook and Instagram, when entered on the admin Text screen).
@@ -102,7 +103,7 @@ export default function SiteFooter({
         )}
         {credits.length > 0 && (
           <details className="fig-foot__credits">
-            <summary>{locale === "mn" ? "Зургийн эх сурвалж" : "Photo credits"}</summary>
+            <summary>{pageText[locale === "mn" ? "mn" : "en"].footer.photoCredits}</summary>
             <p>
               {credits.map(([text, url], index) => (
                 <span key={text}>

@@ -2,6 +2,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useUnavailableDays } from "@/lib/use-unavailable-days";
+import { datePickerText as words } from "@/lib/text/date-picker";
+import { pageText } from "@/lib/text/page-text";
 
 /* Dates are plain "YYYY-MM-DD" strings in Ulaanbaatar time, matching what the forms already send. */
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -10,13 +12,9 @@ const parse = (value: string) => { const [y, m, d] = value.split("-").map(Number
 const addDays = (value: string, days: number) => { const d = parse(value); d.setDate(d.getDate() + days); return iso(d); };
 export const ulaanbaatarToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ulaanbaatar" });
 
-const words = {
-  mn: { choose: "Огноо сонгох", prev: "Өмнөх сар", next: "Дараагийн сар", flexible: "Уян хатан", morning: "Өглөө", afternoon: "Өдөр", evening: "Орой" },
-  en: { choose: "Choose a date", prev: "Previous month", next: "Next month", flexible: "Flexible", morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
-};
 /* Browsers often ship without Mongolian date names, so they are spelled out here. */
-const mnWeekdays = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
-const mnNarrow = ["Ня", "Да", "Мя", "Лх", "Пү", "Ба", "Бя"];
+const mnWeekdays = pageText.mn.calendar.weekdays;
+const mnNarrow = pageText.mn.calendar.weekdaysShort;
 const enDate = (options: Intl.DateTimeFormatOptions, date: Date) => new Intl.DateTimeFormat("en-GB", options).format(date);
 
 export function formatDate(value: string, locale: Locale) {

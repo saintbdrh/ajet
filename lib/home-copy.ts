@@ -1,6 +1,7 @@
 // Built-in wording of the December 2026 design (the eight SVG frames "Home", "Services", "Plan Your Journey", "Blog", "About us").
 // Wording an editor changes on the admin Text screen comes from getSiteText (cms.*); these are the words around it.
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export const homeCopy = {
   mn: {
@@ -76,3 +77,9 @@ export const blogPageCopy = {
   mn: { discover: "Дэлгэрэнгүй", empty: "Одоогоор нийтлэл алга. Удахгүй нэмэгдэнэ." },
   en: { discover: "Discover more", empty: "No posts yet. They are coming soon." },
 } satisfies Record<Locale, Record<string, string>>;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("home", homeCopy);
+registerUiText("servicesPage", servicesPageCopy);
+registerUiText("plan", planCopy);
+registerUiText("blogPage", blogPageCopy);

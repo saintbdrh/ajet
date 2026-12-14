@@ -12,6 +12,8 @@ import { requestFeedback } from "@/lib/request-feedback";
 import Link from "next/link";
 import { journeyCopy, extraIds, vehicleRentalName, type ExtraId, type RequestServiceId, type ServiceId } from "@/lib/journey";
 import type { Dict, Locale } from "@/lib/i18n";
+import { quoteFormText as stepCopy } from "@/lib/text/quote-form";
+import { pageText } from "@/lib/text/page-text";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
@@ -70,36 +72,6 @@ function ChoiceCard({ type, name, value, label, photo, checked, onChange, badge 
 /** Helicopter charter and photography are the main services; catering, vehicle rental and transfers are bonus add-ons. A catering or vehicle request that arrives by link still works as a standalone request. */
 const mainServiceIds: RequestServiceId[] = ["charter", "photography"];
 
-const stepCopy = {
-  en: {
-    eyebrow: ["01 / YOUR TRIP", "02 / YOUR NEEDS", "03 / YOUR DETAILS"],
-    title: ["Where and when would you like to fly?", "Who is coming, and what do you need?", "How can we reach you?"],
-    description: ["Choose the service, the route and the day.", "The number of people, any extras, and anything we should know.", "Check your request, then send it."],
-    from: "Departure", to: "Destination", date: "Preferred date", time: "Preferred departure time",
-    select: "Select aircraft (optional)", noPreference: "No preference", noAircraft: "Send us your route. Our team will advise on suitable aircraft after reviewing availability and flight requirements.",
-    round: "Return journey", pax: "Passengers", notes: "Luggage or other requirements (optional)",
-    name: "Full name", phone: "Phone", email: "Email (optional)", org: "Company (optional)",
-    review: "Your journey", reviewAircraft: "Aircraft preference", reviewRound: "Return journey", yes: "Yes", no: "No",
-    back: "Back", continue: "Continue", submit: "Send request", sending: "Sending request…",
-    successTitle: "We have received your request", reference: "Reference", successBody: "Our team will review your request and contact you. Service availability and bookings are confirmed separately.",
-    copyReference: "Copy the reference", home: "Back to the home page",
-    stepOf: "of", progress: "Request progress", chosen: "Your choice", bonus: "Add-on", flexibleTime: "Flexible time", noDate: "No date chosen yet",
-  },
-  mn: {
-    eyebrow: ["01 / АЯЛАЛ", "02 / ХЭРЭГЦЭЭ", "03 / ХОЛБОО БАРИХ"],
-    title: ["Хаашаа, хэзээ нисэх вэ?", "Хэдэн хүн, юу хэрэгтэй вэ?", "Тантай хэрхэн холбогдох вэ?"],
-    description: ["Үйлчилгээ, чиглэл, өдрөө сонгоно уу.", "Хүний тоо, нэмэлт үйлчилгээ, бусад хүсэлтээ бичнэ үү.", "Хүсэлтээ шалгаад илгээнэ үү."],
-    from: "Хаанаас", to: "Хаашаа", date: "Нисэх өдөр", time: "Нисэх цаг",
-    select: "Нисдэг тэрэг сонгох (заавал биш)", noPreference: "Багийн зөвлөгөө авна", noAircraft: "Чиглэлээ илгээгээрэй. Манай баг нислэгийн шаардлага, тухайн өдрийн боломжийг шалгаад тохирох нисдэг тэрэгний талаар мэдээлэл өгнө.",
-    round: "Буцах нислэгтэй", pax: "Зорчигчдын тоо", notes: "Ачаа болон бусад хүсэлт (заавал биш)",
-    name: "Овог нэр", phone: "Утас", email: "И-мэйл (заавал биш)", org: "Байгууллага (заавал биш)",
-    review: "Аяллын мэдээлэл", reviewAircraft: "Сонгосон нисдэг тэрэг", reviewRound: "Буцах нислэг", yes: "Тийм", no: "Үгүй",
-    back: "Буцах", continue: "Үргэлжлүүлэх", submit: "Хүсэлт илгээх", sending: "Хүсэлт илгээж байна...",
-    successTitle: "Таны хүсэлтийг хүлээн авлаа", reference: "Дугаар", successBody: "Манай баг хүсэлтийг хянаад тантай холбогдоно. Үйлчилгээний боломж болон захиалгыг тусад нь баталгаажуулна.",
-    copyReference: "Дугаарыг хуулах", home: "Нүүр хуудас руу буцах",
-    stepOf: "/", progress: "Хүсэлтийн явц", chosen: "Таны сонголт", bonus: "Нэмэлт", flexibleTime: "Уян хатан цаг", noDate: "Огноо сонгоогүй байна",
-  },
-} as const;
 
 export default function QuoteForm({
   d,
@@ -179,13 +151,13 @@ export default function QuoteForm({
     });
   }, [values, flight, state, memoryReady]);
   const vehicle = values.service === "vehicle";
-  const fromLabel = flight ? copy.from : vehicle ? (locale === "mn" ? "Авах байршил" : "Pick-up location") : (locale === "mn" ? "Үйлчилгээний байршил" : "Service location");
-  const toLabel = flight ? copy.to : vehicle ? (locale === "mn" ? "Очих газар / зорилго" : "Destination / purpose") : (locale === "mn" ? "Арга хэмжээ / төслийн товч" : "Occasion / project");
-  const dateLabel = flight ? copy.date : vehicle ? (locale === "mn" ? "Түрээслэх өдөр" : "Rental date") : (locale === "mn" ? "Үйлчилгээний огноо" : "Preferred date");
-  const timeLabel = flight ? copy.time : (locale === "mn" ? "Хүссэн цаг" : "Preferred time");
-  const partyLabel = flight ? copy.pax : vehicle ? (locale === "mn" ? "Зорчигчийн тоо" : "Passengers") : (locale === "mn" ? "Зочин / оролцогчдын тоо" : "Guests / participants");
-  const stepTitles = [flight ? copy.title[0] : (locale === "mn" ? "Юу, хэзээ төлөвлөж байна вэ?" : "What are you planning, and when?"), copy.title[1], copy.title[2]];
-  const stepDescriptions = [flight ? copy.description[0] : (locale === "mn" ? "Үйлчилгээ, байршил, өдрөө сонгоно уу." : "Choose the service, the place and the day."), copy.description[1], copy.description[2]];
+  const fromLabel = flight ? copy.from : vehicle ? (pageText[locale === "mn" ? "mn" : "en"].quoteForm.pickUpLocation) : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.serviceLocation);
+  const toLabel = flight ? copy.to : vehicle ? (pageText[locale === "mn" ? "mn" : "en"].quoteForm.destinationPurpose) : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.occasionProject);
+  const dateLabel = flight ? copy.date : vehicle ? (pageText[locale === "mn" ? "mn" : "en"].quoteForm.rentalDate) : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.preferredDate);
+  const timeLabel = flight ? copy.time : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.preferredTime);
+  const partyLabel = flight ? copy.pax : vehicle ? (pageText[locale === "mn" ? "mn" : "en"].quoteForm.passengers) : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.guestsParticipants);
+  const stepTitles = [flight ? copy.title[0] : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.whatAreYouPlanning), copy.title[1], copy.title[2]];
+  const stepDescriptions = [flight ? copy.description[0] : (pageText[locale === "mn" ? "mn" : "en"].quoteForm.chooseTheServiceThe), copy.description[1], copy.description[2]];
   function toggleExtra(id: ExtraId) { updateValue("extras", values.extras.includes(id) ? values.extras.filter((item) => item !== id) : [...values.extras, id]); }
 
   function updateValue<Key extends keyof QuoteValues>(key: Key, value: QuoteValues[Key]) {
@@ -203,7 +175,7 @@ export default function QuoteForm({
     // The date is picked in a calendar and its real input is hidden, so the browser cannot show its own
     // message there (and focus used to land on the hidden input). Say it on the page and focus the calendar.
     if (invalidField.classList.contains("date-field__native")) {
-      setStepError(locale === "mn" ? "Нисэх өдрөө сонгоно уу." : "Please choose a date.");
+      setStepError(pageText[locale === "mn" ? "mn" : "en"].quoteForm.pleaseChooseADate);
       currentStep.querySelector<HTMLElement>(".date-calendar__grid button[tabindex='0']")?.focus();
       shake(invalidField.closest<HTMLElement>(".date-field") ?? invalidField.parentElement);
       return false;
@@ -213,11 +185,11 @@ export default function QuoteForm({
     const v = invalidField.validity;
     const mn = locale === "mn";
     setStepError(
-      v.valueMissing ? (mn ? `"${label}" талбарыг бөглөнө үү.` : `Please fill in "${label}".`)
-        : v.typeMismatch ? (mn ? "И-мэйл хаягаа зөв бичнэ үү (жишээ: name@example.com)." : "Please enter a valid email (for example name@example.com).")
-          : v.patternMismatch ? (mn ? "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233)." : "Please enter a valid phone number (for example 9911 2233).")
-            : v.tooShort ? (mn ? `"${label}" хэт богино байна.` : `"${label}" is too short.`)
-              : v.rangeUnderflow || v.rangeOverflow ? (mn ? `"${label}" зөвшөөрөгдөх хязгаараас гарсан байна.` : `"${label}" is outside the allowed range.`)
+      v.valueMissing ? pageText[mn ? "mn" : "en"].quoteForm.fillIn.replace("{label}", label)
+        : v.typeMismatch ? (pageText[mn ? "mn" : "en"].quoteForm.pleaseEnterAValid)
+          : v.patternMismatch ? (pageText[mn ? "mn" : "en"].quoteForm.pleaseEnterAValid2)
+            : v.tooShort ? pageText[mn ? "mn" : "en"].quoteForm.tooShort.replace("{label}", label)
+              : v.rangeUnderflow || v.rangeOverflow ? pageText[mn ? "mn" : "en"].quoteForm.outOfRange.replace("{label}", label)
                 : invalidField.validationMessage,
     );
     invalidField.setAttribute("aria-invalid", "true");
@@ -357,8 +329,8 @@ export default function QuoteForm({
           </select>
         </label>
       ) : flight && aircraft.length === 0 ? <p className="concierge-guidance concierge-full">{copy.noAircraft}</p> : null}
-      {vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Машин түрээсийн боломж, нөхцөлийг манай баг таны хүсэлтээр баталгаажуулна." : "Vehicle availability and terms are confirmed by our team with your request."}</p>}
-      {!flight && !vehicle && <p className="concierge-guidance concierge-full">{locale === "mn" ? "Энэ хүсэлтэд нислэг автоматаар орохгүй. Агаарын зураг авалт хийх бол нисдэг тэрэгний үйлчилгээг үндсэн сонголт болгож, зураг авалтыг нэмэлтээр сонгоорой." : "A flight is not automatically included. For an aerial shoot, choose helicopter charter as your main service and add photography."}</p>}
+      {vehicle && <p className="concierge-guidance concierge-full">{pageText[locale === "mn" ? "mn" : "en"].quoteForm.vehicleAvailabilityAndTerms}</p>}
+      {!flight && !vehicle && <p className="concierge-guidance concierge-full">{pageText[locale === "mn" ? "mn" : "en"].quoteForm.aFlightIsNot}</p>}
       <div className="concierge-full service-extras" role="group" aria-label={journey.extrasLabel}>
         <p className="choice-label">{journey.extrasLabel}</p>
         <div className="choice-grid choice-grid--extras">{extraIds.filter((id) => id !== values.service).map((id) => <ChoiceCard key={id} type="checkbox" name={`extra-${id}`} label={journey[id]} photo={photos[id]} badge={copy.bonus} checked={values.extras.includes(id)} onChange={() => toggleExtra(id)} />)}</div>
@@ -383,8 +355,8 @@ export default function QuoteForm({
           {values.org && <div><dt>{copy.org}</dt><dd>{values.org}</dd></div>}
           {values.notes && <div><dt>{copy.notes}</dt><dd>{values.notes}</dd></div>}
         </dl>
-        <div className="concierge-review-edit">{[0,1].map(index=><button key={index} type="button" onClick={()=>{setStep(index);revealStep();}}>{locale === "mn" ? "Засах" : "Edit"}: {copy.eyebrow[index].split(" / ")[1]}</button>)}</div>
-        <p className="note note--block">{locale === "mn" ? "Таны мэдээллийг хүсэлтийг хянаж, тантай холбогдоход ашиглана." : "Your details are used to review this enquiry and contact you."} <Link href={`/${locale}/privacy`}>{locale === "mn" ? "Мэдээллийн нууцлал" : "About your information"}</Link></p>
+        <div className="concierge-review-edit">{[0,1].map(index=><button key={index} type="button" onClick={()=>{setStep(index);revealStep();}}>{pageText[locale === "mn" ? "mn" : "en"].quoteForm.edit}: {copy.eyebrow[index].split(" / ")[1]}</button>)}</div>
+        <p className="note note--block">{pageText[locale === "mn" ? "mn" : "en"].quoteForm.yourDetailsAreUsed} <Link href={`/${locale}/privacy`}>{pageText[locale === "mn" ? "mn" : "en"].quoteForm.aboutYourInformation}</Link></p>
       </div>
     </>,
   ];

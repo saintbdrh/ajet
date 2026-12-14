@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PlannerPoint } from "@/lib/planner";
 import type { Locale } from "@/lib/i18n";
 import { OUTLINE, PROJ } from "@/lib/mongolia-map-data";
+import { plannerUiText } from "@/lib/text/planner-ui";
 
 function arc(from: PlannerPoint, to: PlannerPoint): [number, number][] {
   const rad = Math.PI / 180;
@@ -36,7 +37,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
   const events = useRef({onPick,onMove,onPlace});
   const resizeFit = useRef<() => void>(() => {});
   const [ready,setReady] = useState(false), [failed,setFailed] = useState(false), [theme,setTheme] = useState<"satellite" | "map">("satellite"), [expanded,setExpanded] = useState(false);
-  const mn=locale === "mn", text=(en:string,mongolian:string)=>mn?mongolian:en;
+  const mn=locale === "mn", pt=plannerUiText[mn ? "mn" : "en"];
   useEffect(()=>{ events.current={onPick,onMove,onPlace}; },[onPick,onMove,onPlace]);
   useEffect(()=>{
     let disposed=false; let resize:ResizeObserver|undefined;
@@ -89,8 +90,8 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
       });
       for(const [point,target,index] of [[from,"from",0],[to,"to",1]] as const){
         if(!point)continue;
-        const marker=L.marker([point.lat,point.lng],{draggable:true,autoPan:true,title:target === "from" ? text("Departure · drag to move","Эхлэх цэг · чирж өөрчлөх") : text("Destination · drag to move","Очих цэг · чирж өөрчлөх"),icon:L.divIcon({className:`atlas-map-marker${target===active?" is-active":""}`,html:`<span>${index===0?"A":"B"}</span>`,iconSize:[38,38],iconAnchor:[19,19]})});
-        const title=document.createElement("span");title.textContent=point.id.startsWith("custom-")?text("Your selected point","Таны сонгосон цэг"):point.name;
+        const marker=L.marker([point.lat,point.lng],{draggable:true,autoPan:true,title:target === "from" ? pt.map.departureDragToMove : pt.map.destinationDragToMove,icon:L.divIcon({className:`atlas-map-marker${target===active?" is-active":""}`,html:`<span>${index===0?"A":"B"}</span>`,iconSize:[38,38],iconAnchor:[19,19]})});
+        const title=document.createElement("span");title.textContent=point.id.startsWith("custom-")?pt.map.yourSelectedPoint:point.name;
         marker.bindTooltip(title,{permanent:true,direction:"bottom",className:"atlas-endpoint-tooltip",offset:[0,24]});
         marker.on("dragend",()=>{const p=marker.getLatLng().wrap();events.current.onMove(target,p.lat,p.lng);});marker.addTo(group);
       }
@@ -107,8 +108,8 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
   return <div ref={wrapper} className={`atlas-map-shell atlas-map-shell--${theme}${expanded?" is-expanded":""}`}>
     <div ref={element} className="atlas-map" role="region" aria-label={label}/>
     <div className="atlas-map-shade" aria-hidden="true"/>
-    <div className="atlas-map-controls"><div role="group" aria-label={text("Map style","Газрын зургийн төрөл")}><button type="button" aria-pressed={theme==="satellite"} onClick={()=>setTheme("satellite")}>{text("Satellite","Хиймэл дагуул")}</button><button type="button" aria-pressed={theme==="map"} onClick={()=>setTheme("map")}>{text("Map","Газрын зураг")}</button></div><button type="button" onClick={fit} aria-label={text("Fit journey to map","Чиглэлээ бүхэлд нь харах")} title={text("Fit journey to map","Чиглэлээ бүхэлд нь харах")}>⌖</button><button type="button" onClick={()=>setExpanded(!expanded)} aria-label={expanded?text("Close expanded map","Томруулсан зураг хаах"):text("Expand map","Зураг дэлгэх")} aria-pressed={expanded}>{expanded?"×":"⤢"}</button></div>
-    <div className="atlas-map-instruction"><span className="atlas-map-target">{active==="from"?"A":"B"}</span><span>{text("Tap to place your","Зураг дээр дарж")} <b>{active==="from"?text("departure","эхлэх цэгээ"):text("destination","очих цэгээ")}</b>{mn?" сонгоорой":""}</span><small>{text("Drag pins to fine-tune","Цэгийг чирж өөрчилж болно")}</small></div>
+    <div className="atlas-map-controls"><div role="group" aria-label={pt.map.mapStyle}><button type="button" aria-pressed={theme==="satellite"} onClick={()=>setTheme("satellite")}>{pt.map.satellite}</button><button type="button" aria-pressed={theme==="map"} onClick={()=>setTheme("map")}>{pt.map.map}</button></div><button type="button" onClick={fit} aria-label={pt.map.fitJourneyToMap} title={pt.map.fitJourneyToMap}>⌖</button><button type="button" onClick={()=>setExpanded(!expanded)} aria-label={expanded?pt.map.closeExpandedMap:pt.map.expandMap} aria-pressed={expanded}>{expanded?"×":"⤢"}</button></div>
+    <div className="atlas-map-instruction"><span className="atlas-map-target">{active==="from"?"A":"B"}</span><span>{pt.map.tapToPlaceYour} <b>{active==="from"?pt.map.departure:pt.map.destination}</b>{pt.map.chooseTail}</span><small>{pt.map.dragPinsToFine}</small></div>
     {!ready&&<p className="atlas-map-status" role="status">{failed?errorText:loading}</p>}
     {ready&&failed&&<p className="atlas-map-error" role="status">{errorText}</p>}
   </div>;

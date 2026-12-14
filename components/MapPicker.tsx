@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { mapPickerText as text } from "@/lib/text/map-picker";
 
 // One point on a map: click the map or drag the pin, type latitude and longitude (or paste "47.92, 106.92"), or search the places
 // the site already knows. Used by the booking pop-up ("choose on the map") and the admin coordinate tool. No address search service
@@ -10,20 +11,6 @@ import type { Locale } from "@/lib/i18n";
 export type MapPoint = { lat: number; lng: number };
 export type KnownPlace = { name: string; lat: number; lng: number };
 
-const text = {
-  mn: {
-    search: "Газрын нэр эсвэл координат (47.92, 106.92)", lat: "Өргөрөг", lng: "Уртраг", apply: "Координат оруулах", none: "Олдсонгүй",
-    invalid: "Өргөрөг −90…90, уртраг −180…180 байх ёстой.", hint: "Газрын зураг дээр дарж эсвэл тэмдгийг чирж цэгээ сонгоно уу.",
-    satellite: "Хиймэл дагуул", map: "Газрын зураг", loading: "Газрын зургийг ачаалж байна…", failed: "Газрын зураг ачаалагдсангүй. Координатаа гараар оруулна уу.",
-    open: "Google Maps-д нээх",
-  },
-  en: {
-    search: "Place name or coordinates (47.92, 106.92)", lat: "Latitude", lng: "Longitude", apply: "Use coordinates", none: "No match",
-    invalid: "Latitude must be −90…90 and longitude −180…180.", hint: "Click the map or drag the pin to choose the point.",
-    satellite: "Satellite", map: "Map", loading: "Loading the map…", failed: "The map could not load. Enter the coordinates by hand.",
-    open: "Open in Google Maps",
-  },
-} as const;
 
 export const validPoint = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 const round = (value: number) => Math.round(value * 1e5) / 1e5;

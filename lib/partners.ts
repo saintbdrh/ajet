@@ -5,6 +5,7 @@
 // and set `logo` below (for example "/img/partners/march-nine.svg"). Until then the partner's name is shown as plain text; the site never
 // draws an imitation of someone else's logo.
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | "apollo" | "mongol-tour" | "butele";
 export type Partner = { id: PartnerId; name: string; logo?: string; role: Record<Locale, string>; url?: string };
@@ -27,3 +28,6 @@ export const partners: Record<PartnerId, Partner> = {
 
 /** The partners shown together in the "Partners" strip, in this order. */
 export const partnerStrip: PartnerId[] = ["airbus", "miat", "march-nine", "intermed", "sos"];
+
+// What each partner does (the names are proper names) can be changed on the admin Text screen ("All other text").
+registerUiText("partners", partners);

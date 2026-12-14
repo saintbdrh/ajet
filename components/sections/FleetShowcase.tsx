@@ -1,5 +1,6 @@
 import AircraftBand, { type AircraftSpec } from "@/components/home/AircraftBand";
-import { getFleet, getSiteText } from "@/lib/content";
+import { getFleet, getMediaSlots, getSiteText } from "@/lib/content";
+import { photoOf, slotPhoto } from "@/lib/photos";
 import { homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
 
@@ -7,13 +8,11 @@ import type { Locale } from "@/lib/i18n";
 // Client-supplied facts (twin engines, 8 seats, 2 aircraft) always show; range, cruise speed and payload appear once they are entered
 // and marked verified, with their source, on the admin Aircraft screen (the site never shows an unchecked figure). The labels and the
 // number of helicopters are on the admin Text screen (Fleet · Aircraft). Photos: the A-JET livery edits (December 2026).
-const photos = [
-  { src: "/img/ajet/ec145-steppe-storm.webp", alt: { mn: "Шуурганы өмнөх тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe under a storm sky" } },
-  { src: "/img/ajet/ec145-lakeshore-rocks.webp", alt: { mn: "Нуурын хадан эрэгт буусан A-JET EC145", en: "The A-JET EC145 on a rocky lakeshore" } },
-];
+// The two photos are slots home-fleet-1 and home-fleet-2 (lib/photo-slots.ts): replace them or move their focus in the on-site editor.
+const photoSlots = ["home-fleet-1", "home-fleet-2"];
 
 export default async function FleetShowcase({ locale }: { locale: Locale }) {
-  const [cms, fleet] = await Promise.all([getSiteText(locale), getFleet()]);
+  const [cms, fleet, slots] = await Promise.all([getSiteText(locale), getFleet(), getMediaSlots()]);
   const t = homeCopy[locale];
   const aircraft = fleet.find((item) => !item.placeholder);
   const verified = aircraft?.specificationsVerified ? aircraft : undefined;
@@ -31,7 +30,7 @@ export default async function FleetShowcase({ locale }: { locale: Locale }) {
       name={aircraft?.name ?? "Airbus EC145"}
       intro={t.aircraftIntro}
       specs={specs}
-      photos={photos.map((photo) => ({ src: photo.src, alt: photo.alt[locale] }))}
+      photos={photoSlots.map((key) => { const photo = slotPhoto(slots, key); return { src: photo.src, image: photo.image, style: photo.style, slot: key, alt: photoOf(slots, key).alt[locale] }; })}
       action={{ href: "#booking", label: cms.fleetBookButton }}
       prevLabel={t.prev}
       nextLabel={t.next}

@@ -4,6 +4,7 @@
 // Still to come from the client: the company's registered legal name (`controller`) and a privacy contact; until then the page
 // shows the contact phone and email from the Text screen.
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 export const PRIVACY_UPDATED = "2026-11-30";
 
@@ -207,3 +208,6 @@ export const privacyText: Record<Locale, PrivacyText> = {
     ],
   },
 };
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("privacy", privacyText);

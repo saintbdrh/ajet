@@ -16,7 +16,7 @@ export const MAX_VIDEO_SECONDS = 60;
 
 /** Uploaded object keys look like uploads/<uuid>.<ext>; built-in fallbacks are /img/<file> in public/. */
 export const UPLOAD_KEY_PATTERN = /^uploads\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|webm)$/;
-export const STATIC_IMAGE_PATTERN = /^\/img\/(?:(?:brand|ajet|design|places)\/)?[a-zA-Z0-9._-]+$/;
+export const STATIC_IMAGE_PATTERN = /^\/img\/(?:(?:brand|ajet|design|places|partners|shop)\/)?[a-zA-Z0-9._-]+$/;
 
 export function isVideoKey(key: string | null | undefined): boolean {
   return Boolean(key && /\.(mp4|webm)$/.test(key));
@@ -62,6 +62,7 @@ export type MediaSlot = {
   alt: Localized;
   creditText: string;
   creditUrl: string;
+  saved?: boolean;
 };
 
 const noCredit = { creditText: "", creditUrl: "" };

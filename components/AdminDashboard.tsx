@@ -12,6 +12,7 @@ import { serviceName } from "@/lib/journey";
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { previewCopy, previewQuotes } from "@/lib/admin-preview";
 import { cmsFields } from "@/lib/cms-fields";
+import { uiTextFields, uiTextSection } from "@/lib/ui-text-catalog";
 import type { Locale } from "@/lib/i18n";
 import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionHelp, cmsSectionText } from "@/lib/admin-dictionary";
 import ImagePicker from "@/components/ImagePicker";
@@ -274,6 +275,8 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [viewPath, setViewPath] = useState("/mn");
   const [copy, setCopy] = useState<Record<Locale, Record<string, string | null>>>({ mn: {}, en: {} });
   const [savedCopy, setSavedCopy] = useState<Record<Locale, Record<string, string | null>>>({ mn: {}, en: {} });
+  // "All other text" groups render their fields only once opened (about a thousand strings in all).
+  const [openUiGroups, setOpenUiGroups] = useState<string[]>([]);
   const [photos, setPhotos] = useState<AdminPhoto[]>([]);
   const [photoForm, setPhotoForm] = useState<AdminPhoto | null>(null);
   const [revisionRefresh, setRevisionRefresh] = useState(0);
@@ -1043,6 +1046,28 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   };
 
   const visibleFields = cmsFields.filter((field) => matchesQuery([field.key, cmsFieldText(locale, field), cmsSectionText(locale, field.group), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" ")));
+  const visibleUiFields = tab === "content" ? uiTextFields.filter((field) => matchesQuery([field.key, uiTextSection(locale, field.source), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" "))) : [];
+  // A dictionary string has no name of its own: its legend is the built-in wording, in the admin's language.
+  const uiLegend = (defaults: Record<Locale, string>) => { const text = defaults[locale] || defaults[locale === "mn" ? "en" : "mn"]; return text.length > 80 ? `${text.slice(0, 80)}…` : text; };
+  // One editable text in both languages: saved wording, the built-in default under it, reset and history.
+  const copyPair = (key: string, legend: string, defaults: Record<Locale, string>, multiline: boolean, input?: string, languages: readonly Locale[] = ["mn", "en"]) => <fieldset className="cms-field-pair" key={key}>
+    <legend>{legend}</legend>
+    {languages.map((language) => {
+      const value = copy[language][key];
+      const saved = savedCopy[language][key];
+      const original = defaults[language];
+      const update = (next: string) => setCopy((current) => ({ ...current, [language]: { ...current[language], [key]: next } }));
+      return <label key={language}>{adminText(locale, language === "mn" ? "mongolian" : "english")}{saved ? ` · ${adminText(locale, "contentCustom")}` : ""}
+      {multiline
+        ? <textarea rows={3} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />
+        : <input type={input ?? "text"} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />}
+      <small>{original ? <>{adminText(locale, "contentDefault")}: <span lang={language}>{original}</span></> : adminText(locale, "contentEmptyDefault")}</small>
+      {saved && !value?.trim() && <small role="status">{adminText(locale, "contentResetPending")}</small>}
+      <button type="button" className="admin-link cms-reset" disabled={!value && !saved} onClick={() => setCopy((current) => ({ ...current, [language]: { ...current[language], [key]: null } }))}>{adminText(locale, "contentReset")}</button>
+    </label>;
+    })}
+    {languages.map((language) => <AdminHistory key={language} entityType="copy" entityId={`${language}:${key}`} locale={locale} onRestored={() => setRevisionRefresh((value) => value + 1)} />)}
+  </fieldset>;
   const tabDescriptions: Record<Tab, string> = locale === "mn" ? {
     today: "Өнөөдөр танаас юу хүлээж байгааг эндээс хараарай.", templates: "Ажилтнуудын илгээдэг имэйлийн бэлэн загварыг Монгол, Англи хэлээр засах.", profile: "Таны нэр, утас, хэл. Имэйл дээр таны нэр гарын үсэг болно.",
     settings: "Компанийн мэдээлэл, холболтууд, илгээсэн мессеж, өөрчлөлтийн бүртгэл.",
@@ -1172,26 +1197,19 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
               <form className="admin-form" onSubmit={saveContent}>
                 {[...new Set(visibleFields.map((field) => field.group))].map((group, groupIndex) => <details className="admin-copy-group" key={group} open={query.length > 0 || groupIndex === 0}>
                   <summary>{cmsSectionText(locale, group)}<span>{visibleFields.filter((field) => field.group === group).length}</span></summary>
-                  <div className="cms-field-list"><small>{cmsSectionHelp(locale, group)}</small>{visibleFields.filter((field) => field.group === group).map((field) => <fieldset className="cms-field-pair" key={field.key}>
-                    <legend>{cmsFieldText(locale, field)}</legend>
-                    {(["mn", "en"] as const).map((language) => {
-                      const value = copy[language][field.key];
-                      const saved = savedCopy[language][field.key];
-                      const original = field.defaults[language];
-                      const update = (next: string) => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: next } }));
-                      return <label key={language}>{adminText(locale, language === "mn" ? "mongolian" : "english")}{saved ? ` · ${adminText(locale, "contentCustom")}` : ""}
-                      {field.multiline
-                        ? <textarea rows={3} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />
-                        : <input type={"input" in field ? field.input : "text"} lang={language} value={value ?? ""} placeholder={original} onChange={(event) => update(event.target.value)} />}
-                      <small>{original ? <>{adminText(locale, "contentDefault")}: <span lang={language}>{original}</span></> : adminText(locale, "contentEmptyDefault")}</small>
-                      {saved && !value?.trim() && <small role="status">{adminText(locale, "contentResetPending")}</small>}
-                      <button type="button" className="admin-link cms-reset" disabled={!value && !saved} onClick={() => setCopy((current) => ({ ...current, [language]: { ...current[language], [field.key]: null } }))}>{adminText(locale, "contentReset")}</button>
-                    </label>;
-                    })}
-                    <AdminHistory entityType="copy" entityId={`mn:${field.key}`} locale={locale} onRestored={() => setRevisionRefresh((value) => value + 1)} />
-                    <AdminHistory entityType="copy" entityId={`en:${field.key}`} locale={locale} onRestored={() => setRevisionRefresh((value) => value + 1)} />
-                  </fieldset>)}</div>
+                  <div className="cms-field-list"><small>{cmsSectionHelp(locale, group)}</small>{visibleFields.filter((field) => field.group === group).map((field) =>
+                    copyPair(field.key, cmsFieldText(locale, field), field.defaults, !!field.multiline, "input" in field ? field.input : undefined))}</div>
                 </details>)}
+                {visibleUiFields.length > 0 && <div className="admin-panel-heading"><div><h2>{adminText(locale, "contentAllOther")}</h2><p>{adminText(locale, "contentAllOtherIntro")}</p></div></div>}
+                {[...new Set(visibleUiFields.map((field) => field.source))].map((source) => {
+                  const fields = visibleUiFields.filter((field) => field.source === source);
+                  const shown = query.length > 0 || openUiGroups.includes(source);
+                  return <details className="admin-copy-group" key={`ui-${source}`} open={shown}
+                    onToggle={(event) => { const open = event.currentTarget.open; setOpenUiGroups((list) => open ? [...new Set([...list, source])] : list.filter((item) => item !== source)); }}>
+                    <summary>{uiTextSection(locale, source)}<span>{fields.length}</span></summary>
+                    {shown && <div className="cms-field-list">{fields.map((field) => copyPair(field.key, uiLegend(field.defaults), field.defaults, field.multiline, undefined, field.languages))}</div>}
+                  </details>;
+                })}
                 <div className="admin-save-bar">
                   {hasUnsavedCopy && <span role="status">{adminText(locale, "contentUnsaved")}</span>}
                   <button className="btn admin-submit" type="submit" disabled={busy || !hasUnsavedCopy}>{busy ? adminText(locale, "saving") : adminText(locale, "save")}</button>

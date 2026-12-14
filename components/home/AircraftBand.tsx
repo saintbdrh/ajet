@@ -13,7 +13,7 @@ export type AircraftSpec = { label: string; value: string };
  * It replaced the photo slideshow (FleetSlideshow) in December 2026.
  */
 export default function AircraftBand({ title, name, intro, specs, photos, action, prevLabel, nextLabel }: {
-  title: string; name: string; intro: string; specs: AircraftSpec[]; photos: { src: string; alt: string }[];
+  title: string; name: string; intro: string; specs: AircraftSpec[]; photos: { src: string; alt: string; image?: string; slot?: string; style?: React.CSSProperties }[];
   action: { href: string; label: string }; prevLabel: string; nextLabel: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -32,7 +32,7 @@ export default function AircraftBand({ title, name, intro, specs, photos, action
         if (start !== null && end !== undefined && Math.abs(end - start) > 40) move(end < start ? 1 : -1);
       }}>
       {photos.map((item, at) => (
-        <img key={item.src} className="nd-aircraft__photo" src={item.src} srcSet={photoSrcSet(item.src)} sizes="100vw" alt={at === shown ? item.alt : ""}
+        <img key={item.slot ?? item.src} className="nd-aircraft__photo" src={item.src} srcSet={photoSrcSet(item.image ?? item.src)} style={item.style} data-slot={item.slot} sizes="100vw" alt={at === shown ? item.alt : ""}
           aria-hidden={at !== shown} data-on={at === shown} loading="lazy" width="1600" height="900" />
       ))}
       <div className="nd-aircraft__shade" aria-hidden="true" />

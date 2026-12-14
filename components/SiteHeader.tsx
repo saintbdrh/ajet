@@ -10,6 +10,7 @@ import type { SiteText } from "@/lib/cms-fields";
 import { features } from "@/lib/motion";
 import { contactPhones } from "@/lib/phone";
 import { uiText } from "@/lib/ui-text";
+import { pageText } from "@/lib/text/page-text";
 
 /** Past this many pixels the header takes its solid surface and may hide while scrolling down (motion item 10). */
 const SOLID_AFTER = 80;
@@ -142,23 +143,23 @@ export default function SiteHeader({
   }, [open]);
 
   // The main sections of the one-page site, in page order. Merch sits inside the A-Jet Lounge section.
-  const primary: [string, string][] = [["home", mn ? "Нүүр" : "Home"]];
+  const primary: [string, string][] = [["home", pageText[mn ? "mn" : "en"].header.home]];
   // Pages of their own, after Home: Services, Plan Your Journey, Blog (only once a post is published).
   const pages: [string, string][] = [
     [`/${locale}/services`, cms.navServices],
     [`/${locale}/estimate`, cms.navEstimate],
-    ...(hasBlog ? [[`/${locale}/blog`, mn ? "Блог" : "Blog"] as [string, string]] : []),
+    ...(hasBlog ? [[`/${locale}/blog`, pageText[mn ? "mn" : "en"].header.blog] as [string, string]] : []),
   ];
-  const contactLabel = mn ? "Холбоо барих" : "Contact";
+  const contactLabel = pageText[mn ? "mn" : "en"].header.contact;
   // About Us (client brief 9.1): company profile, blog, work with us, safety certificates, social media and the fleet.
   const aboutLabel = cms.navAbout;
   const about: [string, string][] = [
-    [`/${locale}/about`, mn ? "Байгууллагын танилцуулга" : "Company Profile"],
+    [`/${locale}/about`, pageText[mn ? "mn" : "en"].header.companyProfile],
     [`/${locale}/fleet`, cms.navFleet],
-    [`/${locale}/safety`, mn ? "Аюулгүй ажиллагаа, гэрчилгээ" : "Safety Certificates"],
-    [`/${locale}/lounge`, mn ? "Лоунж" : "Lounge"],
-    [`/${locale}/work`, mn ? "Бидэнтэй хамтран ажиллах" : "Work With Us"],
-    [`/${locale}/about#social`, mn ? "Сошиал сувгууд" : "Social Media"],
+    [`/${locale}/safety`, pageText[mn ? "mn" : "en"].header.safetyCertificates],
+    [`/${locale}/lounge`, pageText[mn ? "mn" : "en"].header.lounge],
+    [`/${locale}/work`, pageText[mn ? "mn" : "en"].header.workWithUs],
+    [`/${locale}/about#social`, pageText[mn ? "mn" : "en"].header.socialMedia],
   ];
   const pageLink = ([href, label]: [string, string], className?: (on: boolean) => string | undefined, onClick?: () => void) =>
     <Link key={href} href={href} className={className?.(!!current(href))} onClick={onClick} aria-current={current(href)}>{label}</Link>;
@@ -171,7 +172,7 @@ export default function SiteHeader({
   const sectionLink = (id: string, label: string, className?: string, onClick?: () => void) => (isHome
     ? <a key={id} href={`#${id}`} className={className} onClick={onClick} aria-current={active === id ? "location" : undefined}>{label}</a>
     : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={onClick}>{label}</Link>);
-  const bookNow = mn ? "Захиалах" : "Book Now";
+  const bookNow = pageText[mn ? "mn" : "en"].header.bookNow;
   // Book Now scrolls to the flight request form at the top of the home page.
   const bookHref = isHome ? "#booking" : `/${locale}#booking`;
 
@@ -215,7 +216,7 @@ export default function SiteHeader({
 
         {/* Desktop and larger tablets (800px and wider): the earlier header with the three main links and the request button. */}
         {/* No underline: the current page's link is in full white, the others dimmed until hovered (identity.css, "Motion" 11). */}
-        <nav className="hdr__nav fig-hdr__desktop" aria-label={mn ? "Үндсэн цэс" : "Main navigation"}>
+        <nav className="hdr__nav fig-hdr__desktop" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation}>
           {primary.map(([id, label]) => sectionLink(id, label, isHome && (active === id || active === "") ? "is-active" : undefined))}
           {pages.map((page) => pageLink(page, (on) => (on ? "is-active" : undefined)))}
           <div className={`hdr-about${aboutOpen ? " is-open" : ""}`}>
@@ -252,12 +253,12 @@ export default function SiteHeader({
               <path className="bar-top" d="M4 7h16" />
               <path className="bar-bottom" d="M4 17h16" />
             </svg>
-            <span>{open ? (mn ? "Хаах" : "Close") : (mn ? "Цэс" : "Menu")}</span>
+            <span>{open ? (pageText[mn ? "mn" : "en"].header.close) : (pageText[mn ? "mn" : "en"].header.menu)}</span>
           </button>
         </div>
       </div>
 
-      <nav id="site-menu" className="fig-hdr__panel" aria-label={mn ? "Үндсэн цэс" : "Main navigation"} hidden={!open}>
+      <nav id="site-menu" className="fig-hdr__panel" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation} hidden={!open}>
         <div className="fig-wrap fig-hdr__panel-inner">
           <ul className="fig-hdr__primary">
             {primary.map(([id, label], index) => <li key={id} style={row(index)}>{sectionLink(id, label, undefined, follow(isHome ? id : true))}</li>)}

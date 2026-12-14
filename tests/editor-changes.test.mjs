@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './helpers/ts-resolve.mjs';
 
 const {
-  emptyChanges, emptyHistory, countChanges, effectiveText, stageText, stagePhoto, removeChange,
+  emptyChanges, emptyHistory, countChanges, effectiveText, stageText, stagePhoto, stageStyle, removeChange,
   remember, undo, redo, contentPayload, afterPublish, samePhoto, stageOrder, layoutPayload,
 } = await import('../lib/editor-changes.ts');
 
@@ -16,7 +16,7 @@ test('A text edit is held in the draft and shows instead of the saved text', () 
   assert.equal(countChanges(changes), 1);
   assert.equal(effectiveText(changes, 'homeTitle', 'Saved title', 'Built-in title'), 'New title');
   assert.equal(effectiveText(changes, 'other', 'Saved other', 'Built-in other'), 'Saved other', 'untouched fields show what is saved');
-  assert.deepEqual(emptyChanges, { text: {}, photos: {}, order: {} }, 'staging never changes the previous draft');
+  assert.deepEqual(emptyChanges, { text: {}, photos: {}, order: {}, styles: {} }, 'staging never changes the previous draft');
 });
 
 test('An edit that leaves the text as saved is not a change', () => {
@@ -90,6 +90,15 @@ test('Publishing sends every text in one all-or-nothing call, and a partial fail
   assert.equal(countChanges(afterPublish(changes, { text: false, photos: [] })), 4, 'nothing published, nothing cleared');
 });
 
+test('Publishing record text independently keeps failed text edits staged', () => {
+  let changes = stageText(emptyChanges, 'uiKey', 'UI edit', 'UI saved', 'UI default');
+  changes = stageText(changes, 'db:service:a:title:mn', 'Service edit', 'Service saved', 'Service default');
+  assert.deepEqual(contentPayload('mn', changes, ['uiKey']), { locale: 'mn', values: { uiKey: 'UI edit' } });
+
+  const left = afterPublish(changes, { text: false, textKeys: ['db:service:a:title:mn'], photos: [] });
+  assert.deepEqual(left.text, { uiKey: 'UI edit' }, 'only the failed site-copy request remains');
+});
+
 test('an order change counts, drops when put back, and clears after publishing', () => {
   const saved = ['a', 'b', 'c'];
   const moved = stageOrder(emptyChanges, 'home.why', ['b', 'a', 'c'], saved);
@@ -99,4 +108,17 @@ test('an order change counts, drops when put back, and clears after publishing',
   assert.equal(countChanges(removeChange(moved, 'order', 'home.why')), 0);
   assert.equal(countChanges(afterPublish(moved, { text: true, photos: [] })), 1, 'order stays if it failed');
   assert.equal(countChanges(afterPublish(moved, { text: true, photos: [], order: true })), 0);
+});
+
+test('element styles participate in change counts, undo state, review reverts, and partial publishing', () => {
+  const saved = { kind: 'text', align: 'left', size: 125 };
+  const change = { page: '/quote', target: 'text:quote.note:0', style: { kind: 'text', align: 'center', size: 160 } };
+  const staged = stageStyle(emptyChanges, change, saved);
+  assert.equal(countChanges(staged), 1);
+  assert.deepEqual(staged.styles['/quote\u0000text:quote.note:0'].style, change.style);
+  assert.equal(countChanges(stageStyle(staged, { ...change, style: saved }, saved)), 0);
+  assert.equal(countChanges(removeChange(staged, 'style', '/quote\u0000text:quote.note:0')), 0);
+  assert.equal(countChanges(afterPublish(staged, { text: true, photos: [] })), 1, 'a failed style remains staged');
+  assert.equal(countChanges(afterPublish(staged, { text: true, photos: [], styles: ['/quote\u0000text:quote.note:0'] })), 0);
+  assert.equal(countChanges(stageStyle(emptyChanges, { ...change, style: { kind: 'text', size: 100, x: 0 } }, null)), 0);
 });

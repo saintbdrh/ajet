@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { pageText } from "@/lib/text/page-text";
 
 /**
  * Renders a value that may still be a bracketed placeholder, e.g. "[AOC No.]".
@@ -11,7 +12,7 @@ export default function Value({ children, className, locale = "en" }: { children
   return (
     <span className={[className, pending ? "is-pending" : ""].filter(Boolean).join(" ")}>
       {text}
-      {pending && <span className="sr-only"> {locale === "mn" ? "(баталгаажуулах шаардлагатай)" : "(to be confirmed)"}</span>}
+      {pending && <span className="sr-only"> {pageText[locale === "mn" ? "mn" : "en"].value.toBeConfirmed}</span>}
     </span>
   );
 }

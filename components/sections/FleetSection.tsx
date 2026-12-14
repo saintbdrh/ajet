@@ -6,6 +6,7 @@ import { getFleet, getMediaSlots, getSiteText, mediaUrl } from "@/lib/content";
 import { fleetGallerySlots, photoProps } from "@/lib/photos";
 import { t, type Locale } from "@/lib/i18n";
 import RollLabel from "@/components/RollLabel";
+import { pageText } from "@/lib/text/page-text";
 
 // The fleet content (portrait, both aircraft with their specifications, gallery, passenger guide), used by the Fleet page and
 // by the Fleet section of the home page, so the two can never drift apart.
@@ -17,7 +18,7 @@ export default async function FleetSection({ locale }: { locale: Locale }) {
       <section className="section section--tight">
         <div className="wrap">
           {/* A photograph of the aircraft (the interactive 3D model was removed from this page). */}
-          <img className="fleet-photo" src="/img/ajet/ec145-forest-pad-side.webp" alt={locale === "mn" ? "Ойн дундах буух талбайд зогсож буй A-JET EC145 (JU5598)" : "The A-JET EC145 (JU5598) on a helipad among the forest"} width="1344" height="576" loading="lazy" />
+          <img className="fleet-photo" src="/img/ajet/ec145-forest-pad-side.webp" alt={pageText[locale === "mn" ? "mn" : "en"].fleet.theAJetEc145} width="1344" height="576" loading="lazy" />
         </div>
       </section>
 

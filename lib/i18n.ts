@@ -1,5 +1,6 @@
 import { journeyCopy } from "@/lib/journey";
 import { uiText } from "@/lib/ui-text";
+import { registerUiText } from "@/lib/ui-text-registry";
 export const locales = ["mn", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
@@ -23,11 +24,11 @@ const dict = {
     // cta: the hero booking bar's main button.
     hero: { cta: "Үнийн санал авах", phone: "Утсаар холбогдох" },
     home: {
-      title: "Бидний хариуцлага.",
+      title: "Агаар дахь аюулгүй сонголт",
       intro: "Монгол орноор нисдэг тэргээр аялаарай. Ажил, амралтын нислэгийг таны чиглэл, хуваарьт тохируулан төлөвлөнө.",
       bar: {
         label: "Аяллаа хурдан төлөвлөх", from: "Хаанаас", to: "Хаашаа", toPlaceholder: "Очих газар", toRequired: "Очих газраа сонгоно уу",
-        when: "Хэзээ", whenPlaceholder: "Явах өдөр", persons: "Зорчигч", personsPlaceholder: "Хүний тоо", submit: "Чиглэлээ төлөвлөх",
+        when: "Хэзээ", whenPlaceholder: "Явах өдөр", persons: "Зорчигчийн тоо", personsPlaceholder: "Хүний тоо", submit: "Чиглэлээ төлөвлөх",
         trip: "Нислэгийн төрөл", oneWay: "Нэг талын", roundTrip: "Хоёр талын",
       },
       aircraftBook: "Нислэгийн хүсэлт илгээх", aircraftPrev: "Өмнөх нисдэг тэрэг", aircraftNext: "Дараагийн нисдэг тэрэг",
@@ -204,7 +205,7 @@ const dict = {
     foot: {
       tagline: "Улаанбаатараас эхлэх захиалгат нислэг. Ажил хэргийн болон аяллын нислэгээ A-JET-тэй төлөвлөөрэй.",
       explore: "Аяллын мэдээлэл", company: "Компани", contact: "Холбогдох", groupServices: "Үйлчилгээ", groupHelp: "Тусламж",
-      work: "Бидэнтэй хамтран ажиллах", blog: "Блог, мэдээ",
+      work: "Бидэнтэй хамтран ажиллах", blog: "Мэдээлэл",
       legal: "Нууцлал · Үйлчилгээний нөхцөл",
       note: "Нислэг бүр нисгэгч, үйл ажиллагааны албаны шалгалтын дараа баталгаажна.",
       rights: "© 2026 A-JET Aviation. Бүх эрх хуулиар хамгаалагдсан.",
@@ -225,7 +226,7 @@ const dict = {
     desc: "Private helicopter charter in Mongolia, catering, private transfers and professional photography. Personal travel arrangements, confirmed by the A-JET team.",
     hero: { cta: "Request a quote", phone: "Speak to us" },
     home: {
-      title: "In trusted hands",
+      title: "The safe choice in the air",
       intro: "Explore Mongolia by helicopter. Private flights for business and leisure, planned around your route and schedule.",
       bar: {
         label: "Plan your journey", from: "From", to: "To", toPlaceholder: "Destination", toRequired: "Choose a destination",
@@ -429,3 +430,6 @@ export type Dict = Widen<(typeof dict)["mn"]>;
 
 /** Built-in dictionary for a locale. Editable strings come from getSiteText() instead. */
 export const t = (locale: Locale): Dict => dict[locale] as Dict;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("site", dict);

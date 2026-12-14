@@ -10,6 +10,7 @@
 // - maintenance schedules and inspection intervals; technical service descriptions; aircraft-specific (EC145) requirements
 // - the official safety statement
 import type { Locale } from "@/lib/i18n";
+import { registerUiText } from "@/lib/ui-text-registry";
 
 type L = Record<Locale, string>;
 export type Status = "confirmed" | "pending";
@@ -58,3 +59,6 @@ export const safetyMaintenanceText = {
     pendingNote: "Details will be published once confirmed by the operator.",
   },
 } as const;
+
+// The admin Text screen can change these strings (lib/ui-text-registry.ts).
+registerUiText("safetyMaintenance", safetyMaintenanceText);

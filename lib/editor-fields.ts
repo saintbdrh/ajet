@@ -12,23 +12,36 @@ import {
 import { cmsFieldText, cmsSectionText } from "@/lib/admin-dictionary";
 import { sitemapPaths } from "@/lib/sitemap-paths";
 import type { Locale } from "@/lib/i18n";
+import { uiTextFields, uiTextSection } from "@/lib/ui-text-catalog";
+import type { Aircraft, Destination } from "@/lib/content";
+import type { CharterService } from "@/lib/charter-services";
+import type { AdminPlace } from "@/lib/routes";
 
 export type EditorField = {
   key: string;
   /** "Home · Heading", the same wording the admin Text screen uses. */
   label: string;
-  group: CmsGroup;
+  /** "other" for the strings of "All other text" (lib/ui-text-catalog.ts): every other piece of wording on the site. */
+  group: CmsGroup | "other" | "record";
   groupLabel: string;
   value: string;
   defaultValue: string;
   multiline: boolean;
+  record?: InlineTextTarget;
 };
+
+export type InlineTextTarget =
+  | { type: "service"; id: string; locale: Locale }
+  | { type: "aircraft"; id: string }
+  | { type: "destination"; id: string; locale: Locale }
+  | { type: "route-place"; id: string; locale: Locale };
 
 export type EditorPage = { path: string; label: string; group: CmsGroup };
 
 /** A photo slot with the URLs already resolved, so the browser can match the rendered <img>. */
 export type EditorSlot = {
   key: string;
+  label?: string;
   imageKey: string;
   /** Resolved URL of imageKey, used to match the <img> the page rendered. */
   path: string;
@@ -89,4 +102,74 @@ export function editorFields(locale: Locale, text: SiteText): EditorField[] {
     defaultValue: field.defaults[locale],
     multiline: Boolean(field.multiline),
   }));
+}
+
+/**
+ * Every other string on the site ("All other text" on the Text screen), so the on-site editor can bind and change any
+ * wording, not only the named fields. `saved` is the locale's ui* rows (getUiCopy). Listed after the named fields, so a
+ * named field wins when both show the same text.
+ */
+export function editorUiFields(locale: Locale, saved: Record<string, string>): EditorField[] {
+  return uiTextFields
+    .filter((field) => field.languages.includes(locale) && field.defaults[locale].trim())
+    .map((field) => {
+      const section = uiTextSection(locale, field.source);
+      const original = field.defaults[locale];
+      return {
+        key: field.key,
+        label: `${section} · ${original.length > 60 ? `${original.slice(0, 60)}…` : original}`,
+        group: "other" as const,
+        groupLabel: section,
+        value: saved[field.key]?.trim() ? saved[field.key] : original,
+        defaultValue: original,
+        multiline: field.multiline,
+      };
+    });
+}
+
+/** Names rendered from public records, which must be saved back to the same records as their admin screens. */
+export function editorRecordFields(
+  locale: Locale,
+  services: readonly Pick<CharterService, "id" | "title">[],
+  aircraft: readonly Pick<Aircraft, "id" | "name">[],
+  destinations: readonly Pick<Destination, "id" | "name">[],
+  places: readonly Pick<AdminPlace, "id" | "nameMn" | "nameEn" | "isPublished">[],
+): EditorField[] {
+  const section = locale === "mn" ? "Өгөгдлийн сан" : "Database content";
+  const field = (target: InlineTextTarget, key: string, label: string, value: string): EditorField => ({
+    key,
+    label: `${section} · ${label}`,
+    group: "record",
+    groupLabel: section,
+    value,
+    defaultValue: value,
+    multiline: false,
+    record: target,
+  });
+  return [
+    ...services.map((service) => field(
+      { type: "service", id: service.id, locale },
+      `db:service:${service.id}:title:${locale}`,
+      `${service.id} · ${locale === "mn" ? "үйлчилгээний нэр" : "service name"}`,
+      service.title[locale],
+    )),
+    ...aircraft.map((item) => field(
+      { type: "aircraft", id: item.id },
+      `db:aircraft:${item.id}:name`,
+      `${item.id} · ${locale === "mn" ? "нисэх аппаратын нэр" : "aircraft name"}`,
+      item.name,
+    )),
+    ...destinations.map((item) => field(
+      { type: "destination", id: item.id, locale },
+      `db:destination:${item.id}:name:${locale}`,
+      `${item.id} · ${locale === "mn" ? "чиглэлийн нэр" : "destination name"}`,
+      item.name[locale],
+    )),
+    ...places.filter((item) => item.isPublished).map((item) => field(
+      { type: "route-place", id: item.id, locale },
+      `db:route-place:${item.id}:name:${locale}`,
+      `${item.id} · ${locale === "mn" ? "буух цэг / газрын нэр" : "landing site / place name"}`,
+      locale === "mn" ? item.nameMn : item.nameEn,
+    )),
+  ];
 }

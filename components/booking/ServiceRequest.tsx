@@ -16,6 +16,8 @@ import { flagInvalid, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
 import { readTrip, saveTrip } from "@/lib/trip-memory";
+import { serviceRequestText as text } from "@/lib/text/service-request";
+import { pageText } from "@/lib/text/page-text";
 
 // One request form per service on the Services cards, in the same Claude Design style as the flight request (pop-up, two-month
 // calendar, place picker, pill choices, counters). Each asks only what its service needs, then sends to /api/quote like every other
@@ -33,72 +35,6 @@ export function ServiceRequestButton({ serviceId, className, children }: { servi
   );
 }
 
-const text = {
-  mn: {
-    request: "Хүсэлт илгээх", close: "Хаах", contact: "Холбоо барих мэдээлэл", name: "Овог нэр", phone: "Утас", email: "И-мэйл (заавал биш)",
-    send: "Хүсэлт илгээх", sending: "Илгээж байна…", notConfirmed: "Энэ нь хүсэлт бөгөөд баталгаажсан захиалга биш.",
-    ok: "Таны хүсэлтийг хүлээн авлаа. Манай баг боломж, үнийн мэдээллийг шалгаад тантай холбогдох болно.", okTitle: "Хүсэлтийг хүлээн авлаа", reference: "Хүсэлтийн дугаар",
-    needName: "Нэрээ бичнэ үү.", needPhone: "Утасны дугаараа зөв бичнэ үү (жишээ: 9911 2233).", needEmail: "И-мэйл хаягаа зөв бичнэ үү.", needDate: "Огноогоо сонгоно уу.",
-    needChoice: "Тэмдэглэсэн сонголтоо хийнэ үү.", needPlace: "Байршлаа сонгоно уу.", needAll: "Тэмдэглэсэн талбаруудыг бөглөнө үү.",
-    departTime: "Хөөрөх цаг", flexibleTime: "Цаг уян хатан",
-    both: "8-аас олон хүн: та манай хоёр нисдэг тэргээр хоёуланг нь ашиглан нисэнэ (тус бүр 8 суудалтай).",
-    passengers: "Зорчигч", fewer: "Нэгээр цөөлөх", more: "Нэгээр нэмэх", when: "Хэзээ",
-    direction: "Чиглэл", toCity: "Нисэх буудлаас хот руу", toAirport: "Хотоос нисэх буудал руу",
-    flight: "Онгоцны нислэгийн дугаар, цаг (заавал биш)",
-    to: "Хаашаа", swap: "Чиглэлийг солих", choose: "Сонгох", flightBox: "Нислэгийн дугаар", flightBoxPh: "OM302 · заавал биш",
-    pickup: "Хаанаас авах", companions: "Дагалдах хүн", condition: "Өвчтөний байдал, шаардлагатай тоног төхөөрөмж (заавал биш)",
-    shootType: "Зураг авалтын төрөл", shootTypes: ["Кино", "Гэрэл зураг", "Арилжааны", "Бусад"], location: "Зураг авах байршил", hours: "Агаарт байх хугацаа",
-    hourOptions: ["1 цаг", "2 цаг", "3 цаг", "Өдөржин"], crew: "Багийн гишүүд", brief: "Санаа, хүссэн зураг авалт (заавал биш)",
-    route: "Чиглэл", timeOfDay: "Цаг", times: ["Өглөө", "Өдөр", "Нар жаргах үе"],
-    occasion: "Ямар үйл явдал вэ", occasionPh: "Жишээ: хурим, гэрлэх санал, төрсөн өдөр", needOccasion: "Ямар үйл явдал болохыг бичнэ үү.", place: "Хаана", guests: "Зочид",
-    catering: "Тансаг хоолны үйлчилгээ", yes: "Тийм", no: "Үгүй", wishes: "Хүсэлт, санаа (заавал биш)",
-    resort: "Амралтын газар", from: "Хаанаас", trip: "Нислэг", oneWay: "Нэг талдаа", round: "Ирж очих",
-    car: "Автомашинаар тосох, хүргэх", food: "Хоол", foodOptions: ["Өглөөний цай", "Үндсэн хоол", "Хэрэггүй"],
-    provider: "Хүсэлт илгээх байгууллага", needProvider: "Байгууллагаа сонгоно уу.",
-    providerInfo: {
-      sos: "SOS Medical-ийн эмнэлгийн багтай хамтран өвчтөнийг эмнэлгийн тусламжид шуурхай тээвэрлэнэ.",
-      intermed: "Интермед эмнэлгийн дээврийн буух талбай руу шууд газардах өвчтөн тээвэрлэлт.",
-    } as Partial<Record<PartnerId, string>>,
-    noticeTimes: "Яаралтай ажиллагаа, түргэн тусламжийн нислэгийг 30 минутын өмнө мэдэгдэнэ үү.",
-    duration: "Нислэгийн хугацаа", durations: ["30 минут", "1 цаг"], terelj: "Тэрэлж", tereljOptions: ["Тэрэлжийг оруулах", "Тэрэлжгүй"], removeTerelj: "Тэрэлжийг хасах",
-    huntArea: "Очих бүс (буух цэг)", huntTrip: "Нислэг", dropOnly: "Зөвхөн хүргэх", dropAndCollect: "Хүргэж, тосож авах",
-    organiser: "Аялал зохион байгуулагч, зөвшөөрлийн мэдээлэл (заавал биш)",
-    pickupPlace: "Тосох газар", pickupPh: "Жишээ: зочид буудал, нисэх буудал, гэрийн хаяг", dropPlace: "Хүргэх газар", guestsCount: "Зочдын тоо",
-    transferNote: "Нислэгийн цаг, хаяг, ачаа тээш (заавал биш)", needPickup: "Тосох газраа бичнэ үү.", vehicle: "Автомашин", needVehicle: "Автомашинаа сонгоно уу.",
-  },
-  en: {
-    request: "Request", close: "Close", contact: "Contact details", name: "Full name", phone: "Phone", email: "Email (optional)",
-    send: "Send request", sending: "Sending…", notConfirmed: "This is a request, not a confirmed booking.",
-    ok: "Your request has been received. Our team will review availability and pricing before contacting you.", okTitle: "Request received", reference: "Request number",
-    needName: "Please enter your name.", needPhone: "Please enter a valid phone number (for example 9911 2233).", needEmail: "Please enter a valid email address.", needDate: "Please choose the date.",
-    needChoice: "Please make the highlighted choice.", needPlace: "Please choose the place.", needAll: "Please fill in the highlighted fields.",
-    departTime: "Departure time", flexibleTime: "Flexible time",
-    both: "More than 8 people: your group flies in both of our helicopters (8 seats each).",
-    passengers: "Passengers", fewer: "One fewer", more: "One more", when: "When",
-    direction: "Direction", toCity: "Airport to city", toAirport: "City to airport",
-    flight: "Your airline flight number and time (optional)",
-    to: "To", swap: "Swap direction", choose: "Choose", flightBox: "Flight no.", flightBoxPh: "OM302 · optional",
-    pickup: "Pick-up place", companions: "People accompanying", condition: "Patient's condition and equipment needed (optional)",
-    shootType: "Type of shoot", shootTypes: ["Film", "Photography", "Commercial", "Other"], location: "Shoot location", hours: "Time in the air",
-    hourOptions: ["1 hour", "2 hours", "3 hours", "Full day"], crew: "Crew members", brief: "Ideas and shots you want (optional)",
-    route: "Route", timeOfDay: "Time of day", times: ["Morning", "Midday", "Sunset"],
-    occasion: "The occasion", occasionPh: "For example: wedding, proposal, birthday", needOccasion: "Please tell us the occasion.", place: "Where", guests: "Guests",
-    catering: "Luxury catering", yes: "Yes", no: "No", wishes: "Wishes and ideas (optional)",
-    resort: "Resort", from: "From", trip: "Flight", oneWay: "One-way", round: "Round-trip",
-    car: "Pick-up and drop-off by car", food: "Food", foodOptions: ["Breakfast", "Main meal", "None"],
-    provider: "Send the request to", needProvider: "Please choose the medical partner.",
-    providerInfo: {
-      sos: "Patient transport to medical care, arranged together with SOS Medical's medical team.",
-      intermed: "Patient transport straight to the Intermed Hospital rooftop helipad.",
-    } as Partial<Record<PartnerId, string>>,
-    noticeTimes: "Please give 30 minutes' notice for emergency and ambulance flights.",
-    duration: "Flight time", durations: ["30 minutes", "1 hour"], terelj: "Terelj", tereljOptions: ["Include Terelj", "Without Terelj"], removeTerelj: "Remove Terelj",
-    huntArea: "Hunting area (landing point)", huntTrip: "Flight", dropOnly: "Drop-off only", dropAndCollect: "Drop-off and pick-up",
-    organiser: "Trip organiser and permit details (optional)",
-    pickupPlace: "Pick-up place", pickupPh: "For example: hotel, airport, home address", dropPlace: "Drop-off", guestsCount: "Guests",
-    transferNote: "Flight time, address, luggage (optional)", needPickup: "Please enter the pick-up place.", vehicle: "Car", needVehicle: "Please choose a car.",
-  },
-} as const;
 type T = (typeof text)[Locale];
 
 function Pills({ label, options, value, onChange, invalid, wide }: {
@@ -241,7 +177,7 @@ function Counter({ label, value, min, max, onChange, t, boxed }: { label: string
  *  Several ids (the air ambulance's two hospitals) show one plate each under "Partners". */
 export function PartnerBadge({ locale, id }: { locale: Locale; id: PartnerId | PartnerId[] }) {
   const ids = Array.isArray(id) ? id : [id];
-  const label = ids.length > 1 ? (locale === "mn" ? "Хамтрагчид" : "Partners") : (locale === "mn" ? "Хамтрагч" : "Partner");
+  const label = ids.length > 1 ? (pageText[locale === "mn" ? "mn" : "en"].serviceRequest.partners) : (pageText[locale === "mn" ? "mn" : "en"].serviceRequest.partner);
   return (
     <p className="partner-badge">
       <span className="partner-badge__label">{label}</span>
@@ -338,8 +274,8 @@ function ServiceRequestForm({ locale, service, replyTime }: { locale: Locale; se
   const citySites = service.groups?.[1]?.items.map((item) => item[locale]) ?? [];
   const toCity = choice.direction !== t.toAirport;
   // Scenic tour: the route's stops. Terelj is a stop the client can take off the route (×) or put back (+).
-  const scenicCity = locale === "mn" ? "Улаанбаатар" : "Ulaanbaatar";
-  const scenicSights = locale === "mn" ? "Цонжин болдог" : "Tsonjin Boldog";
+  const scenicCity = pageText[locale === "mn" ? "mn" : "en"].serviceRequest.ulaanbaatar;
+  const scenicSights = pageText[locale === "mn" ? "mn" : "en"].serviceRequest.tsonjinBoldog;
   const withTerelj = choice.terelj !== t.tereljOptions[1];
   // The pressed button disappears, so focus moves to the one that replaces it (× ↔ + Terelj).
   const stopFocus = useRef(false);
@@ -658,7 +594,7 @@ function ServiceRequestForm({ locale, service, replyTime }: { locale: Locale; se
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
       <div className="bk-send">
-        <p className="bk-muted">{t.notConfirmed} {replyTime}</p>
+        <p className="bk-muted"><span>{t.notConfirmed}</span> <span>{replyTime}</span></p>
         <SubmitButton className="hb-go bk-send__button" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
       </div>
     </form>

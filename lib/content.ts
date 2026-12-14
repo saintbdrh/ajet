@@ -1,10 +1,14 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { isCmsCopyKey, siteText, type CmsCopy, type SiteText } from "@/lib/cms-fields";
+import { isUiTextKey } from "@/lib/ui-text-catalog";
+import { applyUiText } from "@/lib/ui-text-registry";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
+import { elementStyleSchema, type ElementStyleRule } from "@/lib/element-styles";
 import type { Locale } from "@/lib/i18n";
-import { defaultMediaSlots, isKnownSlot, type Localized, type MediaSlot } from "@/lib/media";
+import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
+import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
 export { defaultMediaSlots, mediaUrl, slotStill, type Localized, type MediaSlot } from "@/lib/media";
 
@@ -27,7 +31,7 @@ export function variedSlots(slots: MediaSlot[], count: number): MediaSlot[] {
 
 export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   const db = await getDatabase();
-  if (!db) return defaultMediaSlots;
+  if (!db) return defaultMediaSlots.map((slot) => ({ ...slot, saved: false }));
   const result = await db.prepare(
     `SELECT slot_key, image_key, poster_key, focal_x, focal_y, alt_mn, alt_en, credit_text, credit_url
      FROM media_slots ORDER BY slot_key`,
@@ -38,7 +42,7 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   if (!result.success) throw new Error(result.error ?? "Could not load section photos from the database.");
   // A saved row replaces the built-in photo of the same key; slots never saved keep their built-in photo.
   // Rows for slots that were since removed (lib/media.ts) are left in the table but ignored.
-  const saved = result.results.filter((row) => isKnownSlot(row.slot_key)).map((row) => ({
+  const saved = result.results.filter((row) => SLOT_KEY_PATTERN.test(row.slot_key)).map((row) => ({
     key: row.slot_key,
     imageKey: row.image_key,
     posterKey: row.poster_key,
@@ -47,15 +51,36 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
     alt: { mn: row.alt_mn, en: row.alt_en },
     creditText: row.credit_text,
     creditUrl: row.credit_url,
+    saved: true,
   }));
   const savedKeys = new Set(saved.map((slot) => slot.key));
-  return [...defaultMediaSlots.filter((slot) => !savedKeys.has(slot.key)), ...saved];
+  return [...defaultMediaSlots.filter((slot) => !savedKeys.has(slot.key)).map((slot) => ({ ...slot, saved: false })), ...saved];
 }, ["media-slots"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 export async function getMediaSlot(key: string): Promise<MediaSlot> {
   const slots = await getMediaSlots();
   return slots.find((slot) => slot.key === key) ?? defaultMediaSlots.find((slot) => slot.key === key) ?? defaultMediaSlots[0];
 }
+
+/** Published per-element styling. An unconfigured database leaves the public site unchanged. */
+export const getElementStyles = unstable_cache(async (): Promise<ElementStyleRule[]> => {
+  const db = await getDatabase();
+  if (!db) return [];
+  const result = await db.prepare("SELECT page, target, style FROM element_styles ORDER BY page, target").all<{
+    page: string; target: string; style: unknown;
+  }>();
+  const rules: ElementStyleRule[] = [];
+  for (const row of result.results) {
+    const parsed = elementStyleSchema.safeParse(row.style);
+    if (!parsed.success) {
+      console.error(`[element-styles] Ignoring invalid saved style for ${row.page}:${row.target}.`);
+      continue;
+    }
+    rules.push({ page: row.page, target: row.target, style: parsed.data });
+  }
+  return rules;
+}, ["element-styles"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
+
 export type Aircraft = {
   id: string; name: string; seats?: number; rangeKm?: number; cruiseKmh?: number;
   payloadKg?: number; desc?: Localized; placeholder?: boolean; imageKey?: string;
@@ -195,21 +220,32 @@ export const getPricing = unstable_cache(async (): Promise<PricingItem[]> => {
   }));
 }, ["pricing"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-/** Saved overrides only (rows with retired or unknown keys are skipped). Cached per locale. */
-export const getSiteCopy = unstable_cache(async (locale: Locale): Promise<CmsCopy> => {
+/** Every saved text row for a locale (named fields and dictionary strings). Cached per locale. */
+const getCopyRows = unstable_cache(async (locale: Locale): Promise<Record<string, string>> => {
   const db = await getDatabase();
   if (!db) return {};
   const result = await db.prepare(
     "SELECT key, value FROM site_copy WHERE locale = ?",
   ).bind(locale).all<{ key: string; value: string }>();
   if (!result.success) throw new Error(result.error ?? "Could not load website copy from the database.");
+  return Object.fromEntries(result.results.map((row) => [row.key, row.value]));
+}, ["site-copy-rows"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
+/** Saved overrides of the named fields only (rows with retired or unknown keys are skipped). */
+export async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
   const copy: CmsCopy = {};
-  for (const row of result.results) {
-    if (isCmsCopyKey(row.key)) copy[row.key] = row.value;
-  }
+  for (const [key, value] of Object.entries(await getCopyRows(locale))) if (isCmsCopyKey(key)) copy[key] = value;
   return copy;
-}, ["site-copy"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
+}
 
-/** Every editable string for a locale: saved override, otherwise the built-in default. */
-export const getSiteText = cache(async (locale: Locale): Promise<SiteText> => siteText(locale, await getSiteCopy(locale)));
+/** Saved wording of the dictionary strings ("All other text" on the admin Text screen), for components/UiTextScope.tsx. */
+export async function getUiCopy(locale: Locale): Promise<Record<string, string>> {
+  return Object.fromEntries(Object.entries(await getCopyRows(locale)).filter(([key]) => isUiTextKey(key)));
+}
+
+/** Every editable string for a locale: saved override, otherwise the built-in default. Also writes the saved dictionary strings into
+ * the built-in dictionaries (lib/ui-text-registry.ts), so server components that read them show the saved wording. */
+export const getSiteText = cache(async (locale: Locale): Promise<SiteText> => {
+  applyUiText(locale, await getUiCopy(locale));
+  return siteText(locale, await getSiteCopy(locale));
+});
