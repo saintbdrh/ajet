@@ -26,7 +26,6 @@ export const journeyCopy = {
     cabinKicker: "Inside the EC145", cabinTitle: "Space for your people. Care in every detail.",
     cabinIntro: "An Airbus EC145 cabin for up to eight passengers. Room to share the journey, with arrangements shaped around your group.",
     seats: "Up to 8", seatsLabel: "Passenger places", engines: "2", enginesLabel: "Engines", cabinNote: "Passenger capacity and baggage allowance are confirmed for the aircraft configuration, route and conditions of your flight.",
-    cabinView: "Cabin", exteriorView: "Exterior", studioView: "Explore in 3D", cabinAlt: "Actual A-JET EC145 passenger cabin with seating and headsets", exteriorAlt: "Actual A-JET EC145 helicopter parked on a city rooftop helipad",
     care: [
       { title: "A considered welcome", body: "A clear meeting plan and a personal briefing before you board." },
       { title: "Comfort, considered", body: "Share your seating, headset, luggage and accessibility needs before the journey." },
@@ -62,7 +61,6 @@ export const journeyCopy = {
     cabinKicker: "EC145-ийн бүхээг", cabinTitle: "Гэр бүл, хамт олноороо аялах бүхээг.",
     cabinIntro: "Airbus EC145 нь найм хүртэлх зорчигчийн суудалтай. Таны чиглэл, зорчигчдын тоо болон ачаанд тохирох эсэхийг манай баг шалгаж мэдэгдэнэ.",
     seats: "8 хүртэл", seatsLabel: "Зорчигчийн суудал", engines: "2", enginesLabel: "Хөдөлгүүр", cabinNote: "Тухайн нисдэг тэрэгний тохиргоо, чиглэл, нислэгийн нөхцөлөөс хамааран зорчигчийн тоо, ачааны боломжийг баталгаажуулна.",
-    cabinView: "Бүхээг", exteriorView: "Гаднаас", studioView: "3D-ээр үзэх", cabinAlt: "Суудал, чихэвчтэй A-JET EC145-ийн бодит зорчигчийн бүхээг", exteriorAlt: "Хотын дээврийн буух талбайд зогсож буй A-JET EC145-ийн бодит зураг",
     care: [
       { title: "Нислэгийн өмнөх мэдээлэл", body: "Уулзах газар, цагийг урьдчилан мэдэгдэж, нислэгийн өмнө аюулгүй ажиллагааны зааварчилгаа өгнө." },
       { title: "Зорчигчийн хэрэгцээ", body: "Суудал, чихэвч, ачаа болон туслалцаа шаардлагатай эсэхээ аяллын өмнө бидэнд хэлээрэй." },

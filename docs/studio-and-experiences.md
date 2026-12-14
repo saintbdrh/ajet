@@ -1,13 +1,5 @@
 # Studio and new passenger experiences
 
-## Helicopter
-
-The supplied EC145 rebuild is isolated from earlier helicopter generations. The new web model contains one aircraft mesh with 23 material groups, no review floor, and no dust mesh. Local Draco compression reduces the GLB to approximately 1.1 MB; decoding uses the existing files in `public/vendor/draco`.
-
-The studio has a dark reflective floor, soft key light, blue rim lighting, and a moving reflection strip. The Blender camera and lights form a 30-second loop. The encoded web film is approximately 30 seconds at 24 fps, 1280 × 720, with no audio. It is used in the homepage and as an alternative to live 3D. Reduced-motion preferences disable automatic playback. Users can pause all motion.
-
-The live Three.js viewer fits sampled aircraft geometry to the available viewport, preserving the rotor and tail. Controls sit below the canvas. Orbit, preset views, explicit zoom, fit, fullscreen, keyboard controls, and a film fallback are provided. Rendering pauses outside the viewport or in hidden tabs, caps pixel ratio at 1.5 and rendering at approximately 30 fps. The reflective target is limited to 768 pixels.
-
 ## Airport Express
 
 Routes connect Chinggis Khaan International Airport (ZMCK) with Bogd Khan Heliport (ZMBK), Khiimori Helipad, and Baga Tenger Helipad, in either direction. Selecting a route prefills the existing quote form.

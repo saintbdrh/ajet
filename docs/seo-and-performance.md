@@ -23,10 +23,8 @@ Structured data is built only from text already shown on the page. It contains n
 
 ## Media
 
-- The home hero is a CSS crossfade of four landscape photos (`components/HeroPhotos.tsx`, `public/img/places`, about 0.2–0.5 MB each as WebP); only the first loads with high priority. The older hero films still live in `public/films` but the home page no longer uses them. `ajet-hero.mp4` is 1080p (the original was 2560x1440, 8.5 MB, now about 1.3 MB) and `ajet-hero-production.mp4` was re-encoded (5.7 MB to about 1.5 MB). Both scored about 0.995 SSIM against the originals. Command used:
-  `ffmpeg -i in.mp4 -an -vf scale=1920:1080 -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart out.mp4`
+- The home hero is a CSS crossfade of four landscape photos (`components/HeroPhotos.tsx`, `public/img/places`, about 0.2–0.5 MB each as WebP); only the first loads with high priority.
 - The hero poster is `public/img/ajet-hero-poster.webp` (36 KB; the PNG it replaced was 2.3 MB). Use WebP, quality about 82, at most 2560 px wide, for new images.
-- `HeroFilm` already waits until after first paint and skips video on slow connections, data saver and reduced motion. Keep that behaviour.
 - Cross-fading slideshows (`TileSlideshow`; the home aircraft band `AircraftBand` cross-fades two photos) put only the photo on show and the next one on the page (`lib/use-loaded-slides.ts`). Their photos are stacked in one place, so `loading="lazy"` alone fetched every one as soon as the slideshow came near the screen.
 - A lazy `MediaView` video gets its file only when it comes within 400 px of the screen; the poster shows until then. With `autoPlay` the browser otherwise downloads the whole film on page load.
 - Measured on the production build (December 2026): the home page's first load of photos and video went from about 2.8 MB to about 0.37 MB. Server response time is 5–20 ms per page once warm, so remaining weight is mostly JavaScript (about 430 KB) and fonts (about 200 KB, nine files).
