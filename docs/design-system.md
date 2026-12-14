@@ -57,10 +57,9 @@ These checks used Playwright from outside the repository; they are not part of `
 ## Open items
 
 1. Install licensed Benzin when the files arrive.
-2. `@fontsource/noto-serif` is no longer imported by the public site and can be removed from `package.json`.
-3. The legacy layer still contains off-brand colour values that `identity.css` now overrides (a cream, a champagne gold, blue-blacks, and token redefinitions under `.atlas-page`). Deleting them at the source would shrink the CSS; do it with before and after screenshots.
-4. The 3D viewer and the planner map were not restyled beyond type and contrast.
-5. A few form controls still fall back to Arial or a monospace face instead of Manrope.
+2. The legacy layer still contains off-brand colour values that `identity.css` now overrides (a cream, a champagne gold, blue-blacks, and token redefinitions under `.atlas-page`). Deleting them at the source would shrink the CSS; do it with before and after screenshots.
+3. The planner map was not restyled beyond type and contrast.
+4. A few form controls still fall back to Arial or a monospace face instead of Manrope.
 
 ## Home page (11 November 2026)
 
