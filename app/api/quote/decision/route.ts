@@ -4,6 +4,7 @@ import { apiRoute } from "@/lib/api-route";
 import { getSettings } from "@/lib/env";
 import { getDatabase } from "@/lib/db";
 import { notifyStaff } from "@/lib/notifications";
+import { clientIp, rateLimited } from "@/lib/rate-limit";
 import { recordClientDecision, viewQuoteByToken, type QuoteLinkView } from "@/lib/quote-workflow";
 
 export const runtime = "nodejs";
@@ -41,6 +42,11 @@ function quoteResponse(row: QuoteLinkView) {
 }
 
 export const POST = apiRoute("quote-decision", async (request: Request) => {
+  // Tokens cannot be guessed (72 hex characters); the limit keeps scripted traffic off the database. The offer page
+  // shows its "try again later" text for "unavailable".
+  if (await rateLimited(await getDatabase().catch(() => null), "quote-decision", clientIp(request, await getSettings()), 30, 600)) {
+    return reply({ ok: false, code: "unavailable" }, 429);
+  }
   let raw: unknown;
   try {
     raw = await request.json();

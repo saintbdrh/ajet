@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { getDatabase } from "@/lib/db";
 import { MAX_VIDEO_SECONDS, MEDIA_TYPES, matchesSignature, mediaUrl } from "@/lib/media";
+import { rateLimited } from "@/lib/rate-limit";
 import { createUploadUrl, deleteObject, getStorage, readObjectStart, statObject } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -20,7 +21,6 @@ const completeSchema = z.object({ action: z.literal("complete"), id: z.string().
 const bodySchema = z.discriminatedUnion("action", [startSchema, completeSchema]);
 
 const uploadsPerHour = 30;
-const uploadAttempts = new Map<string, number[]>();
 
 export async function POST(request: Request) {
   const authorization = await requireAdmin(request, ["content_editor"]);
@@ -47,14 +47,10 @@ export async function POST(request: Request) {
     if (type.kind === "video" && (item.durationMs === null || item.durationMs > MAX_VIDEO_SECONDS * 1000)) {
       return NextResponse.json({ ok: false, error: `Videos must be ${MAX_VIDEO_SECONDS} seconds or shorter.` }, { status: 400 });
     }
-    // Best-effort, per server instance. Add an edge rate limit in production.
-    const now = Date.now();
-    const recent = (uploadAttempts.get(authorization.email) ?? []).filter((time) => now - time < 60 * 60 * 1000);
-    if (recent.length >= uploadsPerHour) {
+    // Per account, shared by every app instance through Postgres (an in-memory count is per isolate on Workers).
+    if (await rateLimited(db, "media-upload", authorization.email, uploadsPerHour, 3600)) {
       return NextResponse.json({ ok: false, error: "Upload limit reached. Try again later." }, { status: 429 });
     }
-    recent.push(now);
-    uploadAttempts.set(authorization.email, recent);
 
     const id = crypto.randomUUID();
     const key = `uploads/${id}.${type.extension}`;
