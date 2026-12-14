@@ -60,13 +60,13 @@ export default function SiteHeader({
   // The control that opened the menu (the header toggle, or the bottom pill when that is switched on) gets focus back on Escape.
   const opener = useRef<HTMLElement | null>(null);
   const openRef = useRef(open);
-  openRef.current = open;
+  useEffect(() => { openRef.current = open; }, [open]);
   // Closing the menu puts the page back where it was; that jump must not count as scrolling down (it would hide the header).
   const ignoreScroll = useRef(false);
   // Where a link in the open menu leads: a section id on this page, or true for another page. Closing with ✕ or Escape leaves it null
   // and the page returns to where it was; a followed link must not be pulled back there (phones showed the top instead of the section).
   const following = useRef<string | true | null>(null);
-  const follow = (target: string | true) => () => { following.current = target; close(); };
+  const follow = (target: string | true) => { following.current = target; close(); };
 
   useEffect(() => {
     close();
@@ -161,17 +161,18 @@ export default function SiteHeader({
     [`/${locale}/work`, pageText[mn ? "mn" : "en"].header.workWithUs],
     [`/${locale}/about#social`, pageText[mn ? "mn" : "en"].header.socialMedia],
   ];
-  const pageLink = ([href, label]: [string, string], className?: (on: boolean) => string | undefined, onClick?: () => void) =>
-    <Link key={href} href={href} className={className?.(!!current(href))} onClick={onClick} aria-current={current(href)}>{label}</Link>;
+  // `then`: where a click from the open menu leads (see follow); absent in the bar.
+  const pageLink = ([href, label]: [string, string], className?: (on: boolean) => string | undefined, then?: string | true) =>
+    <Link key={href} href={href} className={className?.(!!current(href))} onClick={then === undefined ? undefined : () => follow(then)} aria-current={current(href)}>{label}</Link>;
   const secondary: [string, string][] = [
     [`/${locale}/faq`, cms.footerFaqLink],
   ];
   const aboutActive = about.some(([href]) => !href.includes("#") && current(href));
 
   // On the home page a plain anchor (native smooth scroll, working back button, hash on load); elsewhere a link to the home page section.
-  const sectionLink = (id: string, label: string, className?: string, onClick?: () => void) => (isHome
-    ? <a key={id} href={`#${id}`} className={className} onClick={onClick} aria-current={active === id ? "location" : undefined}>{label}</a>
-    : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={onClick}>{label}</Link>);
+  const sectionLink = (id: string, label: string, className?: string, then?: string | true) => (isHome
+    ? <a key={id} href={`#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)} aria-current={active === id ? "location" : undefined}>{label}</a>
+    : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)}>{label}</Link>);
   const bookNow = pageText[mn ? "mn" : "en"].header.bookNow;
   // Book Now scrolls to the flight request form at the top of the home page.
   const bookHref = isHome ? "#booking" : `/${locale}#booking`;
@@ -205,7 +206,7 @@ export default function SiteHeader({
       <div className="fig-hdr__bar">
         {/* On the home page the logo glides back to the top (and clears any #section); elsewhere it opens the home page. */}
         <Link href={`/${locale}`} className="hdr__brand" aria-label={`${brand} — ${brandTag}`} onClick={(event) => {
-          if (open) follow(true)();
+          if (open) follow(true);
           if (!isHome) return;
           event.preventDefault();
           window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -261,23 +262,23 @@ export default function SiteHeader({
       <nav id="site-menu" className="fig-hdr__panel" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation} hidden={!open}>
         <div className="fig-wrap fig-hdr__panel-inner">
           <ul className="fig-hdr__primary">
-            {primary.map(([id, label], index) => <li key={id} style={row(index)}>{sectionLink(id, label, undefined, follow(isHome ? id : true))}</li>)}
-            {pages.map((page, index) => <li key={page[0]} style={row(1 + index)}>{pageLink(page, undefined, follow(true))}</li>)}
-            <li style={row(1 + pages.length)}><a href="#contact" onClick={follow("contact")}>{contactLabel}</a></li>
+            {primary.map(([id, label], index) => <li key={id} style={row(index)}>{sectionLink(id, label, undefined, isHome ? id : true)}</li>)}
+            {pages.map((page, index) => <li key={page[0]} style={row(1 + index)}>{pageLink(page, undefined, true)}</li>)}
+            <li style={row(1 + pages.length)}><a href="#contact" onClick={() => follow("contact")}>{contactLabel}</a></li>
           </ul>
           <p className="fig-hdr__group" style={row(primary.length + 1)}>{aboutLabel}</p>
           <ul className="fig-hdr__secondary fig-hdr__about" style={row(primary.length + 2)}>
             {about.map(([href, label]) => (
-              <li key={href}><Link href={href} onClick={follow(true)} aria-current={href.includes("#") ? undefined : current(href)}>{label}</Link></li>
+              <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={href.includes("#") ? undefined : current(href)}>{label}</Link></li>
             ))}
           </ul>
           <ul className="fig-hdr__secondary" style={row(primary.length + 3)}>
             {secondary.map(([href, label]) => (
-              <li key={href}><Link href={href} onClick={follow(true)} aria-current={current(href)}>{label}</Link></li>
+              <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={current(href)}>{label}</Link></li>
             ))}
           </ul>
           <div className="fig-hdr__actions" style={row(primary.length + 4)}>
-            <Link className="fig-button fig-button--light" href={bookHref} onClick={follow(isHome ? "booking" : true)} title={cms.navQuote}><RollLabel>{bookNow}</RollLabel></Link>
+            <Link className="fig-button fig-button--light" href={bookHref} onClick={() => follow(isHome ? "booking" : true)} title={cms.navQuote}><RollLabel>{bookNow}</RollLabel></Link>
             {contactPhones(phone).map((item) => <a key={item.href} className="fig-button fig-button--outline" href={item.href}>{item.label}</a>)}
           </div>
         </div>

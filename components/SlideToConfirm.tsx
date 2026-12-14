@@ -20,16 +20,18 @@ export default function SlideToConfirm({ label, name, hint, busy, busyLabel, onC
   const track = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ pointer: number; from: number; moved: boolean } | null>(null);
-  const [x, setX] = useState(0);
+  // Where the knob is, and how far along the track that is (measured when it moves; refs cannot be read while rendering).
+  const [{ x, progress }, setPosition] = useState({ x: 0, progress: 0 });
   const [dragging, setDragging] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [nudge, setNudge] = useState(false);
   const hintId = useId();
   const max = () => (track.current && knob.current ? Math.max(0, track.current.clientWidth - knob.current.offsetWidth - 8) : 0);
+  const place = (value: number) => { const end = max(); setPosition({ x: value, progress: end ? value / end : 0 }); };
 
   function confirm() {
     if (busy || confirmed) return;
-    setX(max());
+    place(max());
     setConfirmed(true);
     onConfirm();
   }
@@ -37,7 +39,7 @@ export default function SlideToConfirm({ label, name, hint, busy, busyLabel, onC
   // The answer failed (busy ended and the slider is still here): the knob goes back to the start for another try.
   const wasBusy = useRef(false);
   useEffect(() => {
-    if (wasBusy.current && !busy) { setConfirmed(false); setX(0); }
+    if (wasBusy.current && !busy) { setConfirmed(false); setPosition({ x: 0, progress: 0 }); }
     wasBusy.current = busy;
   }, [busy]);
   useEffect(() => { if (!nudge) return; const timer = window.setTimeout(() => setNudge(false), 1800); return () => window.clearTimeout(timer); }, [nudge]);
@@ -53,7 +55,7 @@ export default function SlideToConfirm({ label, name, hint, busy, busyLabel, onC
     if (!state) return;
     const delta = event.clientX - state.pointer;
     if (Math.abs(delta) > 4) state.moved = true;
-    setX(Math.min(max(), Math.max(0, state.from + delta)));
+    place(Math.min(max(), Math.max(0, state.from + delta)));
   };
   const up = () => {
     const state = drag.current;
@@ -61,10 +63,9 @@ export default function SlideToConfirm({ label, name, hint, busy, busyLabel, onC
     setDragging(false);
     if (!state) return;
     if (x >= max() * 0.9 && max() > 0) confirm();
-    else { setX(0); if (!state.moved) setNudge(true); }
+    else { place(0); if (!state.moved) setNudge(true); }
   };
 
-  const progress = max() ? x / max() : 0;
   return (
     <div ref={track} className={`slide-confirm${dragging ? " is-dragging" : ""}`} aria-busy={busy || undefined}
       style={{ "--slide": `${x}px`, "--progress": progress } as CSSProperties}>
