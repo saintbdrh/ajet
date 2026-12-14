@@ -139,7 +139,7 @@ sequenceDiagram
 
 ## Client demo mode
 
-For a client preview only, `ADMIN_DEMO_MODE=1` lets every visitor into the admin as owner (with or without a Cloudflare Access login in front) (`demo@preview`, with a "DEMO" banner), and every message channel reports "not set up" and sends nothing (`lib/notification-channels.ts`), so test data never reaches a real person. Anything other than exactly `1` leaves it off. Use it only on a preview with its own test database; never on the real site.
+For a client preview only, `ADMIN_DEMO_MODE=1` lets every visitor into the admin as owner (with or without a Cloudflare Access login in front) (`demo@preview`, with a "DEMO" banner), and every message channel reports "not set up" and sends nothing (`lib/notification-channels.ts`), so test data never reaches a real person. Anything other than exactly `1` leaves it off, and it is ignored (with an error in the log) unless `PUBLIC_SITE_URL` is a preview host: `*.workers.dev`, `localhost` or `127.0.0.1` (`demoMode` in `lib/admin-dev.ts`). So the switch copied to the real domain or a VPS does nothing. Use it only on a preview with its own test database.
 
 ## Local development sign-in
 
