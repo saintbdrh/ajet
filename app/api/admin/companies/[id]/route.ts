@@ -46,9 +46,8 @@ export const PATCH = apiRoute("admin-company-update", async (request: Request, {
 });
 
 export const DELETE = apiRoute("admin-company-delete", async (request: Request, { params }: Context) => {
-  const authorization = await requireAdmin(request, []);
+  const authorization = await requireAdmin(request, ["owner"]);
   if (isAdminResponse(authorization)) return authorization;
-  if (authorization.role !== "owner") return NextResponse.json({ ok: false, error: "Only an owner can delete a company." }, { status: 403, headers: privateHeaders });
   const id = idSchema.safeParse((await params).id);
   if (!id.success) return notFound();
   const db = await getDatabase();

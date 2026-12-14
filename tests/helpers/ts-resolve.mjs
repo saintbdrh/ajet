@@ -19,6 +19,8 @@ registerHooks({
       const candidate = new URL(`${specifier}.ts`, context.parentURL);
       if (existsSync(fileURLToPath(candidate))) return next(candidate.href, context);
     }
+    // next/server, next/cache, …: the package has no "exports" map, so ESM needs the file extension (as Next's bundler adds it).
+    if (/^next\/[\w/-]+$/.test(specifier) && /\.tsx?$/.test(context.parentURL ?? "")) return next(`${specifier}.js`, context);
     return next(specifier, context);
   },
 });
