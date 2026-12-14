@@ -61,3 +61,60 @@ Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.examp
 **SEO and media.** `lib/seo.ts` (`withSeo`, JSON-LD helpers) adds canonical, hreflang, Open Graph and structured data to public pages, and stays inactive until `PUBLIC_SITE_URL` is set. Page pattern, media guidelines and open performance items: `docs/seo-and-performance.md`.
 
 **Styles.** The public layout imports only `app/public.css`, which loads Leaflet and the 13 older stylesheets into cascade layers and then `app/identity.css` unlayered, so identity rules always win. The public look follows the designer's Figma file ("Figma design" section of `identity.css`, `fig-*` classes, home in `components/home/*`; see docs/design-system.md). Change the public look in `identity.css` using tokens from `tokens.css`; do not add new stylesheets or new colour values. Rules, type roles and the display-font stand-in are in `docs/design-system.md`. Admin styles are separate.
+
+## Mongolian Language Rules
+
+When writing any Mongolian text (UI labels, buttons, pages, messages, etc.), strictly follow these rules. Prefer natural Khalkha Mongolian in Cyrillic script.
+
+### Core Grammar Rules
+
+- Word order is **SOV** (Subject – Object – Verb)
+- No grammatical gender
+- No articles (a / the)
+- Language is agglutinative — use correct suffixes
+- Always respect **vowel harmony**
+
+#### Vowel Harmony
+- Back vowels: а, о, у
+- Front vowels: э, ө, ү
+- Neutral: и
+- Suffix vowels must match the stem's vowel group
+
+### Cases (most important ones)
+
+| Case              | Common endings              | Example (гэр)   | Meaning                  |
+|-------------------|-----------------------------|-----------------|--------------------------|
+| Nominative        | (none)                      | гэр             | subject                  |
+| Genitive          | -ын, -ийн, -ны, -ний, -н    | гэрийн          | of / 's                  |
+| Dative-Locative   | -д, -т                      | гэрт            | to / at / in             |
+| Accusative        | -ыг, -ийг, -г               | гэрийг          | definite object          |
+| Ablative          | -аас, -оос, -ээс, -өөс      | гэрээс          | from                     |
+| Instrumental      | -аар, -оор, -ээр, -өөр      | гэрээр          | by / with                |
+| Comitative        | -тай, -той, -тэй            | гэртэй          | together with            |
+
+### Verb Conjugation (Khalkha)
+
+Dictionary form ends in **-х**.
+
+| Meaning              | Suffix                          | Example (яв-)     | Example (ажилла-)    |
+|----------------------|---------------------------------|-------------------|----------------------|
+| Infinitive           | -х                              | явах              | ажиллах              |
+| Present / Future     | -на / -но / -нэ / -нө           | явна              | ажиллана             |
+| Past                 | -сан / -сон / -сэн / -сөн       | явсан             | ажилласан            |
+| Habitual             | -даг / -дог / -дэг / -дөг       | явдаг             | ажилладаг            |
+| Progressive          | -ж/-ч байна                     | явж байна         | ажиллаж байна        |
+
+#### Important notes on verbs
+- Finite verbs do **not** change for person or number
+- Negation: usually add **-гүй** (явдаггүй, явахгүй) or use **битгий** for negative commands
+- Polite imperative: -аарай / -ээрэй / -оорой / -өөрэй (Яваарай)
+
+### Style Guidelines for Website Text
+- Prefer natural, modern spoken Mongolian
+- Keep UI text short and clear
+- Avoid overly literal English translations
+- Use correct case endings and verb forms
+- When in doubt, prefer the habitual (-даг) or present-future (-на) forms for general statements
+
+Always double-check vowel harmony and case endings before finalizing any Mongolian text.
+
