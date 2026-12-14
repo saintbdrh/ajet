@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { createPortal } from "react-dom";
 import { moveItem } from "@/lib/layout-order";
 import type { Locale } from "@/lib/i18n";
@@ -32,7 +33,7 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
   const [handles, setHandles] = useState<Handle[]>([]);
   const [dragging, setDragging] = useState<string | null>(null);
   // The portal only exists in the browser; rendering it on the first pass would not match the server's HTML.
-  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const mounted = useBrowserValue(() => true, false);
   const ordersRef = useRef(orders);
   const drag = useRef<{ scope: string; id: string } | null>(null);
   const pointer = useRef({ x: 0, y: 0 });

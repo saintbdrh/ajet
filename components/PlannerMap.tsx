@@ -102,7 +102,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
       // Selecting a point frames the route; highlighting a target must not reset a user's map view.
       }catch{/* the map was torn down while this ran */}
     });return()=>{disposed=true;};
-  },[from,to,active,ready,places,locale]);
+  },[from,to,active,ready,places,locale,pt.map.departureDragToMove,pt.map.destinationDragToMove,pt.map.yourSelectedPoint]);
   useEffect(()=>{if(ready)fit();},[from,to,ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(false);};document.addEventListener("keydown",escape);return()=>document.removeEventListener("keydown",escape);},[]);
   return <div ref={wrapper} className={`atlas-map-shell atlas-map-shell--${theme}${expanded?" is-expanded":""}`}>

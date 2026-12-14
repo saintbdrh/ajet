@@ -68,10 +68,13 @@ export default function SiteHeader({
   const following = useRef<string | true | null>(null);
   const follow = (target: string | true) => { following.current = target; close(); };
 
-  useEffect(() => {
+  // A new page closes the menu and the About Us drop-down.
+  const [shownPath, setShownPath] = useState(pathname);
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
     close();
     setAboutOpen(false);
-  }, [pathname]);
+  }
 
   // The About Us drop-down closes on a click elsewhere or Escape.
   useEffect(() => {

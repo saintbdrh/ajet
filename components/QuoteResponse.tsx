@@ -77,7 +77,7 @@ export default function QuoteResponse({ locale }: { locale: Locale }) {
         if (active) setError(cause instanceof Error ? cause.message : text.error);
       });
     return () => { active = false; };
-  }, [text.error]);
+  }, [text.answered, text.error, text.expired, text.serviceUnavailable]);
 
   async function decide(action: "approve" | "decline") {
     setBusy(true);

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useBrowserValue } from "@/lib/use-browser-value";
 import { tourPrice, tourStops, tourVariantName, tourVariants, type TourData } from "@/lib/route-data";
 import { placePhotos } from "@/lib/place-photos";
 import type { SiteText } from "@/lib/cms-fields";
@@ -25,8 +26,7 @@ const inbound = "M 880 112 C 800 230, 600 400, 290 358 C 210 420, 150 470, 90 44
 export default function LakeTour({ locale, cms, tour }: { locale: Locale; cms: LakeText; tour: TourData }) {
   const variants = tourVariants(tour);
   const [route, setRoute] = useState<string>(variants[0] ?? "");
-  const [motion, setMotion] = useState(false);
-  useEffect(() => { setMotion(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  const motion = useBrowserValue(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches, false);
   const mn = locale === "mn";
   const stops = tourStops(tour, locale, route || null);
   const price = tourPrice(tour);

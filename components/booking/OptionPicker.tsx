@@ -33,7 +33,7 @@ export default function OptionPicker({ label, value, options, placeholder, inval
     document.addEventListener("mousedown", outside);
     return () => document.removeEventListener("mousedown", outside);
   }, [open]);
-  useEffect(() => { if (open) { setActive(selectedIndex); list.current?.focus({ preventScroll: true }); } }, [open, selectedIndex]);
+  useEffect(() => { if (open) list.current?.focus({ preventScroll: true }); }, [open]);
   useEffect(() => { if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active, listId, open]);
 
   function close(refocus = false) { setOpen(false); if (refocus) trigger.current?.focus({ preventScroll: true }); }
@@ -55,7 +55,7 @@ export default function OptionPicker({ label, value, options, placeholder, inval
   return (
     <div className={`lp${open ? " is-open" : ""}`} ref={root}>
       <button ref={trigger} type="button" className="lp-trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
-        data-invalid={invalid || undefined} onClick={() => setOpen(!open)}>
+        data-invalid={invalid || undefined} onClick={() => { if (!open) setActive(selectedIndex); setOpen(!open); }}>
         <span className="lp-trigger__label">{label}</span>
         <span className={`lp-trigger__value${selected ? "" : " is-empty"}`}>{selected?.label ?? placeholder}</span>
       </button>

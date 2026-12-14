@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 /**
  * Which slides of a cross-fading slideshow to put on the page: the one on show, the next one (so the fade has it ready) and, with
@@ -9,12 +9,9 @@ import { useEffect, useState } from "react";
  */
 export function useLoadedSlides(active: number, count: number, { previous = false }: { previous?: boolean } = {}): ReadonlySet<number> {
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set(wantedSlides(0, count, previous)));
-  useEffect(() => {
-    setLoaded((value) => {
-      const missing = wantedSlides(active, count, previous).filter((index) => !value.has(index));
-      return missing.length ? new Set([...value, ...missing]) : value;
-    });
-  }, [active, count, previous]);
+  // Added while rendering (not in an effect), so the next photo is requested in the same pass that shows this one.
+  const missing = wantedSlides(active, count, previous).filter((index) => !loaded.has(index));
+  if (missing.length) setLoaded(new Set([...loaded, ...missing]));
   return loaded;
 }
 

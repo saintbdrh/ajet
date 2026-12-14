@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useBrowserValue } from "@/lib/use-browser-value";
 
 type Props = {
   src: string;
@@ -26,13 +27,15 @@ export default function MediaView({ src, video = false, poster, alt, className, 
   const ref = useRef<HTMLVideoElement>(null);
   // A lazy video gets its file only when it comes near the screen; until then the poster shows. With `autoPlay` the browser
   // otherwise downloads the whole film (1.5 MB for the Services card) on page load, far below the first screen.
-  const [near, setNear] = useState(loading === "eager" && !hoverPlay);
+  const [seen, setNear] = useState(loading === "eager" && !hoverPlay);
+  // Without IntersectionObserver there is no way to wait, so the film loads at once.
+  const noObserver = useBrowserValue(() => !("IntersectionObserver" in window), false);
+  const near = seen || (noObserver && !hoverPlay);
   const [hovering, setHovering] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element || near || hoverPlay) return;
-    if (!("IntersectionObserver" in window)) { setNear(true); return; }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { setNear(true); observer.disconnect(); }
     }, { rootMargin: "400px 0px" });

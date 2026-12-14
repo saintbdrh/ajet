@@ -40,7 +40,12 @@ export default function MapPicker({ locale, value, onChange, places = [], classN
   const [fields, setFields] = useState({ lat: value ? String(value.lat) : "", lng: value ? String(value.lng) : "" });
   const [problem, setProblem] = useState("");
   useEffect(() => { change.current = onChange; }, [onChange]);
-  useEffect(() => { if (value) setFields({ lat: String(value.lat), lng: String(value.lng) }); }, [value]);
+  // A new value from outside (a picked place, a click on the map) replaces what is typed in the boxes.
+  const [shownValue, setShownValue] = useState(value);
+  if (value !== shownValue) {
+    setShownValue(value);
+    if (value) setFields({ lat: String(value.lat), lng: String(value.lng) });
+  }
 
   const pick = (lat: number, lng: number) => { if (validPoint(lat, lng)) { setProblem(""); change.current({ lat: round(lat), lng: round(lng) }); } };
 

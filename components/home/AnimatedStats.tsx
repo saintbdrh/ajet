@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import AnimatedCounter from "@/components/home/AnimatedCounter";
+import { useBrowserValue } from "@/lib/use-browser-value";
 
 export type Stat = { value: string; label: string };
 
@@ -13,18 +14,17 @@ export type Stat = { value: string; label: string };
 export default function AnimatedStats({ stats, label, id, className }: { stats: Stat[]; label: string; id?: string; className?: string }) {
   const root = useRef<HTMLElement>(null);
   const [run, setRun] = useState(false);
-  const [still, setStill] = useState(true);
+  const animate = useBrowserValue(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window, false);
+  const still = !animate;
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !("IntersectionObserver" in window)) { setRun(true); setStill(true); return; }
-    setStill(false);
+    if (!animate) return;
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { setRun(true); observer.disconnect(); }
     }, { threshold: 0.35 });
     if (root.current) observer.observe(root.current);
     return () => observer.disconnect();
-  }, []);
+  }, [animate]);
 
   if (stats.length === 0) return null;
   return (
