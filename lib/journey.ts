@@ -5,7 +5,6 @@ export const serviceIds = ["charter", "catering", "photography"] as const;
 export type ServiceId = (typeof serviceIds)[number];
 export const extraIds = ["catering", "photography", "transfers", "camper", "vehicle"] as const;
 export type ExtraId = (typeof extraIds)[number];
-export const isServiceId = (value: unknown): value is ServiceId => serviceIds.some((id) => id === value);
 /** Request types: the three public services plus vehicle rental (request form, API, admin). */
 export const requestServiceIds = [...serviceIds, "vehicle"] as const;
 export type RequestServiceId = (typeof requestServiceIds)[number];

@@ -34,7 +34,7 @@ export type UserChange = { email: string; role: AdminRole; active: boolean };
 export type ChangeAction = "added" | "role_changed" | "deactivated" | "reactivated";
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
-export const isEmail = (email: string) => /^[^\s@]+@[^\s@]+$/.test(email) && email.length <= 254;
+const isEmail = (email: string) => /^[^\s@]+@[^\s@]+$/.test(email) && email.length <= 254;
 
 /**
  * Checks an owner's change to one account against the guard rails and returns what it does.

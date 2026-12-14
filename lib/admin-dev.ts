@@ -16,7 +16,7 @@ export const isAdminRole = (value: unknown): value is AdminRole =>
  */
 export const extraRoleChoices = ["dispatcher", "content_editor", "hr"] as const;
 export type ExtraRole = (typeof extraRoleChoices)[number];
-export const isExtraRole = (value: unknown): value is ExtraRole =>
+const isExtraRole = (value: unknown): value is ExtraRole =>
   typeof value === "string" && (extraRoleChoices as readonly string[]).includes(value);
 
 /** The extras that add something: known, not the main role, no repeats, none at all for an owner. */

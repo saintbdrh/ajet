@@ -65,7 +65,7 @@ export type CharterService = {
   request: { service: "charter" | "photography" | "catering" | "transfers"; destination?: string };
 };
 
-export const resorts: L[] = resortPlaces.map((place) => ({ mn: place.mn, en: place.en }));
+const resorts: L[] = resortPlaces.map((place) => ({ mn: place.mn, en: place.en }));
 
 /** Photos for each resort's card in the resort transfer form, shown as a slideshow. Only photos the client supplied for that resort;
  *  a resort without any shows its name alone. Butele: client's winter set, December 2026. */
@@ -392,12 +392,6 @@ export const builtInServiceMedia: ReadonlySet<string> = new Set(
 
 /** The service's own page (app/[locale]/services/[service]), which every tile links to. */
 export const servicePath = (locale: Locale, id: CharterServiceId) => `/${locale}/services/${id}`;
-
-export const requestHref = (locale: Locale, request: CharterService["request"]) => {
-  const query = new URLSearchParams({ service: request.service });
-  if (request.destination) query.set("destination", request.destination);
-  return `/${locale}/quote?${query}`;
-};
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("charterSection", charterSectionText);

@@ -10,7 +10,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (value: string) => { const [y, m, d] = value.split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const addDays = (value: string, days: number) => { const d = parse(value); d.setDate(d.getDate() + days); return iso(d); };
-export const ulaanbaatarToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ulaanbaatar" });
+const ulaanbaatarToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ulaanbaatar" });
 
 /* Browsers often ship without Mongolian date names, so they are spelled out here. */
 const mnWeekdays = pageText.mn.calendar.weekdays;

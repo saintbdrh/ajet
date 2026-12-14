@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
  * The on-site editor's own labels. Kept separate from lib/admin-dictionary.ts because the editor
  * is a small, self-contained surface and these strings only appear in edit mode.
  */
-export const editorStrings = {
+const editorStrings = {
   en: {
     editing: "Editing the site",
     hint: "Click any text or photo to edit it",

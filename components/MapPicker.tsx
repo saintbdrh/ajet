@@ -12,10 +12,10 @@ export type MapPoint = { lat: number; lng: number };
 export type KnownPlace = { name: string; lat: number; lng: number };
 
 
-export const validPoint = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+const validPoint = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
 const round = (value: number) => Math.round(value * 1e5) / 1e5;
 /** "47.9213, 106.9057" or "47.9213 106.9057" → a point, or null. */
-export function parsePoint(value: string): MapPoint | null {
+function parsePoint(value: string): MapPoint | null {
   const match = value.trim().match(/^(-?[0-9]+(?:[.,][0-9]+)?)[\s,;]+(-?[0-9]+(?:[.,][0-9]+)?)$/);
   if (!match) return null;
   const lat = Number(match[1].replace(",", ".")), lng = Number(match[2].replace(",", "."));

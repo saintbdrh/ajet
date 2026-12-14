@@ -10,7 +10,7 @@ export type SiteBanner = {
   startsAt: string | null; endsAt: string | null; updatedBy: string; updatedAt: string | null;
 };
 
-export const emptyBanner: SiteBanner = { active: false, textMn: "", textEn: "", linkUrl: "", linkMn: "", linkEn: "", startsAt: null, endsAt: null, updatedBy: "", updatedAt: null };
+const emptyBanner: SiteBanner = { active: false, textMn: "", textEn: "", linkUrl: "", linkMn: "", linkEn: "", startsAt: null, endsAt: null, updatedBy: "", updatedAt: null };
 
 /** A site path ("/mn/quote") or an https address; never javascript: or protocol-relative links. */
 const linkPattern = /^(\/[^/\\]|\/$|https:\/\/)/;

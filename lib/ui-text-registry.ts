@@ -22,7 +22,7 @@ const isObject = (value: unknown): value is Holder => typeof value === "object" 
 const notWording = /^(id|ids|href|url|src|image|img|images|icon|key|slug|kind|type|photo|photos|poster|video|lat|lng|code|partner|partners)$/i;
 
 const segment = (part: string) => (/^\d+$/.test(part) ? `N${part}` : part.replace(/[^A-Za-z0-9]/g, "").replace(/^./, (c) => c.toUpperCase()));
-export const uiTextKey = (source: string, path: string[]) => `ui${segment(source)}${path.map(segment).join("")}`;
+const uiTextKey = (source: string, path: string[]) => `ui${segment(source)}${path.map(segment).join("")}`;
 
 function pairs(source: string, mn: Holder | undefined, en: Holder | undefined, keyMn: string | number, keyEn: string | number, path: string[], out: UiLeaf[]) {
   const a = mn?.[keyMn];
@@ -90,4 +90,3 @@ export function applyUiText(locale: Locale, copy: Record<string, string>) {
 
 /** Every registered string, in registration order. */
 export const registeredUiText = (): UiLeaf[] => [...sources.values()].flat();
-export const isUiTextKeyShape = (key: string) => /^ui[A-Z][A-Za-z0-9]*$/.test(key);

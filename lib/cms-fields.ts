@@ -271,13 +271,9 @@ export type CmsCopy = Partial<Record<CmsCopyKey, string>>;
 /** Every editable string for one locale: the saved override, otherwise the built-in default. */
 export type SiteText = Record<CmsCopyKey, string>;
 
-export const CMS_COPY_KEYS: readonly CmsCopyKey[] = cmsFields.map((item) => item.key);
+const CMS_COPY_KEYS: readonly CmsCopyKey[] = cmsFields.map((item) => item.key);
 const keySet: ReadonlySet<string> = new Set(CMS_COPY_KEYS);
 export const isCmsCopyKey = (key: string): key is CmsCopyKey => keySet.has(key);
-
-export function defaultCopyValue(locale: Locale, key: CmsCopyKey): string {
-  return cmsFields.find((item) => item.key === key)!.defaults[locale];
-}
 
 /** A blank override counts as "not set", so clearing a field can never blank a heading. */
 export function siteText(locale: Locale, overrides: CmsCopy = {}): SiteText {

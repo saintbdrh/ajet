@@ -9,7 +9,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
  * Public `NEXT_PUBLIC_*` values and DATABASE_URL / S3_* are read from process.env directly,
  * because Next.js and the storage/database clients need them outside a request.
  */
-export const settingKeys = [
+const settingKeys = [
   // Admin sign-in (docs/auth.md)
   "CF_ACCESS_TEAM_DOMAIN",
   "CF_ACCESS_AUD",

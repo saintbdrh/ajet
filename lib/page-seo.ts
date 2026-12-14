@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n";
  */
 export type PageSeo = { title: string; description: string };
 
-export const getPageSeoOverrides = unstable_cache(async (): Promise<Record<string, PageSeo>> => {
+const getPageSeoOverrides = unstable_cache(async (): Promise<Record<string, PageSeo>> => {
   const db = await getDatabase();
   if (!db) return {};
   const rows = await db.prepare("SELECT path, locale, title, description FROM page_seo").all<{ path: string; locale: string; title: string; description: string }>();

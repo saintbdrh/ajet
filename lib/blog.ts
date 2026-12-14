@@ -16,7 +16,7 @@ type Row = {
   published: number; published_at: string | null; updated_by: string; updated_at: string;
 };
 
-export const postFromRow = (row: Row): BlogPost => ({
+const postFromRow = (row: Row): BlogPost => ({
   id: row.id, titleMn: row.title_mn, titleEn: row.title_en, bodyMn: row.body_mn, bodyEn: row.body_en,
   imageKey: row.image_key, focalX: row.focal_x, focalY: row.focal_y, altMn: row.alt_mn, altEn: row.alt_en,
   published: row.published === 1, publishedAt: row.published_at, updatedBy: row.updated_by, updatedAt: row.updated_at,

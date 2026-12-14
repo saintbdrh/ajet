@@ -1,7 +1,7 @@
 import type { CmsArea, CmsField, CmsGroup, CmsPart } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 
-export const adminDictionary = {
+const adminDictionary = {
   mn: {
     admin: "Вэбсайтын удирдлага",
     accessNotReady: "Удирдлагын хэсгийг одоогоор ашиглах боломжгүй байна. Системийн хариуцагчтай холбоо барина уу.",

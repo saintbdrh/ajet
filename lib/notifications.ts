@@ -134,7 +134,7 @@ export async function processOutbox(
 }
 
 /** SMS texts as edited on the admin Text screen, otherwise the built-in ones. */
-export async function loadSmsTemplates(db: Database): Promise<SmsTemplates> {
+async function loadSmsTemplates(db: Database): Promise<SmsTemplates> {
   const keys = Object.values(smsTemplateKeys);
   const rows = await db.prepare(
     `SELECT locale, key, value FROM site_copy WHERE key IN (${keys.map(() => "?").join(", ")})`,

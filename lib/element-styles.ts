@@ -25,7 +25,7 @@ export type ElementStyle = z.infer<typeof elementStyleSchema>;
 const pageSchema = z.string().max(180).regex(/^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*)?$/);
 const targetSchema = z.string().max(240).regex(/^(?:text|photo):[A-Za-z0-9._:-]+:\d{1,5}$/);
 
-export const elementStyleChangeSchema = z.object({
+const elementStyleChangeSchema = z.object({
   page: pageSchema,
   target: targetSchema,
   style: elementStyleSchema.nullable(),

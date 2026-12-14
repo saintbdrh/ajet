@@ -22,7 +22,7 @@ const localized = (value: unknown, max?: number) => {
   return { mn: text(source.mn, max), en: text(source.en, max) };
 };
 
-export function variantsFrom(value: unknown): ShopVariant[] {
+function variantsFrom(value: unknown): ShopVariant[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   const variants: ShopVariant[] = [];

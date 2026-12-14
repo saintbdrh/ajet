@@ -10,7 +10,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 // Portable object storage over the S3 API: RustFS/MinIO locally, Cloudflare R2 in production, MinIO/S3 on a VPS.
 // Browsers upload directly with a presigned PUT URL, so files never pass through the app (Vercel limits bodies to 4.5 MB).
 
-export const MEDIA_CACHE_CONTROL = "public, max-age=31536000, immutable";
+const MEDIA_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 type StorageConfig = { client: S3Client; bucket: string };
 const globalForStorage = globalThis as typeof globalThis & { ajetStorage?: { signature: string; config: StorageConfig } };

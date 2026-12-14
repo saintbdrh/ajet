@@ -20,7 +20,7 @@ import { mediaKeyFromUrl, photoSlotKeyForImage } from "@/lib/photos";
 export const TEXT_CLASS = "ajet-edit-text";
 export const INPUT_CLASS = "ajet-edit-input";
 export const PHOTO_CLASS = "ajet-edit-photo";
-export const HIT_PREFIX = "ajet";
+const HIT_PREFIX = "ajet";
 
 const SKIP_TAGS = new Set([
   "HTML", "BODY", "SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "OPTION", "SELECT", "PRE", "CODE",

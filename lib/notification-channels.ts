@@ -55,7 +55,7 @@ export const emailAdapter: ChannelAdapter = {
   },
 };
 
-export const telegramAdapter: ChannelAdapter = {
+const telegramAdapter: ChannelAdapter = {
   configured: (env) => Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
   async send(message, env) {
     try {

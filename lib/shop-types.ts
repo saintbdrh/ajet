@@ -31,7 +31,7 @@ export const MAX_LINE_QTY = 20;
 export const MAX_CART_LINES = 20;
 export const CART_STORAGE_KEY = "ajet-cart-v1";
 
-export const orderStatuses = ["requested", "confirmed", "fulfilled", "cancelled"] as const;
+const orderStatuses = ["requested", "confirmed", "fulfilled", "cancelled"] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
 
 /** The starter products, used when no database is configured (kept equal to the ones migration 0021 adds). */

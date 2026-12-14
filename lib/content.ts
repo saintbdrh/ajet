@@ -57,11 +57,6 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   return [...defaultMediaSlots.filter((slot) => !savedKeys.has(slot.key)).map((slot) => ({ ...slot, saved: false })), ...saved];
 }, ["media-slots"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-export async function getMediaSlot(key: string): Promise<MediaSlot> {
-  const slots = await getMediaSlots();
-  return slots.find((slot) => slot.key === key) ?? defaultMediaSlots.find((slot) => slot.key === key) ?? defaultMediaSlots[0];
-}
-
 /** Published per-element styling. An unconfigured database leaves the public site unchanged. */
 export const getElementStyles = unstable_cache(async (): Promise<ElementStyleRule[]> => {
   const db = await getDatabase();
@@ -91,18 +86,6 @@ export type Destination = {
   id: string; name: Localized; lat: number; lng: number; desc?: Localized; placeholder?: boolean; imageKey?: string;
   focalX: number; focalY: number; alt: Localized;
   coordinateSource?: string; coordinatesVerified?: boolean;
-};
-export type PricingItem = {
-  id: string;
-  kind: "route" | "hourly" | "membership" | "other";
-  label: Localized;
-  note: Localized;
-  amountMinor: number;
-  currency: string;
-  unit: "per_flight" | "per_hour" | "per_package";
-  destinationId: string | null;
-  aircraftId: string | null;
-  orderIndex: number;
 };
 
 // Client-supplied aircraft summary. Operations confirms configuration and availability for every request.
@@ -192,34 +175,6 @@ export const getDestinations = unstable_cache(async (): Promise<Destination[]> =
   }));
 }, ["destinations"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-export const getPricing = unstable_cache(async (): Promise<PricingItem[]> => {
-  const db = await getDatabase();
-  if (!db) return [];
-  const result = await db.prepare(
-    `SELECT id, kind, label_mn, label_en, note_mn, note_en, amount_minor, currency,
-      unit, destination_id, aircraft_id, order_index
-     FROM pricing_items WHERE is_published = 1 ORDER BY order_index, label_en`,
-  ).all<{
-    id: string; kind: PricingItem["kind"]; label_mn: string; label_en: string;
-    note_mn: string; note_en: string; amount_minor: number; currency: string;
-    unit: PricingItem["unit"]; destination_id: string | null; aircraft_id: string | null;
-    order_index: number;
-  }>();
-  if (!result.success) throw new Error(result.error ?? "Could not load published prices from the database.");
-  return result.results.map((row) => ({
-    id: row.id,
-    kind: row.kind,
-    label: { mn: row.label_mn, en: row.label_en },
-    note: { mn: row.note_mn, en: row.note_en },
-    amountMinor: row.amount_minor,
-    currency: row.currency,
-    unit: row.unit,
-    destinationId: row.destination_id,
-    aircraftId: row.aircraft_id,
-    orderIndex: row.order_index,
-  }));
-}, ["pricing"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
-
 /** Every saved text row for a locale (named fields and dictionary strings). Cached per locale. */
 const getCopyRows = unstable_cache(async (locale: Locale): Promise<Record<string, string>> => {
   const db = await getDatabase();
@@ -232,7 +187,7 @@ const getCopyRows = unstable_cache(async (locale: Locale): Promise<Record<string
 }, ["site-copy-rows"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 /** Saved overrides of the named fields only (rows with retired or unknown keys are skipped). */
-export async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
+async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
   const copy: CmsCopy = {};
   for (const [key, value] of Object.entries(await getCopyRows(locale))) if (isCmsCopyKey(key)) copy[key] = value;
   return copy;

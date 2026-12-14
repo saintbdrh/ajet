@@ -9,13 +9,6 @@ export type MailTemplate = { key: string; kind: MailKind; label: Localized; subj
 export type MailVars = { name?: string; reference?: string; route?: string; date?: string; staff?: string };
 
 export const mailPlaceholders = ["name", "reference", "route", "date", "staff"] as const;
-export const placeholderHelp: Record<(typeof mailPlaceholders)[number], Localized> = {
-  name: { mn: "Хүлээн авагчийн нэр", en: "The person's name" },
-  reference: { mn: "Хүсэлтийн дугаар", en: "Request number" },
-  route: { mn: "Чиглэл", en: "Route" },
-  date: { mn: "Огноо", en: "Date" },
-  staff: { mn: "Таны нэр", en: "Your name" },
-};
 
 const signature = { mn: "Хүндэтгэсэн,\n{staff}\nAJet", en: "Kind regards,\n{staff}\nAJet" };
 const withSignature = (mn: string, en: string): Localized => ({ mn: `${mn}\n\n${signature.mn}`, en: `${en}\n\n${signature.en}` });
@@ -110,7 +103,6 @@ export const mailTemplates: MailTemplate[] = [
   },
 ];
 
-export const mailTemplateKeys = mailTemplates.map((template) => template.key);
 export const templatesFor = (kind: MailKind) => mailTemplates.filter((template) => template.kind === kind);
 export const findTemplate = (key: string) => mailTemplates.find((template) => template.key === key);
 

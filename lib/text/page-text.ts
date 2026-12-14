@@ -115,9 +115,6 @@ export const pageText = {
     shopPrice: {
       priceOnRequest: "Үнийг лавлана уу",
     },
-    lakeTourPrice: {
-      people: "хүн",
-    },
     error: {
       couldNotLoad: "Энэ хуудсыг ачаалж чадсангүй.",
       tryInAMoment: "Түр хүлээгээд дахин оролдоно уу.",
@@ -247,9 +244,6 @@ export const pageText = {
     },
     shopPrice: {
       priceOnRequest: "Price on request",
-    },
-    lakeTourPrice: {
-      people: "people",
     },
     error: {
       couldNotLoad: "We could not load this page.",

@@ -122,7 +122,7 @@ export type PlaceOption = { key: string; provinceCode: string; soumCode?: string
  */
 type SearchOption = PlaceOption & { names: string[]; within: string[] };
 const optionCache = new Map<Locale, SearchOption[]>();
-export function placeOptions(locale: Locale): SearchOption[] {
+function placeOptions(locale: Locale): SearchOption[] {
   const cached = optionCache.get(locale);
   if (cached) return cached;
   const options: SearchOption[] = [];

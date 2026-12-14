@@ -23,7 +23,7 @@ export function isVideoKey(key: string | null | undefined): boolean {
 }
 
 /** Widths of the smaller copies of the company photos in public/img/ajet (scripts/make-photo-sizes.mjs writes them). */
-export const PHOTO_WIDTHS = [800, 1200] as const;
+const PHOTO_WIDTHS = [800, 1200] as const;
 
 /** srcset for a company photo (/img/ajet/<name>.webp): its 800 and 1200px copies and the original. Undefined for any other image. */
 export function photoSrcSet(src: string, originalWidth = 1600): string | undefined {
@@ -75,7 +75,6 @@ const aboutSlotDefaults: MediaSlot[] = [
 /** Every photo slot the site knows: the About photo, then the photos of each page (lib/photo-slots.ts). Saved rows for any other key
  *  (slots since removed) are ignored. */
 export const defaultMediaSlots: MediaSlot[] = [...aboutSlotDefaults, ...siteSlotDefaults];
-export const isKnownSlot = (key: string) => defaultMediaSlots.some((slot) => slot.key === key);
 
 /** A still image for places that cannot play video (cards, fallbacks): the poster for videos, the image otherwise. */
 export function slotStill(slot: Pick<MediaSlot, "imageKey" | "posterKey">): string {

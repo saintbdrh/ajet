@@ -14,7 +14,7 @@ export function journeyEnquiry(value: unknown, locale: Locale): { notes: string 
   return { notes: journeyIdeas[value as keyof typeof journeyIdeas][locale] };
 }
 
-export const communicationCopy = {
+const communicationCopy = {
   en: {
     commKicker: "TRAVEL YOUR WAY",
     commTitle: "A flight to suit your plans.",

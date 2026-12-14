@@ -7,7 +7,7 @@ import { contactPhones } from "@/lib/phone";
 import { uiText } from "@/lib/ui-text";
 
 /** A Facebook page address (Text screen, About · Facebook) as its Messenger link; anything else gives no Messenger action. */
-export function messengerLink(facebook?: string) {
+function messengerLink(facebook?: string) {
   try {
     const url = new URL(facebook ?? "");
     if (!/(^|\.)facebook\.com$/.test(url.hostname)) return null;

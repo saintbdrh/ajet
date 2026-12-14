@@ -51,7 +51,5 @@ export const placePhotos = {
   },
 } satisfies Record<string, PlacePhoto>;
 
-export const heroPhotos: PlacePhoto[] = [placePhotos.tereljValley, placePhotos.orkhonValley, placePhotos.khongorynEls, placePhotos.khuvsgulShore];
-
 // Photo descriptions can be changed on the admin Text screen ("All other text").
 registerUiText("placePhotos", placePhotos);

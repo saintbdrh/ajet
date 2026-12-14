@@ -2,8 +2,6 @@
 // The rules themselves live in the "Motion" section at the end of app/identity.css. Browser-only helpers; safe to import from
 // client components (no server imports).
 
-export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-export const DURATION = { fast: 150, base: 300, slow: 450 } as const;
 /** How long a submit button shows its check and "Sent" before the form moves on. */
 export const SUCCESS_HOLD_MS = 1400;
 /** How long a copy button shows "Copied". */
@@ -17,7 +15,7 @@ export const features = {
   pillNav: process.env.NEXT_PUBLIC_FEATURE_PILL_NAV === "1",
 } as const;
 
-export const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Shakes an element once (3 cycles, 6px, 300ms). Never on its own: the error text is always shown as well. Skipped for reduced motion. */
 export function shake(element: HTMLElement | null | undefined) {

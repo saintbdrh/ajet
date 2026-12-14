@@ -1,7 +1,7 @@
 // Readable names of the public pages, for admin screens that list them (website editor, search titles). Browser-safe.
 import type { Locale } from "@/lib/i18n";
 
-export const pageNames: Record<Locale, Record<string, string>> = {
+const pageNames: Record<Locale, Record<string, string>> = {
   mn: {
     "": "Нүүр", "/fleet": "Нисдэг тэрэг",
     "/helipads": "Буух талбай", "/work": "Бидэнтэй хамтран ажиллах",

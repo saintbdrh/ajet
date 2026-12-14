@@ -98,7 +98,7 @@ flowchart LR
     req[Request] --> redirect{"path = / ?"}
     redirect -- yes --> mn["302 → /mn"]
     redirect -- no --> kind{path}
-    kind -- "/mn/*, /en/*" --> layout["app/[locale]/layout.tsx<br/>getSiteCopy()"] --> page["page.tsx<br/>getFleet / getDestinations / getPricing / getMediaSlots"] --> db[(Postgres)]
+    kind -- "/mn/*, /en/*" --> layout["app/[locale]/layout.tsx<br/>getSiteText()"] --> page["page.tsx<br/>getFleet / getDestinations / getMediaSlots"] --> db[(Postgres)]
     page -. no DATABASE_URL in dev .-> seed[Built-in sample data]
     kind -- "/api/quote*" --> pub[Public API] --> db
     kind -- "/admin" --> gate["authorizeAdmin()"] --> dash[AdminDashboard]

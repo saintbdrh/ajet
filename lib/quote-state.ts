@@ -51,5 +51,5 @@ export function transitionPairs(): Array<[QuoteStatus, QuoteStatus]> {
   return quoteStatuses.flatMap((from) => nextStatuses(from).map((to) => [from, to] as [QuoteStatus, QuoteStatus]));
 }
 
-export const revisionStatuses = ["draft", "sent", "approved", "declined", "expired", "superseded"] as const;
+const revisionStatuses = ["draft", "sent", "approved", "declined", "expired", "superseded"] as const;
 export type RevisionStatus = (typeof revisionStatuses)[number];

@@ -9,7 +9,7 @@
 // Times are Ulaanbaatar time (UTC+8 all year). Flying hours are 07:00–19:00 (lib/flight-locations.ts DEPARTURE_TIMES).
 import type { Database } from "@/lib/db";
 
-export const UB_OFFSET = "+08:00";
+const UB_OFFSET = "+08:00";
 export const DAY_OPEN = "07:00";
 export const DAY_CLOSE = "19:00";
 
