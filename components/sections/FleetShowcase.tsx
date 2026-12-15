@@ -19,9 +19,9 @@ export default async function FleetShowcase({ locale }: { locale: Locale }) {
   const aircraftCount = Number(cms.fleetCountValue) || 2;
   const seatsPerAircraft = aircraft?.seats ?? 8;
   const highlights: AircraftSpec[] = [
-    { value: `${aircraftCount * seatsPerAircraft}`, label: locale === "mn" ? "зорчигч · нийт багтаамж" : "passengers · combined capacity" },
-    { value: `${aircraftCount}`, label: locale === "mn" ? "Airbus EC145 нисдэг тэрэг" : "Airbus EC145 helicopters" },
-    { value: "2", label: locale === "mn" ? "хөдөлгүүр / нисдэг тэрэг" : "engines per helicopter" },
+    { value: `${aircraftCount * seatsPerAircraft}`, label: t.combinedCapacity },
+    { value: `${aircraftCount}`, label: t.helicopterCount },
+    { value: "2", label: t.enginesPerHelicopter },
   ];
   const specs: AircraftSpec[] = [
     { label: cms.fleetSeatsLabel, value: `${verified?.seats ?? 8} ${t.passengers}` },

@@ -34,7 +34,7 @@ import { getDatabase } from "@/lib/db";
 import { listPlaces } from "@/lib/routes";
 
 const headerTextKeys = [
-  "navEstimate", "navFleet", "navLounges", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
+  "navEstimate", "navServices", "navQuote", "navSafety", "navAbout", "footerFaqLink",
 ] as const;
 
 // The phone browser's bar takes the page's black (identity.css `.site { background: #000 }`).

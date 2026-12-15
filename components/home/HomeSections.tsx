@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { companyVoice } from "@/lib/company-voice";
 import { servicePath, type CharterService, type CharterServiceId } from "@/lib/charter-services";
 import type { SiteText } from "@/lib/cms-fields";
 import type { LandingSite } from "@/lib/experiences";
@@ -9,6 +10,7 @@ import { mediaUrl, photoSrcSet, type MediaSlot } from "@/lib/media";
 import { slotPhoto } from "@/lib/photos";
 import ServicePeek, { type PeekService } from "@/components/home/ServicePeek";
 import BlogPeek from "@/components/home/BlogPeek";
+import LoungePeek from "@/components/home/LoungePeek";
 import { paragraphs, type PublicBlogPost } from "@/lib/blog-types";
 import { pageText } from "@/lib/text/page-text";
 import { experienceCopy } from "@/lib/experiences";
@@ -25,33 +27,29 @@ export function BarHeading({ id, children, gold = false }: { id: string; childre
   return <h2 id={id} className={`nd-bar-title${gold ? " nd-bar-title--gold" : ""}`}>{children}</h2>;
 }
 
-/** Popular destinations as alternating editorial image-and-copy rows. Each image remains editable in the site photo editor. */
+/** Popular destinations as panels in the Lounge feature's style, the photo side alternating. Each image remains editable in the site photo editor. */
 export function Destinations({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
   const t = homeCopy[locale];
   const trip = (id: CharterServiceId, slot: string, image?: string): PeekService[] => {
     const service = services.find((item) => item.id === id);
     return service ? [peekService(service, locale, slots, { key: slot, image })] : [];
   };
-  const lake = slotPhoto(slots, "home-dest-lake", "/img/ajet/ec145-lake-allterrain.webp");
+  const lake = slotPhoto(slots, "home-dest-lake");
   const cards: PeekService[] = [
     {
       id: "khagiin-khar", title: cms.homeLakeTitle, href: `/${locale}/estimate#tours`,
       photo: { src: lake.src, srcSet: photoSrcSet(lake.image), alt: pageText[locale === "mn" ? "mn" : "en"].homeSections.theAJetEc145, style: lake.style, slot: lake["data-slot"] },
       paragraphs: [cms.homeLakeBody], lists: [], facts: [],
-      gallery: ["/img/ajet/ec145-alpine-lake.webp", "/img/ajet/ec145-lakeshore-rocks.webp"].map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
+      gallery: ["/img/ajet/ec145-lake-allterrain.webp", "/img/ajet/ec145-lakeshore-rocks.webp"].map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
     },
     ...trip("scenic-tour", "home-dest-scenic", "/img/ajet/ec145-rooftop-clouds.webp"),
-    ...trip("resort-transfers", "home-dest-resort"),
-    ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-reindeer-camp.webp"),
+    ...trip("resort-transfers", "home-dest-resort", "/img/ajet/butele-winter-ec145.webp"),
+    ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-river-valley.webp"),
   ];
   // Some older CMS entries lead with the company name. Keep this editorial feature focused on the experience.
   const editorialCards = cards.map((card) => ({
     ...card,
-    paragraphs: card.paragraphs.map((text) => locale === "en"
-      ? text.replace(/^A-JET Aviation flies\b/i, "We fly")
-        .replace(/^A-JET Aviation arranges\b/i, "We arrange")
-        .replace(/, and collects them\b/i, ", and collect them")
-      : text.replace(/^A-JET Aviation нь\b/i, "Манай компани")),
+    paragraphs: card.paragraphs.map((text) => companyVoice(text, locale)),
   }));
   return (
     <section className={`nd-section nd-destinations ${styles.destinations}`} aria-labelledby="destinations-title">
@@ -66,26 +64,18 @@ export function Destinations({ locale, cms, services, slots }: { locale: Locale;
   );
 }
 
-/** Lounge story card with an image-led layout and a blurred, readable text side, placed just above the live weather section. */
+/** The Lounge panel, just above the weather: one photo with the words on its blurred side. Pressing it opens a window (LoungePeek). */
 export function LoungeWeatherFeature({ locale, cms, slots }: { locale: Locale; cms: SiteText; slots: readonly MediaSlot[] }) {
   const copy = experienceCopy[locale];
+  const t = homeCopy[locale];
   const photo = slotPhoto(slots, "lounge-1");
   return (
     <section className={`fig-section ${styles.loungeSection}`} aria-labelledby="home-lounge-title">
-      <div className={`fig-wrap ${styles.loungeWrap}`}>
-        <div className={styles.loungeFeature}>
-          <img className={styles.loungePhoto} src={photo.src} srcSet={photoSrcSet(photo.image)} sizes="(max-width: 760px) 100vw, 1100px"
-            alt={photo.alt[locale]} loading="lazy" decoding="async" style={photo.style} data-slot={photo["data-slot"]} />
-          <div className={styles.loungeBlur} aria-hidden="true" />
-          <div className={styles.loungeScrim} aria-hidden="true" />
-          <div className={styles.loungeCopy}>
-            <p className={styles.loungeEyebrow}>{copy.loungeKicker}</p>
-            <h2 id="home-lounge-title">{cms.loungeTitle}</h2>
-            <p>{copy.loungeIntro}</p>
-            {cms.loungeStatus && <p className={styles.loungeStatus}>{cms.loungeStatus} · {copy.concept}</p>}
-            <Link href={`/${locale}/lounge`} className={styles.loungeLink}>{homeCopy[locale].loungeLink}<span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
+      <div className="fig-wrap">
+        <LoungePeek href={`/${locale}/lounge`} title={cms.loungeTitle} kicker={copy.loungeKicker} intro={copy.loungeIntro}
+          status={cms.loungeStatus && `${cms.loungeStatus} · ${copy.concept}`} note={copy.loungeNote}
+          photo={{ src: photo.src, srcSet: photoSrcSet(photo.image), alt: photo.alt[locale], style: photo.style, slot: photo["data-slot"] }}
+          labels={{ open: t.loungeLink, more: t.discover, close: blogPageCopy[locale].close, previous: t.prev, next: t.next }} />
       </div>
     </section>
   );
@@ -127,7 +117,7 @@ export function peekService(service: CharterService, locale: Locale, slots?: rea
   ];
   return {
     id: service.id, book: service.id, title: service.title[locale], href: servicePath(locale, service.id),
-    photo: { src: mediaUrl(image), srcSet: photoSrcSet(image), alt: service.imageAlt[locale], style, slot: slot?.["data-slot"] },
+    photo: { src: mediaUrl(image), srcSet: photoSrcSet(image), alt: (card && slot ? slot.alt : service.imageAlt)[locale], style, slot: slot?.["data-slot"] },
     paragraphs: service.details?.paragraphs?.length ? service.details.paragraphs.map((text) => text[locale]) : [service.body[locale]],
     lists,
     facts: service.facts.map((fact) => fact.value[locale]),
@@ -152,6 +142,8 @@ export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale;
   );
 }
 
+const smallHospitalStill = mediaUrl("/img/ajet/emergency-intermed-poster.webp");
+
 /** The latest three blog posts, above the weather. Pressing a card grows it into a window with the post's opening (BlogPeek). */
 export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteText; posts: PublicBlogPost[] }) {
   if (posts.length === 0) return null;
@@ -162,27 +154,19 @@ export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteT
         label={cms.blogPageTitle}
         labels={{ discover: t.discover, readFull: t.readFull, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next }}
         posts={posts.map((post) => {
-          const title = post.id === "ec145-helicopter"
-            ? (locale === "en" ? "The Airbus EC145" : "Airbus EC145 нисдэг тэрэг")
-            : post.title;
-          const opening = paragraphs(post.body).slice(0, 2).map((text) => locale === "en"
-            ? text.replace(/^Every A-JET flight is flown/i, "We fly every trip")
-              .replace(/^A-JET flies medical flights/i, "We coordinate medical flights")
-            : text.replace(/^A-JET-ийн нислэг бүрийг/i, "Нислэг бүрийг")
-              .replace(/^A-JET нь/i, "Бид"));
+          const title = post.id === "ec145-helicopter" ? homeCopy[locale].aircraftPostTitle : post.title;
+          const opening = paragraphs(post.body).slice(0, 2).map((text) => companyVoice(text, locale));
           const related = post.id === "ec145-helicopter"
             ? ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-lake-allterrain.webp"]
             : post.id === "ec145-medical-flights"
               ? ["/img/ajet/service-air-ambulance.webp", "/img/ajet/ec145-rooftop.webp"]
               : [];
-          const images = [
-            ...(post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : []),
-            ...related.map((src) => ({
-              src: mediaUrl(src),
-              alt: locale === "mn" ? "Манай EC145 нисдэг тэрэг" : "Our Airbus EC145 helicopter",
-            })),
-          ].filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
-          return { id: post.id, title, href: `/${locale}/blog/${post.id}`, image: post.image, images, opening };
+          const own = post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : [];
+          const more = related.map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: homeCopy[locale].aircraftPhotoAlt }));
+          // The hospital still is a 576px video frame, too small for a panel: the window keeps it, the panel leads with the medics.
+          const images = (post.image?.src === smallHospitalStill ? [...more, ...own] : [...own, ...more])
+         .filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
+          return { id: post.id, title, href: `/${locale}/blog/${post.id}`, images, opening };
         })} />
     </section>
   );

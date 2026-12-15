@@ -4,7 +4,7 @@ import { photoProps } from "@/lib/photos";
 import ShopSection from "@/components/sections/ShopSection";
 
 // The Lounge (renamed from Sparrow, client brief 8.1): one lounge photograph and the Coming Soon message, then Merch inside it (8.2).
-// It is its own page, /lounge (About Us menu); asPage makes the title the page's h1. /lounges redirects there (next.config.ts).
+// It is its own page, /lounge (footer link); asPage makes the title the page's h1. /lounges redirects there (next.config.ts).
 export default async function LoungeSection({ locale, asPage = false }: { locale: Locale; asPage?: boolean }) {
   const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
   const Title = asPage ? "h1" : "h2";

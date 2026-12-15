@@ -27,11 +27,11 @@ Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, da
 | Role | Face | Setting |
 |---|---|---|
 | Home hero headline (`.nd-hero h1`) | Display | Extra bold, wide capitals (`font-stretch: 151%`). The only headline in capitals (VI p.25) |
-| Page titles and section headings (`h1`, `h2`) | TT Commons Pro | Bold, sentence case, tight tracking: `--ajet-type-display-l` for page titles, `-m` for sections, `-s` inside forms, dialogs and lists |
+| Page titles and section headings (`h1`, `h2`) | Display | Bold, sentence case: `--nd-display-l` (60px at 1440) for page and section titles, `--ajet-type-display-s` inside forms, dialogs and lists |
 | Labels (`.eyebrow`) | Display | Bold, capitals, 10px, slight tracking, no rule line |
-| Sub-headings (`h3`) | TT Commons Pro | Semibold, sentence case |
-| Lead paragraph (`.lede`) | TT Commons Pro | Light |
-| Body, buttons, navigation | TT Commons Pro | Regular and semibold, sentence case |
+| Sub-headings (`h3`) | Manrope | Semibold, sentence case |
+| Lead paragraph (`.lede`) | Manrope | Light |
+| Body, buttons, navigation | Manrope | Regular and semibold, sentence case |
 
 The hero has its own, smaller size because capitals in the wide display face take much more room than sentence case. `h2` inside a form, dialog, list item, card or `.subhead` uses the small display size.
 
@@ -94,16 +94,16 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
 
 - **Colours (exact Figma values):**
   - navy `#022636` (`--ajet-space`, Space Blue in the Style Guide; the November file had `#002739`)
-  - blue `#007FB0` (`--ajet-sky`)
-  - gold `#E4B89B` (`--ajet-gold`)
+  - blue `#2E7DAC` (`--ajet-sky`)
+  - gold `#DDBA9E` (`--ajet-gold`)
   - text `#E0E0E0`
   - dark button `#272727`
   - Sections run from black to navy, the gradients copied from the file.
 - **Type:**
   - **Headlines:** the wide display face. That's Benzin; until its licensed files are added, the stand-in in `lib/fonts.ts`.
-  - **Body:** TT Commons Pro (supplied by the client, December 2026; `lib/fonts.ts`, a licensed TypeType font that needs its web licence). It replaced Manrope on the public site; the admin keeps Manrope.
-  - **Weights:** headlines are Bold (700), which matches the December frames' stroke thickness (the November file used ExtraBold, 800); the hero subtitle is ExtraLight (200). The text face is one variable file, so every weight from 100 to 950 is available.
-  - **Sizes at 1440px:** 100px hero, 76px section titles, 32px card titles, 24px intros, 20px body and buttons. They were measured from the Figma glyphs: the stand-in at these sizes matches the design's headline widths within 1px. They scale down with `clamp()`.
+  - **Body:** Manrope (`lib/fonts.ts`, `next/font/google`), as in the Figma Style Guide; the admin uses it too. It replaced TT Commons Pro on 15 December 2026. The client supplied that font, and its file is still in `app/fonts`.
+  - **Weights:** headlines are Bold (700), which matches the December frames' stroke thickness (the November file used ExtraBold, 800); the hero subtitle is ExtraLight (200). The text face is variable, 200 to 800.
+  - **Sizes at 1440px (the Figma text styles, read from Desktop Design V1 on 15 December 2026):** 92px hero, 60px page and section titles, 48px figures, 28px card titles, 24px intros and figure labels, 22px footer headings, 20px footer links, 18px navigation and buttons, 16px body. They are the `--nd-*` variables in `identity.css` and scale down with `clamp()`.
 - **Layout:** a 1196px column (122px side margins at 1440), a 22px card gap, 8px corners everywhere, and 62px-tall buttons.
 - **Components:**
   - Hero with a quote bar. It opens the journey planner with the route, date and party filled in.
@@ -124,7 +124,7 @@ The designer's newer frames (SVG exports, not in the Figma file) cover the home 
 - **System colours (Style Guide):** Error `#F0A39C` (`--ajet-error`, error text on dark panels), Success `#9BC9B4` (`--ajet-success`), Warning `#E3C68B` (`--ajet-warning`). Error text on white fields and in the admin keeps the darker `--ajet-danger` `#A04024`, because `#F0A39C` is unreadable on white.
 - **Colours (tokens in `app/tokens.css`):** gold `#DDBA9E` (`--ajet-gold`), blue `#2E7DAC` (`--ajet-sky`), card navy `#022636` (`--ajet-card`), card line `#214454` (`--ajet-line`), muted text `#92A7B3` (`--ajet-muted`), slate `#3E5D6C` (`--ajet-slate`), mist `#C5D3DB` (`--ajet-mist`). Pages run from black to navy (`--ajet-page`).
 - **Title sizes (calmer than the design, at the client's request, December 2026):** section and page titles 52px at 1440 (`--nd-display-l`), figures 42px (`--nd-display-m`), card names 22px (`--nd-card-title`), figure captions 18px, 128px between sections (`--nd-section`). The design's capital heights (47px and 38px) would be 66px and 53px in the stand-in; the client found that tiring to look at.
-- **Rows of cards** (home destinations and blog, `components/home/Rail.tsx`): a grid of three on desktop and two on a tablet, every card in view; on a phone a row that slides under the finger with the next card peeking in and a gold progress line. The design's arrow buttons were removed at the client's request.
+- **Feature panels** (home destinations, blog and Lounge, `components/home/HomeEditorial.module.css`): one fixed photo (no slideshow; only the pop-ups have more photos, changed with arrows) that melts into navy under the words, at the client's request (December 2026). In the destination and blog panels the photo takes two thirds of the width, on alternating sides, so the aircraft stays clear of the text; descriptions stop at four lines (the window a panel opens has the whole text). A panel never gets taller than the screen. On a phone the photo sits on top; destinations stack and the blog stories swipe sideways with the next one peeking in.
 - **Home figures:** the design's 3 + 2. The owner's figures from the Text screen (years, flight record, hours, and fact 2 when filled in) share the first row; the aircraft name and its seats from the Fleet data form the second (`lib/company-stats.ts`, `.is-wide`).
 - **Page titles:** inner pages open with a gold display title (`.nd-page-title`) and a muted line under it (`.nd-lede`), in `.nd-pagehead`. Section titles with a white bar before them are `.nd-bar-title`.
 - **Cards:** photo cards with a dark gradient and the text on the photo (`.nd-blog-card`; the service and destination cards use it too and open in a pop-up, `ServicePeek`); navy cards with a blue 1px border (`.nd-tile`, `.nd-partner`, `.nd-pad`). Card titles use the body face, not the display face. A whole card is clickable through its title link (`.nd-stretch`).

@@ -77,7 +77,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         </div>
       </section>
 
-      {/* Social Media (About Us menu): the channels filled in on the Text screen. */}
+      {/* Social Media: the channels filled in on the Text screen. */}
       <section className="section section--alt about-social" id="social" aria-labelledby="social-title">
         <div className="wrap">
           <h2 id="social-title">{pageText[mn ? "mn" : "en"].about.socialMedia}</h2>

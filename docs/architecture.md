@@ -157,7 +157,6 @@ flowchart LR
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | secret | Ops alerts |
 | `NEXT_PUBLIC_BRAND` | `.env.local` | Brand name |
 | `NEXT_PUBLIC_TILE_URL`, `NEXT_PUBLIC_TILE_ATTRIBUTION` | `.env.local` | Map tiles |
-| `OPENWEATHER_API_KEY` | `.env.local` | Weather widget (hidden when empty) |
 
 ## File uploads
 

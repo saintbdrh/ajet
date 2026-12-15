@@ -7,10 +7,11 @@ import { growClose, growOpen } from "@/lib/grow-open";
 import ImageSlideshow, { type SlideshowImage } from "@/components/home/ImageSlideshow";
 import styles from "@/components/home/HomeEditorial.module.css";
 
-// The home page's latest blog posts as alternating editorial rows inside their own vertical scroller. Pressing a story grows it
+// The home page's latest blog posts as panels in the Lounge feature's style (on a phone, a row that swipes). Pressing a story grows it
 // into a window over the blurred page (lib/grow-open.ts). A modified click or a no-script visit still opens the article page.
 
-export type PeekPost = { id: string; title: string; href: string; opening: string[]; image: { src: string; alt: string; objectPosition: string } | null; images: SlideshowImage[] };
+/** `images`: the first is the panel's photo; the window shows them all. */
+export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[] };
 
 export default function BlogPeek({ posts, labels, heading, label }: {
   posts: PeekPost[];
@@ -31,13 +32,14 @@ export default function BlogPeek({ posts, labels, heading, label }: {
   return (
     <>
       <div className="fig-wrap nd-rail__head">{heading}</div>
-      <div className={styles.blogScroll} role="region" aria-label={label} tabIndex={0}>
+      <div className={styles.blogScroll} role="region" aria-label={label}>
         <ol className={`${styles.destinationList} ${styles.blogStoryList}`}>
           {posts.map((post, index) => (
-            <li key={post.id} className={styles.destinationRow}>
-              {post.image
+            <li key={post.id} className={`${styles.destinationRow}${index % 2 === 0 ? ` ${styles.photoRight}` : ""}`}>
+              {post.images.length > 0
                 ? <Link className={styles.destinationPhoto} href={post.href} aria-label={post.title} onClick={(event) => peek(post, event)}>
-                    <ImageSlideshow images={post.images} labels={{ previous: labels.previous, next: labels.next }} imageClassName={styles.destinationSlideImage} />
+                    <img src={post.images[0].src} srcSet={post.images[0].srcSet} sizes="(max-width: 760px) 82vw, 68vw"
+                      alt={post.images[0].alt} loading="lazy" decoding="async" style={post.images[0].style} />
                   </Link>
                 : <div className={styles.destinationPhoto} aria-hidden="true" />}
               <div className={styles.destinationCopy}>
@@ -57,7 +59,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
         {shown && (
           <div className="booking-dialog__inner">
             {shown.images.length > 0 && <ImageSlideshow key={shown.id} className={`service-dialog__photo ${styles.dialogSlideshow}`}
-              imageClassName={styles.destinationSlideImage} images={shown.images} labels={{ previous: labels.previous, next: labels.next }} controls />}
+              imageClassName={styles.destinationSlideImage} images={shown.images} labels={{ previous: labels.previous, next: labels.next }} />}
             <div className="booking-dialog__head">
               <h2 id="blog-peek-title">{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>

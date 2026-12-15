@@ -176,7 +176,7 @@ Shown on: `/estimate`, `/helipads` — `LakeTour`
 
 ### Lounge section (4)
 
-Shown on: the Lounge page (`/{locale}/lounge`, About Us menu; `/lounges` redirects there)
+Shown on: the Lounge page (`/{locale}/lounge`, footer link; `/lounges` redirects there)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |

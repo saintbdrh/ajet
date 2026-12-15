@@ -23,6 +23,10 @@ export type PeekService = {
   paragraphs: string[]; lists: { title?: string; items: string[] }[]; facts: string[]; gallery: Photo[];
 };
 
+const CardPhoto = ({ photo, title, sizes }: { photo: Photo; title: string; sizes: string }) => (
+  <img src={photo.src} srcSet={photo.srcSet} sizes={sizes} alt={photo.alt || title} loading="lazy" decoding="async" style={photo.style} data-slot={photo.slot} />
+);
+
 type RailProps = { heading: ReactNode; label: string };
 
 export default function ServicePeek({ services, labels, rail, editorial = false, editorialLabel }: {
@@ -51,10 +55,9 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
   // `anchors`: give each card its id as an anchor (the Services page grid; the home rail repeats some services, so it has none).
   const cards = (anchors: boolean) => services.map((service, index) => (
     editorial ? (
-      <li key={service.id} id={anchors ? service.id : undefined} className={styles.destinationRow}>
+      <li key={service.id} id={anchors ? service.id : undefined} className={`${styles.destinationRow}${index % 2 === 1 ? ` ${styles.photoRight}` : ""}`}>
         <Link className={styles.destinationPhoto} href={service.href} aria-label={service.title} onClick={(event) => peek(service, event)}>
-          <ImageSlideshow images={slides(service).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
-            labels={{ previous: labels.previous, next: labels.next }} imageClassName={styles.destinationSlideImage} />
+          <CardPhoto photo={service.photo} title={service.title} sizes="(max-width: 760px) 100vw, 68vw" />
         </Link>
         <div className={styles.destinationCopy}>
           <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span>{editorialLabel}</p>
@@ -67,8 +70,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
       </li>
     ) : (
       <li key={service.id} id={anchors ? service.id : undefined} className="nd-blog-card">
-        <ImageSlideshow className={styles.cardSlideshow} images={slides(service).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
-          labels={{ previous: labels.previous, next: labels.next }} imageClassName={styles.destinationSlideImage} />
+        <CardPhoto photo={service.photo} title={service.title} sizes="(max-width: 760px) 80vw, 33vw" />
         <div>
           <h3><Link className="nd-stretch" href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
         </div>
@@ -91,7 +93,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
           <div className="booking-dialog__inner">
             <ImageSlideshow key={shown.id} className={`service-dialog__photo ${styles.dialogSlideshow}`}
               imageClassName={styles.destinationSlideImage} images={slides(shown).map((photo) => ({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, style: photo.style, slot: photo.slot }))}
-              labels={{ previous: labels.previous, next: labels.next }} controls />
+              labels={{ previous: labels.previous, next: labels.next }} />
             <div className="booking-dialog__head">
               <h2 id={titleId}>{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>

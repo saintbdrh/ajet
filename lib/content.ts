@@ -10,24 +10,7 @@ import type { Locale } from "@/lib/i18n";
 import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
 import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
-export { defaultMediaSlots, mediaUrl, slotStill, type Localized, type MediaSlot } from "@/lib/media";
-
-/**
- * Picks `count` media slots whose imagery varies from tile to tile, so a preview
- * build with only a handful of photographs never shows the same picture twice in
- * a row. Order follows the slots table.
- */
-export function variedSlots(slots: MediaSlot[], count: number): MediaSlot[] {
-  const seen = new Set<string>();
-  const unique = slots.filter((slot) => {
-    if (seen.has(slot.imageKey)) return false;
-    seen.add(slot.imageKey);
-    return true;
-  });
-  const pool = unique.length > 0 ? unique : slots;
-  if (pool.length === 0) return [];
-  return Array.from({ length: count }, (_, index) => pool[index % pool.length]);
-}
+export { defaultMediaSlots, mediaUrl, type Localized, type MediaSlot } from "@/lib/media";
 
 export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   const db = await getDatabase();

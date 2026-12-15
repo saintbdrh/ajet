@@ -128,7 +128,7 @@
 .site:not(:has(.flight-scene)) .signature-finale .link-arrow { color: #f4f1e9; }
 .site:not(:has(.flight-scene)) .signature-finale .btn { --btn-bg: var(--champ-bright); --btn-fg: #08111b; }
 
-.site:not(:has(.flight-scene)) :is(.acft--wide, .place, .pad, .experience-cards > a, .journey-service) {
+.site:not(:has(.flight-scene)) :is(.acft--wide, .pad, .experience-cards > a, .journey-service) {
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 12%);
   border-radius: 18px;
@@ -149,34 +149,24 @@
   padding: clamp(.8rem, 1.5vw, 1.25rem);
 }
 
-.site:not(:has(.flight-scene)) .acft--wide .acft__media,
-.site:not(:has(.flight-scene)) .place__media {
+.site:not(:has(.flight-scene)) .acft--wide .acft__media {
   overflow: hidden;
   border-radius: 12px;
   background: #080d14;
 }
 
-.site:not(:has(.flight-scene)) .acft--wide .acft__media img,
-.site:not(:has(.flight-scene)) .place__media img {
+.site:not(:has(.flight-scene)) .acft--wide .acft__media img {
   border-radius: inherit;
 }
 
-.site:not(:has(.flight-scene)) .acft__body,
-.site:not(:has(.flight-scene)) .place__body {
+.site:not(:has(.flight-scene)) .acft__body {
   padding: clamp(1rem, 2vw, 2rem);
 }
 
-.site:not(:has(.flight-scene)) .acft__body h2,
-.site:not(:has(.flight-scene)) .place__body h2 {
+.site:not(:has(.flight-scene)) .acft__body h2 {
   color: #fbf8f1;
 }
 
-.site:not(:has(.flight-scene)) .place {
-  padding: clamp(.75rem, 1.4vw, 1.2rem);
-  gap: clamp(1rem, 2.5vw, 2.5rem);
-}
-
-.site:not(:has(.flight-scene)) .place__meta > div,
 .site:not(:has(.flight-scene)) .spec__row {
   border-color: rgb(255 255 255 / 12%);
 }
@@ -198,10 +188,6 @@
   transform: translateY(-4px);
   border-color: var(--glass-edge);
   background-color: var(--glass-panel-strong);
-}
-
-.site:not(:has(.flight-scene)) .destgrid--page {
-  gap: clamp(1rem, 2vw, 1.7rem);
 }
 
 .site:not(:has(.flight-scene)) .experience-cards {
@@ -421,8 +407,7 @@
     backdrop-filter: blur(20px);
   }
   .site:not(:has(.flight-scene)) .pagehead { padding-top: 8.5rem; }
-  .site:not(:has(.flight-scene)) .acft--wide,
-  .site:not(:has(.flight-scene)) .place { border-radius: 14px; }
+  .site:not(:has(.flight-scene)) .acft--wide { border-radius: 14px; }
   .site:not(:has(.flight-scene)) .quote__aside,
   .site:not(:has(.flight-scene)) .quote__form { padding: 1rem; }
   .site:not(:has(.flight-scene)) .atlas-panel { border-right: 0; border-top: 1px solid rgb(255 255 255 / 12%); }
@@ -455,7 +440,7 @@
   color: #d2dbe2;
 }
 
-.site:not(:has(.flight-scene)) :is(.acft--wide, .place, .pad, .experience-cards > a, .journey-service, .quote__aside, .quote__form) {
+.site:not(:has(.flight-scene)) :is(.acft--wide, .pad, .experience-cards > a, .journey-service, .quote__aside, .quote__form) {
   border-radius: 24px;
 }
 
@@ -463,7 +448,7 @@
   border-radius: 20px;
 }
 
-.site:not(:has(.flight-scene)) :is(.acft--wide .acft__media, .place__media, .quote__aside .quote-portrait) {
+.site:not(:has(.flight-scene)) :is(.acft--wide .acft__media, .quote__aside .quote-portrait) {
   border-radius: 18px;
 }
 

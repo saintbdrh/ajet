@@ -178,11 +178,6 @@ const dict = {
     dest: {
       kicker: "Чиглэлүүд", title: "Монгол орноор нисдэг тэргээр аялаарай.",
       intro: "Төлөвлөж буй чиглэлээ бидэнд илгээгээрэй. Манай баг нислэгийн зай, буух талбай, түлш цэнэглэх хэрэгцээ болон зөвшөөрлийг хянаж, боломжит маршрутыг санал болгоно.",
-      wx: "Мэдээлсэн цаг агаар", ms: "м/с",
-      wxObserved: "Мэдээлсэн цаг", wxUnavailable: "Цаг агаарын мэдээлэл одоогоор боломжгүй.",
-      wxStale: "Хуучин мэдээлэл — шийдвэр гаргахад ашиглахгүй.",
-      locationDisclaimer: "Жишээ өгөгдөл гэж тэмдэглэсэн байршил нь зөвхөн дүрслэлийн зориулалттай; буух талбай эсвэл навигацийн өгөгдөл биш.",
-      coordinatesPending: "Байршлын координатыг эх сурвалжтай нь шалгаж дуусаагүй.",
       coordinatesUnavailable: "Баталгаажсан координат одоогоор байхгүй.",
       disclaimer: "Цаг агаарын мэдээлэл нь зөвхөн мэдээллийн зорилготой. Нислэг явах эсэхийг нисгэгч болон үйл ажиллагааны алба шийднэ.",
       map: "Чиглэлүүдийн газрын зураг",
@@ -380,11 +375,6 @@ const dict = {
     dest: {
       kicker: "Destinations", title: "Explore Mongolia by helicopter.",
       intro: "Send us your proposed route. Our team will review the distance, landing sites, refuelling needs and permissions before suggesting an itinerary.",
-      wx: "Reported weather", ms: "m/s",
-      wxObserved: "Reported", wxUnavailable: "Weather data is currently unavailable.",
-      wxStale: "Older report — do not use for operational decisions.",
-      locationDisclaimer: "Locations marked as sample data are illustrative only; they are not verified landing sites or navigation data.",
-      coordinatesPending: "Location coordinates have not been checked against a source.",
       coordinatesUnavailable: "No verified destination coordinates are available yet.",
       disclaimer: "Weather is shown for information only. The pilot and operations team decide whether a flight goes ahead.",
       map: "Map of destinations",

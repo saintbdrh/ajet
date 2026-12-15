@@ -18,10 +18,10 @@ const SOLID_AFTER = 80;
 const row = (index: number) => ({ "--i": index }) as CSSProperties;
 
 type HeaderText = Pick<SiteText,
-  | "navEstimate" | "navFleet" | "navLounges" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
+  | "navEstimate" | "navServices" | "navQuote" | "navSafety" | "navAbout" | "footerFaqLink">;
 
 // Main links (design of December 2026): Home, Services (home section), Plan Your Journey (the journey planner), Blog (home section), About Us
-// (a drop-down: Company Profile, Fleet, Safety Certificates, Lounge, Work With Us, Social Media) and Contact (the footer's contact
+// (a drop-down: Company Profile, Safety Certificates, Work With Us) and Contact (the footer's contact
 // column, #contact, on every page). Desktop: logo, those links and the language switch; the phone number and Book Now left the desktop
 // bar with that design (the hero has the booking bar and "Call for Inquiries").
 // Phones and small tablets (below 800px): the Figma header, one box with the language switch and "Menu"; the panel lists the main
@@ -153,15 +153,13 @@ export default function SiteHeader({
     [`/${locale}/estimate`, cms.navEstimate],
   ];
   const contactLabel = pageText[mn ? "mn" : "en"].header.contact;
-  // About Us (client brief 9.1): company profile, work with us, safety certificates, social media and the fleet.
+  // About Us: company profile, safety certificates and work with us. Fleet, Lounge and Social Media left this menu at the client's request
+  // (December 2026); the fleet and the lounge are linked in the footer.
   const aboutLabel = cms.navAbout;
   const about: [string, string][] = [
     [`/${locale}/about`, pageText[mn ? "mn" : "en"].header.companyProfile],
-    [`/${locale}/fleet`, cms.navFleet],
     [`/${locale}/safety`, pageText[mn ? "mn" : "en"].header.safetyCertificates],
-    [`/${locale}/lounge`, pageText[mn ? "mn" : "en"].header.lounge],
     [`/${locale}/work`, pageText[mn ? "mn" : "en"].header.workWithUs],
-    [`/${locale}/about#social`, pageText[mn ? "mn" : "en"].header.socialMedia],
   ];
   // `then`: where a click from the open menu leads (see follow); absent in the bar.
   const pageLink = ([href, label]: [string, string], className?: (on: boolean) => string | undefined, then?: string | true) =>
@@ -169,7 +167,7 @@ export default function SiteHeader({
   const secondary: [string, string][] = [
     [`/${locale}/faq`, cms.footerFaqLink],
   ];
-  const aboutActive = about.some(([href]) => !href.includes("#") && current(href));
+  const aboutActive = about.some(([href]) => current(href));
 
   // On the home page a plain anchor (native smooth scroll, working back button, hash on load); elsewhere a link to the home page section.
   const sectionLink = (id: string, label: string, className?: string, then?: string | true) => (isHome
@@ -232,7 +230,7 @@ export default function SiteHeader({
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <ul id="hdr-about-menu" className="hdr-about__menu" hidden={!aboutOpen}>
-              {about.map(([href, label]) => <li key={href}><Link href={href} aria-current={href.includes("#") ? undefined : current(href)} onClick={() => setAboutOpen(false)}>{label}</Link></li>)}
+              {about.map(([href, label]) => <li key={href}><Link href={href} aria-current={current(href)} onClick={() => setAboutOpen(false)}>{label}</Link></li>)}
             </ul>
           </div>
           <a href="#contact">{contactLabel}</a>
@@ -277,7 +275,7 @@ export default function SiteHeader({
           <p className="fig-hdr__group" style={row(menuIndex + 1)}>{aboutLabel}</p>
           <ul className="fig-hdr__secondary fig-hdr__about" style={row(menuIndex + 2)}>
             {about.map(([href, label]) => (
-              <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={href.includes("#") ? undefined : current(href)}>{label}</Link></li>
+              <li key={href}><Link href={href} onClick={() => follow(true)} aria-current={current(href)}>{label}</Link></li>
             ))}
           </ul>
           <ul className="fig-hdr__secondary" style={row(menuIndex + 3)}>

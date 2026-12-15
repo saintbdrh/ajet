@@ -12,6 +12,8 @@ export const homeCopy = {
     destinationLabel: "Чиглэл", loungeLink: "Лоунжтой танилцах",
     servicesIntro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
     directions: "Чиглэл харах",
+    combinedCapacity: "зорчигч · нийт багтаамж", helicopterCount: "Airbus EC145 нисдэг тэрэг", enginesPerHelicopter: "хөдөлгүүр / нисдэг тэрэг",
+    aircraftPostTitle: "Airbus EC145 нисдэг тэрэг", aircraftPhotoAlt: "Манай EC145 нисдэг тэрэг",
   },
   en: {
     aircraftIntro: "Discover the freedom of private helicopter travel, with a twin-engine aircraft designed for a range of missions.",
@@ -21,6 +23,8 @@ export const homeCopy = {
     destinationLabel: "Destination", loungeLink: "Discover the lounge",
     servicesIntro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
     directions: "Directions",
+    combinedCapacity: "passengers · combined capacity", helicopterCount: "Airbus EC145 helicopters", enginesPerHelicopter: "engines per helicopter",
+    aircraftPostTitle: "The Airbus EC145", aircraftPhotoAlt: "Our Airbus EC145 helicopter",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
