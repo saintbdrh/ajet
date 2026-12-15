@@ -25,7 +25,7 @@
   --ajet-card: #022636; /* service tiles and panels */
   --ajet-line: #214454; /* card borders and hairlines */
   /* Every page: black at the top, deep navy at the bottom */
-  --ajet-page: linear-gradient(180deg, #000 0%, #01121a 35%, #002536 100%);
+  --ajet-page: linear-gradient(180deg, #000 0%, #01121a 35%, #002739 100%);
 
   /* Functional only — validation and status, never decorative. System colours of the Figma Style Guide, made for dark
      surfaces; --ajet-danger is the darker red for error text on white (the quote bar, the admin), where #F0A39C is unreadable. */
@@ -42,7 +42,7 @@
   --ajet-line-dark: rgb(224 224 224 / 18%);
   --ajet-line-light: rgb(2 38 54 / 14%);
 
-  /* Type: Benzin (display; Roboto Flex stands in) + TT Commons Pro (text), loaded in lib/fonts.ts */
+  /* Type: Benzin (display; Roboto Flex stands in) + Manrope (text), loaded in lib/fonts.ts */
   --ajet-font-body: var(--font-text), "Noto Sans", Arial, sans-serif;
   /* TODO(assets): supply the licensed Benzin family as --font-benzin.
      Until then headlines use the stand-in from lib/fonts.ts (Roboto Flex, wide). */
