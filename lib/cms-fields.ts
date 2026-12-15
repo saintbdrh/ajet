@@ -65,8 +65,6 @@ const ml = (options: Omit<Options, "multiline"> = {}): Options => ({ ...options,
 const d = t;
 const j = (locale: Locale) => journeyCopy[locale];
 const x = (locale: Locale) => experienceCopy[locale];
-const serviceText = (id: "charter" | "catering" | "photography", part: "name" | "body" | "detail"): Get =>
-  (l) => j(l).services.find((service) => service.id === id)![part];
 
 export const cmsFields = [
   // Home page: the company statistics (lib/company-stats.ts reads these; its captions for facts 1, 2 and 4 are fixed there). Facts 1–4
@@ -98,11 +96,8 @@ export const cmsFields = [
   field("servicePagePhotos", "servicePages", "heading", (l) => charterSectionText[l].photos, { area: "gallery" }),
   field("servicePageMore", "servicePages", "heading", (l) => charterSectionText[l].more, { area: "services" }),
 
-  // The request form (/quote): the names of its three request types and its note. (The older /services pages that also showed them
-  // were retired in December 2026 with their fields.)
-  field("serviceCharterName", "request", "name", serviceText("charter", "name"), { area: "charter" }),
-  field("serviceCateringName", "request", "name", serviceText("catering", "name"), { area: "catering" }),
-  field("servicePhotographyName", "request", "name", serviceText("photography", "name"), { area: "photography" }),
+  // The request form (/quote): its kicker and note. (The names of its request types were retired in December 2026 with the one request
+  // form, which takes its wording from lib/text/charter-form.ts on "All other text".)
   field("requestsTitle", "request", "kicker", (l) => j(l).requestsTitle, { area: "requests" }),
   field("requestsBody", "request", "note", (l) => j(l).requestsBody, ml({ area: "requests" })),
 

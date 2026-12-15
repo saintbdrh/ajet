@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n";
 // - in the browser, components/UiTextScope.tsx applies the same rows from the public layout, before the page's components render.
 // A dictionary that loads later (a lazy chunk) gets the latest saved wording as it registers.
 //
-// Keys: "ui" + the dictionary id + its path, letters and digits only (numbers in the path become "N<n>"), e.g. uiHeroBookingPax.
+// Keys: "ui" + the dictionary id + its path, letters and digits only (numbers in the path become "N<n>"), e.g. uiQuickBookPassengers.
 // Strings are found under { mn, en } pairs, at the top ({ mn: {...}, en: {...} }) or anywhere below ({ title: { mn, en } }).
 // Functions (wording with numbers filled in) stay built in.
 

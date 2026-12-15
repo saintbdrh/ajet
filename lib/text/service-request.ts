@@ -1,4 +1,4 @@
-// The per-service request forms (components/booking/ServiceRequest.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
+// The service-specific parts of the one request form (components/booking/RequestForm.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 
 import type { PartnerId } from "@/lib/partners";
 import { registerUiText } from "@/lib/ui-text-registry";

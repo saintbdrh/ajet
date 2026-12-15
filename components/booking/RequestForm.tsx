@@ -36,10 +36,6 @@ export const SERVICE_REQUEST_EVENT = "ajet:service-request";
 
 const EXTRAS = ["catering", "transfers", "camper", "photography"] as const;
 type Extra = (typeof EXTRAS)[number];
-const SIMPLE_SERVICE_NAMES: Record<Locale, Partial<Record<CharterServiceId, string>>> = {
-  mn: { "airport-express": "Нисэх буудал ↔ хот", "air-ambulance": "Эмнэлгийн нислэг", "photo-film": "Агаарын зураг авалт", "scenic-tour": "Үзэсгэлэнт газраар аялал", "special-events": "Онцгой үйл явдал", "resort-transfers": "Амралтын газар руу", "guest-transfers": "Зочин тосох, хүргэх", hunting: "Ан агнуурын аялал" },
-  en: { "airport-express": "Airport ↔ Ulaanbaatar", "air-ambulance": "Medical flight", "photo-film": "Aerial photography", "scenic-tour": "Scenic tour", "special-events": "Special occasion", "resort-transfers": "Resort transfer", "guest-transfers": "Guest pick-up or drop-off", hunting: "Hunting trip" },
-};
 // Each extra's card photo is the "choice-<id>" slot (admin Photos), so one upload changes every place it shows.
 type ExtraPhoto = { src: string; alt: string; style: CSSProperties; "data-slot": string };
 export type ExtraPhotos = Partial<Record<Extra, ExtraPhoto>>;
@@ -559,10 +555,10 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
   return (
     <form className="sr-form rq" onSubmit={submit} noValidate aria-label={t.title}>
       <label className="sr-field sr-wide rq-service" htmlFor="request-service">
-        <span className="sr-label">{t.servicePrompt ?? (locale === "mn" ? "Та ямар нислэг хүсэж байна вэ?" : "What kind of flight do you need?")}</span>
+        <span className="sr-label">{t.servicePrompt}</span>
         <select id="request-service" value={service} onChange={(event) => chooseService(event.target.value as RequestService)}>
           <option value="charter">{t.charter}</option>
-          {services.map((item) => <option key={item.id} value={item.id}>{SIMPLE_SERVICE_NAMES[locale][item.id] ?? item.title[locale]}</option>)}
+          {services.map((item) => <option key={item.id} value={item.id}>{(t.serviceNames as Partial<Record<CharterServiceId, string>>)[item.id] ?? item.title[locale]}</option>)}
         </select>
       </label>
 
@@ -595,8 +591,9 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
         <label data-field="phone" data-invalid={bad("phone") || undefined}>{t.phone}<input type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="9911 2233" value={contact.phone} onChange={(event) => { changed("phone"); setContact({ ...contact, phone: event.target.value }); }} /></label>
         <label data-field="email" data-invalid={bad("email") || undefined}>{s.email}<input type="email" autoComplete="email" maxLength={120} placeholder="name@example.com" value={contact.email} onChange={(event) => { changed("email"); setContact({ ...contact, email: event.target.value }); }} /></label>
       </div>
-      <details className="rq-more">
-        <summary>{t.moreOptions ?? (locale === "mn" ? "Нэмэлт хүсэлт (заавал биш)" : "More options (optional)")}</summary>
+      {/* Starts open when the link that opened the form already chose an extra or wrote a note, so nothing chosen is hidden. */}
+      <details className="rq-more" open={!!(initial.extras?.length || initial.note)}>
+        <summary>{t.moreOptions}</summary>
         <div className="rq-more__body">
           {shownExtras.length > 0 && (
             <fieldset className="bk-addons cf-extras">

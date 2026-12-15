@@ -140,7 +140,7 @@ export function TripTime({ locale, label, flexible, times, value, onChange, note
     <div className="td tt" ref={root}>
       <button type="button" className="lp-trigger td-trigger" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <span className="lp-trigger__label">{label}</span>
-        <span className="lp-trigger__value">{value || t.choose}</span>
+        <span className={`lp-trigger__value${value ? "" : " is-empty"}`}>{value || t.choose}</span>
       </button>
       {open && (
         <div className="td-pop tt-pop" role="dialog" aria-label={label}>

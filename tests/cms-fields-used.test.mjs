@@ -67,6 +67,8 @@ const retiredKeys = [
   'navAirportExpress', 'footerContactLink',
   // The lake band, weather map and blog teaser of the home page, removed with the December 2026 design.
   'homeLakeRoute', 'homeLakeTotal', 'homeLakeCapacity', 'homeLakePerPerson', 'homeLakeCta', 'homeLakeNotice', 'weatherTitle', 'weatherMapLabel', 'weatherNote', 'weatherLink', 'blogSectionTitle', 'blogSectionLink',
+  // The request type names of the step form, retired with the one request form (December 2026).
+  'serviceCharterName', 'serviceCateringName', 'servicePhotographyName',
 ];
 
 function walk(dir) {

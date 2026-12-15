@@ -15,7 +15,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 Every other string the public site shows is editable too, under **All other text** at the bottom of the Text screen (December 2026), grouped by where it shows (booking bar, request forms, menus and small text, privacy policy, planner, …). Search finds a string by the words seen on the site.
 
 - Built-in dictionaries register themselves with `registerUiText(id, dictionary)` (`lib/ui-text-registry.ts`): `lib/i18n.ts`, `lib/ui-text.ts`, `lib/home-copy.ts`, `lib/section-copy.ts`, `lib/journey.ts`, `lib/experiences.ts`, `lib/lake-tour.ts`, `lib/shop-types.ts`, `lib/work-text.ts`, `lib/privacy.ts`, `lib/safety-maintenance.ts`, `lib/communication.ts`, `lib/planner.ts`, `lib/charter-services.ts`, `lib/company-stats.ts`, `lib/partners.ts`, `lib/place-photos.ts`, `lib/flight-locations.ts` (night note) and every file in `lib/text/` (the wording of the client components: booking bar, request page, pickers, forms, offer page, planner and map, and `page-text.ts` for menus, labels and notes that used to sit in the markup).
-- Each string gets a key `ui` + dictionary id + path, e.g. `uiHeroBookingPax`; overrides are `site_copy` rows like the named fields. `lib/ui-text-catalog.ts` lists them for the admin and the API, leaving out strings that are already a named field above (same Mongolian and English default) and things that are not wording (links, codes, numbers).
+- Each string gets a key `ui` + dictionary id + path, e.g. `uiQuickBookPassengers`; overrides are `site_copy` rows like the named fields. `lib/ui-text-catalog.ts` lists them for the admin and the API, leaving out strings that are already a named field above (same Mongolian and English default) and things that are not wording (links, codes, numbers).
 - Saved wording is written into the dictionaries in place: on the server by `getSiteText()`, in the browser by `components/UiTextScope.tsx` in the public layout. A blank or removed value brings the default back.
 - `{n}`, `{max}`, `{seats}`, `{label}` in a string are filled in by the page; keep them when editing.
 - The home weather section's heading, source-link label and accessible map title are registered from `lib/text/page-text.ts`; its safety disclaimer reuses the destination-weather text in `lib/i18n.ts`.
@@ -222,9 +222,6 @@ Shown on: `/quote`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `serviceCharterName` | Helicopter charter · Name | Helicopter charter | |
-| `serviceCateringName` | VIP catering · Name | Catering | |
-| `servicePhotographyName` | Photography & video · Name | Photography & video | |
 | `requestsTitle` | Requests & quotation · Eyebrow | Tell us when you would like to travel. | |
 | `requestsBody` | Requests & quotation · Note | You can send a request online at any time. Actual flight availability depends on the operating schedule, crew, maintenance and weather; a request is not a confirmed booking. | |
 | `quoteTitle` | Heading | Service request | i18n.ts |

@@ -4,6 +4,8 @@ import { registerUiText } from "@/lib/ui-text-registry";
 type Extra = "catering" | "transfers" | "camper" | "photography";
 export const charterFormText = {
   mn: {
+    // Short names for the service list in the request form; a service without one shows its own title.
+    serviceNames: { "airport-express": "Нисэх буудал ↔ хот", "air-ambulance": "Эмнэлгийн нислэг", "photo-film": "Агаарын зураг авалт", "scenic-tour": "Үзэсгэлэнт газраар аялал", "special-events": "Онцгой үйл явдал", "resort-transfers": "Амралтын газар руу", "guest-transfers": "Зочин тосох, хүргэх", hunting: "Ан агнуурын аялал" },
     kicker: "Нислэгийн хүсэлт", title: "Нислэг хүсэх", service: "Үйлчилгээ", servicePrompt: "Та ямар нислэг хүсэж байна вэ?", charter: "Захиалгат нислэг",
     moreOptions: "Нэмэлт хүсэлт (заавал биш)", scope: "Хаана нисэх вэ?", domestic: "Монгол дотор", international: "Олон улс",
     intlIntro: "Монгол Улсаас хоёр хөрш ОХУ, БНХАУ болон Казахстан руу олон улсын нислэг үйлдэх боломжтой.",
@@ -37,6 +39,7 @@ export const charterFormText = {
     reference: "Хүсэлтийн дугаар", again: "Шинэ хүсэлт",
   },
   en: {
+    serviceNames: { "airport-express": "Airport ↔ Ulaanbaatar", "air-ambulance": "Medical flight", "photo-film": "Aerial photography", "scenic-tour": "Scenic tour", "special-events": "Special occasion", "resort-transfers": "Resort transfer", "guest-transfers": "Guest pick-up or drop-off", hunting: "Hunting trip" },
     kicker: "Flight request", title: "Request a flight", service: "Service", servicePrompt: "What kind of flight do you need?", charter: "Private charter",
     moreOptions: "More options (optional)", scope: "Where are you flying?", domestic: "Within Mongolia", international: "International",
     intlIntro: "We fly from Mongolia to our two neighbours, Russia and China, and to Kazakhstan.",
