@@ -1,7 +1,7 @@
 // Backs up the whole database to one file, for backups or for moving between hosts
 // (local Docker, a VPS, Neon, Supabase, any Postgres 13+).
 // Usage: npm run db:dump [-- path/to/file.dump]      (DATABASE_URL from .env.local or the shell)
-// Uses pg_dump if it is installed, otherwise runs it in the postgres:17-alpine Docker image.
+// Uses pg_dump if it is installed, otherwise runs it in the postgres:18-alpine Docker image.
 import { createWriteStream, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { pgCommand, describe } from "./db-tools.mjs";

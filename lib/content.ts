@@ -40,15 +40,22 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   return [...defaultMediaSlots.filter((slot) => !savedKeys.has(slot.key)).map((slot) => ({ ...slot, saved: false })), ...saved];
 }, ["media-slots"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
-/** Published per-element styling. An unconfigured database leaves the public site unchanged. */
+/**
+ * Published per-element styling. Without a database, or before migration 0039 has created element_styles (Postgres "undefined
+ * table", 42P01), the public site keeps its built-in look.
+ */
 export const getElementStyles = unstable_cache(async (): Promise<ElementStyleRule[]> => {
   const db = await getDatabase();
   if (!db) return [];
-  const result = await db.prepare("SELECT page, target, style FROM element_styles ORDER BY page, target").all<{
-    page: string; target: string; style: unknown;
-  }>();
+  let rows: { page: string; target: string; style: unknown }[];
+  try {
+    rows = (await db.prepare("SELECT page, target, style FROM element_styles ORDER BY page, target").all<(typeof rows)[number]>()).results;
+  } catch (error) {
+    if ((error as { code?: string })?.code === "42P01") return [];
+    throw error;
+  }
   const rules: ElementStyleRule[] = [];
-  for (const row of result.results) {
+  for (const row of rows) {
     const parsed = elementStyleSchema.safeParse(row.style);
     if (!parsed.success) {
       console.error(`[element-styles] Ignoring invalid saved style for ${row.page}:${row.target}.`);

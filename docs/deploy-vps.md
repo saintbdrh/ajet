@@ -54,7 +54,7 @@ DATABASE_URL=<new host> npm run db:restore -- backups/ajet-....dump --yes
 DATABASE_URL=<new host> npm run db:migrate                 # applies anything newer than the dump
 ```
 
-- The scripts use `pg_dump` / `pg_restore` if they are installed, otherwise the `postgres:17-alpine` Docker image. The connection string is passed in the environment, never on the command line.
+- The scripts use `pg_dump` / `pg_restore` if they are installed, otherwise the `postgres:18-alpine` Docker image. The connection string is passed in the environment, never on the command line.
 - `db:restore` shows the target and needs `--yes`. If the target already has tables it also needs `--replace`, which drops and replaces them. It runs in one transaction, so a failed restore changes nothing.
 - Dumps carry no owners, so they restore under whatever user the new host gives you.
 - Uploaded photos are in the S3 bucket, not the database. Copy the bucket with any S3 tool, for example `rclone sync old:ajet-media new:ajet-media`, then update `S3_*` and `NEXT_PUBLIC_MEDIA_BASE_URL`.
