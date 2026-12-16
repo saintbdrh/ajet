@@ -119,7 +119,6 @@
   color: inherit;
   font-family: var(--ajet-font-display);
   font-size: clamp(1.5rem, .95rem + 1.5vw, 2.75rem);
-  font-stretch: 151%;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.15;

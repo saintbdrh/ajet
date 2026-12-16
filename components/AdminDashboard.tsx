@@ -773,7 +773,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const visibleQuotes = quotes.filter((item) => (serviceFilter === "all" || (item.service ?? "charter") === serviceFilter) && (statusFilter === "all" || item.status === statusFilter) && matchesQuery([item.name, item.id, item.email, item.phone, item.origin, item.destination, item.organization].join(" ")));
   // The workflow buttons and forms of one request, used both in the list and on its own page.
   const workflowActions = (item: AdminQuote, showStatus = true) => {
-    // The time the flight will hold its helicopter: by default the requested departure (or 09:00) for three hours, within 07:00–19:00.
+    // The time the flight will hold its helicopter: by default the requested departure (or 09:00) for three hours, within 05:00–19:00.
     const startDefault = DEPARTURE_TIMES.includes(item.flight_time) ? item.flight_time : "09:00";
     const endDefault = DEPARTURE_TIMES[Math.min(DEPARTURE_TIMES.indexOf(startDefault) + 6, DEPARTURE_TIMES.length - 1)];
     const confirm = { startTime: startDefault, endDate: item.flight_date, endTime: endDefault, ...(confirmation[item.id] ?? { aircraftId: "", note: "", approved: false }) };

@@ -1,81 +1,15 @@
 /* A-JET Atlas — a map workspace with a persistent journey brief. */
 .site .atlas-page { padding-top: 100px; background: var(--ajet-space); }
-.site .atlas-workspace { display: grid; grid-template-columns: 390px minmax(0,1fr); min-height: 560px; height: calc(100svh - 100px); border-top: 1px solid rgb(255 255 255 / 9%); }
-.site .atlas-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--ajet-white); color: var(--ajet-space); position: relative; z-index: 5; box-shadow: 8px 0 40px rgb(0 0 0 / 13%); }
+.site .atlas-workspace { display: grid; grid-template-columns: 390px minmax(0,1fr); min-height: 560px; height: calc(var(--screen-h) - 100px); border-top: 1px solid rgb(255 255 255 / 9%); }
+.site .atlas-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; z-index: 5; }
 .site .atlas-panel-scroll { padding: 22px 26px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ajet-ink-70) transparent; flex: 1; min-height: 0; overscroll-behavior: contain; }
 .site .atlas-kicker { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font: 600 9px var(--sans); letter-spacing: .12em; color: var(--ajet-ink-70); }
 .site .atlas-kicker button { font: 20px var(--sans); background: none; border: 0; color: var(--ajet-ink-70); width: 36px; height: 36px; cursor: pointer; }
 .site .atlas-heading h1 { white-space: pre-line; font-size: clamp(2rem, 2.6vw, 2.6rem); line-height: 1.05; letter-spacing: -.055em; margin: 12px 0; font-weight: 600; }
 .site .atlas-heading > p { font-size: 11px; line-height: 1.6; margin: 0 0 18px; color: var(--ajet-ink-70); }
-.site .atlas-trip-type { display: flex; background: var(--ajet-grey); padding: 4px; border-radius: 6px; gap: 4px; margin-bottom: 18px; }
 .site .atlas-page button, .site .atlas-page input, .site .atlas-page select { font-family: var(--sans); }
-.site .atlas-trip-type button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 36px; font-size: 11px; color: var(--ajet-ink-70); background: none; border: 0; border-radius: 4px; cursor: pointer; }
-.site .atlas-trip-type button[aria-pressed=true] { background: var(--ajet-white); color: var(--ajet-space); box-shadow: 0 2px 5px rgb(0 0 0 / 4%); }
-.site .atlas-route { position: relative; border: 1px solid rgb(2 38 54 / 15%); border-radius: 6px; }
-.site .atlas-route::before { content: ""; position: absolute; width: 1px; background: rgb(2 38 54 / 27%); inset: 41px auto 41px 25px; }
-.site .atlas-route-stop { display: flex; gap: 12px; align-items: center; padding: 12px 12px; position: relative; }
-.site .atlas-route-stop + .atlas-route-stop { border-top: 1px solid rgb(2 38 54 / 8%); }
-.site .atlas-stop-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border: 1px solid var(--ajet-grey); background: var(--ajet-white); color: var(--ajet-space); border-radius: 50%; font-size: 9px; font-weight: 800; cursor: pointer; }
-.site .atlas-route-stop.is-active .atlas-stop-dot { border-color: var(--ajet-space); background: var(--ajet-space); color: white; box-shadow: 0 0 0 4px rgb(2 38 54 / 4%); }
-.site .atlas-place-button { display: block; text-align: left; width: calc(100% - 38px); min-width: 0; padding: 0 22px 0 0; position: relative; color: var(--ajet-space); background: transparent; border: 0; cursor: pointer; }
-.site .atlas-place-button > span { display: block; color: var(--ajet-ink-70); font-size: 9px; margin-bottom: 3px; }
-.site .atlas-place-button strong { display: block; font-size: 13px; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.site .atlas-place-button small { display: block; font-size: 8px; color: var(--ajet-ink-70); margin-top: 4px; }
-.site .atlas-place-button i { position: absolute; right: 0; top: 16px; font-style: normal; font-size: 16px; color: var(--ajet-ink-70); }
-.site .atlas-swap { position: absolute; right: 12px; top: calc(50% - 15px); width: 30px; height: 30px; z-index: 1; border: 1px solid var(--ajet-grey); background: var(--ajet-white); color: var(--ajet-space); border-radius: 50%; cursor: pointer; font-size: 15px; }
 .site .atlas-page button:disabled { opacity: .4; cursor: default; }
-.site .atlas-place-search { background: white; margin-top: 8px; border: 1px solid var(--ajet-grey); border-radius: 6px; box-shadow: 0 6px 20px rgb(2 38 54 / 7%); padding: 12px; }
-.site .atlas-place-search > div:first-child { display: flex; align-items: center; border-bottom: 1px solid rgb(2 38 54 / 13%); }
-.site .atlas-place-search input { font-size: 12px; color: var(--ajet-space); background: transparent; border: 0; width: 100%; height: 44px; min-width: 0; }
-.site .atlas-place-search > div > button { width: 36px; height: 36px; background: none; border: 0; color: var(--ajet-space); cursor: pointer; font-size: 20px; }
-.site .atlas-place-search ul { list-style: none; padding: 0; margin: 4px 0; max-height: 200px; overflow-y: auto; }
-.site .atlas-place-search li > button { display: flex; align-items: center; justify-content: space-between; border: 0; background: none; color: var(--ajet-space); width: 100%; padding: 12px 4px; text-align: left; cursor: pointer; }
-.site .atlas-place-search li > button:hover { background: var(--ajet-white); }
-.site .atlas-place-search b { font-size: 12px; font-weight: 600; }
-.site .atlas-place-search small { display: block; font-size: 9px; color: var(--ajet-ink-70); margin-top: 3px; }
-.site .atlas-place-search > p { font-size: 11px; line-height: 1.6; }
-.site .atlas-pick-map { width: 100%; border: 0; background: var(--ajet-grey); color: var(--ajet-space); font-size: 11px; min-height: 40px; cursor: pointer; }
-.site .atlas-compact-fields { display: grid; grid-template-columns: 1.1fr 1fr; border-block: 1px solid rgb(2 38 54 / 13%); margin-top: 18px; padding-block: 14px; }
-.site .atlas-date { display: block; min-width: 0; border-right: 1px solid rgb(2 38 54 / 13%); padding-right: 10px; }
-.site .atlas-date > span, .site .atlas-passengers > label { display: block; font-size: 9px; color: var(--ajet-ink-70); margin-bottom: 5px; }
-.site .atlas-date input { display: block; min-height: 34px; max-width: 100%; width: 100%; min-width: 0; color-scheme: light; border: 0; background: transparent; color: var(--ajet-space); padding: 0; font-size: 11px; }
-.site .atlas-passengers { padding-left: 12px; min-width: 0; }
-.site .atlas-passengers > div { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
-.site .atlas-passengers button { width: 30px; height: 34px; border: 0; background: transparent; font-size: 17px; color: var(--ajet-space); cursor: pointer; }
-.site .atlas-passengers input { width: 32px; min-width: 0; padding: 0; text-align: center; border: 0; background: none; color: var(--ajet-space); font-size: 15px; appearance: textfield; -moz-appearance: textfield; }
-.site .atlas-passengers input::-webkit-inner-spin-button { appearance: none; }
-.site .atlas-more, .site .atlas-coordinates { border-bottom: 1px solid rgb(2 38 54 / 13%); }
-.site .atlas-more summary, .site .atlas-coordinates summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; font-size: 10px; cursor: pointer; list-style: none; }
-.site .atlas-more summary::-webkit-details-marker, .site .atlas-coordinates summary::-webkit-details-marker { display: none; }
-.site .atlas-more summary > span, .site .atlas-coordinates summary > span { color: var(--ajet-ink-70); font-size: 9px; white-space: nowrap; }
-.site .atlas-more label, .site .atlas-coordinate-fields label { display: grid; gap: 6px; font-size: 10px; min-width: 0; }
-.site .atlas-more input, .site .atlas-coordinate-fields input { width: 100%; min-width: 0; box-sizing: border-box; color: var(--ajet-space); background: white; padding: 10px; font-size: 12px; border: 1px solid var(--ajet-grey); border-radius: 3px; min-height: 40px; color-scheme: light; }
-.site .atlas-more p, .site .atlas-coordinates p { font-size: 10px; color: var(--ajet-ink-70); line-height: 1.6; }
-.site .atlas-aircraft { display: flex; align-items: center; gap: 12px; padding-block: 16px; }
-.site .atlas-aircraft img { width: 80px; height: 62px; border-radius: 3px; object-fit: cover; }
-.site .atlas-aircraft > div { flex: 1; min-width: 0; }
-.site .atlas-aircraft > div > span { display: block; font-size: 7px; letter-spacing: .06em; color: var(--ajet-ink-70); margin-bottom: 5px; }
-.site .atlas-aircraft b { display: block; font-size: 12px; font-weight: 600; }
-.site .atlas-aircraft small { display: block; font-size: 8px; line-height: 1.6; color: var(--ajet-ink-70); margin-top: 4px; }
-.site .atlas-aircraft select { color: var(--ajet-space); background: transparent; font-size: 11px; max-width: 100%; border: 1px solid var(--ajet-grey); padding: 5px; }
-.site .atlas-aircraft-check { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgb(2 38 54 / 20%); border-radius: 50%; font-size: 9px; }
-.site .atlas-coordinate-target { display: flex; gap: 6px; margin-bottom: 10px; }
-.site .atlas-coordinate-target button { flex: 1; min-height: 36px; background: var(--ajet-grey); color: var(--ajet-space); border: 0; border-radius: 3px; font-size: 10px; cursor: pointer; }
-.site .atlas-coordinate-target button[aria-pressed=true] { background: var(--ajet-space); color: white; }
-.site .atlas-coordinate-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.site .atlas-coordinate-apply { width: 100%; min-height: 40px; margin-top: 10px; background: var(--ajet-space); color: white; border: 0; cursor: pointer; font-size: 11px; border-radius: 3px; }
-.site .atlas-panel-footer { padding: 18px 26px 12px; border-top: 1px solid rgb(2 38 54 / 13%); flex-shrink: 0; box-shadow: 0 -8px 16px rgb(255 255 255 / 73%); background: var(--ajet-white); }
-.site .atlas-distance { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; margin-bottom: 15px; }
-.site .atlas-distance > div > span { display: block; font-size: 9px; color: var(--ajet-ink-70); }
-.site .atlas-distance strong { display: block; font-size: 32px; font-weight: 600; letter-spacing: -.055em; line-height: 1.3; margin-top: 4px; }
-.site .atlas-distance strong small { font-size: 12px; font-weight: 400; margin-left: 4px; letter-spacing: 0; }
-.site .atlas-distance b { display: block; margin-top: 6px; font-size: 15px; font-weight: 500; }
-.site .atlas-distance > div > small { display: block; font-size: 8px; color: var(--ajet-ink-70); margin-top: 4px; }
-.site .atlas-continue { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; min-height: 50px; box-sizing: border-box; padding: 12px 17px; border: 0; border-radius: 4px; font: 600 11px var(--sans); background: var(--ajet-space); color: white; cursor: pointer; text-decoration: none; transition: background .2s; }
-.site .atlas-continue:hover { background: var(--ajet-space); }
-.site .atlas-continue > span { font-size: 19px; font-weight: 400; }
-.site .atlas-private { color: var(--ajet-ink-70); font-size: 8px; text-align: center; margin: 10px 0 0; }
-.site .atlas-error { font-size: 10px; color: var(--ajet-danger); line-height: 1.5; }
+.site .atlas-panel-footer { padding: 18px 26px 12px; flex-shrink: 0; }
 .site .atlas-map-panel { position: relative; min-width: 0; background: var(--ajet-space); }
 .site .atlas-map-shell { position: absolute; inset: 0; isolation: isolate; }
 .site .atlas-map { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 0; background: var(--ajet-space); color-scheme: light; cursor: crosshair; }
@@ -148,21 +82,6 @@
 /* Keep supporting information readable on normal laptop displays. */
 .site .atlas-kicker { font-size: 10px; }
 .site .atlas-heading > p { font-size: 12px; }
-.site .atlas-trip-type button { font-size: 12px; }
-.site .atlas-place-button > span { font-size: 10px; }
-.site .atlas-place-button strong { font-size: 14px; }
-.site .atlas-place-button small { font-size: 10px; }
-.site .atlas-date > span, .site .atlas-passengers > label { font-size: 10px; }
-.site .atlas-date input { font-size: 12px; }
-.site .atlas-more summary, .site .atlas-coordinates summary { font-size: 11px; }
-.site .atlas-more summary > span, .site .atlas-coordinates summary > span { font-size: 10px; }
-.site .atlas-aircraft > div > span { font-size: 8px; }
-.site .atlas-aircraft b { font-size: 13px; }
-.site .atlas-aircraft small { font-size: 10px; }
-.site .atlas-distance > div > span { font-size: 10px; }
-.site .atlas-distance > div > small { font-size: 9px; }
-.site .atlas-continue { font-size: 12px; }
-.site .atlas-private { font-size: 9px; }
 .site .atlas-destination b { font-size: 14px; }
 .site .atlas-destination small { font-size: 10px; }
 .site .atlas-map-controls button { font-size: 11px; }
@@ -185,20 +104,7 @@
   .site .atlas-heading { display: block; }
   .site .atlas-heading h1 { font-size: 2.25rem; white-space: normal; margin-top: 6px; }
   .site .atlas-heading > p { font-size: 10px; margin-bottom: 18px; }
-  .site .atlas-trip-type button { min-height: 40px; }
-  .site .atlas-route-stop { padding-block: 13px; }
-  .site .atlas-place-button strong { font-size: 14px; }
-  .site .atlas-place-button > span { font-size: 10px; }
-  .site .atlas-place-button small { font-size: 9px; }
-  .site .atlas-stop-dot { width: 30px; height: 30px; }
-  .site .atlas-route::before { left: 27px; }
-  .site .atlas-date > span, .site .atlas-passengers > label { font-size: 10px; }
-  .site .atlas-passengers button { height: 40px; }
-  .site .atlas-date input { min-height: 40px; font-size: 12px; }
-  .site .atlas-panel-footer { padding: 18px 22px; position: sticky; bottom: 0; z-index: 6; margin-top: auto; }
-  .site .atlas-continue { min-height: 50px; font-size: 12px; }
-  .site .atlas-distance strong { font-size: 30px; }
-  .site .atlas-private { font-size: 9px; }
+  .site .atlas-panel-footer { padding: 18px 22px; margin-top: auto; }
   .site .atlas-map-panel { height: calc(100svh - 136px); min-height: 620px; }
   .site .atlas-page--route .atlas-map-panel { display: none; }
   .site .atlas-page--map .atlas-panel { display: none; }
@@ -223,7 +129,6 @@
   .site .atlas-map .leaflet-control-scale { margin-left: 16px; }
   .site .atlas-afterword { padding: 22px; flex-direction: column; align-items: flex-start; gap: 10px; }
   .site .atlas-map-error { left: 16px; right: 60px; font-size: 9px; }
-  .site .atlas-coordinates summary, .site .atlas-more summary { min-height: 48px; }
   .site .atlas-map-instruction { bottom: 308px; }
   .site .atlas-map-mobile-brief { position: absolute; bottom: 30px; left: 16px; right: 16px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--ajet-white); color: var(--ajet-space); border-radius: 4px; padding: 14px; box-shadow: 0 4px 20px rgb(0 0 0 / 13%); }
   .site .atlas-map-mobile-brief span { display: block; font-size: 8px; color: var(--ajet-ink-70); }
@@ -235,5 +140,3 @@
 
 .site .atlas-map-shell--map .atlas-map-shade { background: linear-gradient(180deg, rgb(2 38 54 / 93%), rgb(2 38 54 / 53%) 28%, rgb(2 38 54 / 0%) 55%, rgb(2 38 54 / 60%)); }
 @media(max-width:900px){.site .atlas-map-instruction{bottom:350px;}.site .atlas-destination-art{height:54px;}}
-
-.atlas-heading .atlas-tour-shortcut { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#022636; text-decoration:none; }

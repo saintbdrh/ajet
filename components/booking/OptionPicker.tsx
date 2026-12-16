@@ -1,21 +1,24 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { PanelHead, Sheet } from "@/components/booking/FieldPanel";
 
-// A short fixed list (country, number of people) in the same Claude Design trigger and pop-over as LocationPicker (lp-* classes in
+// A short fixed list (country) in the same Claude Design trigger and pop-over as LocationPicker (lp-* classes in
 // identity.css), so every field of a booking bar opens the same way instead of the browser's own drop-down.
 
-export type PickerOption = { value: string; label: string; hint?: string };
-const GRID_COLUMNS = 4;
+/** `flag`: a small picture before the label (public/img/flags). */
+export type PickerOption = { value: string; label: string; hint?: string; flag?: string };
 
-export default function OptionPicker({ label, value, options, placeholder, invalid, narrow, onChange }: {
+export default function OptionPicker({ label, title, value, options, placeholder, invalid, closeLabel, onChange }: {
   label: string;
+  /** The panel's title (default: the placeholder). */
+  title?: string;
   value: string;
   options: readonly PickerOption[];
   placeholder?: string;
   invalid?: boolean;
-  /** Short values such as numbers: a compact grid that shows them all at once instead of a scrolling list. */
-  narrow?: boolean;
+  /** The panel gets a title with this close button. */
+  closeLabel?: string;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -38,14 +41,10 @@ export default function OptionPicker({ label, value, options, placeholder, inval
 
   function close(refocus = false) { setOpen(false); if (refocus) trigger.current?.focus({ preventScroll: true }); }
   function choose(index: number) { const option = options[index]; if (option) onChange(option.value); close(true); }
-  // A narrow picker is a grid of GRID_COLUMNS numbers that fits without scrolling: up and down move a row, left and right one number.
-  const row = narrow ? GRID_COLUMNS : 1;
   const step = (by: number) => setActive((index) => Math.min(options.length - 1, Math.max(0, index + by)));
   function onKey(event: KeyboardEvent<HTMLUListElement>) {
-    if (event.key === "ArrowDown") { event.preventDefault(); step(row); }
-    else if (event.key === "ArrowUp") { event.preventDefault(); step(-row); }
-    else if (narrow && event.key === "ArrowRight") { event.preventDefault(); step(1); }
-    else if (narrow && event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+    if (event.key === "ArrowDown") { event.preventDefault(); step(1); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); step(-1); }
     else if (event.key === "Home") { event.preventDefault(); setActive(0); }
     else if (event.key === "End") { event.preventDefault(); setActive(options.length - 1); }
     else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(active); }
@@ -60,18 +59,20 @@ export default function OptionPicker({ label, value, options, placeholder, inval
         <span className={`lp-trigger__value${selected ? "" : " is-empty"}`}>{selected?.label ?? placeholder}</span>
       </button>
       {open && (
-        <div className={`lp-pop${narrow ? " lp-pop--narrow" : ""}`}>
+        <Sheet className="lp-pop" label={label} onClose={() => close(true)}>
+          {closeLabel && <PanelHead title={title ?? placeholder ?? label} close={closeLabel} onClose={() => close(true)} />}
           <ul ref={list} className="lp-list" role="listbox" id={listId} aria-label={label} tabIndex={-1}
             aria-activedescendant={`${listId}-${active}`} onKeyDown={onKey}>
             {options.map((option, index) => (
               <li key={option.value} id={`${listId}-${index}`} role="option" aria-selected={option.value === value}
                 className={`lp-opt${index === active ? " is-active" : ""}${option.value === value ? " is-current" : ""}`}
                 onMouseEnter={() => setActive(index)} onClick={() => choose(index)}>
+                {option.flag && <img className="lp-opt__flag" src={option.flag} alt="" width="30" height="20" />}
                 <span className="lp-opt__main">{option.label}{option.hint && <small>{option.hint}</small>}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Sheet>
       )}
     </div>
   );

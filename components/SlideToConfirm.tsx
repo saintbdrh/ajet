@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { pageScale } from "@/lib/page-scale";
 
 /**
  * Slide to confirm (motion item 8): drag the knob to the end of the track to confirm. A plain tap does not confirm (it shows the hint);
@@ -53,7 +54,7 @@ export default function SlideToConfirm({ label, name, hint, busy, busyLabel, onC
   const move = (event: PointerEvent<HTMLButtonElement>) => {
     const state = drag.current;
     if (!state) return;
-    const delta = event.clientX - state.pointer;
+    const delta = (event.clientX - state.pointer) / pageScale();
     if (Math.abs(delta) > 4) state.moved = true;
     place(Math.min(max(), Math.max(0, state.from + delta)));
   };

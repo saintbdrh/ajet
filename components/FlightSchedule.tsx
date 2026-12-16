@@ -57,7 +57,7 @@ export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onO
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [show, setShow] = useState<Record<State, boolean>>({ pending: true, confirmed: true, cancelled: false });
-  const [form, setForm] = useState(() => ({ aircraftId: "", kind: "maintenance" as Block["kind"], startDate: todayUb(), startTime: "07:00", endDate: todayUb(), endTime: "19:00", note: "" }));
+  const [form, setForm] = useState(() => ({ aircraftId: "", kind: "maintenance" as Block["kind"], startDate: todayUb(), startTime: "05:00", endDate: todayUb(), endTime: "19:00", note: "" }));
   const [busy, setBusy] = useState(false);
   const end = addDays(start, DAYS - 1);
   const days = Array.from({ length: DAYS }, (_, index) => addDays(start, index));

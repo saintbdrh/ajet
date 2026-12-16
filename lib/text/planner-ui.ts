@@ -1,4 +1,4 @@
-// The journey planner (components/FlightPlanner.tsx) and its map (components/PlannerMap.tsx). {max} and {seats} are filled in.
+// The journey planner (components/FlightPlanner.tsx) and its map (components/PlannerMap.tsx). {seats} is filled in.
 // The admin Text screen can change every string here ("All other text", lib/ui-text-registry.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
 
@@ -9,8 +9,6 @@ export const plannerUiText = {
       journeyLinkCopied: "Аяллын холбоосыг хууллаа",
       copyYourJourneyLink: "Доорх аяллын холбоосыг хуулна уу",
       chooseYourDestination: "Очих газраа сонгоорой",
-      checkThePassengers: "Зорчигчийн тоог шалгана уу",
-      checkTheTimeOn: "Очих газарт байх хугацааг шалгана уу",
       chooseAValidDate: "Огноогоо зөв сонгоно уу",
       chooseTwoDifferentPlaces: "Хоёр өөр байршил сонгоно уу",
       aJetJourneyPlanner: "A-JET аялал төлөвлөгч",
@@ -25,14 +23,10 @@ export const plannerUiText = {
       noMatchesChooseA: "Байршил олдсонгүй. Газрын зураг дээр цэг сонгоорой.",
       chooseDirectlyOnThe: "Газрын зураг дээрээс сонгох",
       travelDate: "Нисэх өдөр",
-      fewerPassengers: "Зорчигч хасах",
-      morePassengers: "Зорчигч нэмэх",
       chooseTodayOrA: "Өнөөдөр эсвэл дараагийн өдрийг сонгоно уу.",
       moreThan8People: "8-аас олон хүн: та манай хоёр нисдэг тэргээр хоёуланг нь ашиглан нисэнэ (тус бүр 8 суудалтай).",
       timeOnTheGround: "Очих газарт байх хугацаа",
-      enter0168Hours: "0–168 цагийн хооронд оруулна уу.",
-      yourAircraftPreference: "НИСДЭГ ТЭРЭГНИЙ СОНГОЛТ",
-      privateCharter: "Хувийн нислэг",
+      timeOnTheGroundShort: "Байх хугацаа",
       reviewYourJourney: "Аяллаа хянах",
       mapSelectionsAreReference: "Сонгосон цэгүүд нь баталгаажсан буух талбай биш. Нислэгийн хугацаа, буух боломжийг манай баг шалгана.",
       yourOwnCornerOf: "Таны сонгосон аялал.",
@@ -54,8 +48,6 @@ export const plannerUiText = {
       totalDirectDistance2: "Нийт шулуун зай",
       thisIsAPlanning: "Энэ нь нислэгийн захиалга бус, аяллын төлөвлөгөө юм. Манай баг нисэх маршрут, буух зөвшөөрөл, нисдэг тэрэг, ачааны боломжийг шалгаж бичгээр санал өгнө. Дараагийн алхамд кейтеринг, зураг авалт, газрын тээврээ нэмэх боломжтой.",
       continueToPrivateEnquiry: "Хүсэлтээ үргэлжлүүлэх",
-      groupLimit: "Дээд тал нь {max} зорчигч: нэг нисдэг тэрэгт {seats}, том бүлэг хоёуланд нь нисдэг.",
-      paxRange: "Зорчигчийн тоог 1–{max} хооронд оруулна уу.",
       upToGuests: "{seats} хүртэл зорчигч",
     },
     map: {
@@ -81,8 +73,6 @@ export const plannerUiText = {
       journeyLinkCopied: "Journey link copied",
       copyYourJourneyLink: "Copy your journey link below",
       chooseYourDestination: "Choose your destination",
-      checkThePassengers: "Check the passengers",
-      checkTheTimeOn: "Check the time on the ground",
       chooseAValidDate: "Choose a valid date",
       chooseTwoDifferentPlaces: "Choose two different places",
       aJetJourneyPlanner: "A-JET journey planner",
@@ -97,14 +87,10 @@ export const plannerUiText = {
       noMatchesChooseA: "No matches. Choose a point on the map instead.",
       chooseDirectlyOnThe: "Choose directly on the map",
       travelDate: "Travel date",
-      fewerPassengers: "Fewer passengers",
-      morePassengers: "More passengers",
       chooseTodayOrA: "Choose today or a future date.",
       moreThan8People: "More than 8 people: your group flies in both of our helicopters (8 seats each).",
       timeOnTheGround: "Time on the ground",
-      enter0168Hours: "Enter 0–168 hours.",
-      yourAircraftPreference: "YOUR AIRCRAFT PREFERENCE",
-      privateCharter: "Private charter",
+      timeOnTheGroundShort: "Ground time",
       reviewYourJourney: "Review your journey",
       mapSelectionsAreReference: "Map selections are reference points, not approved landing sites. Flight time and landing arrangements are confirmed by our team.",
       yourOwnCornerOf: "Your own corner of Mongolia.",
@@ -126,8 +112,6 @@ export const plannerUiText = {
       totalDirectDistance2: "Total direct distance",
       thisIsAPlanning: "This is a planning outline, not a flight reservation. Your operations team will confirm the flown route, landing permissions, aircraft, luggage allowance and written proposal. You can add catering, photography and transfers in the next step.",
       continueToPrivateEnquiry: "Continue to private enquiry",
-      groupLimit: "Up to {max} passengers: one helicopter seats {seats}, a larger group flies in both.",
-      paxRange: "Choose 1–{max} passengers.",
       upToGuests: "Up to {seats} guests",
     },
     map: {

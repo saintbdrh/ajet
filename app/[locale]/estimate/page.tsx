@@ -24,7 +24,7 @@ export default async function Estimate({ params, searchParams }: { params: Promi
   const initialJourney = parsed ? {
     from: { id: "custom-from", name: parsed.from, lat: Number(query.fromLat), lng: Number(query.fromLng) },
     to: { id: "custom-to", name: parsed.to, lat: Number(query.toLat), lng: Number(query.toLng) },
-    roundTrip: parsed.roundTrip, pax: parsed.pax, date: parsed.date, waiting: parsed.waiting, aircraft: parsed.aircraft,
+    roundTrip: parsed.roundTrip, pax: parsed.pax, date: parsed.date, time: parsed.time, waiting: parsed.waiting, aircraft: parsed.aircraft,
   } : undefined;
   if(initialJourney) {
     for(const target of ["from","to"] as const) {

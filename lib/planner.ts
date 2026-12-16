@@ -1,3 +1,4 @@
+import { isDepartureTime } from "@/lib/flight-locations";
 import type { Locale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
 
@@ -73,7 +74,7 @@ export function validCoordinates(lat: number, lng: number) {
  *
  * The route is required (two names and valid, different coordinates); anything else that is off is repaired
  * instead of throwing the whole journey away: passengers are rounded into 1..seats, waiting time into 0..168
- * hours, and a bad date is dropped. The planner shows the repaired values, so nothing is hidden.
+ * hours, and a bad date or takeoff time is dropped. The planner shows the repaired values, so nothing is hidden.
  */
 export function plannerEnquiry(query: Record<string, string | string[] | undefined>, locale: Locale, aircraft: { name: string; seats?: number }[]) {
   const value = (key: string) => typeof query[key] === "string" ? query[key] as string : "";
@@ -98,7 +99,7 @@ export function plannerEnquiry(query: Record<string, string | string[] | undefin
   const notes = locale === "mn"
     ? `Аялал төлөвлөгч: ${coordinates}. Нэг талын шулуун зай ${distance.toFixed(1)} км. Очих газарт ${waiting} цаг байна.${selected ? ` Нисдэг тэрэг: ${selected.name}.` : ""} Нисэх хугацаа, түлш болон буух цэгийг баг шалгана.`
     : `Route planner: ${coordinates}. Direct one-way distance ${distance.toFixed(1)} km. Planned time at destination ${waiting} hours.${selected ? ` Aircraft preference: ${selected.name}.` : ""} Flight time, fuel and landing sites require team review.`;
-  return { from, to, notes, pax: String(pax), waiting: String(waiting), roundTrip: value("roundTrip") === "true", date: validDate ? rawDate : "", aircraft: selected?.name ?? "" };
+  return { from, to, notes, pax: String(pax), waiting: String(waiting), roundTrip: value("roundTrip") === "true", date: validDate ? rawDate : "", time: isDepartureTime(value("time")) ? value("time") : "", aircraft: selected?.name ?? "" };
 }
 
 export const plannerCopy = {

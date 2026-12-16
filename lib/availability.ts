@@ -6,11 +6,11 @@
 // a block covers it (aircraft_blocks: a manual block or maintenance; aircraft_id NULL = every helicopter). Cancelling a request
 // (status closed) frees its time by itself, because only confirmed and completed requests count.
 //
-// Times are Ulaanbaatar time (UTC+8 all year). Flying hours are 07:00–19:00 (lib/flight-locations.ts DEPARTURE_TIMES).
+// Times are Ulaanbaatar time (UTC+8 all year). Flying hours are 05:00–19:00 (lib/flight-locations.ts DEPARTURE_TIMES).
 import type { Database } from "@/lib/db";
 
 const UB_OFFSET = "+08:00";
-export const DAY_OPEN = "07:00";
+export const DAY_OPEN = "05:00";
 export const DAY_CLOSE = "19:00";
 
 /** "2026-12-01", "09:30" → the instant, as an ISO string. */

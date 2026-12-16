@@ -48,10 +48,6 @@
    (VI p.12, p.25); Manrope in light and regular weights for reading (VI p.13). */
 .site {
   font-family: var(--ajet-font-body);
-  /* Widest setting of the display stand-in (lib/fonts.ts). Manrope has a
-     single width, so body text is unaffected. Benzin, once installed, is
-     wide by design and ignores this too. */
-  font-stretch: 151%;
 }
 
 .site :is(h1, h2) {
@@ -68,7 +64,7 @@
 .site h2 { font-size: var(--ajet-type-display-m); }
 
 /* Headings that title a small unit, not a page section. */
-.site :is(dialog, form, details, li, aside, .pad, .privacy-copy, .career-intro, .career-form) h2,
+.site :is(dialog, form, details, li, aside, .pad, .privacy-copy, .career-intro) h2,
 .site h2.subhead {
   font-size: var(--ajet-type-display-s);
 }
@@ -358,24 +354,6 @@
   color: var(--ajet-space);
 }
 
-/* Departure and destination switch in the planner's coordinate entry. The
-   planner redefines the brand tokens for its dark panels, which left the
-   unselected option dark on dark. Gold sand marks the selected one. */
-.site .atlas-coordinate-target button {
-  min-height: 44px;
-  border: 1px solid var(--ajet-line-dark);
-  border-radius: var(--ajet-radius-control);
-  background: transparent;
-  color: var(--ajet-paper-72);
-  font-size: 0.75rem;
-}
-
-.site .atlas-coordinate-target button[aria-pressed="true"] {
-  border-color: var(--ajet-gold);
-  background: var(--ajet-gold);
-  color: var(--ajet-black);
-}
-
 /* ==========================================================================
    9 Calm (11 Nov 2026): one link style, fewer labels, flat surfaces,
    natural headline wrapping, more room.
@@ -493,7 +471,7 @@
   display: block;
   position: relative;
   isolation: isolate;
-  min-height: max(100svh, 620px);
+  min-height: max(var(--screen-h), 620px);
   padding: 0;
   overflow: hidden;
   background: var(--ajet-black);
@@ -719,7 +697,6 @@
 .site .studio-return h1 {
   max-width: 18ch;
   font-family: var(--ajet-font-display);
-  font-stretch: 151%;
   font-size: clamp(1.9rem, 1rem + 3.4vw, 3.9rem);
   font-weight: 800;
   line-height: 1.12;
@@ -870,206 +847,15 @@
 .site .site-pathways h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .site .site-pathways__grid p { max-width: 34ch; line-height: 1.55; }
 
-/* Date and time picker (components/DatePicker.tsx). Works on dark and light panels. */
-.site :is(.date-field, .time-field) {
-  position: relative;
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-}
-
-.site .date-field__label {
-  font-size: var(--ajet-type-label);
-  font-weight: 700;
-  letter-spacing: var(--ajet-tracking-wide);
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-
-.site :is(.time-field__periods, .time-field__slots) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.site :is(.time-field__periods, .time-field__slots) button,
-.site .date-field__trigger {
-  min-height: 44px;
-  padding: 0.55rem 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-radius: var(--ajet-radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
-}
-
-.site :is(.time-field__periods, .time-field__slots) button:hover,
-.site .date-field__trigger:hover {
-  border-color: currentColor;
-}
-
-.site :is(.time-field__periods, .time-field__slots) button[aria-pressed="true"] {
-  border-color: var(--ajet-sky);
-  background: var(--ajet-sky);
-  color: var(--ajet-white);
-}
-
-.site .time-field__slots button {
-  min-width: 5.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.site .date-field__trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 0.6rem;
-  border-radius: var(--ajet-radius-control);
-  font-weight: 600;
-}
-
-.site .date-field__popover {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.5rem);
-  left: 0;
-  width: min(20rem, calc(100vw - 2rem));
-  padding: 1rem;
-  border: 1px solid var(--ajet-line-dark);
-  border-radius: var(--ajet-radius-panel);
-  background: var(--ajet-space);
-  color: var(--ajet-white);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
-}
-
-.site .date-field--inline .date-calendar {
-  max-width: 24rem;
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  border-radius: var(--ajet-radius-panel);
-}
-
-.site .date-calendar__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.site .date-calendar__head strong { font-size: 0.875rem; font-weight: 700; }
-
-.site .date-calendar__head button,
-.site .date-calendar__grid button {
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--ajet-radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.site .date-calendar__head button {
-  width: 34px;
-  height: 34px;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.site .date-calendar__grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-}
-
-.site .date-calendar__weekday {
-  padding-bottom: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  opacity: 0.55;
-}
-
-/* Round days that shrink with the panel instead of pushing it wider. */
-.site .date-calendar__grid button {
-  justify-self: center;
-  width: 100%;
-  max-width: 40px;
-  min-height: 0;
-  aspect-ratio: 1;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.site :is(.date-calendar__grid, .date-calendar__head) button:not(:disabled):hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.site .date-calendar__grid button.is-today { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); font-weight: 700; }
-.site .date-calendar__grid button.is-booked { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
-.site .date-calendar__grid button[aria-pressed="true"] { background: var(--ajet-sky); color: var(--ajet-white); }
-.site :is(.date-calendar__grid, .date-calendar__head) button:disabled { opacity: 0.25; cursor: default; }
-.site :is(.date-field, .time-field) button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-
-/* The native input stays for validation and its message bubble, but is not seen. */
-.site .date-field__native {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Home aircraft: the live 3D studio with its controls, no rendered stills. */
 .site .signature-home .signature-aircraft { padding-block: clamp(3.25rem, 5.5vw, 5.75rem); align-items: center; }
 .site .signature-aircraft__visual { align-self: center; height: auto; min-height: 0; aspect-ratio: auto; overflow: visible; border: 0; }
-
-/* Part-of-day tabs are a filter, not a choice: underline the open one. */
-.site .time-field__periods button.is-active { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
-.site .time-field__periods button:first-child { margin-right: 0.5rem; }
 
 /* Request page side panel: shorter measure, quieter text. */
 .site .quote__aside { font-size: 0.9375rem; }
 .site .quote__aside :is(.lede, li) { font-size: inherit; line-height: 1.55; }
 
-.site .time-field__periods { gap: 0.4rem; }
-.site .time-field__periods button { padding-inline: 0.85rem; }
-.site .time-field__slots button { min-width: 4.75rem; }
-
-/* Journey planner: the date is a box like the From/To box above it (label small, value bold, calendar icon), and the calendar
-   opens inside that box (the panel scrolls, so a popup would be clipped). */
-.site .atlas-compact-fields .atlas-date { grid-column: 1 / -1; min-width: 0; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--ajet-line-dark); margin-bottom: 14px; }
-.site .atlas-date .date-field { gap: 0; min-width: 0; border: 1px solid rgb(255 255 255 / 13%); border-radius: 6px; }
-.site .atlas-date .date-field button { color: inherit; }
-.site .atlas-date .date-field__label { position: absolute; top: 12px; left: 12px; z-index: 1; pointer-events: none; font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ajet-paper-72); }
-.site .atlas-date .date-field__trigger { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; padding: 29px 12px 12px; border: 0; border-radius: 6px; background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
-.site .atlas-date .date-field__trigger:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
-.site .atlas-date .date-field__icon { flex: none; margin-top: -17px; opacity: 0.8; }
-.site .atlas-date .date-field__trigger[aria-expanded="true"] .date-field__icon { color: var(--ajet-gold); opacity: 1; }
-.site .atlas-date .date-field__popover { position: static; width: auto; padding: 0 12px 12px; border: 0; border-top: 1px solid rgb(255 255 255 / 13%); border-radius: 0; background: transparent; color: inherit; box-shadow: none; }
-.site .atlas-date .date-field__native { min-height: 0; height: 1px; }
-
-/* Planner footnotes: small print, not body copy. */
-.site :is(.atlas-route-guidance, .atlas-private) { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }
-
 /* Even rows for time choices on every width. */
-.site .time-field__periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); }
-.site .time-field__periods button:first-child { margin-right: 0; }
-.site .time-field__slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); }
-.site .time-field__slots button { min-width: 0; }
-@media (max-width: 760px) {
-  .site .time-field__periods { grid-template-columns: 1fr 1fr; }
-}
 .site .quote__form > .note { font-size: 0.8125rem; line-height: 1.5; color: var(--ajet-paper-72); }
 
 /* Journey planner page: the tours heading leads straight into the lake tour. */
@@ -1088,18 +874,18 @@
 }
 
 /* The flight request pop-up (#booking): centred on large screens, full screen on phones. The page behind does not scroll while open. */
-.site .booking-dialog { width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+.site .booking-dialog { width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(var(--screen-h) - 32px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
   border: 1px solid rgb(255 255 255 / 12%); border-radius: 20px; background: var(--ajet-black); color: var(--fig-text); }
 .site .booking-dialog::backdrop { background: rgb(0 0 0 / 72%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .booking-dialog__inner { padding: clamp(20px, 3vw, 36px); }
 .site .booking-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .site .booking-dialog__head .eyebrow { display: block; margin: 0 0 6px; color: var(--ajet-gold); }
-.site .booking-dialog__head h2 { margin: 0; font-family: var(--ajet-font-display); font-stretch: 151%; font-weight: 700; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem); line-height: 1.1; }
+.site .booking-dialog__head h2 { margin: 0; font-family: var(--ajet-font-display); font-weight: 700; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem); line-height: 1.1; }
 .site .booking-dialog__intro { margin: 10px 0 0; max-width: 62ch; color: var(--fig-muted); line-height: 1.55; }
 .site .booking-dialog__close { flex: none; width: 44px; height: 44px; padding: 0; border-radius: 999px; border: 1px solid rgb(255 255 255 / 24%); background: transparent; color: var(--fig-text); font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .site .booking-dialog__close:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-@media (max-width: 640px) { .site .booking-dialog { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; } }
+@media (max-width: 640px) { .site dialog.booking-dialog { width: 100vw; height: calc(100dvh - 12px); max-height: none; margin: auto 0 0; border: 0; border-radius: 16px 16px 0 0; } } /* a tall sheet: the page shows above it, so it reads as something to pull down */
 .site .cf-add:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 .site .cf-add { justify-self: start; margin-left: 44px; height: 40px; padding: 0 16px; border: 1px dashed rgb(228 184 155 / 55%); border-radius: 999px; background: transparent; color: var(--ajet-gold); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 .site .cf-add:disabled { opacity: 0.4; cursor: default; }
@@ -1113,7 +899,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .sr-form { padding: clamp(20px, 2.6vw, 32px); }
 .site .sr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: start; }
 .site .sr-field { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.site .sr-wide, .site .sr-dates:has(.td-pop) { grid-column: 1 / -1; }
+.site .sr-wide { grid-column: 1 / -1; }
 .site .sr-label { font-size: 0.8125rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
 .site .sr-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .site .sr-pills button { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 22%); color: #fff;
@@ -1123,7 +909,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .sr-pills button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 .site .sr-field[data-invalid] .sr-label { color: var(--ajet-gold); }
 .site .sr-field[data-invalid] .sr-pills button { border-color: rgb(228 184 155 / 70%); }
-.site .sr-count { min-height: 64px; }
 .site .sr-route { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 14px; background: rgb(0 0 0 / 22%); line-height: 1.5; }
 /* Scenic tour: Terelj is a stop chip with × to take it off the route; "+ Terelj" puts it back (client, December 2026). */
 .site .sr-stops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -1136,28 +921,16 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .sr-stop button:focus-visible, .site .sr-stop-add:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 /* Airport flight: one route line (from ⇄ to, the swap button sets the direction), then date, passengers and flight number on one row,
    every field with its label inside like the place picker (client, December 2026). */
-.site .sr-grid--quick { gap: 16px 12px; }
-.site .sr-grid--quick .lp-trigger { min-height: 72px; }
 .site .sr-trip { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .site .sr-swap { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 30%);
   background: transparent; color: #fff; cursor: pointer; transition: border-color 160ms ease, color 160ms ease; }
 .site .sr-swap:hover { border-color: var(--ajet-gold); color: var(--ajet-gold); }
 .site .sr-swap:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-.site .lp-pop.sr-sites { width: min(380px, calc(100vw - 48px)); padding: 8px; }
-.site .sr-box { cursor: default; }
-.site .sr-box .sr-count { min-height: 0; gap: 4px; }
-.site .sr-box[role="group"] { padding-block: 8px; }
-.site .sr-box .hb-count__controls button { width: 32px; height: 32px; cursor: pointer; }
-.site .sr-box .hb-count__controls output { width: 28px; }
 /* A typed answer that is missing (name, phone, occasion, pick-up place) is marked like the choice fields. */
 .site .sr-form label[data-invalid] { color: var(--ajet-gold); }
 .site .sr-form label[data-invalid] input { border-color: var(--ajet-gold); }
 .site .sr-form .bk-notes { margin-top: 0; }
-.site .sr-form .bk-notes input { width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; font: inherit; font-size: 1rem; font-weight: 400; }
-.site .sr-form .bk-notes input::placeholder { color: rgb(255 255 255 / 50%); }
-.site .sr-form .bk-notes input:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 .site .sr-form .cf-notice { margin: 0; }
-.site .sr-dates .td-pop { position: static; width: auto; margin-top: 10px; box-shadow: none; background: rgb(0 0 0 / 22%); }
 .site .sr-form .bk-fields { margin-top: 18px; }
 @media (max-width: 640px) {
   .site .service-dialog { width: 100vw; }
@@ -1166,23 +939,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .sr-trip { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; }
   .site .sr-trip > .sr-field { width: 100%; }
   .site .sr-swap { transform: rotate(90deg); }
-  .site .sr-box[role="group"] { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 
 /* The one request form (December 2026): service · destination (changes with the service) · date, time, people · extras · contact ·
    notes · send, one block under the other with the same gap. Date takes the wide column of the "when" row. */
 .site .rq { display: grid; gap: 28px; padding: 0; }
-.site .rq > .bk-addons, .site .rq > .bk-fields, .site .rq > .bk-notes, .site .rq > .cf-notice, .site .rq > .bk-error { margin: 0; }
-.site .rq > .bk-error:empty { min-height: 0; margin-block: -14px; }
-.site .rq .sr-grid--quick.rq-when { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
 .site .rq .cf-add { margin-left: 0; }
-.site .rq-service { display: grid; gap: 8px; }
-.site .rq-service .sr-label { margin: 0; }
-.site .rq-service select { width: 100%; min-height: 58px; padding: 0 44px 0 16px; appearance: none; border: 1px solid rgb(255 255 255 / 18%); border-radius: 10px;
-  background-color: rgb(0 0 0 / 22%); background-image: linear-gradient(45deg, transparent 50%, var(--ajet-gold) 50%), linear-gradient(135deg, var(--ajet-gold) 50%, transparent 50%);
-  background-repeat: no-repeat; background-position: calc(100% - 18px) 25px, calc(100% - 12px) 25px; background-size: 6px 6px; color: #fff; font: inherit; font-size: .95rem; cursor: pointer; }
-.site .rq-service select:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; border-color: var(--ajet-gold); }
-.site .rq-service select option { background: #081b23; color: #fff; }
 .site .rq-more { border-top: 1px solid rgb(255 255 255 / 12%); border-bottom: 1px solid rgb(255 255 255 / 12%); }
 .site .rq-more summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; color: rgb(255 255 255 / 78%); font-size: .85rem; cursor: pointer; list-style: none; }
 .site .rq-more summary::-webkit-details-marker { display: none; }
@@ -1190,18 +952,14 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .rq-more[open] summary::after { content: "−"; }
 .site .rq-more__body { display: grid; gap: 20px; padding: 4px 0 20px; }
 .site .rq-more__body .bk-notes { margin: 0; }
-.site:not(:has(.flight-scene)) .quote__form { border-color: rgb(228 184 155 / 22%); background: radial-gradient(ellipse 90% 45% at 0% 0%, rgb(228 184 155 / 7%), transparent 68%), linear-gradient(145deg, #08232c, #061821 72%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 24px 70px rgb(0 0 0 / 25%); }
+.site:not(:has(.flight-scene)) .quote__form { border-color: var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); box-shadow: none; }
 .site .rq-stop { position: relative; }
 .site .rq-stop__remove { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 22%);
   background: transparent; color: #fff; font-size: 1.125rem; line-height: 1; cursor: pointer; }
 .site .rq-stop__remove:hover { border-color: var(--ajet-gold); color: var(--ajet-gold); }
 .site .rq-stop__remove:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-.site .quote__form .rq { padding: clamp(20px, 2.6vw, 32px); }
 @media (max-width: 700px) {
   .site .rq { gap: 24px; }
-  .site .rq .sr-grid--quick.rq-when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site .rq .rq-when > :first-child { grid-column: 1 / -1; }
-  .site .rq .rq-when .sr-box[role="group"] { flex-direction: column; align-items: flex-start; justify-content: center; }
   .site .rq > .sr-field .sr-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
   .site .rq > .sr-field .sr-pills button { flex: none; }
 }
@@ -1210,7 +968,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .td { position: relative; min-width: 0; }
 .site .td-pop { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; width: min(720px, calc(100vw - 64px)); padding: 22px 28px 18px; border-radius: 20px;
   background: var(--ajet-space); border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 30px 80px rgb(0 0 0 / 60%); }
-.site .td-hint { margin: 0 0 14px; font-size: 0.8125rem; color: rgb(255 255 255 / 72%); }
 /* In the booking form the calendar opens in place, across the whole row, so the pop-up never clips it. */
 .site .td-pop .hb-months { grid-template-columns: repeat(2, max-content); justify-content: space-around; gap: 24px; }
 .site .td-pop .hb-days { grid-template-columns: repeat(7, 40px); }
@@ -1233,6 +990,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lp-opt { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
 .site .lp-opt.is-active { background: rgb(255 255 255 / 8%); }
 .site .lp-opt.is-current .lp-opt__main { color: var(--ajet-gold); }
+.site .lp-opt__flag { flex: none; width: 30px; height: 20px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px var(--ajet-line-light); }
 .site .lp-opt__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.9375rem; font-weight: 600; }
 .site .lp-opt__main small { font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 60%); }
 .site .lp-opt--custom .lp-opt__main, .site .lp-opt--back .lp-opt__main { color: var(--ajet-gold); }
@@ -1254,7 +1012,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .company-stats { background: var(--ajet-black); }
 .site .company-stats .fig-facts__grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(36px, 5vw, 64px) var(--fig-gap); text-align: left; }
 .site .company-stats .fig-facts__grid > div { min-width: 0; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 16%); }
-.site .company-stats .fig-facts__grid dt { font-family: var(--font-figure), Georgia, serif; font-weight: 400; font-stretch: normal; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
+.site .company-stats .fig-facts__grid dt { font-family: var(--font-figure), Georgia, serif; font-weight: 400; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.01em; color: #fff; }
 .site .company-stats .fig-facts__grid dd { margin-top: 10px; color: var(--ajet-paper-72); font-size: 1rem; line-height: 1.4; }
 @media (max-width: 1024px) {
   .site .company-stats .fig-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
@@ -1270,7 +1028,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .safety-band__title { margin: clamp(40px, 5vw, 64px) 0 18px; font-size: 1rem; font-weight: 600; color: var(--fig-muted); }
 .site .safety-band__partners ul { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 48px; margin: 0; padding: 0; list-style: none; }
 .site .safety-partner { display: grid; gap: 6px; }
-.site .safety-partner__name { font-family: var(--ajet-font-display); font-stretch: 151%; font-weight: 700; font-size: 1.5rem; letter-spacing: 0.04em; }
+.site .safety-partner__name { font-family: var(--ajet-font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: 0.04em; }
 .site .safety-partner__logo { display: block; width: auto; height: 56px; object-fit: contain; }
 .site .safety-partner p, .site .safety-band__items small { margin: 0; color: rgb(255 255 255 / 72%); line-height: 1.5; }
 .site .safety-band__lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fig-gap); }
@@ -1348,24 +1106,13 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .quick-book .lp-trigger__value.is-empty { color: var(--ajet-ink-70); font-weight: 500; }
 .site .quick-book .lp-trigger[data-invalid="true"] .lp-trigger__value { color: var(--ajet-danger); }
 .site .quick-book .lp-trigger:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
-.site .quick-book .lp-pop { top: calc(100% + 22px); left: calc(-1 * clamp(16px, 2.9vw, 42px)); }
-/* Number of people: every number at once in a 4-column grid, so there is no scroll bar. */
-.site .lp-pop.lp-pop--narrow { width: 248px; max-height: none; padding: 10px; }
-.site .lp-pop--narrow .lp-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; overflow: visible; }
-.site .lp-pop--narrow .lp-opt { justify-content: center; padding: 0; min-height: 48px; text-align: center; }
-.site .lp-pop--narrow .lp-opt__main { flex: none; align-items: center; }
-.site .lp-pop--narrow .lp-opt.is-current { background: rgb(255 255 255 / 12%); }
 .site .lp-list:focus { outline: none; }
-/* The hero's date field: the calendar opens below it, centred under the field on desktop (where the field is mid-bar) and from its
-   left edge on tablets and phones (where the field starts a row). */
-.site .quick-book .td-pop { top: calc(100% + 22px); left: 50%; transform: translateX(-50%); }
-@media (max-width: 1024px) { .site .quick-book .td-pop { left: calc(-1 * clamp(16px, 2.9vw, 42px)); transform: none; } }
 .site .quick-book .td-trigger[aria-expanded="true"] .lp-trigger__value { color: var(--ajet-sky); }
 .site .quick-book .quote-bar__submit { border-radius: 0 0 8px 0; }
 .site .quick-book__problem { grid-column: 1 / -1; margin: 0; padding: 0 clamp(16px, 2.9vw, 42px) 12px; color: var(--ajet-danger); font-size: 0.875rem; }
 .site .quick-book__problem:empty { display: none; }
 @media (max-width: 1024px) { .site .quote-bar.quick-book { grid-template-columns: repeat(2, minmax(0, 1fr)); } .site .quick-book .quote-bar__submit { grid-column: 1 / -1; min-height: 64px; border-radius: 0 0 8px 8px; } }
-@media (max-width: 640px) { .site .quote-bar.quick-book { grid-template-columns: 1fr; } .site .quick-book .lp-pop { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; } }
+@media (max-width: 640px) { .site .quote-bar.quick-book { grid-template-columns: 1fr; } }
 
 /* Khagiin Khar Lake as a full-width photo band: no dark fade over the photo (the client wants it clear); the text sits on a frosted
    navy panel instead, so it stays readable on any photo. The route is drawn as location pins on a dashed line, the lake in gold. */
@@ -1471,7 +1218,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Action links look and behave like buttons: an outlined pill with an arrow,
    44px tall. Links to the request page are the primary action, filled white. */
 .site :is(.link-arrow, .signature-link, .site-pathways__link),
-.site :is(.dialog-close, .concierge-back) {
+.site :is(.dialog-close) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1501,7 +1248,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   transition: transform 0.2s;
 }
 
-.site :is(.link-arrow, .signature-link, .dialog-close, .concierge-back):hover,
+.site :is(.link-arrow, .signature-link, .dialog-close):hover,
 .site a:hover .site-pathways__link {
   border-color: currentColor;
   background: color-mix(in srgb, currentColor 12%, transparent);
@@ -1513,7 +1260,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   transform: translateX(3px);
 }
 
-.site :is(.link-arrow, .signature-link, .dialog-close, .concierge-back):focus-visible {
+.site :is(.link-arrow, .signature-link, .dialog-close):focus-visible {
   outline: 2px solid var(--ajet-gold);
   outline-offset: 3px;
 }
@@ -1528,11 +1275,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site :is(.link-arrow, .signature-link)[href$="/quote"]:hover { background: var(--ajet-grey); border-color: var(--ajet-grey); }
 
 .site .site-pathways__link { margin-top: 0.5rem; }
-.site .concierge-back:disabled { opacity: 0.4; cursor: default; }
 
 /* Planner: icon controls are visible buttons, not bare glyphs. */
-.site .atlas-kicker button,
-.site .atlas-passengers button {
+.site .atlas-kicker button {
   display: inline-grid;
   place-items: center;
   width: 40px;
@@ -1546,41 +1291,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   line-height: 1;
   cursor: pointer;
 }
-.site :is(.atlas-kicker, .atlas-passengers) button:not(:disabled):hover { border-color: currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
-.site .atlas-passengers button:disabled { opacity: 0.35; cursor: default; }
-.site .atlas-passengers input { color: inherit; font-weight: 600; }
-.site .atlas-passengers > div { gap: 0.5rem; justify-content: flex-start; }
-/* The planner page remaps --ajet-white to a dark tone, so these inherit the panel text colour. */
-.site .atlas-trip-type { border: 1px solid var(--ajet-line-dark); }
-.site .atlas-trip-type button { color: inherit; }
-.site .atlas-trip-type button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); font-weight: 600; }
+.site .atlas-kicker button:not(:disabled):hover { border-color: currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
 /* The phone tab switch (Your trip / Map) had a leftover gold tint and blue-on-navy text from the old
    palette; it now matches the toggle above, with the same tokens. */
 .site .atlas-mobile-tabs button { color: inherit; }
-.site .atlas-mobile-tabs button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); font-weight: 600; }
-
-/* Planner page (tokens remapped): selected choices use gold, like the trip toggle. */
-.site .atlas-page .date-calendar__grid button[aria-pressed="true"] {
-  border-color: var(--ajet-gold);
-  background: var(--ajet-gold);
-  color: var(--ajet-space);
-}
-.site .atlas-page .date-field__trigger { color: inherit; }
-
-/* "See the lake tour" shortcut is an action, shaped like the other buttons. */
-.site .atlas-tour-shortcut {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 40px;
-  padding: 0.5rem 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
-  border-radius: var(--ajet-radius-pill);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.site .atlas-tour-shortcut:hover { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+.site .atlas-mobile-tabs button[aria-pressed="true"] { background: var(--ajet-sky); color: #fff; font-weight: 600; }
 
 /* Simplicity: on the home page the 3D model is shown on its own (drag to turn);
    the full studio controls are on the fleet page. */
@@ -1590,7 +1305,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Journey page: one request button under the destination cards. */
 .site .atlas-heading { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 1rem; }
 .site .atlas-heading h1 { margin: 0; }
-.site .atlas-panel .atlas-heading { margin-bottom: 1.25rem; }
 
 /* Khagiin Khar lake tour: an illustrated route map (components/LakeTour.tsx).
    A schematic of the stop order on a landscape photo; not a geographic route. */
@@ -1751,6 +1465,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .lake-tour .lake-board .lake-fare { position: static; width: auto; margin-top: 1rem; }
 }
 
+/* Large screens (1600 to 2399px wide, for example a 1920 monitor) show the whole site at 80%, the size the client chose in December
+   2026. Laptops keep the design's own size, and from 2400px up the page is already in the same proportion to the screen.
+   `zoom` also shrinks vh and vw, so a rule that must fill the window uses --screen-h and --screen-w. Script: lib/page-scale.ts. */
+:root { --screen-h: 100svh; --screen-w: 100vw; }
+@media (min-width: 1600px) and (max-width: 2399px) { :root { --screen-h: 125svh; --screen-w: 125vw; zoom: 0.8; } }
+
 /* ==========================================================================
    Figma design "Desktop - 10" (November 2026). Home page first; shared
    pieces (wrap, titles, buttons, cards) are reused by the other pages.
@@ -1761,7 +1481,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   --fig-gutter: clamp(16px, 8.5vw, 122px);
   /* The content column: the design's 1196px at 1440, growing with wider screens at the same proportion (8.5% margins) up to
      1760px, so a large monitor does not show the page as a narrow strip between two wide empty sides. */
-  --fig-max: clamp(1196px, 83vw, 1760px);
+  --fig-max: clamp(1196px, calc(0.83 * var(--screen-w)), 1760px);
   --fig-gap: clamp(16px, 1.55vw, 22px);
   --fig-text: #e0e0e0;
   --fig-muted: rgb(224 224 224 / 60%);
@@ -1778,12 +1498,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   margin-inline: auto;
 }
 
-/* Headlines: the wide display face (Benzin; stand-in until its files are supplied). */
+/* Headlines: the wide display face (Benzin). */
 .site :is(.fig-title, .fig-hero h1, .fig-aircraft h2) {
   margin: 0;
   color: var(--fig-text);
   font-family: var(--ajet-font-display);
-  font-stretch: 151%;
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: 0;
@@ -1925,8 +1644,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   transform: translateY(-50%);
 }
 
-.site .quote-bar__field > span,
-.site .quote-bar .date-field__label {
+.site .quote-bar__field > span {
   color: var(--ajet-space);
   font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.25rem);
   font-weight: 400;
@@ -1936,8 +1654,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 }
 
 .site .quote-bar select,
-.site .quote-bar input,
-.site .quote-bar .date-field__trigger {
+.site .quote-bar input {
   width: 100%;
   min-height: 0;
   padding: 0;
@@ -1955,14 +1672,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   cursor: pointer;
 }
 
-.site .quote-bar :is(select.is-empty, .date-field__trigger.is-empty) { color: var(--ajet-ink-70); font-weight: 500; }
+.site .quote-bar select.is-empty { color: var(--ajet-ink-70); font-weight: 500; }
 .site .quote-bar input::placeholder { color: var(--ajet-ink-70); font-weight: 500; opacity: 1; }
 .site .quote-bar select:focus-visible,
-.site .quote-bar input:focus-visible,
-.site .quote-bar .date-field__trigger:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
-.site .quote-bar .date-field { gap: 4px; }
-.site .quote-bar .date-field__trigger { display: block; }
-.site .quote-bar .date-field__popover { top: calc(100% + 12px); }
+.site .quote-bar input:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: 4px; }
 .site .quote-bar select[aria-invalid="true"] { color: var(--ajet-danger); outline: 2px solid var(--ajet-danger); outline-offset: 4px; }
 
 .site .quote-bar__submit {
@@ -2310,7 +2023,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-hdr__box :is(.lang, .fig-hdr__menu):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
 
 .site .fig-hdr__panel {
-  height: calc(100svh - 92px);
+  height: calc(var(--screen-h) - 92px);
   overflow-y: auto;
   background: linear-gradient(180deg, #000 0%, var(--ajet-space) 100%);
 }
@@ -2324,7 +2037,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   color: var(--fig-text);
   font-family: var(--ajet-font-display);
   font-size: clamp(2rem, 1rem + 3.4vw, 4rem);
-  font-stretch: 151%;
   font-weight: 700;
   line-height: 1.1;
   text-decoration: none;
@@ -2397,7 +2109,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 .site :is(h1, h2) {
   font-family: var(--ajet-font-display);
-  font-stretch: 151%;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -2459,7 +2170,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 .site .btn:hover { background: #fff; color: #272727; }
 
-.site main:not(:has(.fig-home)) :is(.link-arrow, .signature-link, .dialog-close, .concierge-back) {
+.site main:not(:has(.fig-home)) :is(.link-arrow, .signature-link, .dialog-close) {
   min-height: clamp(48px, 4vw, 56px);
   padding: 0 clamp(20px, 2vw, 28px);
   border: 0;
@@ -2502,7 +2213,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    which the journey planner's full-height layout relies on. */
 .site .fig-hdr:not(.hdr--over) .fig-hdr__bar { padding-block: 16px; }
 .site main:not(:has(.fig-home)) .atlas-page h1 { font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem); line-height: 1.15; }
-.site main:not(:has(.fig-home)) .atlas-page h2 { font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); }
+.site main:not(:has(.fig-home)) .atlas-map-heading h2 { font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); }
 .site main:not(:has(.fig-home)) .lake-tour h2 { font-size: var(--nd-display-l); }
 
 /* Phones: the hero copy sits over bright sky, so the shade is stronger. */
@@ -2587,8 +2298,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site :is(.fig-photo-card h3, .fig-card h3) { line-height: 1.3; }
 .site :is(.fig-photo-card p, .fig-card p) { line-height: 1.6; }
 .site .fig-button { padding-block: 14px; height: auto; }
-.site .quote-bar :is(select, input, .date-field, .date-field__trigger) { min-width: 0; max-width: 100%; }
-.site .quote-bar .date-field__trigger { white-space: normal; overflow-wrap: anywhere; }
+.site .quote-bar :is(select, input) { min-width: 0; max-width: 100%; }
 .site .quote-bar__submit { padding: 16px; white-space: normal; line-height: 1.4; }
 .site .quote-bar__submit svg { flex-shrink: 0; }
 .site .fig-site__foot { flex-wrap: wrap; }
@@ -2624,7 +2334,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    ========================================================================== */
 @media (max-width: 560px) {
   /* Quote form */
-  .site :is(.concierge-step-count, .concierge-review dt) { font-size: 0.7rem; }
+  .site :is(.concierge-step-count) { font-size: 0.7rem; }
   /* The step bar: five equal slots (dot and number). The step name is already the heading's eyebrow
      right below it, and the labels stay available to screen readers, so they are hidden visually. */
   .site .concierge-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem 0.25rem; }
@@ -2633,18 +2343,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .concierge-form label { font-size: 0.72rem; }
   .site :is(.concierge-form, .concierge-step-heading) .eyebrow { font-size: 0.72rem; }
   /* Journey planner */
-  .site :is(.atlas-place-button > span, .atlas-date > span, .atlas-passengers > label, .atlas-more summary > span, .atlas-coordinates summary > span) { font-size: 11px; }
-  .site .atlas-place-button small { font-size: 10px; }
-  .site :is(.atlas-more label, .atlas-coordinate-fields label, .atlas-more p, .atlas-coordinates p, .lake-stage__note, .date-field__label) { font-size: 11.5px; }
-  .site :is(.atlas-mobile-tabs button, .atlas-more summary, .atlas-coordinates summary, .atlas-coordinate-apply) { font-size: 12px; }
-  .site .atlas-stop-dot { font-size: 11px; }
+  .site .lake-stage__note { font-size: 11.5px; }
+  .site .atlas-mobile-tabs button { font-size: 12px; }
 }
 
 /* Full-screen menu: it must reach the bottom edge of the screen. The panel used to be "100svh minus 92px",
    but the bar is 80px on a phone, so a strip of the page showed underneath. Now the open header fills the
    screen and the panel takes whatever the bar leaves, at any bar height. */
 @media (max-width: 799px) {
-  .site .fig-hdr.is-open { height: 100svh; display: flex; flex-direction: column; }
+  .site .fig-hdr.is-open { height: var(--screen-h); display: flex; flex-direction: column; }
   .site .fig-hdr.is-open .fig-hdr__panel { flex: 1 1 auto; min-height: 0; height: auto; }
 }
 
@@ -2655,12 +2362,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-facts__grid dt { color: var(--fig-text); font-family: var(--ajet-font-display); font-weight: 700; font-size: clamp(1.75rem, 0.9rem + 2.8vw, 3.25rem); line-height: 1.1; overflow-wrap: break-word; }
 .site .fig-facts__grid dd { margin: 10px 0 0; color: var(--fig-text); font-size: var(--fig-body); }
 @media (max-width: 960px) { .site .fig-facts__grid > div { flex-basis: calc((100% - var(--fig-gap)) / 2); } }
-
-/* Journey review dialog: a white sheet, so its text must be dark (the page-wide light text made it unreadable). */
-.site .signature-dialog { color: var(--ajet-space); }
-.site .signature-dialog :is(h2, dd, p, .eyebrow) { color: var(--ajet-space); }
-.site .signature-dialog dt { color: var(--ajet-space); opacity: 0.7; }
-.site .signature-dialog .dialog-close { display: flex; margin: 0 0 20px auto; color: var(--ajet-space); }
 
 /* Planner map on a phone: once a route is chosen, the "tap to place" hint and the inspiration cards would sit on
    top of the route and its pins, so they step aside (they come back when the route is cleared). */
@@ -2702,10 +2403,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .choice__body { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .site .choice { transition: none; } .site .choice:hover { transform: none; } }
-
-/* Time picker: Өглөө / Өдөр / Орой only choose which hours are listed, so they must not look like the chosen time.
-   The chosen time and date are the blue ones; the period in view is just underlined. */
-.site .time-field__periods button.is-active { border-color: color-mix(in srgb, currentColor 22%, transparent); background: transparent; box-shadow: inset 0 -3px 0 var(--ajet-gold); }
 
 /* A line that says plainly what has been chosen so far. */
 .site .choice-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; margin: 0.25rem 0 0; padding: 0.85rem 1rem; border-left: 3px solid var(--ajet-sky); border-radius: 4px; background: color-mix(in srgb, var(--ajet-sky) 14%, transparent); }
@@ -2766,8 +2463,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Home quote bar on phones: a taller tap area for each field (padding offset by negative margin, so nothing moves). */
 @media (max-width: 760px) {
   .site .quote-bar select,
-  .site .quote-bar input,
-  .site .quote-bar .date-field__trigger { padding-block: 12px; margin-block: -12px; }
+  .site .quote-bar input { padding-block: 12px; margin-block: -12px; }
 }
 
 /* Home hero clouds (components/home/HeroClouds.tsx): a WebGL layer over the photo and under the darkening gradient
@@ -2799,7 +2495,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-buy { display: grid; gap: 14px; max-width: 360px; margin-top: 8px; }
 .site .shop-field { display: grid; gap: 6px; font-size: 0.9375rem; }
 .site .shop-field > span { color: var(--fig-muted); }
-.site .shop-field :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--fig-line); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.site .shop-field :is(input, select) { width: 100%; min-height: 52px; padding: 10px 16px; border: 1px solid var(--ajet-slate); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
 .site .shop-field--qty input { max-width: 120px; }
 .site .shop-note { margin: 0; color: var(--fig-muted); font-size: 0.9375rem; line-height: 1.5; }
 .site .shop-note a { color: inherit; }
@@ -2813,8 +2509,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-line__total { min-width: 90px; text-align: right; }
 .site .shop-link-button { padding: 8px 0; border: 0; background: none; color: var(--fig-muted); font: inherit; text-decoration: none; cursor: pointer; }
 .site .shop-total { display: grid; gap: 6px; justify-items: end; margin: 0 0 48px; font-size: 1.125rem; }
-.site .shop-form { display: grid; gap: 16px; max-width: 560px; }
-.site .shop-form h2 { margin: 0; }
+.site .shop-form { max-width: 560px; }
 .site .shop-done { display: grid; gap: 16px; justify-items: start; max-width: 560px; }
 @media (max-width: 860px) {
   .site .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2857,9 +2552,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .work-path__head { padding-top: clamp(16px, 2vw, 32px); }
 .site .work-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); padding-block: clamp(32px, 4vw, 64px) clamp(56px, 7vw, 110px); }
 .site .work-path { display: grid; gap: 14px; align-content: start; }
-.site .work-form { display: grid; gap: 14px; }
 .site .work-done { display: grid; gap: 10px; }
-.site .work-form .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; }
 @media (max-width: 860px) {
   .site .work-pair, .site .tour-card--lead, .site .tour-cards { grid-template-columns: 1fr; }
   .site .tour-card--lead .tour-card__image { height: auto; min-height: 220px; aspect-ratio: 3 / 2; }
@@ -2870,12 +2563,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .tour-card__body h3 { font-size: var(--fig-card-title); font-weight: 600; line-height: 1.15; }
 .site .tour-card__body { justify-items: start; }
 .site .shop-image--empty { border-color: var(--ajet-sky); background: var(--ajet-space); }
-.site .shop-field :is(input, select, textarea) { min-height: 56px; border: 1px solid var(--ajet-sky); border-radius: 8px; background: var(--ajet-space); color: var(--fig-text); }
-.site .shop-field :is(input, select, textarea):focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 3px; }
-.site .shop-field textarea { min-height: 0; }
+.site .shop-field select { background: var(--ajet-space); }
+.site .shop-field :is(input, select):focus-visible { border-color: var(--ajet-sky); outline: 1px solid var(--ajet-sky); outline-offset: 0; }
 .site .shop-cart-link__count { background: var(--ajet-gold); }
 .site .shop-lines, .site .shop-line { border-color: var(--ajet-sky); }
-.site .work-form .check input { accent-color: var(--ajet-sky); }
 
 /* Black stays the page colour; a few sections soften into navy and back, so the page does not feel like one flat slab. */
 .site :is(#charter, #lounge, #work) { background: var(--fig-wash); }
@@ -2906,7 +2597,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .coming-soon { display: inline-block; margin-top: 20px; }
 .site .lounge-single { margin-top: clamp(28px, 3.4vw, 48px); }
 /* Room between a text and the button under it, in every card and column. */
-.site .fig-card :is(.fig-button, .link-arrow), .site .tour-card__body :is(.fig-button, .link-arrow), .site .shop-buy .fig-button, .site .work-form .fig-button, .site .shop-form .fig-button { margin-top: 20px; }
+.site .fig-card :is(.fig-button, .link-arrow), .site .tour-card__body :is(.fig-button, .link-arrow), .site .shop-buy .fig-button, .site .shop-form .fig-button { margin-top: 20px; }
 .site .tour-card__body { gap: 16px; }
 .site .shop-buy { gap: 18px; }
 @media (max-width: 640px) { .site .charter-show { aspect-ratio: 4 / 3; } .site .charter-show__caption { max-width: 88%; } }
@@ -3058,18 +2749,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .hb-day.is-selected { background: var(--ajet-gold); color: var(--ajet-space); font-weight: 700; }
 .site .hb-day.is-today::after { content: ""; position: absolute; left: 20px; bottom: 6px; width: 4px; height: 4px; border-radius: 999px; background: var(--ajet-gold); }
 .site .hb-day.is-selected.is-today::after { background: var(--ajet-space); }
-.site .hb-datefoot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / 12%); }
 .site .hb-slots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .site .hb-slots span { margin-right: 4px; font-size: 0.75rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
 .site .hb-slots button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 28%); background: transparent; color: #fff; font-size: 0.8125rem; font-weight: 600; }
 .site .hb-slots button[aria-pressed="true"] { background: var(--ajet-gold); border-color: var(--ajet-gold); color: var(--ajet-space); }
-.site .hb-datefoot__actions { display: flex; align-items: center; gap: 8px; }
 .site .hb-link { height: 44px; padding: 0 16px; border: 0; background: transparent; color: #fff; font-size: 0.875rem; font-weight: 600; text-decoration: none; }
 .site .hb-solid { height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: var(--ajet-space); font-size: 0.875rem; font-weight: 700; }
-.site .hb-count__controls { display: flex; align-items: center; gap: 6px; }
-.site .hb-count__controls button { width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid rgb(255 255 255 / 30%); background: transparent; color: #fff; }
-.site .hb-count__controls button:disabled { opacity: 0.35; }
-.site .hb-count__controls output { width: 32px; text-align: center; font-size: 1.0625rem; font-weight: 600; }
 
 /* Tablets and phones: the bar stacks and the picker becomes a bottom sheet with a step indicator. */
 @media (max-width: 1024px) {
@@ -3079,7 +2764,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .hb-days { grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; }
   .site .hb-cell, .site .hb-day { width: 100%; }
 }
-@media (max-width: 1024px) { .site .hb-datefoot { position: sticky; bottom: -24px; margin-inline: -20px; padding: 14px 20px 24px; background: var(--ajet-space); } .site .hb-datefoot { border-top: 1px solid rgb(255 255 255 / 12%); } }
 
 /* ---- Booking page, from the designer's Claude Design canvas ("Booking page"): the booking bar, then "Your details" and the trip summary. */
 .site .section--booking { padding-top: clamp(24px, 3vw, 40px); }
@@ -3099,8 +2783,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .bk-error { margin: 16px 0 0; min-height: 1.4em; color: var(--ajet-gold); font-size: 0.9375rem; }
 .site .bk-send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
 .site .bk-send .bk-muted { margin: 0; max-width: 46ch; font-size: 0.8125rem; }
-.site .bk-send__button { height: 56px; padding: 0 28px; font-size: 0.9375rem; }
-.site .bk-send__button:disabled { opacity: 0.7; cursor: progress; }
 .site .bk-done { display: grid; gap: 14px; justify-items: start; max-width: 640px; padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--ajet-space); border: 1px solid rgb(228 184 155 / 22%); }
 .site .bk-done h2 { margin: 0; font-size: 1.75rem; font-weight: 600; }
 .site .bk-done p { margin: 0; line-height: 1.6; color: rgb(255 255 255 / 85%); }
@@ -3124,7 +2806,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .team-card__role { color: var(--fig-muted); font-size: 0.9375rem; line-height: 1.4; }
 
 /* Enquiry-focused presentation while client content is being prepared. */
-.site .fig-hero { min-height: min(960px, 100svh); padding-block: 150px 48px; }
+.site .fig-hero { min-height: min(960px, var(--screen-h)); padding-block: 150px 48px; }
 .site .fig-hero::before { background: linear-gradient(90deg, rgb(0 20 32 / 48%), transparent 85%), linear-gradient(180deg, rgb(0 20 32 / 20%) 15%, rgb(0 20 32 / 35%) 48%, rgb(0 20 32 / 90%) 100%); }
 .site .fig-hero__clouds.is-ready { opacity: .22; }
 .site .fig-hero h1 { font-size: clamp(2.6rem, 5.3vw, 5.5rem); line-height: 1.08; max-width: 19ch; color: #fff; text-shadow: 0 2px 28px rgb(0 20 32 / 25%); }
@@ -3220,21 +2902,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    notes, extra services), fully booked days, partner names and logos, the resort list in the place picker, the About Us drop-down,
    Merch inside the A-Jet Lounge, partners and social links on About, the careers requirement. Tokens only (tokens.css). */
 .site .hb-day.is-booked { color: rgb(255 255 255 / 22%); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / 30%); cursor: not-allowed; }
-.site .td-legend { display: inline-flex; align-items: center; gap: 8px; font-size: 0.75rem; color: rgb(255 255 255 / 60%); }
-.site .td-legend__swatch { width: 18px; height: 18px; border-radius: 999px; background: rgb(255 255 255 / 8%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%); }
 
-/* Departure time (TripTime): the date field's box and panel; the hours sit in three rows by part of the day. Opens in place across the row. */
-.site .tt-groups { display: grid; gap: 14px; }
-.site .tt-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 12px; }
-.site .tt-group__name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: rgb(255 255 255 / 72%); }
-.site .tt-pop .hb-slots button { min-width: 72px; height: 40px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
-.site .tt-pop .hb-slots button:hover:not([aria-pressed="true"]) { border-color: rgb(228 184 155 / 60%); }
-.site .tt-pop .hb-slots button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-.site .tt-note { margin: 16px 0 0; font-size: 0.8125rem; }
-@media (max-width: 640px) {
-  .site .tt-group { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .site .tt-pop .hb-slots button { flex: 1 1 64px; min-width: 0; }
-}
 .site .cf-notice .bk-muted { margin: 0; font-size: inherit; }
 /* Extras: four equal photo cards in a row (two per row on phones). Every card has the same photo frame (4:3), so swapping a photo on the
    admin Photos screen ("choice-*") never changes the card size. */
@@ -3283,7 +2951,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .charter-tile__body { gap: 6px; }
 /* Name and tagline each keep two lines of room (the name sits on the bottom of its room), so across a row the names end on one line
    and the taglines start on one line, whatever their length. */
-.site main .charter-tile__body :is(h3, h4) { display: flex; align-items: flex-end; min-height: 2.4em; margin: 0; font-family: var(--ajet-font-body); font-stretch: 100%; font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.site main .charter-tile__body :is(h3, h4) { display: flex; align-items: flex-end; min-height: 2.4em; margin: 0; font-family: var(--ajet-font-body); font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 .site .charter-tile__tagline { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.8em; font-size: 0.9375rem; }
 .site .charter-tile__arrow { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 50%;
   background: rgb(0 0 0 / 25%); color: var(--ajet-white); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease; }
@@ -3295,7 +2963,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* A service's own page (components/sections/CharterServicePage): a full-width photo with the name, the wording beside a navy
    card (blue 1px border, 8px corners), the photos, then other services as tiles. */
-.site .svc-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(520px, 74svh, 800px); padding-block: clamp(96px, 12vw, 160px) clamp(40px, 6vw, 80px); overflow: hidden; }
+.site .svc-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(520px, calc(0.74 * var(--screen-h)), 800px); padding-block: clamp(96px, 12vw, 160px) clamp(40px, 6vw, 80px); overflow: hidden; }
 .site .svc-hero__media { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .site .svc-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 8%) 28%, rgb(0 0 0 / 58%) 64%, #000 100%); }
 .site .svc-hero__copy { display: grid; justify-items: start; gap: 14px; }
@@ -3313,7 +2981,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .svc-copy { display: grid; gap: 20px; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.6; }
 .site .svc-copy p { margin: 0; max-width: 62ch; }
 .site .svc-list { margin-top: 12px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
-.site main .svc-list h2 { margin: 0 0 14px; font-family: var(--ajet-font-body); font-stretch: 100%; font-size: 1.25rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.site main .svc-list h2 { margin: 0 0 14px; font-family: var(--ajet-font-body); font-size: 1.25rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
 .site .svc-list ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .site .svc-list li { position: relative; padding-left: 22px; color: var(--ajet-paper-72); }
 .site .svc-list li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 8px; height: 8px; border-radius: 50%; background: var(--ajet-gold); }
@@ -3420,7 +3088,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .career-requirement { margin: 12px 0 20px; padding: 12px 16px; border-left: 2px solid var(--ajet-gold); line-height: 1.55; }
 
 /* 3D EC145 in the Fleet section; the map picker (booking pop-up "Choose on the map"). */
-.site .lp-pop.lp-pop--map { width: min(720px, calc(100vw - 32px)); max-height: min(760px, 82vh); overflow-y: auto; overscroll-behavior: contain; }
+.site .lp-pop.lp-pop--map { width: min(720px, calc(100vw - 32px)); max-height: min(760px, calc(0.82 * var(--screen-h))); overflow-y: auto; overscroll-behavior: contain; }
 .site .lp-map__note { margin: 0; font-size: 0.75rem; line-height: 1.5; color: rgb(255 255 255 / 60%); }
 .site .map-pick { display: grid; gap: 10px; }
 .site .map-pick__search { position: relative; }
@@ -3432,6 +3100,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .map-pick__none { padding: 8px 10px; }
 .site .map-pick__stage { position: relative; }
 .site .map-pick__map { height: 300px; border-radius: 12px; overflow: hidden; background: rgb(0 0 0 / 28%); }
+.site .map-pick .leaflet-bar a { background: var(--ajet-white); color: var(--ajet-space); }
 .site .map-pick__themes { position: absolute; z-index: 1000; top: 10px; right: 10px; display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--ajet-space); }
 .site .map-pick__themes button { padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 0.75rem; cursor: pointer; }
 .site .map-pick__themes button[aria-pressed="true"] { background: var(--ajet-gold); color: var(--ajet-space); }
@@ -3481,7 +3150,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    ========================================================================== */
 
 /* Press: every button shrinks to 98% while held. The separate `scale` property leaves any positioning transform alone. */
-.site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .concierge-back, .lang):not(:disabled):active {
+.site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .lang):not(:disabled):active {
   scale: 0.98;
   transition: scale 100ms var(--ajet-ease);
 }
@@ -3581,10 +3250,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-hdr.is-open .fig-hdr__panel [style*="--i"] { animation: ajet-rise var(--ajet-dur-slow) var(--ajet-ease) backwards; animation-delay: calc(var(--i) * 40ms); }
 @keyframes ajet-rise { from { opacity: 0; translate: 0 16px; } }
 
-/* 16 The place search on a phone's booking bar is a sheet at the bottom of the screen; it slides up when it opens. */
-@media (max-width: 640px) {
-  .site .quick-book .lp-pop { animation: ajet-sheet var(--ajet-dur-slow) var(--ajet-ease) both; }
-}
 @keyframes ajet-sheet { from { opacity: 0; translate: 0 24px; } }
 
 /* 9 and 17 [NEW ELEMENTS], off unless their flags are set (lib/motion.ts `features`): phones only, never shown from 800px up.
@@ -3627,7 +3292,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* Reduced motion: no movement anywhere above; state changes are instant or a plain fade. */
 @media (prefers-reduced-motion: reduce) {
-  .site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .concierge-back, .lang):active { scale: none; }
+  .site :is(button, .fig-button, .btn, .link-arrow, .signature-link, .lang):active { scale: none; }
   .site .roll__in, .site .roll__in::after { transition: none; translate: none !important; }
   .site .roll__in::after { content: none; }
   .site :is(.quote-bar__submit, .hb-go, .btn, .fig-button) > :is(svg, span[aria-hidden="true"]:not([class])) { transition: none; translate: none !important; }
@@ -3641,7 +3306,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site :is(.hdr__nav > a, .hdr__nav > .hdr-about > button) { transition: none; }
   .site .fig-hdr__menu svg path, .site .fig-hdr.is-open .fig-hdr__menu svg path { transition: none; }
   .site .fig-hdr.is-open .fig-hdr__panel [style*="--i"] { animation-name: ajet-fade; }
-  .site .quick-book .lp-pop { animation-name: ajet-fade; }
   .site .pill-nav, .site .plus-menu__toggle svg { transition: none; }
   .site .plus-menu.is-open .plus-menu__toggle svg { rotate: none; }
   .site .plus-menu__list li { animation-name: ajet-fade; }
@@ -3669,12 +3333,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    monitor shows the design larger rather than the same page with more empty space. 1440 and below are unchanged. */
 @media (min-width: 1600px) {
   .site {
-    --nd-display-xl: min(6.389vw, 7.2rem);
-    --nd-display-l: min(4.167vw, 4.69rem);
-    --nd-display-m: min(3.333vw, 3.75rem);
-    --nd-lede: min(1.667vw, 1.875rem);
-    --nd-card-title: min(1.944vw, 2.19rem);
-    --nd-section: min(8.889vw, 160px);
+    --nd-display-xl: min(calc(0.06389 * var(--screen-w)), 7.2rem);
+    --nd-display-l: min(calc(0.04167 * var(--screen-w)), 4.69rem);
+    --nd-display-m: min(calc(0.03333 * var(--screen-w)), 3.75rem);
+    --nd-lede: min(calc(0.01667 * var(--screen-w)), 1.875rem);
+    --nd-card-title: min(calc(0.01944 * var(--screen-w)), 2.19rem);
+    --nd-section: min(calc(0.08889 * var(--screen-w)), 160px);
   }
 }
 .site main, .site main:not(:has(.fig-home)) { background: var(--ajet-page); }
@@ -3685,7 +3349,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site :is(.nd-title, .nd-bar-title, .nd-aircraft__name, .nd-stats dt, .nd-page-title) {
   margin: 0;
   font-family: var(--ajet-font-display);
-  font-stretch: 151%;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0;
@@ -3739,9 +3402,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (min-width: 800px) and (max-width: 1100px) { .site .fig-hdr .hdr__nav { gap: 14px; } .site .fig-hdr .hdr__nav :is(a, .hdr-about > button) { font-size: 0.8125rem; } }
 
 /* ---- Home hero: the sky photograph, "In trusted hands", then the trip tabs, the white bar and its foot line. */
-.site .nd-hero { height: 100svh; min-height: 0; padding-block: 150px clamp(20px, 2.2vw, 32px); background: #000; }
+.site .nd-hero { height: var(--screen-h); min-height: 0; padding-block: 150px clamp(20px, 2.2vw, 32px); background: #000; }
 .site .nd-hero::before { background: linear-gradient(180deg, rgb(0 0 0 / 0%) 0%, rgb(0 0 0 / 10%) 50.5%, rgb(0 0 0 / 80%) 100%); }
-.site .nd-hero h1 { font-family: var(--ajet-font-display); font-size: var(--nd-display-xl); font-stretch: 151%; font-weight: 700; color: #fff; }
+.site .nd-hero h1 { font-family: var(--ajet-font-display); font-size: var(--nd-display-xl); font-weight: 700; color: #fff; }
 .site .nd-hero .fig-hero__photo { object-position: 50% 35%; }
 .site .nd-book { margin-top: clamp(32px, 4.4vw, 64px); }
 .site .nd-book__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
@@ -3773,6 +3436,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-book .nd-book__submit { grid-column: 1 / -1; min-height: 60px; border-radius: 0 0 var(--ajet-radius-control) var(--ajet-radius-control); }
   .site .nd-book .quote-bar__field:nth-child(odd)::before { display: none; }
 }
+/* Between a phone and a wide screen: two rows of three, so every value is readable and the button closes the second row. */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .site .nd-book .nd-book__bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site .nd-book .nd-book__submit { grid-column: auto; min-height: 0; border-radius: 0 0 var(--ajet-radius-control) 0; }
+  .site .nd-book .quick-book > .quote-bar__field:nth-child(n) { grid-column: auto; padding: 14px 18px; }
+  .site .nd-book .quote-bar__field:nth-child(n)::before { display: block; }
+  .site .nd-book .quote-bar__field:nth-child(3n + 1)::before { display: none; }
+  .site .nd-book .quote-bar__field:nth-child(n + 4) { border-top: 1px dashed rgb(39 39 39 / 20%); }
+}
 @media (max-width: 640px) {
   .site .nd-book .nd-book__bar { grid-template-columns: 1fr; }
   .site .nd-book .quote-bar__field::before { display: none; }
@@ -3782,7 +3454,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* ---- Aircraft band: photograph, dark from the left, the name and line or the details, the arrows, and the A-JET rule. */
 /* 600px at 1440 as in the design, and the same proportions on wider screens, so the aircraft is never cut in half. */
-.site .nd-aircraft { --band: clamp(600px, 41.667vw, 88svh); position: relative; display: flex; align-items: flex-end; height: var(--band); min-height: 600px; overflow: hidden; isolation: isolate; background: none; color: var(--ajet-grey); }
+.site .nd-aircraft { --band: clamp(600px, calc(0.41667 * var(--screen-w)), calc(0.88 * var(--screen-h))); position: relative; display: flex; align-items: flex-end; height: var(--band); min-height: 600px; overflow: hidden; isolation: isolate; background: none; color: var(--ajet-grey); }
 /* The helicopters sit in the lower half of both photos: framing from 76% down keeps the whole aircraft in the band instead of slicing
    through it, and the last stretch fades into the page so the band has no hard bottom edge. */
 .site .nd-aircraft__photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 76%; opacity: 0; transition: opacity var(--ajet-dur-slow) var(--ajet-ease);
@@ -3960,7 +3632,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .service-dialog__photo { position: relative; display: block; width: calc(100% + 2 * clamp(20px, 3vw, 36px)); height: clamp(180px, 30vw, 320px); margin: 0 calc(-1 * clamp(20px, 3vw, 36px)) 24px; overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent); mask-image: linear-gradient(180deg, #000 65%, transparent); }
 .site .service-dialog__photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.site .service-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-stretch: normal; font-size: var(--nd-card-title); font-weight: 600; color: #fff; }
+.site .service-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; color: #fff; }
 .site .service-dialog .booking-dialog__head .eyebrow { display: none; }
 .site .service-dialog .sr-facts { font-size: 1rem; font-weight: 500; }
 .site .service-dialog .bk-send__button { border-radius: var(--ajet-radius-control); background: var(--ajet-sky); color: #fff; }
@@ -3969,10 +3641,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-pagehead--plan { padding-bottom: clamp(32px, 4vw, 64px); }
 .site .nd-planner { width: min(var(--fig-max), 100% - 2 * var(--fig-gutter)); margin-inline: auto; padding-bottom: var(--nd-section); }
 .site .nd-planner .atlas-page { padding-top: 0; background: none; }
-.site main .nd-planner .atlas-heading h2 { margin: 4px 0 18px; color: #fff; font-family: var(--ajet-font-body); font-stretch: normal; font-size: 1.375rem; font-weight: 600; letter-spacing: 0; }
 @media (min-width: 901px) {
   .site .nd-planner .atlas-workspace { grid-template-columns: 386px minmax(0, 1fr); gap: 18px; height: clamp(600px, 48vw, 694px); min-height: 0; border-top: 0; }
-  .site .nd-planner .atlas-panel { overflow: hidden; border: 1px solid rgb(46 125 172 / 55%); border-radius: 8px; background: linear-gradient(180deg, #000 0%, var(--ajet-card) 100%); box-shadow: none; }
+  .site .nd-planner .atlas-panel { overflow: hidden; border: 1px solid var(--ajet-line); border-radius: 8px; }
   .site .nd-planner .atlas-map-panel { overflow: hidden; border-radius: 8px; }
 }
 @media (max-width: 900px) { .site .nd-planner { width: 100%; } }
@@ -3985,7 +3656,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-blog-card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ajet-ease-out, ease); }
 .site .nd-blog-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / 0%) 40%, rgb(0 0 0 / 85%) 100%); }
 .site .nd-blog-card > div { display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 2.5vw, 36px); }
-.site main .nd-blog-card h2 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-stretch: normal; font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.site main .nd-blog-card h2 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
 .site .nd-blog-card h2 a { color: inherit; text-decoration: none; }
 .site .nd-blog-card .nd-more { color: var(--ajet-sky); }
 @media (hover: hover) { .site .nd-blog-card:hover img { transform: scale(1.03); } }
@@ -4006,7 +3677,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* The older inner-page heading rules (".site main:not(:has(.fig-home)) :is(h1, h2)") are more specific; these restate the design. */
 .site main h1.nd-page-title { color: var(--ajet-gold); font-weight: 700; }
 .site main :is(h1, h2).nd-title, .site main h2.nd-bar-title { font-size: var(--nd-display-l); font-weight: 700; }
-.site main :is(.nd-partner h3, .nd-tile h3, .nd-pad h3) { font-family: var(--ajet-font-body); font-stretch: normal; letter-spacing: 0; }
+.site main :is(.nd-partner h3, .nd-tile h3, .nd-pad h3) { font-family: var(--ajet-font-body); letter-spacing: 0; }
 .site main :is(.nd-partner h3, .nd-tile h3, .nd-pad h3) { font-size: var(--nd-card-title); line-height: 1.25; }
 .site main :is(.nd-tile h3, .nd-pad h3) { font-weight: 700; }
 .site button.nd-button { background: transparent; font: inherit; font-size: 1.125rem; font-weight: 500; cursor: pointer; }
@@ -4028,7 +3699,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (hover: hover) {
   .site .nd-blog-card:hover { transform: translateY(-6px) scale(1.012); border-color: rgb(255 255 255 / 18%); box-shadow: 0 28px 56px rgb(0 0 0 / 55%); }
 }
-.site main .nd-blog-card h3 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-stretch: normal; font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.site main .nd-blog-card h3 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
 .site .nd-blog-card h3 a { color: inherit; text-decoration: none; }
 .site .nd-blog-cards--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 701px) {
@@ -4050,7 +3721,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* The destinations row (home) keeps its portrait cards, now full photographs with the name (ServicePeek). */
 .site .nd-destinations .nd-destinations__row > .nd-blog-card { min-height: 0; aspect-ratio: 476 / 553; }
 .site .service-peek .sr-facts { margin: 0 0 18px; }
-.site .service-peek .blog-peek__text h3 { margin: 0 0 8px; color: var(--ajet-gold); font-family: var(--ajet-font-body); font-stretch: normal; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.site .service-peek .blog-peek__text h3 { margin: 0 0 8px; color: var(--ajet-gold); font-family: var(--ajet-font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .site .service-peek .blog-peek__text ul { margin: 0; padding-left: 1.25rem; }
 .site .service-peek__photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 28px; }
 .site .service-peek__photos img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; object-fit: cover; }
@@ -4120,9 +3791,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-tile { min-height: 0; gap: 12px; }
 
 @media (max-width: 640px) {
-  .site .nd-hero { padding-block: 84px 16px; }
-  /* The booking form fills the lower half on a phone, so the photo takes the upper part and the helicopter stays above the title. */
-  .site .nd-hero .fig-hero__photo { height: 58%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  /* The helicopter has the upper part of the screen to itself: the title starts below it, and the page grows when the form needs more room. */
+  .site .nd-hero { height: auto; padding-block: 46svh 16px; }
+  .site .nd-hero .fig-hero__photo { height: 54svh; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
   .site .nd-hero h1 { font-size: clamp(1.875rem, 7.2vw, 2.375rem); line-height: 1.05; }
   .site .nd-book { margin-top: 18px; }
   .site .nd-book__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -4135,19 +3806,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-book .quote-bar__field::before { display: none; }
   .site .nd-book .quote-bar__field:nth-child(2) { border-top: 0; }
   .site .nd-book .quote-bar__field:nth-child(n + 3) { border-top: 1px dashed rgb(39 39 39 / 20%); }
-  .site .nd-book .quote-bar__field:nth-child(5) { grid-column: 1 / -1; }
-  .site .nd-book .nd-book__submit { min-height: 48px; }
+  .site .nd-book .nd-book__submit { grid-column: auto; min-height: 48px; padding: 8px; border-radius: 0 0 var(--ajet-radius-control) 0; }
   .site .nd-book__foot { margin-top: 8px; }
 }
 
-/* The booking bar sits at the bottom of the hero, so its pickers open upwards; below it they ran off the screen. */
-@media (min-width: 641px) and (min-height: 640px) {
-  .site .nd-book .quick-book :is(.lp-pop, .td-pop), .site .nd-book .quick-book.nd-book__bar :is(.lp-pop, .td-pop) { top: auto; bottom: calc(100% + 22px); }
-  .site .nd-book .lp-pop.lp-pop--map { max-height: min(760px, calc(100svh - 270px)); }
-}
-
 @media (max-width: 640px) and (max-height: 720px) {
-  .site .nd-hero { padding-block: 72px 10px; }
+  .site .nd-hero { padding-bottom: 10px; }
   .site .nd-hero h1 { font-size: clamp(1.75rem, 6.8vw, 2.125rem); }
   .site .nd-book { margin-top: 12px; }
   .site .nd-book__tabs { gap: 6px; margin-bottom: 8px; }
@@ -4165,10 +3829,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site #lounge { padding-block: clamp(104px, 10vw, 156px) var(--nd-section); }
 .site #lounge .lounge-single { margin-inline: 0; }
 
-/* The place search opens on navy inside the white booking bar, whose own placeholder and focus ring are made for white. */
-.site .quote-bar .lp-pop input::placeholder { color: rgb(255 255 255 / 60%); }
-.site .quote-bar .lp-pop .hb-search input:focus-visible { outline-offset: -2px; }
-
 /* The month arrows: the rules above hide them up to 1024px, from when the months were listed one under the other there. The calendar
    now shows one or two months, so without the arrows a phone or tablet could not pick a later date. */
 .site .td-pop .hb-ghost { display: flex; }
@@ -4181,18 +3841,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site :is(.eyebrow, .lp-trigger__label, .pad__index, .cert__label, .partner-badge__label) { font-size: 11px; }
   .site .quote__aside span { font-size: max(11px, 1em); }
 
-  /* The request form: the page's card already has padding, so the form does not add a second one. Time and passengers share one
-     height, and the − and + buttons are big enough for a thumb. */
-  .site .quote__form .rq { padding: 4px; }
-  .site .rq .rq-when { align-items: stretch; }
-  .site .rq .rq-when .sr-field:not(:has(.td-pop)) :is(.tt, .lp-trigger) { flex: 1; height: 100%; }
-  .site .rq .rq-when .lp-trigger { padding-inline: 14px; }
-  .site .rq .rq-when .lp-trigger__label { letter-spacing: 0.04em; }
-  .site .rq .rq-when .sr-box { padding-inline: 12px; }
-  .site .rq .rq-when .hb-count__controls { width: 100%; max-width: 124px; gap: 0; }
-  .site .rq .rq-when .hb-count__controls button { flex: none; width: min(40px, 38%); height: auto; aspect-ratio: 1; }
-  .site .rq .rq-when .hb-count__controls output { flex: 1; width: auto; min-width: 0; }
-
   /* Fleet band: the figures stay on one row above the helicopter instead of running over it. */
   .site .nd-aircraft__highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .site .nd-aircraft__highlights dd { font-size: 0.8125rem; line-height: 1.35; }
@@ -4200,22 +3848,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-aircraft__specs > div { padding: 8px 0; }
   .site .nd-aircraft__panel > .nd-button { margin-top: 0; }
 
-  /* Date and time from the booking bar open as a sheet at the bottom, like the place search; their footer stays inside the panel. */
-  .site .quick-book .td-pop { position: fixed; inset: auto 12px 12px; width: auto; max-height: calc(100svh - 24px); overflow-y: auto; overscroll-behavior: contain; transform: none; animation: ajet-sheet var(--ajet-dur-slow) var(--ajet-ease) both; }
+  /* The booking calendar uses the panel's whole width. */
   .site .td-pop .hb-months { grid-template-columns: minmax(0, 336px); }
   .site .td-pop .hb-days { grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; }
   .site .td-pop :is(.hb-cell, .hb-day) { width: 100%; height: 44px; }
-  .site .td-pop .hb-day.is-today::after { left: calc(50% - 2px); }
-  .site .td-pop .hb-datefoot { position: static; margin-inline: 0; padding: 14px 0 0; }
 
   /* Menu: the booking button on its own row, the two phone numbers side by side under it. */
   .site .fig-hdr__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .site .fig-hdr__actions > * { padding-inline: 8px; }
   .site .fig-hdr__actions > :first-child { grid-column: 1 / -1; }
-
-  /* Planner: the swap button sits beside the two arrows instead of on them, and the whole row opens the place list. */
-  .site .atlas-swap { right: 44px; width: 36px; height: 36px; top: calc(50% - 18px); }
-  .site .atlas-place-button::after { content: ""; position: absolute; inset: -13px 0; }
 
   /* Home: services and landing sites are one row to swipe, like the news (BlogPeek). The row runs to the screen edges, so the next card
      shows; the Services page keeps its full list. */
@@ -4229,12 +3870,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-book__map { padding-block: 10px; margin-block: -10px; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / 70%); }
 }
 
-@media (prefers-reduced-motion: reduce) { .site .quick-book .td-pop { animation-name: ajet-fade; } }
-
 /* Published live-editor adjustments; values are validated and stored per element in element_styles. */
-/* Error text on the planner's dark panel uses the Figma Error colour; --ajet-danger stays for text on white fields. */
-.site .atlas-error { color: var(--ajet-error); }
-
 .site [data-ajet-style-kind] { translate: var(--ajet-style-translate, 0 0); }
 .site [data-ajet-style-display="block"] { display: block; }
 .site [data-ajet-style-display="inline-block"] { display: inline-block; }
@@ -4245,4 +3881,295 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site img[data-ajet-style-position] {
   margin-inline-start: var(--ajet-style-image-margin-start);
   margin-inline-end: var(--ajet-style-image-margin-end);
+}
+
+/* The pickers (place, country, calendar, time, passengers) have one set of rules and two colour sets: white in the hero bar, navy in the
+   forms (.nf, Figma "Plan Your Journey"). */
+.site .nd-book {
+  --pick-bg: #fff; --pick-ink: var(--ajet-space); --pick-soft: var(--ajet-slate); --pick-line: var(--ajet-mist); --pick-hair: var(--ajet-line-light);
+  --pick-tint: color-mix(in srgb, var(--ajet-space) 5%, white); --pick-accent: var(--ajet-sky); --pick-off: var(--ajet-muted); --pick-error: var(--ajet-danger);
+}
+.site .nf {
+  --pick-bg: var(--ajet-space); --pick-ink: var(--ajet-white); --pick-soft: var(--ajet-muted); --pick-line: var(--ajet-slate); --pick-hair: rgb(62 93 108 / 55%);
+  --pick-tint: var(--ajet-line); --pick-accent: var(--ajet-gold); --pick-off: var(--ajet-slate); --pick-error: var(--ajet-error);
+}
+
+/* The hero booking bar's panels (Figma "Home - Domestic Flights", December 2026): white, as wide as their content, flush with the left
+   edge of their field. The bar sits at the bottom of the hero, so they open upwards. On phones (and tablets held sideways) they are modal sheets: see "Sheet" below. */
+.site .nd-book .quick-book :is(.lp, .td) { position: static; width: 100%; }
+.site .nd-book .quick-book :is(.lp-pop, .td-pop) {
+  top: calc(100% + 10px); left: 0; transform: none; box-sizing: border-box; width: min(414px, calc(100vw - 48px)); max-height: min(440px, calc(var(--screen-h) - 290px)); padding: 20px 24px 24px;
+  border: 0; border-radius: 8px; background: var(--pick-bg); color: var(--pick-ink); box-shadow: 0 16px 48px rgb(2 38 54 / 28%);
+}
+.site .nd-book .quick-book .td-pop { width: 382px; max-height: none; }
+.site .nd-book .quick-book .wheel-pop--narrow { width: 280px; }
+.site .nd-book .quick-book .lp-pop--map { width: min(720px, calc(100vw - 48px)); max-height: min(760px, calc(var(--screen-h) - 290px)); scrollbar-width: thin; scrollbar-color: var(--pick-line) transparent; }
+.site :is(.nd-book, .nf) .lp-trigger[aria-expanded="true"] .lp-trigger__value { color: var(--pick-accent); }
+@media (min-width: 761px) and (min-height: 640px) {
+  .site .nd-book .quick-book :is(.lp-pop, .td-pop) { top: auto; bottom: calc(100% + 10px); }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  .site .nd-book .quote-bar__field:nth-child(3) :is(.lp-pop, .td-pop) { left: auto; right: 0; }
+}
+/* A panel is a <dialog> (Sheet in components/booking/FieldPanel.tsx); these undo the browser's own dialog look. */
+.fp { margin: 0; right: auto; color: inherit; max-width: none; }
+.site .fp:focus { outline: none; }
+.site .fp-grip, .site :is(.nd-book, .nf) .wheel-pop__confirm--sheet { display: none; }
+
+/* Sheet: the panel on a phone, over the dimmed page and above the keyboard (--keyboard and --seen come from the component). */
+html:has(.fp:modal) { overflow: hidden; }
+.fp::backdrop { background: rgb(2 38 54 / 60%); animation: ajet-fade var(--ajet-dur-base) var(--ajet-ease) backwards; }
+.site :is(.nd-book .quick-book .quote-bar__field, *) .fp:modal {
+  position: fixed; inset: auto 0 var(--keyboard, 0px); box-sizing: border-box; width: 100%; max-width: 640px; height: auto; max-height: min(85svh, calc(var(--seen, 100svh) - 12px)); margin: 0 auto;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; overflow-y: auto; overscroll-behavior: contain;
+  transition: translate 160ms var(--ajet-ease); animation: ajet-sheet var(--ajet-dur-base) var(--ajet-ease) backwards;
+}
+/* While searching or browsing, the sheet keeps one height, so the rows do not jump under the finger. */
+.site :is(.nd-book .quick-book .quote-bar__field, *) .lp-pop--tall:modal { height: 85svh; }
+.site .fp:modal .fp-grip { display: block; flex: none; height: 24px; touch-action: none; }
+.site .fp:modal .fp-grip::before { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--pick-line); translate: 0 8px; }
+.site .fp:modal .fp-head { flex: none; touch-action: none; }
+.site :is(.nd-book, .nf) .fp:modal .wheel-pop__confirm--sheet { display: block; }
+.site .fp:modal .lp-list { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+.site .fp:modal :is(.lp-opt--popular, .lp-opt--browse) { min-height: 52px; }
+.site .fp:modal .hb-search { flex: none; }
+.site .quote-bar .fp:modal input { margin-block: 0; } /* the bar's own inputs reach into their padding on phones */
+.site .fp:modal .hb-months { touch-action: pan-y; }
+.site .fp:modal .hb-days { min-height: 316px; align-content: start; } /* six weeks, so the sheet does not jump from month to month */
+.site :is(.nd-book, .nf) .fp:modal :is(.hb-cell, .hb-day) { height: 44px; }
+@media (prefers-reduced-motion: reduce) { .site :is(.nd-book .quick-book .quote-bar__field, *) .fp:modal { animation-name: ajet-fade; transition: none; } }
+
+.site .fp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.site :is(.nd-book, .nf) .fp-head p { margin: 0; color: var(--pick-ink); font-size: 1rem; line-height: 1.4; }
+.site .fp-head button { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px -15px -11px 0; padding: 0; border: 0; border-radius: var(--ajet-radius-control); background: none; color: var(--pick-ink); cursor: pointer; }
+.site .fp-head button:hover { color: var(--pick-accent); }
+
+/* Place list */
+.site :is(.nd-book, .nf) .hb-search { margin-bottom: 12px; color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .hb-search input { border: 1px solid var(--pick-line); background: var(--pick-tint); color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .lp-pop input::placeholder { color: var(--pick-soft); opacity: 1; }
+.site :is(.nd-book, .nf) .hb-empty { margin: 4px 0 12px; color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .lp-list { scrollbar-width: thin; scrollbar-color: var(--pick-line) transparent; }
+.site :is(.nd-book, .nf) .lp-list .lp-heading { margin: 14px 0 4px 12px; color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .lp-list .lp-heading:first-child { margin: 0; padding: 14px 16px 6px; border-radius: 8px 8px 0 0; background: var(--pick-tint); }
+.site :is(.nd-book, .nf) .lp-opt { border-radius: var(--ajet-radius-control); }
+.site :is(.nd-book, .nf) .lp-opt.is-active { background: var(--pick-tint); }
+.site :is(.nd-book, .nf) .lp-opt__main { color: var(--pick-ink); font-weight: 500; }
+.site :is(.nd-book, .nf) .lp-opt__main small { color: var(--pick-soft); }
+.site :is(.nd-book, .nf) :is(.lp-opt.is-current, .lp-opt--custom, .lp-opt--back) .lp-opt__main { color: var(--pick-accent); }
+.site :is(.nd-book, .nf) .lp-opt__drill { border-color: var(--pick-line); color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .lp-opt__go { display: grid; flex: none; color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .lp-opt--popular { min-height: 46px; box-sizing: border-box; padding: 0 16px; border-radius: 0; background: var(--pick-tint); }
+.site :is(.nd-book, .nf) .lp-opt--popular + .lp-opt--popular { box-shadow: inset 0 1px 0 var(--pick-hair); }
+.site :is(.nd-book, .nf) .lp-opt--popular.is-active :is(.lp-opt__main, .lp-opt__go) { color: var(--pick-accent); }
+.site :is(.nd-book, .nf) .lp-opt--popular:nth-last-child(2) { border-radius: 0 0 8px 8px; }
+.site :is(.nd-book, .nf) .lp-opt--browse { min-height: 44px; box-sizing: border-box; margin: 8px 0 0; color: var(--pick-ink); padding: 0 8px 0 4px; }
+.site :is(.nd-book, .nf) .lp-opt--browse .lp-opt__go { color: inherit; }
+.site :is(.nd-book, .nf) .lp-custom label { color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .lp-custom input { border-color: var(--pick-line); background: var(--pick-tint); color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .lp-custom input[aria-invalid="true"] { border-color: var(--pick-error); }
+.site :is(.nd-book, .nf) .lp-error { color: var(--pick-error); }
+.site :is(.nd-book, .nf) .lp-map__note { color: var(--pick-soft); }
+.site .nd-book .quick-book .lp-custom input { padding-inline: 13px; border: 1px solid var(--pick-line); border-radius: var(--ajet-radius-control); font-size: 1rem; }
+.site :is(.nd-book, .nf) .map-pick :is(.map-pick__hint, .map-pick__chosen, .map-pick__fields label, .map-pick__results small, .map-pick__none) { color: var(--pick-soft); }
+.site :is(.nd-book, .nf) .map-pick :is(.map-pick__chosen a, .map-pick__fields > button) { color: var(--pick-accent); }
+.site :is(.nd-book, .nf) .map-pick .map-pick__fields > button { border-color: var(--ajet-sky); border-radius: var(--ajet-radius-control); }
+.site :is(.nd-book, .nf) .map-pick .map-pick__problem { color: var(--pick-error); }
+.site :is(.nd-book, .nf) .map-pick .map-pick__results { border-color: var(--pick-line); background: var(--pick-bg); }
+.site :is(.nd-book, .nf) .map-pick .map-pick__results button { color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .map-pick .map-pick__results button:hover { background: var(--pick-tint); }
+.site :is(.nd-book, .nf) :is(.hb-link, .hb-solid) { font-family: inherit; }
+.site :is(.nd-book, .nf) .hb-link { color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .hb-solid { border-radius: var(--ajet-radius-control); background: var(--ajet-sky); color: #fff; }
+
+/* Calendar: one month. Today is outlined, the chosen day is blue, full days are grey. */
+.site :is(.nd-book, .nf) .td-pop .hb-months { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.site :is(.nd-book, .nf) .td-pop .hb-month { align-items: stretch; }
+.site :is(.nd-book, .nf) .td-pop .hb-month > p { margin-bottom: 12px; color: var(--pick-ink); text-align: center; }
+.site :is(.nd-book, .nf) .td-pop .hb-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+.site :is(.nd-book, .nf) .td-pop :is(.hb-cell, .hb-day) { width: 100%; height: 40px; }
+.site :is(.nd-book, .nf) .hb-ghost { color: var(--pick-ink); }
+.site :is(.nd-book, .nf) .hb-ghost:not(:disabled):hover { background: var(--pick-tint); }
+.site :is(.nd-book, .nf) .hb-wd { color: var(--pick-soft); font-weight: 400; }
+.site :is(.nd-book, .nf) .hb-day { font-family: inherit; border-radius: var(--ajet-radius-control); color: var(--pick-ink); font-weight: 600; }
+.site :is(.nd-book, .nf) .hb-day:disabled { color: var(--pick-off); font-weight: 400; }
+.site :is(.nd-book, .nf) .hb-day.is-booked { background: var(--pick-tint); text-decoration: none; }
+.site :is(.nd-book, .nf) .hb-day:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--ajet-sky); }
+.site :is(.nd-book, .nf) .hb-day.is-today { box-shadow: inset 0 0 0 1px var(--pick-line); }
+.site :is(.nd-book, .nf) .hb-day.is-today::after { content: none; }
+.site :is(.nd-book, .nf) .hb-day.is-selected { background: var(--ajet-sky); color: #fff; }
+
+/* Time and passengers: scroll wheels of 44px rows, five in view (ROW in components/booking/WheelFields.tsx). */
+.site .wheel-pop__meta { display: flex; align-items: center; justify-content: space-between; min-height: 24px; color: var(--pick-soft); font-size: 0.75rem; }
+.site .wheel-pop__meta button { min-height: 44px; margin-block: -10px; padding: 0; border: 0; background: none; color: var(--pick-accent); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.site :is(.nd-book, .nf) .wheel-pop__note { margin: -8px 0 8px; color: var(--pick-soft); font-size: 0.875rem; }
+.site .wheels { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.site .wheels--time { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); }
+.site .wheels::before { content: ""; position: absolute; inset: 88px 0 auto; height: 44px; border-radius: var(--ajet-radius-control); background: var(--pick-tint); }
+.site .wheels > span { position: relative; text-align: center; font-size: 1.5rem; font-weight: 700; line-height: 44px; }
+.site .wheel { position: relative; height: 220px; margin: 0; padding: 88px 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; list-style: none; }
+.site .wheel::-webkit-scrollbar { display: none; }
+.site .wheel:focus { outline: none; }
+.site .wheel:focus-visible { outline: 2px solid var(--ajet-sky); outline-offset: -2px; border-radius: var(--ajet-radius-control); }
+.site :is(.nd-book, .nf) .wheel li { height: 44px; scroll-snap-align: center; color: var(--pick-soft); font-size: 1.5rem; line-height: 44px; text-align: center; cursor: pointer; transition: color var(--ajet-dur-fast) var(--ajet-ease); }
+.site :is(.nd-book, .nf) .wheel li[data-away="0"] { color: var(--pick-ink); font-weight: 700; }
+.site :is(.nd-book, .nf) .wheel li[data-away="2"] { font-size: 1rem; }
+.site .wheel-pop__confirm { width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 8px; background: var(--ajet-sky); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.site .wheel-pop__confirm:hover { filter: brightness(1.12); }
+
+/* Fingers: a press shows at once, and no row looks chosen before it is tapped (the highlight is for the mouse and the arrow keys). */
+.site .lp-opt__drill { position: relative; }
+.site .lp-opt__drill::after { content: ""; position: absolute; inset: -8px; }
+@media (hover: none) {
+  .site :is(.nd-book, .nf) .lp-opt.is-active:not(.lp-opt--popular) { background: none; }
+  .site :is(.nd-book, .nf) .lp-opt--popular.is-active:not(.is-current) .lp-opt__main { color: var(--pick-ink); }
+  .site :is(.nd-book, .nf) .lp-opt--popular.is-active .lp-opt__go { color: var(--pick-soft); }
+  .site :is(.nd-book, .nf) .lp-opt:active { background: var(--pick-line); }
+  .site .nd-book .quote-bar__field:has(> * > .lp-trigger:active) { background: color-mix(in srgb, var(--ajet-space) 6%, white); }
+  .site :is(.nd-book, .nf) .hb-day:not(:disabled):active { background: var(--ajet-sky); color: #fff; }
+  .site .nd-book :is(.wheel-pop__confirm, .nd-book__submit, .nd-book__tabs > *):active { filter: brightness(0.9); }
+}
+
+/* ---- The navy form (.nf): the form of the Figma screen "Plan Your Journey". Thin slate outlines with 8px corners, muted labels inside the
+   field, blue for what is chosen, one outlined button across the bottom and the small print under it. Every request form
+   uses it: the request form, the planner, partners, investors, jobs, the shop order and the client's offer. The hero bar stays white. */
+.site .booking-dialog.nf-dialog { width: min(640px, calc(100vw - 32px)); border-color: var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); }
+.site .nf-dialog .booking-dialog__head { margin-bottom: 24px; }
+.site .nf-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-size: 1.375rem; font-weight: 600; line-height: 1.3; color: var(--ajet-white); }
+.site .nf-dialog .booking-dialog__intro { margin-top: 6px; color: var(--ajet-muted); font-size: 0.9375rem; }
+.site .nf-dialog .booking-dialog__close { margin: -8px -10px 0 0; border: 0; border-radius: var(--ajet-radius-control); }
+
+.site main .nf h2, .site .nf h2 { max-width: none; margin: 0; color: var(--ajet-white); font-family: var(--ajet-font-body); font-size: 1.375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; }
+.site .nf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; color: var(--ajet-white); }
+.site .nf .sr-grid { position: relative; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.site .nf .rq-when { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.site .nf :is(.bk-fields, .bk-notes, .bk-addons, .cf-notice, .bk-error, .bk-send) { margin: 0; }
+.site .nf .bk-error { min-height: 0; color: var(--ajet-error); }
+.site .nf .bk-error:empty { display: none; }
+.site .nf :is(.sr-label, .bk-fields label, .bk-notes, .bk-addons legend) { color: var(--ajet-white); font-size: 0.875rem; font-weight: 500; }
+.site .nf .cf-notice { color: var(--ajet-muted); }
+
+/* A field that opens a picker: label over value, an arrow at the end. */
+.site .nf .lp-trigger { position: relative; min-height: 60px; padding: 8px 44px 8px 16px; border: 1px solid var(--ajet-slate); border-radius: 8px; background: none; color: inherit; transition: border-color var(--ajet-dur-fast) var(--ajet-ease); }
+.site .nf .lp-trigger::after { content: ""; position: absolute; top: calc(50% - 5px); right: 20px; width: 7px; height: 7px; border: solid var(--ajet-mist); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.site .nf .lp-trigger__label { color: var(--ajet-muted); font-family: inherit; font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.site .nf .rq-when .lp-trigger__label { white-space: nowrap; }
+.site .nf .lp-trigger__value { font-weight: 500; }
+.site .nf .lp-trigger__value.is-empty { color: var(--ajet-mist); font-weight: 400; }
+.site .nf .lp-trigger[aria-expanded="true"] { border-color: var(--ajet-sky); }
+.site .nf .lp-trigger[data-invalid="true"] { border-color: var(--ajet-error); }
+
+/* Where from and where to are one box with a line between, as in the design. */
+.site .nf .sr-grid > .sr-field:has(> .lp) + .sr-field:has(> .lp) { margin-top: -13px; }
+.site .nf .sr-grid > .sr-field:has(> .lp):has(+ .sr-field > .lp) .lp-trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
+.site .nf .sr-grid > .sr-field:has(> .lp) + .sr-field:has(> .lp) .lp-trigger { border-start-start-radius: 0; border-start-end-radius: 0; }
+.site .nf .lp-trigger:is([aria-expanded="true"], [data-invalid="true"], :focus-visible) { z-index: 1; }
+.site .nf .rq-stop:has(.rq-stop__remove) .lp-trigger::after { content: none; }
+.site .nf .rq-stop__remove { top: 14px; z-index: 2; border-color: var(--ajet-slate); }
+.site .nf .sr-trip { position: relative; display: block; }
+.site .nf .sr-trip .sr-field + .sr-swap + .sr-field { margin-top: -1px; }
+.site .nf .sr-trip .sr-field:first-child .lp-trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
+.site .nf .sr-trip .sr-field:last-child .lp-trigger { border-start-start-radius: 0; border-start-end-radius: 0; }
+.site .nf .sr-swap { position: absolute; z-index: 2; top: calc(50% - 20px); right: 44px; width: 40px; height: 40px; border-color: var(--ajet-slate); background: var(--ajet-line); rotate: 90deg; transform: none; }
+
+/* Choices and chips. */
+.site .nf :is(.sr-pills button, .sr-stop, .sr-stop-add, .cf-add) { border: 1px solid var(--ajet-slate); background: none; color: var(--ajet-white); }
+.site .nf .sr-pills button { min-height: 44px; font-size: 0.9375rem; }
+.site .nf .sr-pills button:hover { border-color: var(--ajet-sky); }
+.site .nf .sr-pills button[aria-pressed="true"] { border-color: var(--ajet-sky); background: var(--ajet-sky); color: #fff; font-weight: 500; }
+.site .nf [data-invalid] .sr-pills button { border-color: var(--ajet-error); }
+.site .nf .cf-add { height: 44px; border-style: dashed; font-weight: 500; }
+.site .nf .sr-route { padding: 12px 16px; border: 1px solid var(--ajet-slate); border-radius: 8px; background: none; }
+.site .nf .sr-route .sr-label { color: var(--ajet-muted); font-size: 0.8125rem; font-weight: 400; }
+
+/* Typed answers. */
+.site .nf .bk-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.site .nf .bk-fields > :first-child { grid-column: 1 / -1; }
+.site .nf .bk-notes input { width: 100%; height: 52px; padding: 0 16px; font: inherit; font-size: 1rem; font-weight: 400; }
+.site .nf :is(.bk-fields input, .bk-notes input, .bk-notes textarea) { box-sizing: border-box; border: 1px solid var(--ajet-slate); border-radius: 8px; background: none; color: var(--ajet-white); }
+.site .nf :is(input, textarea)::placeholder { color: var(--ajet-muted); }
+.site .nf :is(.bk-fields input, .bk-notes input, .bk-notes textarea):focus-visible { border-color: var(--ajet-sky); outline: 1px solid var(--ajet-sky); outline-offset: 0; }
+.site .nf input[type="file"] { padding: 10px 12px; color: var(--ajet-muted); font-size: 0.9375rem; }
+.site .nf input[type="file"]::file-selector-button { height: 30px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--ajet-slate); border-radius: var(--ajet-radius-control); background: none; color: var(--ajet-white); font: inherit; cursor: pointer; }
+.site .nf .check { display: flex; align-items: flex-start; gap: 12px; color: var(--ajet-white); font-size: 0.9375rem; line-height: 1.5; }
+.site .nf .check span { letter-spacing: 0; }
+.site .nf .check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ajet-sky); }
+.site .nf label[data-invalid] { color: var(--ajet-error); }
+.site .nf label[data-invalid] input { border-color: var(--ajet-error); }
+
+/* Extras, photo choices, then the button and the small print. */
+.site .nf .rq-more { border: solid var(--pick-hair); border-width: 1px 0; }
+.site .nf .rq-more summary { color: var(--ajet-white); font-size: 1rem; font-weight: 500; }
+.site .nf .rq-more summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 8px; border: solid var(--ajet-mist); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; }
+.site .nf .rq-more[open] summary::after { rotate: 225deg; translate: 0 2px; }
+.site .nf .cf-extras > .cf-extras__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site .nf :is(.cf-extra, .resort-card, .vehicle-card) { border-radius: 8px; font-family: inherit; }
+.site .nf .cf-extra { border-color: var(--ajet-slate); background: none; }
+.site .nf .cf-extra[aria-pressed="true"] { border-color: var(--ajet-sky); background: none; box-shadow: inset 0 0 0 1px var(--ajet-sky); }
+.site .nf .cf-extra[aria-pressed="true"] .cf-extra__check { border-color: var(--ajet-sky); background: var(--ajet-sky); color: #fff; }
+.site .nf :is(.resort-card, .vehicle-card)[aria-checked="true"] { border-color: var(--ajet-sky); box-shadow: 0 0 0 2px var(--ajet-sky); }
+.site .nf .bk-send { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border: 0; }
+.site .nf .bk-send .bk-muted { max-width: none; color: var(--ajet-muted); }
+.site .nf .rq-send { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 24px; border: 1px solid var(--ajet-grey); border-radius: 8px; background: none; color: var(--ajet-white); font: inherit; font-size: 1.0625rem; font-weight: 500; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color var(--ajet-dur-fast) var(--ajet-ease), color var(--ajet-dur-fast) var(--ajet-ease); }
+.site .nf .rq-send:hover { background: var(--ajet-grey); color: var(--ajet-space); }
+.site .nf .rq-send:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+.site .nf .rq-send:disabled { cursor: progress; }
+
+/* What was chosen or offered, read back as rows (the planner's summary, the client's offer). */
+.site .nf-list { display: grid; margin: 0; border-top: 1px solid var(--ajet-line); }
+.site .nf-list > div { display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--ajet-line); font-size: 0.9375rem; line-height: 1.5; }
+.site .nf-list dt { flex: none; max-width: 50%; color: var(--ajet-muted); }
+.site .nf-list dd { min-width: 0; margin: 0; color: var(--ajet-white); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.site .quote-response .nf-card { margin-block: clamp(24px, 3vw, 40px); }
+.site .nf-card { max-width: 640px; box-sizing: border-box; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); }
+.site .nf-card > p { margin: 0; font-size: 0.9375rem; line-height: 1.6; white-space: pre-line; }
+.site .nf-card .slide-confirm { box-sizing: border-box; width: 100%; border-color: var(--ajet-grey); }
+.site .nf-card .hb-link { justify-self: center; cursor: pointer; }
+
+/* The trip planner: the same form in the panel beside the map. Its fields scroll, the distance and the button stay. */
+.site .atlas-panel { background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); color: var(--ajet-white); box-shadow: none; }
+.site .atlas-panel-scroll.nf { align-content: start; gap: 12px; padding-block: 20px; }
+.site .atlas-heading { margin-bottom: 4px; }
+.site .atlas-panel .atlas-kicker button { border-color: var(--ajet-slate); background: none; color: var(--ajet-mist); }
+.site .nf .sr-swap:disabled { opacity: 1; color: var(--ajet-slate); cursor: default; }
+.site .nf .sr-grid.atlas-when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site .nf .atlas-when .td { position: static; }
+.site .nf .atlas-when .lp-trigger { width: 100%; padding-inline: 14px 30px; }
+.site .nf .atlas-when .lp-trigger::after { right: 15px; }
+.site .nf .atlas-when .lp-trigger__label { white-space: nowrap; }
+.site .nf button.lp-opt { width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.site .nf button.lp-opt:hover { background: var(--pick-tint); }
+.site .nf .atlas-coordinates > :first-child { grid-column: auto; }
+.site .atlas-panel .rq-more { border-bottom: 0; }
+.site .atlas-panel-footer.nf { gap: 14px; padding-block: 16px 20px; border-top: 1px solid var(--ajet-line); background: none; box-shadow: none; }
+.site .atlas-distance { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; color: var(--ajet-muted); font-size: 0.875rem; }
+.site .atlas-distance strong { color: var(--ajet-white); font-size: 1.375rem; font-weight: 600; }
+.site .atlas-panel-footer .bk-muted { margin: 0; color: var(--ajet-muted); font-size: 0.8125rem; line-height: 1.5; }
+
+/* Its pickers: navy with a slate outline, under their field and as wide as it. The map uses the whole form. */
+.site .nf .fp:not(:modal) { box-sizing: border-box; top: calc(100% + 8px); width: 100%; min-width: min(300px, 100%); border: 1px solid var(--ajet-slate); border-radius: 8px; background: var(--pick-bg); color: var(--pick-ink); box-shadow: 0 16px 48px rgb(0 0 0 / 50%); scroll-margin: 16px; }
+/* Date, time and people share one row, so their pickers are wider than the field: at the left, in the middle and at the right. */
+.site .nf .rq-when .td { position: static; }
+.site .nf .rq-when .fp:not(:modal) { width: 300px; }
+.site .nf .rq-when > :nth-child(2) .fp:not(:modal) { left: calc(50% - 150px); }
+.site .nf .rq-when > :nth-child(3) .fp:not(:modal) { right: 0; left: auto; }
+.site .nf .lp-pop:not(:modal) { max-height: 400px; padding: 16px 20px 20px; }
+.site .nf .td-pop:not(:modal) { padding: 16px 16px 20px; }
+.site .nf .lp:has(.lp-pop--map), .site .nf .sr-field:has(.lp-pop--map) { position: static; }
+.site .nf .lp-pop--map:not(:modal) { max-height: min(740px, calc(0.86 * var(--screen-h))); }
+.site .nf .fp:modal { background: var(--pick-bg); color: var(--pick-ink); }
+.site .nf .fp-head p { font-weight: 600; }
+.site .nf .fp:modal .wheel-pop__confirm--sheet { display: block; }
+.site .nf .lp-list .lp-opt.is-current { background: var(--ajet-sky); }
+.site .nf .lp-opt.is-current .lp-opt__main, .site .nf .lp-opt.is-current small { color: #fff; }
+.site .nf .hb-day.is-today { box-shadow: inset 0 0 0 1px var(--ajet-success); }
+.site .wheel-pop__small { margin: 14px 0 0; color: var(--pick-soft); font-size: 0.75rem; line-height: 1.5; }
+@media (max-width: 640px) {
+  .site .booking-dialog.nf-dialog { width: 100vw; border: 0; border-radius: 16px 16px 0 0; }
+  .site .nf .bk-fields { grid-template-columns: minmax(0, 1fr); }
+  .site .nf .rq-when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site .nf .rq-when > :first-child { grid-column: 1 / -1; }
+  .site .nf .rq-when .lp-trigger { padding-inline: 14px 32px; }
+  .site .nf .rq-when .lp-trigger::after { right: 16px; }
 }

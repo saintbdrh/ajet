@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import LocationPicker from "@/components/booking/LocationPicker";
 import OptionPicker from "@/components/booking/OptionPicker";
 import PartnerMark from "@/components/booking/PartnerMark";
-import TripDates, { TripTime } from "@/components/booking/TripDates";
+import TripDates from "@/components/booking/TripDates";
+import { PassengerWheel, TimeWheel } from "@/components/booking/WheelFields";
 import RequestChallenge from "@/components/RequestChallenge";
 import SubmitButton, { submitState } from "@/components/SubmitButton";
 import TileSlideshow from "@/components/sections/TileSlideshow";
@@ -20,8 +21,12 @@ import { flagInvalid, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { partners, type PartnerId } from "@/lib/partners";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
+import { useSwipeClose } from "@/lib/swipe-close";
 import { readTrip, saveTrip } from "@/lib/trip-memory";
 import { charterFormText } from "@/lib/text/charter-form";
+import { locationPickerText } from "@/lib/text/location-picker";
+import { quickBookText } from "@/lib/text/quick-book";
+import { tripTimeText } from "@/lib/text/trip-time";
 import { pageText } from "@/lib/text/page-text";
 import { serviceRequestText } from "@/lib/text/service-request";
 
@@ -82,6 +87,7 @@ export function RequestDialog({ locale, intro, replyTime, services, extraPhotos 
   locale: Locale; intro?: string; replyTime: string; services: CharterService[]; extraPhotos?: ExtraPhotos;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useSwipeClose(dialog);
   const [prefill, setPrefill] = useState<BookingPrefill>({});
   const [round, setRound] = useState(0);
 
@@ -117,7 +123,7 @@ export function RequestDialog({ locale, intro, replyTime, services, extraPhotos 
   // Closing removes #booking from the address, so the next link opens it again.
   const onClose = () => { if (window.location.hash === "#booking") history.replaceState(null, "", window.location.pathname + window.location.search); };
   return (
-    <dialog ref={dialog} id="booking" className="booking-dialog" aria-labelledby="booking-title" onClose={onClose}
+    <dialog ref={dialog} id="booking" className="booking-dialog nf-dialog" aria-labelledby="booking-title" onClose={onClose}
       onClick={(event) => { if (event.target === event.currentTarget) growClose(dialog.current); }}>
       <div className="booking-dialog__inner">
         <div className="booking-dialog__head">
@@ -177,55 +183,6 @@ function PhotoChoice({ label, items, value, onChange, invalid, kind, field }: {
   );
 }
 
-/** One end of the airport flight: shows the chosen site's short name and opens that side's sites. Arrows move, Enter chooses, Escape closes. */
-function SitePicker({ label, options, value, onChange, invalid, placeholder }: {
-  label: string; options: readonly string[]; value: string; onChange: (value: string) => void; invalid?: boolean; placeholder: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const listId = useId();
-  useEffect(() => {
-    if (!open) return;
-    list.current?.focus();
-    const outside = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", outside);
-    return () => document.removeEventListener("mousedown", outside);
-  }, [open]);
-  const choose = (option: string) => { onChange(option); setOpen(false); trigger.current?.focus(); };
-  function onKey(event: KeyboardEvent<HTMLUListElement>) {
-    if (event.key === "ArrowDown") { event.preventDefault(); setActive((index) => Math.min(index + 1, options.length - 1)); }
-    else if (event.key === "ArrowUp") { event.preventDefault(); setActive((index) => Math.max(index - 1, 0)); }
-    else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (options[active]) choose(options[active]); }
-    else if (event.key === "Escape") { event.preventDefault(); setOpen(false); trigger.current?.focus(); }
-    else if (event.key === "Tab") setOpen(false);
-  }
-  return (
-    <div className={`lp${open ? " is-open" : ""}`} ref={root}>
-      <button ref={trigger} type="button" className="lp-trigger" aria-haspopup="listbox" aria-expanded={open} data-invalid={invalid || undefined}
-        onClick={() => { if (open) setOpen(false); else { setActive(Math.max(0, options.indexOf(value))); setOpen(true); } }}>
-        <span className="lp-trigger__label">{label}</span>
-        <span className={`lp-trigger__value${value ? "" : " is-empty"}`}>{value ? shortSite(value) : placeholder}</span>
-      </button>
-      {open && (
-        <div className="lp-pop sr-sites">
-          <ul ref={list} className="lp-list" role="listbox" id={listId} aria-label={label} tabIndex={-1} aria-activedescendant={`${listId}-${active}`} onKeyDown={onKey}>
-            {options.map((option, index) => (
-              <li key={option} id={`${listId}-${index}`} role="option" aria-selected={option === value}
-                className={`lp-opt${index === active ? " is-active" : ""}${option === value ? " is-current" : ""}`}
-                onMouseEnter={() => setActive(index)} onClick={() => choose(option)}>
-                <span className="lp-opt__main">{shortSite(option)}{shortSite(option) !== option && <small>{option}</small>}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
-
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 type Stop = { id: string; place: FlightLocation | null };
 /** Resort and hunting flights usually leave from Ulaanbaatar, so the departure starts there (it can be changed). */
@@ -236,6 +193,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
 }) {
   const t = charterFormText[locale];
   const s = serviceRequestText[locale];
+  const closeLabel = locationPickerText[locale].close;
   const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
   const ub = () => administrativePlace("from", "ulaanbaatar", undefined, locale);
   const first: RequestService = initial.service && (initial.service === "charter" || services.some((item) => item.id === initial.service)) ? initial.service : "charter";
@@ -431,14 +389,15 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
 
   const place = (label: string, value: FlightLocation | null, set: (next: FlightLocation) => void, field: string) => (
     <div className="sr-field" data-field={field}>
-      <LocationPicker locale={locale} label={label} value={value} entryId={`rq-${field}`} invalid={bad(field)} onChange={(next) => { changed(field); set({ ...next, id: field }); }} />
+      <LocationPicker locale={locale} label={label} value={value} entryId={`rq-${field}`} popular invalid={bad(field)} onChange={(next) => { changed(field); set({ ...next, id: field }); }} />
     </div>
   );
   const fromField = (label: string = t.from) => place(label, from, setFrom, "from");
   const setStop = (id: string, next: FlightLocation) => setStops((current) => current.map((item) => (item.id === id ? { id, place: next } : item)));
   const siteEnd = (side: "airport" | "city", label: string) => (
     <div className="sr-field" data-field={side}>
-      <SitePicker label={label} options={side === "airport" ? airportSites : citySites} value={choice[side] ?? ""} onChange={(value) => pick(side, value)} invalid={bad(side)} placeholder={s.choose} />
+      <OptionPicker label={label} title={label} value={choice[side] ?? ""} placeholder={s.choose} invalid={bad(side)} closeLabel={closeLabel} onChange={(value) => pick(side, value)}
+        options={(side === "airport" ? airportSites : citySites).map((site) => ({ value: site, label: shortSite(site), hint: shortSite(site) === site ? undefined : site }))} />
     </div>
   );
   const countLabel = service === "air-ambulance" ? s.companions : service === "photo-film" ? s.crew : service === "special-events" || service === "guest-transfers" ? s.guests : t.pax;
@@ -458,13 +417,13 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
           {fromField()}
           {abroad ? (
             <div className="sr-field" data-field="country">
-              <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={bad("country")}
-                options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale] }))}
+              <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={bad("country")} closeLabel={closeLabel}
+                options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale], flag: `/img/flags/${item.id}.svg` }))}
                 onChange={(value) => { changed("country"); setCountry(value as CountryId); }} />
             </div>
           ) : stops.map((stop, index) => (
             <div key={stop.id} className="sr-field rq-stop" data-field={stop.id}>
-              <LocationPicker locale={locale} label={index === 0 ? t.to : `${t.stop} ${index + 1}`} value={stop.place} entryId={`rq-${stop.id}`} invalid={bad(stop.id)}
+              <LocationPicker locale={locale} label={index === 0 ? t.to : `${t.stop} ${index + 1}`} value={stop.place} entryId={`rq-${stop.id}`} popular invalid={bad(stop.id)}
                 onChange={(next) => { changed(stop.id); setStop(stop.id, { ...next, id: stop.id }); }} />
               {index > 0 && <button type="button" className="rq-stop__remove" aria-label={`${t.remove}: ${t.stop} ${index + 1}`} onClick={() => { changed(); setStops((current) => current.filter((item) => item.id !== stop.id)); }}>×</button>}
             </div>
@@ -553,35 +512,27 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
   }
 
   return (
-    <form className="sr-form rq" onSubmit={submit} noValidate aria-label={t.title}>
-      <label className="sr-field sr-wide rq-service" htmlFor="request-service">
-        <span className="sr-label">{t.servicePrompt}</span>
-        <select id="request-service" value={service} onChange={(event) => chooseService(event.target.value as RequestService)}>
-          <option value="charter">{t.charter}</option>
-          {services.map((item) => <option key={item.id} value={item.id}>{(t.serviceNames as Partial<Record<CharterServiceId, string>>)[item.id] ?? item.title[locale]}</option>)}
-        </select>
-      </label>
+    <form className="sr-form rq nf" onSubmit={submit} noValidate aria-label={t.title}>
+      <div className="sr-field rq-service">
+        <OptionPicker label={t.servicePrompt} value={service} closeLabel={closeLabel} onChange={(value) => chooseService(value as RequestService)}
+          options={[{ value: "charter", label: t.charter }, ...services.map((item) => ({ value: item.id, label: (t.serviceNames as Partial<Record<CharterServiceId, string>>)[item.id] ?? item.title[locale] }))]} />
+      </div>
 
       <div className="sr-grid">{destination}</div>
 
-      <div className="sr-grid sr-grid--quick rq-when">
-        <div className="sr-field sr-dates" data-field="date">
-          <TripDates locale={locale} label={t.date} roundTrip={false} departure={date} returnDate="" passengers={people} invalid={bad("date")}
+      <div className="sr-grid rq-when">
+        <div className="sr-field" data-field="date">
+          <TripDates locale={locale} label={t.date} roundTrip={false} departure={date} returnDate="" passengers={people} invalid={bad("date")} closeLabel={closeLabel}
             onChange={(next) => { changed("date"); setDate(next); }} />
         </div>
-        <div className="sr-field sr-dates">
-          <TripTime locale={locale} label={t.time} flexible={t.flexible} times={DEPARTURE_TIMES.filter((slot) => slot.endsWith(":00"))} value={time}
+        <div className="sr-field">
+          <TimeWheel locale={locale} label={t.time} flexible={t.flexible} times={DEPARTURE_TIMES} value={time}
             note={nightNote[locale]} onChange={(next) => { changed(); setTime(next); }} />
         </div>
         <div className="sr-field">
-          <div className="lp-trigger sr-box" role="group" aria-label={countLabel}>
-            <span className="lp-trigger__label" aria-hidden="true">{countLabel}</span>
-            <div className="hb-count__controls sr-count">
-              <button type="button" aria-label={t.fewer} disabled={count <= (service === "air-ambulance" ? 0 : 1)} onClick={() => { changed(); setCount(count - 1); }}>−</button>
-              <output aria-live="polite">{count}</output>
-              <button type="button" aria-label={t.more} disabled={people >= MAX_PASSENGERS} onClick={() => { changed(); setCount(count + 1); }}>+</button>
-            </div>
-          </div>
+          <PassengerWheel label={countLabel} title={countLabel} note={countLabel === t.pax ? quickBookText[locale].paxMax.replace("{max}", String(MAX_PASSENGERS)) : undefined}
+            confirm={tripTimeText[locale].done} close={closeLabel} min={service === "air-ambulance" ? 0 : 1} max={service === "air-ambulance" ? MAX_PASSENGERS - 1 : MAX_PASSENGERS}
+            value={count} onChange={(next) => { changed(); setCount(next); }} />
         </div>
       </div>
       {service !== "guest-transfers" && people > SEATS_PER_HELICOPTER && <p className="cf-notice">{t.both}</p>}
@@ -629,8 +580,8 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
       <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
       <div className="bk-send">
+        <SubmitButton className="rq-send" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
         <p className="bk-muted"><span>{t.notConfirmed}</span> <span>{replyTime}</span></p>
-        <SubmitButton className="hb-go bk-send__button" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
       </div>
     </form>
   );

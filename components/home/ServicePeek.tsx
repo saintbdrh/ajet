@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { SERVICE_REQUEST_EVENT } from "@/components/booking/RequestForm";
 import type { CharterServiceId } from "@/lib/charter-services";
 import { growClose, growOpen } from "@/lib/grow-open";
+import { useSwipeClose } from "@/lib/swipe-close";
 import Rail from "@/components/home/Rail";
 import ImageSlideshow from "@/components/home/ImageSlideshow";
 import styles from "@/components/home/HomeEditorial.module.css";
@@ -34,6 +35,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  useSwipeClose(dialog, "close");
   const [shown, setShown] = useState<PeekService | null>(null);
   const close = () => growClose(dialog.current);
   const slides = (service: PeekService) => [service.photo, ...service.gallery]

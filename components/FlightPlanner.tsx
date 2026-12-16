@@ -2,18 +2,27 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import PlannerMap from "@/components/PlannerMap";
-import { DateField, formatDate } from "@/components/DatePicker";
+import { PanelHead, Sheet } from "@/components/booking/FieldPanel";
+import OptionPicker from "@/components/booking/OptionPicker";
+import TripDates from "@/components/booking/TripDates";
+import { PassengerWheel, TimeWheel } from "@/components/booking/WheelFields";
 import { distanceKm, plannerCopy, plannerEnquiry, validCoordinates, type PlannerPoint } from "@/lib/planner";
 import type { SiteText } from "@/lib/cms-fields";
+import { formatDay } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { readTrip, saveTrip } from "@/lib/trip-memory";
-import { MAX_PASSENGERS, SEATS_PER_HELICOPTER } from "@/lib/flight-locations";
+import { DEPARTURE_TIMES, isDepartureTime, MAX_PASSENGERS, SEATS_PER_HELICOPTER } from "@/lib/flight-locations";
 import { COPIED_HOLD_MS, copyText, shake } from "@/lib/motion";
+import { useSwipeClose } from "@/lib/swipe-close";
+import { onlyWhenTapped, touchFirst } from "@/lib/touch";
 import { uiText } from "@/lib/ui-text";
+import { charterFormText } from "@/lib/text/charter-form";
 import { plannerUiText } from "@/lib/text/planner-ui";
+import { quickBookText } from "@/lib/text/quick-book";
+import { tripTimeText } from "@/lib/text/trip-time";
 
 type AircraftOption = { name: string; seats: number; image?: string };
-export type PlannerJourney = { from: PlannerPoint; to: PlannerPoint; roundTrip: boolean; pax: string; waiting: string; date: string; aircraft: string };
+export type PlannerJourney = { from: PlannerPoint; to: PlannerPoint; roundTrip: boolean; pax: string; waiting: string; date: string; time: string; aircraft: string };
 
 export type PlannerText = Pick<SiteText, "plannerTitle">;
 /** A named route from the Routes screen, shown as a suggestion; `from` and `to` are planner place ids. */
@@ -29,8 +38,9 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   // One-way only: the brief removed the one-way / return choice (1.2); a return is arranged with the team in the request.
   const roundTrip = false;
   const [pax, setPax] = useState(initialJourney?.pax ?? String(Math.min(4, aircraft[0].seats)));
-  const [waiting, setWaiting] = useState(initialJourney?.waiting ?? "2");
+  const [waiting, setWaiting] = useState(String(Math.round(Number(initialJourney?.waiting ?? 2))));
   const [date, setDate] = useState(initialJourney?.date ?? "");
+  const [time, setTime] = useState(initialJourney?.time ?? "");
   const [aircraftIndex, setAircraftIndex] = useState(Math.max(0, aircraft.findIndex(a => a.name === initialJourney?.aircraft)));
   const [picker, setPicker] = useState<"from" | "to" | null>(null);
   const [search, setSearch] = useState("");
@@ -47,19 +57,18 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   const [notice, setNotice] = useState("");
   const [mobileView, setMobileView] = useState<"route" | "map">("route");
   const reviewDialog = useRef<HTMLDialogElement>(null);
-  const panel = useRef<HTMLElement>(null);
+  useSwipeClose(reviewDialog);
+  const route = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const selected = aircraft[aircraftIndex];
   const distance = to ? distanceKm(from, to) : 0;
   const total = distance * (roundTrip ? 2 : 1);
   const number = (v: number) => new Intl.NumberFormat(mn ? "mn-MN" : "en-US", { maximumFractionDigits: v < 100 ? 1 : 0 }).format(v);
   // Up to 16 people: one helicopter seats 8, a group of 9 to 16 flies in both.
-  const passengersValid = Number.isInteger(Number(pax)) && Number(pax) >= 1 && Number(pax) <= MAX_PASSENGERS;
-  const bothHelicopters = passengersValid && Number(pax) > SEATS_PER_HELICOPTER;
-  const waitingValid = waiting !== "" && Number.isFinite(Number(waiting)) && Number(waiting) >= 0 && Number(waiting) <= 168;
+  const bothHelicopters = Number(pax) > SEATS_PER_HELICOPTER;
   const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ulaanbaatar',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const dateValid = !date || (/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today);
-  const valid = !!to && distance >= .1 && passengersValid && waitingValid && dateValid;
+  const valid = !!to && distance >= .1 && dateValid;
   const suggestions = places.filter(p => p.id !== from.id).slice(0, 4);
   // Named routes from the Routes screen come first; the plain place suggestions are the fallback when there are none.
   const routeCards = routes.flatMap(route => { const a = places.find(p => p.id === route.from), b = places.find(p => p.id === route.to); return a && b ? [{ ...route, a, b }] : []; }).slice(0, 4);
@@ -74,7 +83,7 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
       const restorePoint = (name:string,lat:number,lng:number,target:string):PlannerPoint => places.find(p=>Math.abs(p.lat-lat)<.00001 && Math.abs(p.lng-lng)<.00001) ?? {id:`custom-${target}`,name,lat,lng};
       setFrom(restorePoint(saved.from,Number(query.fromLat),Number(query.fromLng),"from"));
       setTo(restorePoint(saved.to,Number(query.toLat),Number(query.toLng),"to"));
-      setPax(saved.pax);setWaiting(saved.waiting);setDate(saved.date);
+      setPax(saved.pax);setWaiting(String(Math.round(Number(saved.waiting))));setDate(saved.date);setTime(saved.time);
       setAircraftIndex(Math.max(0,aircraft.findIndex(a=>a.name===saved.aircraft)));
     } else {
       // No journey in the link: continue with what the visitor already chose in this tab (home search bar, an earlier request).
@@ -90,14 +99,15 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
       if (rememberedFrom) setFrom(rememberedFrom);
       if (rememberedTo && (!rememberedFrom || distanceKm(rememberedFrom, rememberedTo) >= .1)) { setTo(rememberedTo); setCoords({ lat: String(rememberedTo.lat), lng: String(rememberedTo.lng) }); }
       if (memory.date) setDate(memory.date);
-      if (memory.pax && Number(memory.pax) <= MAX_PASSENGERS) setPax(memory.pax);
+      if (memory.time && isDepartureTime(memory.time)) setTime(memory.time);
+      if (memory.pax && Number(memory.pax) >= 1 && Number(memory.pax) <= MAX_PASSENGERS) setPax(memory.pax);
     }
     setRestored(true);
   },[]); // Restore the URL when browser history remounts a cached page.
-  useEffect(() => { if (picker) searchInput.current?.focus({ preventScroll: true }); }, [picker]);
+  useEffect(() => { if (picker && !touchFirst()) searchInput.current?.focus({ preventScroll: true }); }, [picker]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => { if (e.key === "Escape") { setPicker(null); setCoordsOpen(false); } };
-    const outside = (e: PointerEvent) => { if (!panel.current?.contains(e.target as Node)) setPicker(null); };
+    const outside = (e: PointerEvent) => { if (!route.current?.contains(e.target as Node)) setPicker(null); };
     document.addEventListener("keydown", close); document.addEventListener("pointerdown", outside);
     return () => { document.removeEventListener("keydown", close); document.removeEventListener("pointerdown", outside); };
   }, []);
@@ -128,15 +138,15 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
     setFrom(to); setTo(from); const point = active === "from" ? to : from;
     setCoords({ lat: String(point.lat), lng: String(point.lng) }); setShareStatus(""); setShareFallback("");
   }
-  function reset() { setNotice(""); setFrom(places[0]); setTo(null); setActive("to"); setPax(String(Math.min(4, aircraft[0].seats))); setWaiting("2"); setDate(""); setAircraftIndex(0); setCoords({ lat: "", lng: "" }); setCoordinateMessage(""); setPicker(null); setCoordsOpen(false); setShareStatus(""); setShareFallback(""); }
-  const query = new URLSearchParams({ service: "charter", planner: "1", from: from.name, to: to?.name ?? "", fromLat: String(from.lat), fromLng: String(from.lng), toLat: String(to?.lat ?? ""), toLng: String(to?.lng ?? ""), roundTrip: String(roundTrip), pax, waiting, date, aircraft: selected.name });
+  function reset() { setNotice(""); setFrom(places[0]); setTo(null); setActive("to"); setPax(String(Math.min(4, aircraft[0].seats))); setWaiting("2"); setDate(""); setTime(""); setAircraftIndex(0); setCoords({ lat: "", lng: "" }); setCoordinateMessage(""); setPicker(null); setCoordsOpen(false); setShareStatus(""); setShareFallback(""); }
+  const query = new URLSearchParams({ service: "charter", planner: "1", from: from.name, to: to?.name ?? "", fromLat: String(from.lat), fromLng: String(from.lng), toLat: String(to?.lat ?? ""), toLng: String(to?.lng ?? ""), roundTrip: String(roundTrip), pax, waiting, date, time, aircraft: selected.name });
   const serializedQuery = query.toString();
   const hasDestination = Boolean(to);
   useEffect(() => {
     if(!restored)return;
     setShareStatus(""); setShareFallback("");
     // Keep the choice for the next request in this tab; a cleared destination is forgotten too.
-    saveTrip({ from: from.name, fromLat: from.lat, fromLng: from.lng, to: to?.name, toLat: to?.lat, toLng: to?.lng, date: date || undefined, pax, roundTrip });
+    saveTrip({ from: from.name, fromLat: from.lat, fromLng: from.lng, to: to?.name, toLat: to?.lat, toLng: to?.lng, date: date || undefined, time: time || undefined, pax, roundTrip });
     if(valid)window.history.replaceState(null,"",`/${locale}/estimate?${serializedQuery}`);
     else if(window.location.search)window.history.replaceState(null,"",`/${locale}/estimate`); // never leave a stale journey in the link
   },[serializedQuery,valid,locale,hasDestination,restored]);
@@ -149,8 +159,6 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   // Say what is actually wrong, not always "choose your destination".
   const routeAction = valid ? d.request
     : !to ? pt.planner.chooseYourDestination
-    : !passengersValid ? pt.planner.checkThePassengers
-    : !waitingValid ? pt.planner.checkTheTimeOn
     : !dateValid ? pt.planner.chooseAValidDate
     : pt.planner.chooseTwoDifferentPlaces;
   useEffect(() => { setReason(""); }, [routeAction]);
@@ -158,51 +166,85 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
   function explain() {
     const root = plannerRoot.current;
     if (!root) return;
-    const tooMany = Number(pax) > MAX_PASSENGERS;
-    setReason(!passengersValid && tooMany ? pt.planner.groupLimit.replace("{max}", String(MAX_PASSENGERS)).replace("{seats}", String(SEATS_PER_HELICOPTER)) : routeAction);
-    let field: HTMLElement | null = null;
-    if (!passengersValid) field = root.querySelector<HTMLElement>("#atlas-pax");
-    else if (!waitingValid) { const more = root.querySelector<HTMLDetailsElement>(".atlas-more"); if (more) more.open = true; field = more?.querySelector<HTMLElement>("input") ?? null; }
-    else if (!dateValid) field = root.querySelector<HTMLElement>(".atlas-date button");
-    else field = root.querySelector<HTMLElement>(".atlas-route button");
+    setReason(routeAction);
+    const field = root.querySelector<HTMLElement>(dateValid ? ".atlas-route button" : ".atlas-date button");
     field?.focus();
-    shake(field?.closest<HTMLElement>(".atlas-passengers, .atlas-more, .atlas-date, .atlas-route") ?? field);
+    shake(field?.closest<HTMLElement>(".atlas-date, .atlas-route") ?? field);
   }
+  const placeField = (target: "from" | "to") => {
+    const point = target === "from" ? from : to;
+    return (
+      <div className="sr-field">
+        <div className="lp">
+          <button className="lp-trigger" type="button" aria-haspopup="dialog" aria-expanded={picker === target} onClick={() => openPicker(target)}>
+            <span className="lp-trigger__label">{d[target]}</span>
+            <span className={`lp-trigger__value${point ? "" : " is-empty"}`}>{point ? (point.id.startsWith("custom-") ? pt.planner.aPlaceOfYour : point.name) : pt.planner.whereWouldYouLike}</span>
+          </button>
+          {picker === target && (
+            <Sheet className="lp-pop" label={d[target]} onClose={() => setPicker(null)}>
+              <PanelHead title={d[target]} close={pt.planner.closePlaces} onClose={() => setPicker(null)} />
+              <div className="hb-search">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"><path d="M20 20l-3.5-3.5M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z" /></svg>
+                <input ref={searchInput} {...onlyWhenTapped} type="search" autoComplete="off" aria-label={pt.planner.searchDestinations} placeholder={pt.planner.findYourDestination} value={search} onChange={(e) => setSearch(e.target.value)} />
+              </div>
+              {matching.length === 0 && <p className="hb-empty">{pt.planner.noMatchesChooseA}</p>}
+              <ul className="lp-list">
+                <li><button type="button" className="lp-opt" onClick={() => setMapTarget(target)}><span className="lp-opt__main">⌖ {pt.planner.chooseDirectlyOnThe}</span></button></li>
+                {matching.map((p) => <li key={p.id}><button type="button" className={`lp-opt${point?.id === p.id ? " is-current" : ""}`} aria-pressed={point?.id === p.id} onClick={() => choosePoint(p, target)}><span className="lp-opt__main">{p.name}</span></button></li>)}
+              </ul>
+            </Sheet>
+          )}
+        </div>
+      </div>
+    );
+  };
   return <section ref={plannerRoot} className={`atlas-page atlas-page--${mobileView}${to ? " atlas-page--has-route" : ""}`} aria-label={pt.planner.aJetJourneyPlanner}>
     <div className="atlas-mobile-tabs" role="group" aria-label={pt.planner.plannerView}>
       <button type="button" aria-pressed={mobileView === "route"} onClick={() => setMobileView("route")}>{pt.planner.yourJourney}</button>
       <button type="button" aria-pressed={mobileView === "map"} onClick={() => setMobileView("map")}>{pt.planner.exploreTheMap}</button>
     </div>
     <div className="atlas-workspace">
-      <aside className="atlas-panel" ref={panel} aria-label={d.details}>
-        <div className="atlas-panel-scroll">
+      <aside className="atlas-panel" aria-label={d.details}>
+        <div className="atlas-panel-scroll nf">
           <header className="atlas-heading"><div className="atlas-kicker"><button type="button" onClick={reset} aria-label={d.reset} title={d.reset}>↺</button></div>{titled ? <h2>{d.panelTitle}</h2> : <h1>{cms.plannerTitle}</h1>}</header>
-          <div className="atlas-route">
-            {(["from", "to"] as const).map(target => { const point = target === "from" ? from : to; return <div className={`atlas-route-stop${active === target ? " is-active" : ""}`} key={target}>
-              <button className="atlas-stop-dot" type="button" aria-label={`${d.point} ${target === "from" ? "A" : "B"}`} aria-pressed={active === target} onClick={() => setMapTarget(target)}>{target === "from" ? "A" : "B"}</button>
-              <button className="atlas-place-button" type="button" aria-expanded={picker === target} aria-controls={picker === target ? "atlas-place-search" : undefined} onClick={() => openPicker(target)}><span>{d[target]}</span><strong>{point ? (point.id.startsWith("custom-") ? pt.planner.aPlaceOfYour : point.name) : pt.planner.whereWouldYouLike}</strong><i aria-hidden="true">⌄</i></button>
-            </div>; })}
-            <button className="atlas-swap" type="button" disabled={!to} aria-label={d.swap} onClick={reverse}>⇅</button>
+          <div className="sr-trip atlas-route" ref={route}>
+            {placeField("from")}
+            <button type="button" className="sr-swap" disabled={!to} aria-label={d.swap} title={d.swap} onClick={reverse}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4" /></svg>
+            </button>
+            {placeField("to")}
           </div>
-          {picker && <div className="atlas-place-search" id="atlas-place-search"><div><input ref={searchInput} aria-label={pt.planner.searchDestinations} placeholder={pt.planner.findYourDestination} value={search} onChange={e => setSearch(e.target.value)} /><button type="button" aria-label={pt.planner.closePlaces} onClick={() => setPicker(null)}>×</button></div><ul>{matching.map(p => <li key={p.id}><button type="button" onClick={() => choosePoint(p, picker)}><span><b>{p.name}</b><small>{p.lat.toFixed(3)}° · {p.lng.toFixed(3)}°</small></span></button></li>)}</ul>{matching.length === 0 && <p>{pt.planner.noMatchesChooseA}</p>}<button className="atlas-pick-map" type="button" onClick={() => setMapTarget(picker)}>⌖ {pt.planner.chooseDirectlyOnThe}</button></div>}
-          <div className="atlas-compact-fields">
-            <div className="atlas-date"><DateField label={pt.planner.travelDate} value={date} onChange={setDate} locale={locale} passengers={passengersValid ? Number(pax) : 1} /></div>
-            <div className="atlas-passengers"><label htmlFor="atlas-pax">{d.passengers}</label><div><button type="button" aria-label={pt.planner.fewerPassengers} disabled={Number(pax) <= 1} onClick={() => setPax(String(Math.max(1, (Number(pax) || 1) - 1)))}>−</button><input id="atlas-pax" type="number" min="1" max={MAX_PASSENGERS} step="1" value={pax} aria-invalid={!passengersValid} onChange={e => setPax(e.target.value)} /><button type="button" aria-label={pt.planner.morePassengers} disabled={Number(pax) >= MAX_PASSENGERS} onClick={() => setPax(String(Math.min(MAX_PASSENGERS, (Number(pax) || 0) + 1)))}>+</button></div></div>
+          <div className="sr-grid atlas-when">
+            <div className="atlas-date"><TripDates locale={locale} label={pt.planner.travelDate} roundTrip={false} departure={date} returnDate="" passengers={Number(pax)} invalid={!dateValid} closeLabel={tripTimeText[locale].close} onChange={setDate} /></div>
+            <TimeWheel locale={locale} label={charterFormText[locale].time} flexible={quickBookText[locale].flexible} times={DEPARTURE_TIMES} value={time} onChange={setTime} />
           </div>
-          {!dateValid && <p className="atlas-error" role="status">{pt.planner.chooseTodayOrA}</p>}
-          {!passengersValid && <p className="atlas-error" role="status">{pt.planner.paxRange.replace("{max}", String(MAX_PASSENGERS))}</p>}
-          {bothHelicopters && <p className="atlas-route-guidance" role="status">{pt.planner.moreThan8People}</p>}
-          <details className="atlas-more"><summary>{pt.planner.timeOnTheGround}<span>{waiting || "0"} {d.hours} ＋</span></summary><label>{d.waiting}<input type="number" min="0" max="168" step="any" value={waiting} aria-invalid={!waitingValid} onChange={e => setWaiting(e.target.value)} /></label><p>{d.waitingNote}</p>{!waitingValid && <p className="atlas-error">{pt.planner.enter0168Hours}</p>}</details>
-          {aircraft.length > 1 && !bothHelicopters && <div className="atlas-aircraft"><img src={selected.image || "/img/ajet/ec145-rooftop.webp"} alt="" /><div><span>{pt.planner.yourAircraftPreference}</span>{aircraft.length > 1 ? <select aria-label={d.aircraft} value={aircraftIndex} onChange={e => { const index = Number(e.target.value); setAircraftIndex(index); }}>{aircraft.map((a,i) => <option key={a.name} value={i}>{a.name}</option>)}</select> : <b>{selected.name}</b>}<small>{pt.planner.upToGuests.replace("{seats}", String(selected.seats))} · {pt.planner.privateCharter}</small></div><span className="atlas-aircraft-check" aria-hidden="true">✓</span></div>}
-          <details className="atlas-coordinates" open={coordsOpen} onToggle={e => setCoordsOpen(e.currentTarget.open)}><summary>{d.coordinateTitle}<span>{active === "from" ? "A" : "B"} ＋</span></summary><div className="atlas-coordinate-target"><button type="button" aria-pressed={active === "from"} onClick={() => setMapTarget("from",false)}>A · {d.from}</button><button type="button" aria-pressed={active === "to"} onClick={() => setMapTarget("to",false)}>B · {d.to}</button></div><div className="atlas-coordinate-fields"><label>{d.lat}<input inputMode="decimal" placeholder={String(activePoint?.lat ?? 47.92)} value={coords.lat} onChange={e => setCoords({ ...coords, lat: e.target.value })} /></label><label>{d.lng}<input inputMode="decimal" placeholder={String(activePoint?.lng ?? 106.92)} value={coords.lng} onChange={e => setCoords({ ...coords, lng: e.target.value })} /></label></div><button type="button" className="atlas-coordinate-apply" onClick={coordinateApply}>{d.apply}</button><p role="status">{coordinateMessage}</p></details>
+          {!dateValid && <p className="bk-error" role="status">{pt.planner.chooseTodayOrA}</p>}
+          <div className="sr-grid atlas-when">
+            <PassengerWheel label={d.passengers} title={d.passengers} note={quickBookText[locale].paxMax.replace("{max}", String(MAX_PASSENGERS))} confirm={tripTimeText[locale].done} close={tripTimeText[locale].close} max={MAX_PASSENGERS} value={Number(pax)} onChange={(next) => setPax(String(next))} />
+            <PassengerWheel label={pt.planner.timeOnTheGroundShort} title={pt.planner.timeOnTheGround} note={d.waitingNote} unit={d.hours} confirm={tripTimeText[locale].done} close={tripTimeText[locale].close} min={0} max={168} value={Number(waiting)} onChange={(next) => setWaiting(String(next))} />
+          </div>
+          {bothHelicopters && <p className="cf-notice" role="status">{pt.planner.moreThan8People}</p>}
+          {aircraft.length > 1 && !bothHelicopters && <OptionPicker label={d.aircraft} title={d.aircraft} value={selected.name} closeLabel={tripTimeText[locale].close} onChange={(name) => setAircraftIndex(Math.max(0, aircraft.findIndex((a) => a.name === name)))} options={aircraft.map((a) => ({ value: a.name, label: a.name, hint: pt.planner.upToGuests.replace("{seats}", String(a.seats)) }))} />}
+          <details className="rq-more" open={coordsOpen} onToggle={e => setCoordsOpen(e.currentTarget.open)}>
+            <summary>{d.coordinateTitle}</summary>
+            <div className="rq-more__body">
+              <div className="sr-pills">{(["from", "to"] as const).map((target) => <button key={target} type="button" aria-pressed={active === target} onClick={() => setMapTarget(target, false)}>{d[target]}</button>)}</div>
+              <div className="bk-fields atlas-coordinates">
+                <label>{d.lat}<input inputMode="decimal" placeholder={String(activePoint?.lat ?? 47.92)} value={coords.lat} onChange={e => setCoords({ ...coords, lat: e.target.value })} /></label>
+                <label>{d.lng}<input inputMode="decimal" placeholder={String(activePoint?.lng ?? 106.92)} value={coords.lng} onChange={e => setCoords({ ...coords, lng: e.target.value })} /></label>
+              </div>
+              <button type="button" className="cf-add" onClick={coordinateApply}>{d.apply}</button>
+              <p className="bk-error" role="status">{coordinateMessage}</p>
+            </div>
+          </details>
         </div>
-        <div className="atlas-panel-footer">
-          <div className="atlas-distance" aria-live="polite"><div><span>{d.total}</span><strong>{to ? number(total) : "—"}<small>{d.km}</small></strong></div></div>
-          {valid ? <button type="button" className="atlas-continue" onClick={()=>reviewDialog.current?.showModal()}>{pt.planner.reviewYourJourney}</button> : <button className="atlas-continue" type="button" onClick={() => { if (!to) { openPicker("to"); setMobileView("route"); } else explain(); }}>{routeAction}</button>}
-          {reason && !valid && <p className="atlas-error">{reason}</p>}
+        <div className="atlas-panel-footer nf">
+          <p className="atlas-distance" aria-live="polite"><span>{d.total}</span><strong>{to ? `${number(total)} ${d.km}` : "—"}</strong></p>
+          {valid ? <button type="button" className="rq-send" onClick={()=>reviewDialog.current?.showModal()}>{pt.planner.reviewYourJourney}</button> : <button className="rq-send" type="button" onClick={() => { if (!to) { openPicker("to"); setMobileView("route"); } else explain(); }}>{routeAction}</button>}
+          {reason && !valid && <p className="bk-error">{reason}</p>}
           <span className="sr-only" aria-live="polite">{reason && !valid ? reason : ""}</span>
-          {(notice || (to && distance < .1)) && <p className="atlas-error" role="status">{notice || d.same}</p>}
-          <p className="atlas-route-guidance">{pt.planner.mapSelectionsAreReference}</p>
+          {(notice || (to && distance < .1)) && <p className="bk-error" role="status">{notice || d.same}</p>}
+          <p className="bk-muted">{pt.planner.mapSelectionsAreReference}</p>
         </div>
       </aside>
       <div className="atlas-map-panel">
@@ -213,6 +255,21 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
         <div className="atlas-map-mobile-brief"><div><span>{to ? pt.planner.totalDirectDistance : pt.planner.yourNextJourney}</span><b>{to ? `${number(total)} ${d.km}` : pt.planner.chooseADestination}</b></div><button type="button" onClick={() => { setMobileView("route"); if(!to)openPicker("to"); }}>{pt.planner.tripDetails}</button></div>
       </div>
     </div>
-    <dialog ref={reviewDialog} className="signature-dialog" aria-labelledby="journey-review-title"><button type="button" className="dialog-close" onClick={()=>reviewDialog.current?.close()}>{pt.planner.backToPlanning} ×</button><p className="eyebrow">A-JET / 03</p><h2 id="journey-review-title">{pt.planner.yourJourneyAtA}</h2><dl><div><dt>{d.from}</dt><dd>{from.name}</dd></div><div><dt>{d.to}</dt><dd>{to?.name}</dd></div><div><dt>{pt.planner.journey}</dt><dd>{roundTrip?d.return:d.oneWay}</dd></div><div><dt>{pt.planner.travelDate}</dt><dd>{date ? formatDate(date, locale) : pt.planner.toBeDiscussed}</dd></div><div><dt>{d.passengers}</dt><dd>{pax}</dd></div><div><dt>{d.waiting}</dt><dd>{waiting} {d.hours}</dd></div><div><dt>{d.aircraft}</dt><dd>{selected.name}</dd></div><div><dt>{pt.planner.totalDirectDistance2}</dt><dd>{number(total)} {d.km}</dd></div></dl><p className="review-note">{pt.planner.thisIsAPlanning}</p><Link className="btn" href={`/${locale}/quote?${query}`}>{pt.planner.continueToPrivateEnquiry}</Link></dialog>
+    <dialog ref={reviewDialog} className="booking-dialog nf-dialog" aria-labelledby="journey-review-title">
+      <div className="booking-dialog__inner nf">
+        <div className="booking-dialog__head">
+          <h2 id="journey-review-title">{pt.planner.yourJourneyAtA}</h2>
+          <button type="button" className="booking-dialog__close" aria-label={pt.planner.backToPlanning} onClick={() => reviewDialog.current?.close()}>×</button>
+        </div>
+        <dl className="nf-list">
+          {[[d.from, from.name], [d.to, to?.name], [pt.planner.journey, roundTrip ? d.return : d.oneWay], [pt.planner.travelDate, date ? formatDay(date, locale) : pt.planner.toBeDiscussed], [charterFormText[locale].time, time || pt.planner.toBeDiscussed], [d.passengers, pax],
+            [pt.planner.timeOnTheGround, `${waiting} ${d.hours}`], [d.aircraft, selected.name], [pt.planner.totalDirectDistance2, `${number(total)} ${d.km}`]].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>
+        <div className="bk-send">
+          <Link className="rq-send" href={`/${locale}/quote?${query}`}>{pt.planner.continueToPrivateEnquiry}</Link>
+          <p className="bk-muted">{pt.planner.thisIsAPlanning}</p>
+        </div>
+      </div>
+    </dialog>
   </section>;
 }

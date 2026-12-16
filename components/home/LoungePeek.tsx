@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 import { growClose, growOpen } from "@/lib/grow-open";
+import { useSwipeClose } from "@/lib/swipe-close";
 import ImageSlideshow, { type SlideshowImage } from "@/components/home/ImageSlideshow";
 import styles from "@/components/home/HomeEditorial.module.css";
 
@@ -14,6 +15,7 @@ export default function LoungePeek({ href, title, kicker, intro, status, note, p
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  useSwipeClose(dialog, "close");
   const close = () => growClose(dialog.current);
 
   function peek(event: MouseEvent<HTMLAnchorElement>) {

@@ -42,11 +42,9 @@
   --ajet-line-dark: rgb(224 224 224 / 18%);
   --ajet-line-light: rgb(2 38 54 / 14%);
 
-  /* Type: Benzin (display; Roboto Flex stands in) + Manrope (text), loaded in lib/fonts.ts */
+  /* Type: Benzin (display) + Manrope (text), loaded in lib/fonts.ts */
   --ajet-font-body: var(--font-text), "Noto Sans", Arial, sans-serif;
-  /* TODO(assets): supply the licensed Benzin family as --font-benzin.
-     Until then headlines use the stand-in from lib/fonts.ts (Roboto Flex, wide). */
-  --ajet-font-display: var(--font-benzin, var(--font-display-standin, var(--font-text))), "Noto Sans", Arial, sans-serif;
+  --ajet-font-display: var(--font-benzin, var(--font-text)), var(--font-text), "Noto Sans", Arial, sans-serif;
   --ajet-tracking-display: 0.015em;
   --ajet-tracking-wide: 0.18em;
 

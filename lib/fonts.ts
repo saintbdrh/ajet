@@ -1,4 +1,5 @@
-import { Manrope, Noto_Serif, Roboto_Flex } from "next/font/google";
+import { Manrope, Noto_Serif } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Noto Serif — the elegant serif for the big company figures on the home page (the statistics band), one weight only.
@@ -25,42 +26,15 @@ export const textFace = Manrope({
 });
 
 /**
- * Display stand-in for Benzin (VI p.12): a wide, bold display face.
- *
- * Benzin is a licensed font and no web files have been supplied, so headlines
- * use Roboto Flex (SIL Open Font License) at its widest setting until they
- * are. It was chosen because it has the Mongolian letters Ө and Ү; Unbounded,
- * the closer-looking option, does not, and borrowed them from another font.
- * The width comes from `font-stretch: 151%` in identity.css. tokens.css
- * prefers --font-benzin when it exists, so installing Benzin below replaces
- * this without any CSS change.
+ * Benzin — the display face for headlines (VI p.12, p.15), supplied by the client on 16 December 2026. It has the Mongolian Ө and Ү, but
+ * not ₮, № or arrows; those come from the next font in `--ajet-font-display`. The files are WOFF2 copies of the supplied TTFs, cut to
+ * Latin and Cyrillic. Only the two weights the site uses are here; a bolder request gets the 700 file.
  */
-export const displayStandIn = Roboto_Flex({
-  subsets: ["latin", "cyrillic-ext"],
-  axes: ["wdth"],
-  variable: "--font-display-standin",
+export const benzin = localFont({
+  src: [
+    { path: "../app/fonts/benzin-600.woff2", weight: "600" },
+    { path: "../app/fonts/benzin-700.woff2", weight: "700" },
+  ],
+  variable: "--font-benzin",
   display: "swap",
 });
-
-/*
- * Benzin — primary typeface (VI p.15).
- *
- * BLOCKED ON ASSETS: no licensed Benzin WOFF2 files (400/500/600/700/800,
- * Cyrillic-ext) exist in the repository. When they are supplied:
- *
- *   import localFont from "next/font/local";
- *   export const benzin = localFont({
- *     src: [
- *       { path: "../app/fonts/benzin-400.woff2", weight: "400" },
- *       { path: "../app/fonts/benzin-500.woff2", weight: "500" },
- *       { path: "../app/fonts/benzin-600.woff2", weight: "600" },
- *       { path: "../app/fonts/benzin-700.woff2", weight: "700" },
- *       { path: "../app/fonts/benzin-800.woff2", weight: "800" },
- *     ],
- *     variable: "--font-benzin",
- *     display: "swap",
- *   });
- *
- * then add `benzin.variable` to the <body> className. No CSS changes needed:
- * --ajet-font-display already prefers var(--font-benzin).
- */

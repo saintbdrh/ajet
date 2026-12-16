@@ -39,7 +39,7 @@ export default async function Quote({ params, searchParams }: { params: Promise<
     service: isCharterServiceId(query.service) ? query.service : "charter",
     departure: route ? { id: "from", type: "custom", locationName: route.from.slice(0, 120) } : undefined,
     stops: route ? [{ name: route.to }] : destination.length >= 2 ? [{ name: destination }] : undefined,
-    date: planned?.date, pax: planned ? Number(planned.pax) || undefined : undefined,
+    date: planned?.date, time: planned?.time, pax: planned ? Number(planned.pax) || undefined : undefined,
     extras: query.extras === "transfers" ? ["transfers"] : undefined, note: note || undefined,
   };
 

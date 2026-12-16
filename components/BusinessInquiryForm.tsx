@@ -56,19 +56,23 @@ export default function BusinessInquiryForm({ locale, kind, note }: { locale: Lo
   }
   return (
     // A field the browser finds incomplete shakes once beside the browser's own message (lib/motion.ts).
-    <form className="work-form" onSubmit={submit} onChange={() => { idempotencyKey.current = null; }} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
-      <label className="shop-field"><span>{t.name}</span><input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
-      <label className="shop-field"><span>{t.organization}</span><input name="organization" maxLength={160} autoComplete="organization" /></label>
-      <label className="shop-field"><span>{t.email}</span><input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
-      <label className="shop-field"><span>{t.phone}</span><input name="phone" type="tel" maxLength={30} pattern="[0-9+()\-\s]*" inputMode="tel" autoComplete="tel" /></label>
-      <label className="shop-field"><span>{kind === "partner" ? t.interestPartner : t.interestInvestor}</span><input name="interest" maxLength={120} required={kind === "partner"} /></label>
-      <label className="shop-field"><span>{t.message}</span><textarea name="message" required minLength={5} maxLength={3000} rows={4} /></label>
+    <form className="nf" onSubmit={submit} onChange={() => { idempotencyKey.current = null; }} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
+      <div className="bk-fields">
+        <label>{t.name}<input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
+        <label>{t.organization}<input name="organization" maxLength={160} autoComplete="organization" /></label>
+        <label>{t.email}<input name="email" type="email" required maxLength={120} autoComplete="email" /></label>
+        <label>{t.phone}<input name="phone" type="tel" maxLength={30} pattern="[0-9+()\-\s]*" inputMode="tel" autoComplete="tel" /></label>
+        <label>{kind === "partner" ? t.interestPartner : t.interestInvestor}<input name="interest" maxLength={120} required={kind === "partner"} /></label>
+      </div>
+      <label className="bk-notes">{t.message}<textarea name="message" required minLength={5} maxLength={3000} rows={4} /></label>
       <label className="check"><input name="consent" type="checkbox" required /><span>{t.consent}</span></label>
-      {kind === "investor" && <p className="shop-note">{note ?? t.investorNote}</p>}
       {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-      <p className="shop-error" aria-live="polite">{state === "error" ? message : ""}</p>
-      <SubmitButton className="fig-button fig-button--light" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
+      <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
+      <div className="bk-send">
+        <SubmitButton className="rq-send" state={submitState(state)} locale={locale}>{t.send}</SubmitButton>
+        {kind === "investor" && <p className="bk-muted">{note ?? t.investorNote}</p>}
+      </div>
     </form>
   );
 }

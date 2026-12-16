@@ -66,7 +66,7 @@ const schema = z.object({
   tripType: z.enum(["one-way", "round-trip"]).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => isDay(value) && value >= today()),
   returnDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isDay)]).optional(),
-  // Daylight departures only (lib/flight-locations.ts DEPARTURE_TIMES); night flights are not taken.
+  // Departures from 05:00 to 19:00 only (lib/flight-locations.ts DEPARTURE_TIMES); night flights are not taken.
   time: z.union([z.literal(""), z.string().regex(/^\d{2}:\d{2}$/).refine(isDepartureTime)]).optional(),
   // Domestic (inside Mongolia) or international (Russia, China, Kazakhstan). Older forms send nothing: domestic.
   scope: z.enum(["domestic", "international"]).optional().default("domestic"),

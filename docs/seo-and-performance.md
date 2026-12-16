@@ -36,6 +36,6 @@ Structured data is built only from text already shown on the page. It contains n
 2. **CSS loading.** The public layout imports one entry file, `app/public.css` (see `design-system.md`), and now bundles ten legacy stylesheets (about 192 KB raw). Unreferenced aircraft-viewer, immersive-hero, studio-return, and flight-scene rulesheets were removed; `planner.css` remains part of the shared bundle although only planner pages need it. Moving the remaining imports to page-specific layouts may reduce CSS further, but changes cascade order and needs before/after screenshots.
 3. **Unreferenced assets.** `ajet-aircraft-front.png`, `ajet-aircraft-rear.png`, `ajet-aircraft-side.png` (about 3.7 MB), `hero.jpg`, `mountains.jpg` and `lake.jpg` are not referenced in code. Media keys starting with `/img/` can also come from the database, so check the admin content before deleting.
 4. **Old names.** Worker `tenger-air`, bucket `tenger-opennext-cache` and package `heli-site`. Renaming the Worker changes the deployment identity, so plan it with the Cloudflare setup.
-5. **Brand font.** Benzin is not installed; a stand-in is used (see `design-system.md`).
+5. **Brand font.** Done: Benzin is installed (see `design-system.md`).
 6. **Meta descriptions.** Most pages inherit the site-wide description. Per-page descriptions in both languages would help search results.
 7. **`package.json` has no `"type": "module"`.** `npm test` prints a harmless module-type warning.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { growClose, growOpen } from "@/lib/grow-open";
+import { useSwipeClose } from "@/lib/swipe-close";
 import ImageSlideshow, { type SlideshowImage } from "@/components/home/ImageSlideshow";
 import styles from "@/components/home/HomeEditorial.module.css";
 
@@ -20,6 +21,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
   label: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  useSwipeClose(dialog, "close");
   const [shown, setShown] = useState<PeekPost | null>(null);
   const close = () => growClose(dialog.current);
 

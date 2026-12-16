@@ -40,6 +40,9 @@ test('Planner carries a valid return journey into the enquiry', () => {
   assert.equal(plannerEnquiry({ ...query, waiting: '500' }, 'en', fleet).waiting, '168');
   assert.equal(plannerEnquiry({ ...query, waiting: '' }, 'en', fleet).waiting, '0');
   assert.equal(plannerEnquiry({ ...query, date: '2027-02-31' }, 'mn', fleet).date, '');
+  // Takeoff from 05:00 to 19:00, every half hour; any other time is dropped.
+  for (const time of ['05:00', '07:30', '19:00']) assert.equal(plannerEnquiry({ ...query, time }, 'en', fleet).time, time);
+  for (const time of ['04:30', '19:30', '09:10', undefined]) assert.equal(plannerEnquiry({ ...query, time }, 'en', fleet).time, '');
 });
 
 test('Geographic distance is finite and coordinates are bounded', () => {

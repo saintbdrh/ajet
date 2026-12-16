@@ -16,7 +16,7 @@ The staff workspace has persistent navigation, a light interface, section search
 
 For a local design review, run `npm run dev -- --webpack` and visit `/admin/design-preview`. This development-only page uses clearly labelled illustrative records and disables its dashboard save operations. It returns 404 in production. The real `/admin` and all admin API routes retain their existing authentication and authorisation.
 
-The admin serves Manrope from the installed `@fontsource/manrope` package. Public typography uses `next/font/google` for Manrope, Noto Serif and the Roboto Flex display stand-in. No database schema changes are needed for this redesign.
+The admin serves Manrope from the installed `@fontsource/manrope` package. Public typography uses `next/font/google` for Manrope and Noto Serif, and the supplied Benzin files in `app/fonts` for headlines. No database schema changes are needed for this redesign.
 
 ## Project structure
 

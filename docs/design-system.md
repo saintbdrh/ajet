@@ -19,14 +19,14 @@ The public site follows the A-JET Visual Identity (October 2026). "VI p.N" below
 Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, dark grey `#272727`, sky blue `#2E7DAC`, gold sand `#DDBA9E`.
 
 - Every page is one dark surface: black. Sections are told apart by hairlines and space, not by colour. Space blue appears only inside panels and cards (service cards, the fare card, planner panels). There are no light sections.
-- Gold sand is a rare accent: labels on dark, the primary hero button, hairlines, the selected state in the planner.
+- Gold sand is a rare accent: labels on dark, the primary hero button, hairlines. What is chosen in a form is sky blue.
 - Text on black is white; secondary text is white at about 72% (`--ajet-paper-72`). Beware of dark text on a dark surface: the legacy layer redefines some brand tokens inside `.atlas-page` and `.lake-tour`, which is how unreadable text appeared before.
 
 ## Type (VI p.12, p.13)
 
 | Role | Face | Setting |
 |---|---|---|
-| Home hero headline (`.nd-hero h1`) | Display | Extra bold, wide capitals (`font-stretch: 151%`). The only headline in capitals (VI p.25) |
+| Home hero headline (`.nd-hero h1`) | Display | Bold, wide. The only headline in capitals (VI p.25) |
 | Page titles and section headings (`h1`, `h2`) | Display | Bold, sentence case: `--nd-display-l` (60px at 1440) for page and section titles, `--ajet-type-display-s` inside forms, dialogs and lists |
 | Labels (`.eyebrow`) | Display | Bold, capitals, 10px, slight tracking, no rule line |
 | Sub-headings (`h3`) | Manrope | Semibold, sentence case |
@@ -35,7 +35,7 @@ Seven colours, no others: space blue `#022636`, black, grey `#E0E0E0`, white, da
 
 The hero has its own, smaller size because capitals in the wide display face take much more room than sentence case. `h2` inside a form, dialog, list item, card or `.subhead` uses the small display size.
 
-**The display face is a stand-in.** The identity specifies Benzin, a licensed font, and no web files have been supplied. Labels and the hero headline use Roboto Flex at its widest setting (`font-stretch: 151%`), chosen because it contains the Mongolian letters Ө and Ү. Unbounded looks closer to Benzin but lacks those letters. To install Benzin, follow the commented block in `lib/fonts.ts`; `--ajet-font-display` already prefers `--font-benzin`, so no CSS changes are needed.
+**The display face is Benzin.** The client supplied the files on 16 December 2026; `app/fonts` holds WOFF2 copies of the two weights the site uses (600 and 700), loaded as `--font-benzin` in `lib/fonts.ts`. It has the Mongolian letters Ө and Ү but not ₮, № or arrows, which fall back to the next font. It replaced the Roboto Flex stand-in. Benzin is a licensed font: the web licence is the client's to hold.
 
 ## Shape
 
@@ -56,7 +56,7 @@ These checks used Playwright from outside the repository; they are not part of `
 
 ## Open items
 
-1. Install licensed Benzin when the files arrive.
+1. Done: Benzin is installed (16 December 2026).
 2. The legacy layer still contains off-brand colour values that `identity.css` now overrides (a cream, a champagne gold, blue-blacks, and token redefinitions under `.atlas-page`). Deleting them at the source would shrink the CSS; do it with before and after screenshots.
 3. The planner map was not restyled beyond type and contrast.
 4. A few form controls still fall back to Arial or a monospace face instead of the text face.
@@ -82,11 +82,7 @@ Location photos for the home hero and route cards are freely licensed images fro
 
 ## Date and time choices
 
-Forms use `components/DatePicker.tsx` instead of the browser's date and time boxes:
-
-- `DateField` offers Today, Tomorrow and This Saturday, plus a calendar. Past days are disabled, and the arrow keys move between days. `inline` shows the calendar open, as on the request form; without it, the calendar opens from a button, as in the planner. A hidden native date input keeps the required and minimum-date checks and the browser's validation message.
-- `TimeField` shows Flexible, then whole-hour times grouped into morning, afternoon and evening. An empty value means flexible.
-- Mongolian month and day names are written out in the component, because browsers often lack Mongolian date data.
+Every form opens the same pickers instead of the browser's date, time and number boxes: `TripDates` (one month, full days greyed out), `TimeWheel` (departure time, 05:00 to 19:00: `DEPARTURE_TIMES` in `lib/flight-locations.ts`) and `PassengerWheel` (people, and hours on the ground in the planner). On a phone they are sheets from the bottom of the screen. They are in `components/booking/`; see "The navy form" below for their colours.
 
 ## Figma design (November 2026)
 
@@ -100,7 +96,7 @@ The public site follows the designer's Figma file "Ajet", frame "Desktop - 10" (
   - dark button `#272727`
   - Sections run from black to navy, the gradients copied from the file.
 - **Type:**
-  - **Headlines:** the wide display face. That's Benzin; until its licensed files are added, the stand-in in `lib/fonts.ts`.
+  - **Headlines:** the wide display face, Benzin (`lib/fonts.ts`).
   - **Body:** Manrope (`lib/fonts.ts`, `next/font/google`), as in the Figma Style Guide; the admin uses it too. It replaced TT Commons Pro on 15 December 2026. The client supplied that font, and its file is still in `app/fonts`.
   - **Weights:** headlines are Bold (700), which matches the December frames' stroke thickness (the November file used ExtraBold, 800); the hero subtitle is ExtraLight (200). The text face is variable, 200 to 800.
   - **Sizes at 1440px (the Figma text styles, read from Desktop Design V1 on 15 December 2026):** 92px hero, 60px page and section titles, 48px figures, 28px card titles, 24px intros and figure labels, 22px footer headings, 20px footer links, 18px navigation and buttons, 16px body. They are the `--nd-*` variables in `identity.css` and scale down with `clamp()`.
@@ -134,6 +130,14 @@ The designer's newer frames (SVG exports, not in the Figma file) cover the home 
 - **Header and footer:** desktop links Home, Services, Plan Your Journey, Blog, About Us, Contact plus the language switch; the footer has the logo rule, Services / Company / Help / Contact columns and the social icons when their addresses are filled in.
 - **Photos:** helicopters are shown in the A-JET livery (`public/img/ajet/ec145-*`, edited from the client's photos). Photos saved on the admin screens override the defaults.
 - **Left out on purpose:** the design's "16 Passengers" (the site says 8 seats per helicopter, from the Fleet data), helipad descriptions and coordinates the data does not have (coordinates show once entered on the Routes screen), and the design's empty About page body (the existing About content stays under the new title).
+
+**Scale on large screens (16 December 2026).** Windows 1600 to 2399px wide show the whole public site at 80% (`zoom` on `:root` in `identity.css`), the size the client chose on a 1920 monitor. Smaller and larger windows are not scaled. `zoom` also shrinks `vh` and `vw`: a rule that must fill the window uses `var(--screen-h)` and `var(--screen-w)`. A script that turns a pointer position or `getBoundingClientRect()` into a CSS length divides it by `pageScale()` (`lib/page-scale.ts`).
+
+**Booking bar panels.** White, flush with their field, opening upwards because the bar sits at the bottom of the hero. On phones and tablets held sideways every panel is a modal sheet (`Sheet` in `components/booking/FieldPanel.tsx`): the page behind is dimmed and still, and a tap outside, a swipe down, Escape or Android's Back closes it. It stays above the keyboard. A panel never puts the cursor in a text box on a touch screen (`touchFirst()` in `lib/touch.ts`), because that opens the keyboard; with a mouse it still does. A sideways swipe turns the calendar's month, and a swipe up on the popular places opens the full list. On phones the helicopter keeps the upper 46% of the screen: the title starts below it and the hero grows instead of covering the photo. From 641 to 1280px the bar is two rows of three.
+
+**The navy form (`.nf`).** The form of the Figma screen "Plan Your Journey", used by every form on the site: the request form (pop-up and `/quote`), the trip planner and its summary (`nf-dialog`, `nf-list`), partners, investors, job applications, the shop order and the client's offer (`nf-card`). It has slate outlines with 8px corners, muted labels inside the field, sky blue for what is chosen, one outlined button across the bottom with the small print under it. Date, time and people open the same pickers as the hero bar (`TripDates`, `TimeWheel`, `PassengerWheel`); the pickers have one set of rules and take their colours from `--pick-*`, white in `.nd-book` and navy in `.nf`. A new form takes the class `nf` instead of its own styles.
+
+**Pop-ups and swipes.** Every pop-up `<dialog>` uses `useSwipeClose()` (`lib/swipe-close.ts`): pulling down closes it once its content is at the top; the photo pop-ups also close with a pull up from the end of their text. A new pop-up should call it too. On phones a pop-up leaves 12px of the page visible above it. Time and passengers are scroll wheels (`components/booking/WheelFields.tsx`), and the minutes come from `DEPARTURE_TIMES`, so only times the server accepts are offered. The request form keeps its own dark pickers; its place list uses the same sheet.
 
 ## Temporary copy density
 

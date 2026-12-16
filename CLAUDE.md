@@ -72,7 +72,7 @@ Requires Node 22+ (wrangler refuses Node 20). Local setup: copy `.dev.vars.examp
 
 **SEO and media.** `lib/seo.ts` (`withSeo`, JSON-LD helpers) adds canonical, hreflang, Open Graph and structured data to public pages, and stays inactive until `PUBLIC_SITE_URL` is set. Page pattern, media guidelines and open performance items: `docs/seo-and-performance.md`.
 
-**Styles.** The public layout imports only `app/public.css`, which loads Leaflet and ten legacy stylesheets into cascade layers and then `app/identity.css` unlayered, so identity rules always win. The public look follows the designer's Figma file ("Figma design" section of `identity.css`, `fig-*` classes, home in `components/home/*`; see docs/design-system.md). Change the public look in `identity.css` using tokens from `tokens.css`; do not add new stylesheets or new colour values. Rules, type roles, static asset caching, and the display-font stand-in are in `docs/design-system.md` and `docs/seo-and-performance.md`. Admin styles are separate.
+**Styles.** The public layout imports only `app/public.css`, which loads Leaflet and ten legacy stylesheets into cascade layers and then `app/identity.css` unlayered, so identity rules always win. The public look follows the designer's Figma file ("Figma design" section of `identity.css`, `fig-*` classes, home in `components/home/*`; see docs/design-system.md). Change the public look in `identity.css` using tokens from `tokens.css`; do not add new stylesheets or new colour values. Rules, type roles, static asset caching, and the Benzin display font are in `docs/design-system.md` and `docs/seo-and-performance.md`. Admin styles are separate.
 
 ## Mongolian Language Rules
 

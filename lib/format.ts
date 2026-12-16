@@ -1,5 +1,4 @@
 // Dates and times as people read them, in Mongolian or English. Dependency-free and server-safe
-// (components/DatePicker.tsx is a client file, so emails and API routes cannot use its helpers).
 
 export type FormatLocale = "mn" | "en";
 

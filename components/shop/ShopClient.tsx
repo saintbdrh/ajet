@@ -179,19 +179,21 @@ export function CartView({ locale, products, hideWhenEmpty = false, copy }: {
         {totals.priceToConfirm && <span className="shop-note">{t.priceToConfirm}</span>}
       </p>
 
-      <form className="shop-form" onSubmit={submit} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
+      <form className="shop-form nf" onSubmit={submit} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
         <h2>{t.checkout}</h2>
-        <p className="shop-note">{t.checkoutIntro}</p>
-        <label className="shop-field"><span>{t.name}</span><input name="name" required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></label>
-        <label className="shop-field"><span>{t.phone}</span><input name="phone" type="tel" required pattern="[0-9+()\-\s]{6,30}" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} /></label>
-        <label className="shop-field"><span>{t.email}</span><input name="email" type="email" maxLength={120} autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} /></label>
-        <label className="shop-field"><span>{t.address}</span><input name="address" maxLength={400} autoComplete="street-address" value={form.address} onChange={(event) => update("address", event.target.value)} /></label>
-        <label className="shop-field"><span>{t.note}</span><textarea name="note" rows={3} maxLength={1000} value={form.note} onChange={(event) => update("note", event.target.value)} /></label>
+        <p className="cf-notice">{t.checkoutIntro}</p>
+        <div className="bk-fields">
+          <label>{t.name}<input name="name" required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => update("name", event.target.value)} /></label>
+          <label>{t.phone}<input name="phone" type="tel" required pattern="[0-9+()\-\s]{6,30}" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => update("phone", event.target.value)} /></label>
+          <label>{t.email}<input name="email" type="email" maxLength={120} autoComplete="email" value={form.email} onChange={(event) => update("email", event.target.value)} /></label>
+        </div>
+        <label className="bk-notes">{t.address}<input name="address" maxLength={400} autoComplete="street-address" value={form.address} onChange={(event) => update("address", event.target.value)} /></label>
+        <label className="bk-notes">{t.note}<textarea name="note" rows={3} maxLength={1000} value={form.note} onChange={(event) => update("note", event.target.value)} /></label>
         {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
-        <p className="shop-error" aria-live="polite">{state === "error" ? message : ""}</p>
-        <SubmitButton className="fig-button fig-button--light" state={submitState(state)} locale={locale} disabled={totals.mixedCurrency}>{t.send}</SubmitButton>
-        {totals.mixedCurrency && <p className="shop-error" role="alert">{t.mixed}</p>}
+        <p className="bk-error" aria-live="polite">{state === "error" ? message : ""}</p>
+        <SubmitButton className="rq-send" state={submitState(state)} locale={locale} disabled={totals.mixedCurrency}>{t.send}</SubmitButton>
+        {totals.mixedCurrency && <p className="bk-error" role="alert">{t.mixed}</p>}
       </form>
     </div>
   );

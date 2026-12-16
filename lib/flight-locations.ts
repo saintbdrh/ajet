@@ -36,17 +36,17 @@ export const SEATS_PER_HELICOPTER = 8;
 export const helicoptersNeeded = (passengers: number) => (passengers > SEATS_PER_HELICOPTER ? 2 : 1);
 
 /**
- * Departure times a visitor can ask for: daylight only. Helicopter charters fly by day (visual flight rules), so night hours are not
- * offered; the forms say why (nightNote). Every 30 minutes from 07:00 to 19:00, Ulaanbaatar time.
+ * Departure times a visitor can ask for: every 30 minutes from 05:00 to 19:00, Ulaanbaatar time. Night hours are not offered; the forms
+ * say why (nightNote). In winter it is still dark at the first and last of these times, so the team confirms the hour.
  */
-export const DEPARTURE_TIMES: string[] = Array.from({ length: 25 }, (_, index) => {
-  const minutes = 7 * 60 + index * 30;
+export const DEPARTURE_TIMES: string[] = Array.from({ length: 29 }, (_, index) => {
+  const minutes = 5 * 60 + index * 30;
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
 export const isDepartureTime = (value: string) => DEPARTURE_TIMES.includes(value);
 export const nightNote = {
-  mn: "Нислэгийг зөвхөн өдрийн цагаар (07:00–19:00) үйлдэнэ. Нисдэг тэрэг харааны нислэгийн журмаар нисдэг тул шөнийн цагаар буух талбай, газрын саад, цаг агаарыг найдвартай харах боломжгүй. Иймд шөнийн нислэгийн захиалга авахгүй.",
-  en: "Flights operate in daylight only (07:00–19:00). Helicopters fly under visual flight rules, so at night the landing site, terrain and weather cannot be seen reliably. That is why night flights cannot be booked.",
+  mn: "Хөөрөх цагийг 05:00–19:00 хооронд сонгоно. Нисдэг тэрэг харааны нислэгийн журмаар, зөвхөн өдрийн гэрэлд нисдэг: харанхуйд буух талбай, газрын саад, цаг агаарыг найдвартай харах боломжгүй. Сонгосон цагт харанхуй байвал манай баг өөр цаг санал болгоно.",
+  en: "Choose a departure time between 05:00 and 19:00. Helicopters fly under visual flight rules, in daylight only: in the dark the landing site, terrain and weather cannot be seen reliably. If it is dark at the time you choose, our team will suggest another.",
 } as const;
 
 /** Domestic flights stay inside Mongolia; international ones go to the three countries the operator can fly to. */

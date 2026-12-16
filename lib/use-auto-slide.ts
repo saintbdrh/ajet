@@ -54,7 +54,7 @@ export function useAutoSlide(track: RefObject<HTMLElement | null>, { interval = 
       if (max <= 4) return;
       const first = element.firstElementChild as HTMLElement | null;
       const gap = parseFloat(getComputedStyle(element).columnGap || "0") || 0;
-      const step = (first?.getBoundingClientRect().width ?? element.clientWidth) + gap;
+      const step = (first?.offsetWidth ?? element.clientWidth) + gap;
       // Back to the start only once the row is already at its end; otherwise one card on (or to the end, if less than a card is left).
       const next = element.scrollLeft >= max - 4 ? 0 : Math.min(max, element.scrollLeft + step);
       element.scrollTo({ left: next, behavior: "smooth" });

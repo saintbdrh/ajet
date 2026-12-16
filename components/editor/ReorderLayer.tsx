@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useBrowserValue } from "@/lib/use-browser-value";
 import { createPortal } from "react-dom";
 import { moveItem } from "@/lib/layout-order";
+import { pageScale } from "@/lib/page-scale";
 import type { Locale } from "@/lib/i18n";
 import { itemLabel, itemsOf, listsOnPage } from "./reorder";
 import { editorText } from "./strings";
@@ -44,6 +45,7 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
 
   const measure = useCallback(() => {
     const next: Handle[] = [];
+    const scale = pageScale();
     for (const [scope, list] of listsOnPage()) {
       const order = ordersRef.current[scope] ?? [];
       const items = itemsOf(list);
@@ -61,8 +63,8 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
         const index = Math.max(0, order.indexOf(id));
         next.push({
           scope, id, label: itemLabel(scope, id), index, count: items.length, vertical,
-          top: Math.max(8, Math.min(rect.top + 10, window.innerHeight - 56)),
-          left: Math.max(8, Math.min(rect.left + 10, window.innerWidth - 150)),
+          top: Math.max(8, Math.min(rect.top + 10, window.innerHeight - 56)) / scale,
+          left: Math.max(8, Math.min(rect.left + 10, window.innerWidth - 150)) / scale,
         });
       });
     }

@@ -250,7 +250,7 @@
   box-shadow: 0 0 0 3px rgb(231 189 119 / 12%);
 }
 
-.site:not(:has(.flight-scene)) .concierge-review,
+
 .site:not(:has(.flight-scene)) .concierge-success,
 .site:not(:has(.flight-scene)) .home-faq-page details {
   border: 1px solid rgb(255 255 255 / 12%);
@@ -294,19 +294,8 @@
   background: #080f17;
 }
 
-.site:not(:has(.flight-scene)) .atlas-panel {
-  border-right: 1px solid rgb(255 255 255 / 12%);
-  background:
-    linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 35%),
-    var(--glass-panel);
-  color: #f4f1e9;
-  box-shadow: 12px 0 44px rgb(0 0 0 / 30%);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-}
-
-/* Map overlays use the brand palette, not the panel's inverted surface tokens. */
-.site:not(:has(.flight-scene)) .atlas-map-panel {
+/* The map and the form use the brand palette, not the page's inverted surface tokens. */
+.site:not(:has(.flight-scene)) :is(.atlas-map-panel, .atlas-panel, .atlas-page .nf-dialog) {
   --ajet-white: #ffffff;
   --ajet-space: #022636;
   --ajet-grey: #e0e0e0;
@@ -328,66 +317,16 @@
 .site .hdr__drawer a[aria-current=page] { color: var(--ajet-gold); }
 @media (max-width: 900px) { .site .site-pathways__grid { grid-template-columns: 1fr; } }
 
-.site:not(:has(.flight-scene)) .atlas-trip-type,
-.site:not(:has(.flight-scene)) .atlas-place-search,
-.site:not(:has(.flight-scene)) .atlas-more input,
-.site:not(:has(.flight-scene)) .atlas-coordinate-fields input {
-  border-color: rgb(255 255 255 / 15%);
-  border-radius: 10px;
-  background-color: rgb(3 9 15 / 56%);
-  color: #f4f1e9;
-}
 
-.site:not(:has(.flight-scene)) .atlas-trip-type button[aria-pressed=true],
 .site:not(:has(.flight-scene)) .atlas-mobile-tabs button[aria-pressed=true] {
   background: rgb(231 189 119 / 18%);
   color: #fff8e9;
 }
 
-.site:not(:has(.flight-scene)) .atlas-route,
-.site:not(:has(.flight-scene)) .atlas-route-stop + .atlas-route-stop,
-.site:not(:has(.flight-scene)) .atlas-compact-fields,
-.site:not(:has(.flight-scene)) .atlas-more,
-.site:not(:has(.flight-scene)) .atlas-coordinates {
-  border-color: rgb(255 255 255 / 13%);
-}
 
-.site:not(:has(.flight-scene)) .atlas-place-button,
 .site:not(:has(.flight-scene)) .atlas-kicker button,
-.site:not(:has(.flight-scene)) .atlas-passengers button,
 .site:not(:has(.flight-scene)) .atlas-map-actions > button {
   color: #f4f1e9;
-}
-
-.site:not(:has(.flight-scene)) .atlas-panel-footer {
-  border-color: rgb(255 255 255 / 13%);
-  background: rgb(9 18 28 / 96%);
-  box-shadow: 0 -8px 24px rgb(0 0 0 / 24%);
-}
-
-/* Keep control text distinct from the dark surface tokens. */
-.site:not(:has(.flight-scene)) .atlas-place-search :is(input, button),
-.site:not(:has(.flight-scene)) .atlas-passengers input,
-.site:not(:has(.flight-scene)) .atlas-date input,
-.site:not(:has(.flight-scene)) .atlas-stop-dot,
-.site:not(:has(.flight-scene)) .atlas-swap,
-.site:not(:has(.flight-scene)) .atlas-tour-shortcut,
-.site:not(:has(.flight-scene)) .atlas-aircraft select {
-  color: #f4f1e9;
-  color-scheme: dark;
-}
-
-.site:not(:has(.flight-scene)) .atlas-place-search li > button:hover {
-  background: rgb(255 255 255 / 10%);
-}
-
-.site:not(:has(.flight-scene)) .atlas-continue {
-  background: var(--ajet-gold);
-  color: #022636;
-}
-
-.site:not(:has(.flight-scene)) .atlas-continue:hover {
-  background: #ffffff;
 }
 
 @media (max-width: 760px) {
@@ -410,8 +349,6 @@
   .site:not(:has(.flight-scene)) .acft--wide { border-radius: 14px; }
   .site:not(:has(.flight-scene)) .quote__aside,
   .site:not(:has(.flight-scene)) .quote__form { padding: 1rem; }
-  .site:not(:has(.flight-scene)) .atlas-panel { border-right: 0; border-top: 1px solid rgb(255 255 255 / 12%); }
-  .site:not(:has(.flight-scene)) .atlas-panel-footer { position: static; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -444,7 +381,7 @@
   border-radius: 24px;
 }
 
-.site:not(:has(.flight-scene)) :is(.brand-values article, .home-faq-page details, .concierge-review, .concierge-success) {
+.site:not(:has(.flight-scene)) :is(.brand-values article, .home-faq-page details, .concierge-success) {
   border-radius: 20px;
 }
 
@@ -452,7 +389,7 @@
   border-radius: 18px;
 }
 
-.site:not(:has(.flight-scene)) :is(.form input, .form select, .form textarea, .atlas-trip-type, .atlas-place-search, .atlas-more input, .atlas-coordinate-fields input) {
+.site:not(:has(.flight-scene)) :is(.form input, .form select, .form textarea) {
   border-radius: 14px;
   color: #f4f1e9;
 }

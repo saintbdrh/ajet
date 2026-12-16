@@ -5,12 +5,15 @@ import { useState, type FormEvent } from "react";
 import { BOOKING_PREFILL_EVENT, type BookingPrefill } from "@/components/booking/RequestForm";
 import LocationPicker from "@/components/booking/LocationPicker";
 import OptionPicker from "@/components/booking/OptionPicker";
-import TripDates, { TripTime } from "@/components/booking/TripDates";
+import TripDates from "@/components/booking/TripDates";
+import { PassengerWheel, TimeWheel } from "@/components/booking/WheelFields";
 import { DEPARTURE_TIMES, internationalCountries, MAX_PASSENGERS, placeKey, type CountryId, type FlightLocation, type FlightScope } from "@/lib/flight-locations";
 import type { Locale } from "@/lib/i18n";
 import { flagInvalid } from "@/lib/motion";
 import { contactPhones } from "@/lib/phone";
+import { locationPickerText } from "@/lib/text/location-picker";
 import { quickBookText as text } from "@/lib/text/quick-book";
+import { tripTimeText } from "@/lib/text/trip-time";
 
 // The hero's booking bar (design of December 2026, "Home - Domestic Flights" and "Home - International Flights"): three tabs above a
 // white bar, Domestic Flights · International Flights · Call for Inquiries (a phone link), then From · To · When · Take-Off · Passengers
@@ -23,6 +26,7 @@ import { quickBookText as text } from "@/lib/text/quick-book";
  *  numbers from the Text screen; the first one is the "Call for Inquiries" tab. */
 export default function HeroQuickBook({ locale, submitLabel, phone }: { locale: Locale; submitLabel?: string; phone?: string }) {
   const t = text[locale];
+  const closeLabel = locationPickerText[locale].close;
   const [scope, setScope] = useState<FlightScope>("domestic");
   const [from, setFrom] = useState<FlightLocation | null>(null);
   const [to, setTo] = useState<FlightLocation | null>(null);
@@ -55,25 +59,24 @@ export default function HeroQuickBook({ locale, submitLabel, phone }: { locale: 
         {call && <a href={call.href}>{t.call}</a>}
       </div>
       <form className="quote-bar quick-book nd-book__bar" onSubmit={submit} aria-label={t.label} noValidate>
-        <div className="quote-bar__field"><LocationPicker locale={locale} label={t.from} value={from} entryId="departure" onChange={setFrom} /></div>
+        <div className="quote-bar__field"><LocationPicker locale={locale} label={t.from} value={from} entryId="departure" popular onChange={setFrom} /></div>
         {abroad ? (
           <div className="quote-bar__field">
-            <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={!!problem}
-              options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale] }))}
+            <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={!!problem} closeLabel={closeLabel}
+              options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale], flag: `/img/flags/${item.id}.svg` }))}
               onChange={(value) => { setCountry(value as CountryId); setProblem(""); }} />
           </div>
         ) : (
-          <div className="quote-bar__field"><LocationPicker locale={locale} label={t.to} value={to} entryId="quick-to" invalid={!!problem} onChange={(place) => { setTo(place); setProblem(""); }} /></div>
+          <div className="quote-bar__field"><LocationPicker locale={locale} label={t.to} value={to} entryId="quick-to" popular invalid={!!problem} onChange={(place) => { setTo(place); setProblem(""); }} /></div>
         )}
         <div className="quote-bar__field quick-book__dates">
-          <TripDates locale={locale} label={t.when} roundTrip={false} departure={date} returnDate="" passengers={pax} onChange={(nextDate) => setDate(nextDate)} />
+          <TripDates locale={locale} label={t.when} roundTrip={false} departure={date} returnDate="" passengers={pax} closeLabel={closeLabel} onChange={(nextDate) => setDate(nextDate)} />
         </div>
         <div className="quote-bar__field">
-          <TripTime locale={locale} label={t.takeOff} flexible={t.flexible} times={DEPARTURE_TIMES.filter((slot) => slot.endsWith(":00"))} value={time} onChange={setTime} />
+          <TimeWheel locale={locale} label={t.takeOff} flexible={t.flexible} times={DEPARTURE_TIMES} value={time} onChange={setTime} />
         </div>
         <div className="quote-bar__field">
-          <OptionPicker label={t.passengers} value={String(pax)} narrow onChange={(value) => setPax(Number(value))}
-            options={Array.from({ length: MAX_PASSENGERS }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))} />
+          <PassengerWheel label={t.passengers} title={t.paxTitle} note={t.paxMax.replace("{max}", String(MAX_PASSENGERS))} confirm={tripTimeText[locale].done} close={closeLabel} max={MAX_PASSENGERS} value={pax} onChange={setPax} />
         </div>
         <button className="quote-bar__submit nd-book__submit" type="submit">{submitLabel?.trim() || t.submit}</button>
         <p className="quick-book__problem" aria-live="polite">{problem}</p>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import SlideToConfirm from "@/components/SlideToConfirm";
 import type { Locale } from "@/lib/i18n";
+import { formatMoment } from "@/lib/format";
 import { uiText } from "@/lib/ui-text";
 import { quoteResponseText as copy } from "@/lib/text/quote-response";
 import { pageText } from "@/lib/text/page-text";
@@ -122,30 +123,30 @@ export default function QuoteResponse({ locale }: { locale: Locale }) {
       {!quote && !error && <p role="status">{text.loading}</p>}
       {error && <p className="notice err" role="alert">{error}</p>}
       {quote && (
-        <div className="concierge-review">
-          <p className="eyebrow">{quote.id} · {text.revision} {quote.revision}</p>
-          <dl>
+        <div className="nf nf-card">
+          <p className="cf-notice">{quote.id} · {text.revision} {quote.revision}</p>
+          <dl className="nf-list">
             <div><dt>{text.itinerary}</dt><dd>{quote.origin} → {quote.destination}{quote.roundTrip ? ` · ${text.return}` : ""}</dd></div>
             <div><dt>{text.date} / {text.time}</dt><dd>{quote.date}{quote.time ? ` · ${quote.time}` : ""}</dd></div>
             <div><dt>{text.passengers}</dt><dd>{quote.passengers}</dd></div>
             <div><dt>{text.quote}</dt><dd>{amount}</dd></div>
-            <div><dt>{text.validUntil}</dt><dd><time dateTime={quote.expiresAt}>{new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-US", { dateStyle: "long", timeStyle: "short" }).format(new Date(quote.expiresAt))}</time></dd></div>
+            <div><dt>{text.validUntil}</dt><dd><time dateTime={quote.expiresAt}>{formatMoment(quote.expiresAt, locale)}</time></dd></div>
           </dl>
           <h2>{text.terms}</h2>
           <p>{quote.terms}</p>
+          {!complete && quote.status === "sent" && (
+            <div className="bk-send">
+              {/* Approving is a slide, so it cannot happen by a stray tap; Enter or Space on the knob also approves. Decline stays a button. */}
+              <SlideToConfirm label={text.approve} name={uiText[locale].approveOffer} hint={uiText[locale].slideToApprove} busy={busy} busyLabel={text.sending} onConfirm={() => void decide("approve")} />
+              <button className="hb-link" type="button" onClick={() => void decide("decline")} disabled={busy}>{text.decline}</button>
+            </div>
+          )}
         </div>
       )}
       {(response === "approved" || (!response && quote?.status === "approved")) && <p role="status">{text.approved}</p>}
       {(response === "declined" || (!response && quote?.status === "declined")) && <p role="status">{text.declined}</p>}
       {quote?.bookingStatus === "confirmed" && <p role="status">{text.confirmed}</p>}
       {notificationPending && <p className="notice err" role="status">{text.dispatchPending}</p>}
-      {quote && !complete && quote.status === "sent" && (
-        <div className="concierge-actions">
-          {/* Approving is a slide, so it cannot happen by a stray tap; Enter or Space on the knob also approves. Decline stays a button. */}
-          <SlideToConfirm label={text.approve} name={uiText[locale].approveOffer} hint={uiText[locale].slideToApprove} busy={busy} busyLabel={text.sending} onConfirm={() => void decide("approve")} />
-          <button className="concierge-back" type="button" onClick={() => void decide("decline")} disabled={busy}>{text.decline}</button>
-        </div>
-      )}
       {quote && !complete && quote.status !== "sent" && <p role="status">{text.notAvailable}</p>}
     </section>
   );

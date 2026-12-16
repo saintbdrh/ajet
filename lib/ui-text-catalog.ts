@@ -21,7 +21,6 @@ import "@/lib/text/service-request";
 import "@/lib/text/location-picker";
 import "@/lib/text/trip-dates";
 import "@/lib/text/trip-time";
-import "@/lib/text/date-picker";
 import "@/lib/text/map-picker";
 import "@/lib/text/quote-response";
 import "@/lib/text/page-text";
@@ -42,7 +41,6 @@ export const uiTextSections: Record<string, L> = {
   mapPicker: { mn: "Газрын зураг дээр цэг сонгох", en: "Choosing a point on the map" },
   tripDates: { mn: "Огноо сонгох", en: "Date picker" },
   tripTime: { mn: "Хөөрөх цаг сонгох", en: "Departure time picker" },
-  datePicker: { mn: "Хуанли", en: "Calendar" },
   charterForm: { mn: "Нислэгийн хүсэлтийн маягт", en: "Flight request form" },
   quickBook: { mn: "Шуурхай захиалга", en: "Quick booking" },
   serviceRequest: { mn: "Хүсэлтийн маягт: үйлчилгээ бүрийн сонголт", en: "Request form: each service's choices" },

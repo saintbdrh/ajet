@@ -9,7 +9,7 @@ const KEY = "ajet-trip-v1";
 export type TripMemory = {
   from?: string; to?: string;
   fromLat?: number; fromLng?: number; toLat?: number; toLng?: number;
-  date?: string; pax?: string; roundTrip?: boolean;
+  date?: string; time?: string; pax?: string; roundTrip?: boolean;
   name?: string; phone?: string; email?: string; org?: string;
 };
 
@@ -23,11 +23,13 @@ export function readTrip(): TripMemory {
     const raw = JSON.parse(window.sessionStorage.getItem(KEY) ?? "{}") as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object") return {};
     const date = text(raw.date, 10);
+    const time = text(raw.time, 5);
     const pax = text(raw.pax, 3);
     return {
       from: text(raw.from), to: text(raw.to),
       fromLat: coordinate(raw.fromLat), fromLng: coordinate(raw.fromLng), toLat: coordinate(raw.toLat), toLng: coordinate(raw.toLng),
       date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today() ? date : undefined,
+      time: time && /^\d{2}:\d{2}$/.test(time) ? time : undefined,
       pax: pax && /^\d{1,3}$/.test(pax) ? pax : undefined,
       roundTrip: typeof raw.roundTrip === "boolean" ? raw.roundTrip : undefined,
       name: text(raw.name), phone: text(raw.phone, 40), email: text(raw.email, 160), org: text(raw.org),
