@@ -894,7 +894,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* The request form (components/booking/RequestForm): pill choices, counters and place pickers in a two-column grid (one column on
    phones). The service and blog peek pop-ups use .service-dialog. */
-.site .service-dialog { width: min(780px, calc(100vw - 32px)); }
+.site .service-dialog { width: min(860px, calc(100vw - 32px)); }
 .site .service-dialog .sr-facts { display: block; margin-top: 8px; color: var(--ajet-gold); font-weight: 600; font-size: 0.875rem; }
 .site .sr-form { padding: clamp(20px, 2.6vw, 32px); }
 .site .sr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: start; }
@@ -3678,7 +3678,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .service-dialog { border-radius: 8px; border-color: rgb(255 255 255 / 14%); background: color-mix(in srgb, var(--ajet-card) 74%, transparent);
   -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); }
 .site .service-dialog .booking-dialog__inner { padding-top: 0; }
-.site .service-dialog__photo { position: relative; display: block; width: calc(100% + 2 * clamp(20px, 3vw, 36px)); height: clamp(180px, 30vw, 320px); margin: 0 calc(-1 * clamp(20px, 3vw, 36px)) 24px; overflow: hidden;
+.site .service-dialog__photo { position: relative; display: block; width: calc(100% + 2 * clamp(20px, 3vw, 36px)); height: clamp(180px, 36vw, min(420px, 48dvh)); margin: 0 calc(-1 * clamp(20px, 3vw, 36px)) 24px; overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent); mask-image: linear-gradient(180deg, #000 65%, transparent); }
 .site .service-dialog__photo.pad-map { height: clamp(280px, 52dvh, 440px); -webkit-mask-image: none; mask-image: none; }
 .site .service-dialog__photo.pad-map::after { content: none; }
@@ -3774,7 +3774,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (max-width: 1024px) { .site .nd-blog-cards--three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .site .nd-blog-cards--three { grid-template-columns: 1fr; } }
 .site .service-dialog::backdrop { background: rgb(0 0 0 / 45%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.site .blog-peek { width: min(680px, calc(100vw - 32px)); }
+.site .blog-peek { width: min(860px, calc(100vw - 32px)); }
+/* The merch photo is shown whole, up to 70dvh high: the pop-up is no wider than that photo, so no strips show beside it. */
+@media (min-width: 641px) { .site .blog-peek:has(.merch-photo) { width: min(860px, 88dvh, calc(100vw - 32px)); } }
 .site .blog-peek__text { display: grid; gap: 1em; margin: 0 0 28px; color: var(--ajet-mist); line-height: 1.6; }
 .site .blog-peek__text p { margin: 0; }
 ::view-transition-group(ajet-grow) { animation-duration: var(--ajet-dur-slow); animation-timing-function: var(--ajet-ease); }
@@ -4098,7 +4100,7 @@ html:has(.fp:modal) { overflow: hidden; }
 /* ---- The navy form (.nf): the form of the Figma screen "Plan Your Journey". Thin slate outlines with 8px corners, muted labels inside the
    field, blue for what is chosen, one outlined button across the bottom and the small print under it. Every request form
    uses it: the request form, the planner, partners, investors, jobs, the shop order and the client's offer. The hero bar stays white. */
-.site .booking-dialog.nf-dialog { width: min(640px, calc(100vw - 32px)); border-color: var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); }
+.site .booking-dialog.nf-dialog { width: min(760px, calc(100vw - 32px)); border-color: var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); }
 .site .nf-dialog .booking-dialog__head { margin-bottom: 24px; }
 .site .nf-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-size: 1.375rem; font-weight: 600; line-height: 1.3; color: var(--ajet-white); }
 .site .nf-dialog .booking-dialog__intro { margin-top: 6px; color: var(--ajet-muted); font-size: 0.9375rem; }
