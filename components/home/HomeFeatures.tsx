@@ -8,7 +8,7 @@ import { maintenancePartners, maintenanceSchedule, maintenanceTypes, safetyMaint
 import RollLabel from "@/components/RollLabel";
 
 // The parts of the Home section below the hero: the flight request pop-ups, and Safety &
-// Maintenance (shown on About Us).
+// Maintenance (taken off About Us in December 2026, as /safety covers it; kept for the maintenance details still to be confirmed).
 
 /** #booking: the one flight request as a pop-up. It opens from the hero bar, "Book Now", every #booking link and each service's Book button. */
 export function BookingSection({ locale, cms, slots, services }: { locale: Locale; cms: SiteText; slots: readonly MediaSlot[]; services: CharterService[] }) {
@@ -37,7 +37,7 @@ export function SafetyMaintenance({ locale, cms }: { locale: Locale; cms: SiteTe
         {/* The heading spans the full width (one line, like the other sections); the intro and the checks sit side by side under it. */}
         <div className="section-head">
           <p className="eyebrow">{cms.safetyKicker}</p>
-          <h2 id="safety-title" className="fig-title">{cms.safetyTitle}</h2>
+          <h2 id="safety-title" className="nd-bar-title nd-bar-title--gold">{cms.safetyTitle}</h2>
         </div>
         <div className="safety-band__intro">
           <p className="fig-lede">{cms.safetyIntro}</p>

@@ -15,7 +15,8 @@ const { quickBookText } = await import('../lib/text/quick-book.ts');
 
 test('every offered string has one key, made of letters and digits, apart from the named fields', () => {
   const keys = uiTextFields.map((field) => field.key);
-  assert.ok(keys.length > 1000, `only ${keys.length} strings offered`);
+  // A rough floor that catches the catalog failing to load; retired wording is removed, so the count can go down.
+  assert.ok(keys.length > 900, `only ${keys.length} strings offered`);
   assert.equal(new Set(keys).size, keys.length, 'duplicate keys');
   for (const key of keys) assert.match(key, /^ui[A-Z][A-Za-z0-9]*$/);
   for (const field of cmsFields) assert.equal(isUiTextKey(field.key), false, `${field.key} is both a named field and a ui key`);

@@ -24,7 +24,8 @@ export const getMediaSlots = unstable_cache(async (): Promise<MediaSlot[]> => {
   }>();
   if (!result.success) throw new Error(result.error ?? "Could not load section photos from the database.");
   // A saved row replaces the built-in photo of the same key; slots never saved keep their built-in photo.
-  // Rows for slots that were since removed (lib/media.ts) are left in the table but ignored.
+  // Rows for slots that were since removed (lib/media.ts) stay in the table. No page shows them, but their credits still reach
+  // the footer (layout.tsx), so clear a credit when its photo goes out of use (as migration 0043 did).
   const saved = result.results.filter((row) => SLOT_KEY_PATTERN.test(row.slot_key)).map((row) => ({
     key: row.slot_key,
     imageKey: row.image_key,

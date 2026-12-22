@@ -69,6 +69,8 @@ const retiredKeys = [
   'homeLakeRoute', 'homeLakeTotal', 'homeLakeCapacity', 'homeLakePerPerson', 'homeLakeCta', 'homeLakeNotice', 'weatherTitle', 'weatherMapLabel', 'weatherNote', 'weatherLink', 'blogSectionTitle', 'blogSectionLink',
   // The request type names of the step form, retired with the one request form (December 2026).
   'serviceCharterName', 'serviceCateringName', 'servicePhotographyName',
+  // The Careers link of the About page, removed with its four page links (the menu says "Work with us" from its own text; December 2026).
+  'navCareers',
 ];
 
 function walk(dir) {

@@ -66,7 +66,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
           <h3><Link href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
           {service.paragraphs[0] && <p className={styles.destinationDescription}>{service.paragraphs[0]}</p>}
           <Link className={styles.destinationLink} href={service.href} onClick={(event) => peek(service, event)}>
-            {labels.more}<span aria-hidden="true">↗</span>
+            {labels.more}
           </Link>
         </div>
       </li>

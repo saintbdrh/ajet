@@ -9,17 +9,19 @@
 // with `photoOf` where the page shows it, and add its label to `photoLabels`.
 import type { MediaSlot } from "@/lib/media";
 
-type Seed = { key: string; image: string; x?: number; y?: number; mn: string; en: string };
+type Seed = { key: string; image: string; poster?: string; x?: number; y?: number; mn: string; en: string };
 
-const slot = ({ key, image, x = 50, y = 50, mn, en }: Seed): MediaSlot => ({
-  key, imageKey: image, posterKey: null, focalX: x, focalY: y, alt: { mn, en }, creditText: "", creditUrl: "",
+const slot = ({ key, image, poster, x = 50, y = 50, mn, en }: Seed): MediaSlot => ({
+  key, imageKey: image, posterKey: poster ?? null, focalX: x, focalY: y, alt: { mn, en }, creditText: "", creditUrl: "",
 });
 
 export const siteSlotDefaults: MediaSlot[] = [
   // Home page
   // (The slots of the removed home sections, home-aircraft, home-why-*, home-cabin, home-journey-*, home-signature-* and home-plan,
   // went with them in December 2026.)
-  slot({ key: "home-hero", image: "/img/ajet/ec145-in-flight.webp", mn: "Цэлмэг тэнгэрт нисэж буй A-JET EC145", en: "The A-JET EC145 flying in a clear sky" }),
+  // The hero film from the client (ROX × A-JET, December 2026): the 30s cut without its black gaps and closing logo card, letterbox
+  // trimmed, no sound. Its AV1 copy is listed in lib/media.ts; the poster is its first frame.
+  slot({ key: "home-hero", image: "/img/ajet/ajet-hero.mp4", poster: "/img/ajet/ajet-hero-poster.webp", mn: "Монголын цастай уул, тал нутаг дахь A-JET-ийн EC145", en: "The A-JET EC145 in Mongolia's snowy mountains and steppe" }),
 
   // Home page: the aircraft band, the destination cards, the six services and the helipad cards (December 2026). Each starts as the
   // picture the page showed before; the service rows and the resort card follow the Services screen's photo until a slot is saved.
@@ -41,7 +43,12 @@ export const siteSlotDefaults: MediaSlot[] = [
   slot({ key: "home-pad-4", image: "/img/ajet/ec145-rooftop-sun.webp", mn: "Буух талбай", en: "Helipad" }),
 
   // Other pages (express-hero went with the old /airport-express page in December 2026)
-  slot({ key: "careers-intro", image: "/img/ajet/ec145-ub-helipad.webp", x: 40, mn: "A-JET-ийн ажилтан EC145-ийн дэргэд", en: "A member of the A-JET team beside the EC145" }),
+  // careers-intro, work-partners and work-investors went when the Work With Us page dropped its photos (22 December 2026).
+  // About us (December 2026): the photo in "Why A-JET"; the top photo is the "corporate" slot. about-story went when the company text
+  // moved off its photo (22 December 2026).
+  slot({ key: "about-why", image: "/img/ajet/ec145-steppe-storm.webp", mn: "Нар жаргах үеэр тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe at sunset" }),
+  // The closing band ("Tell us where you'd like to go.") of About, Safety, Services and the blog posts (December 2026).
+  slot({ key: "cta-band", image: "/img/ajet/ec145-river-valley.webp", y: 10, mn: "Голын хөндийд буусан A-JET EC145", en: "The A-JET EC145 in a river valley" }),
   slot({ key: "quote-side", image: "/img/ajet/ec145-cabin.webp", mn: "A-JET EC145-ийн бүхээг", en: "Inside the A-JET EC145" }),
   slot({ key: "lounge-1", image: "/img/brand/lounge-concept.webp", mn: "Лоунжийн санаа", en: "Lounge concept" }),
   // Fleet gallery: real photographs of the company's EC145 (JU5598), shown on the Fleet page and under the home Fleet section.
@@ -84,7 +91,8 @@ export const photoLabels: Record<string, { mn: string; en: string }> = {
   "home-pad-3": { mn: "Нүүр, буух талбай: зураг 3", en: "Home, helipads: photo 3" },
   "home-pad-4": { mn: "Нүүр, буух талбай: зураг 4", en: "Home, helipads: photo 4" },
   "home-hero": { mn: "Нүүр: дээд зураг", en: "Home: top photo" },
-  "careers-intro": { mn: "Ажлын байр: зураг", en: "Careers: photo" },
+  "about-why": { mn: "Бидний тухай: «Яагаад A-JET гэж?» зураг", en: "About us: \"Why A-JET\" photo" },
+  "cta-band": { mn: "Хуудасны төгсгөл: «Хаашаа нисэхийг…» зураг", en: "Page end: \"Tell us where…\" photo" },
   "quote-side": { mn: "Хүсэлт: хажуугийн зураг", en: "Request form: side photo" },
   "lounge-1": { mn: "Лоунж: 1-р зураг", en: "Lounge: photo 1" },
   "fleet-gallery-1": { mn: "Нисэх парк: галерей 1", en: "Fleet: gallery photo 1" },

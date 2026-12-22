@@ -14,6 +14,8 @@ import LoungePeek from "@/components/home/LoungePeek";
 import { paragraphs, type PublicBlogPost } from "@/lib/blog-types";
 import { pageText } from "@/lib/text/page-text";
 import { experienceCopy } from "@/lib/experiences";
+import { getMediaSlots } from "@/lib/content";
+import SlotImage from "@/components/SlotImage";
 import styles from "./HomeEditorial.module.css";
 
 // The home page sections of the December 2026 design ("Home - Section 02"), below the aircraft band and the figures:
@@ -215,10 +217,13 @@ export function Helipads({ locale, cms, sites, slots }: { locale: Locale; cms: S
   );
 }
 
-/** The closing band of the inner pages: "Tell us where you'd like to go." and one outlined button to the request form (/quote). */
-export function CtaBand({ locale, cms }: { locale: Locale; cms: SiteText }) {
+/** The closing band of the inner pages: "Tell us where you'd like to go." and one outlined button to the request form (/quote), on a
+ *  photo that runs edge to edge and fades into the page above and below (December 2026). The photo is "cta-band" on the Photos screen. */
+export async function CtaBand({ locale, cms }: { locale: Locale; cms: SiteText }) {
+  const slots = await getMediaSlots();
   return (
-    <section className="nd-cta" aria-labelledby="cta-title">
+    <section className="nd-cta nd-cta--photo" aria-labelledby="cta-title">
+      <SlotImage className="nd-cta__photo" slots={slots} slot="cta-band" locale={locale} alt="" width="2400" height="1350" loading="lazy" />
       <div className="fig-wrap">
         <h2 id="cta-title" className="nd-title">{cms.ctaTitle}</h2>
         <Link className="nd-button" href={`/${locale}/quote`}>{cms.navQuote}</Link>

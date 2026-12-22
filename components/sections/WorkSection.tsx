@@ -1,14 +1,15 @@
 import BusinessInquiryForm from "@/components/BusinessInquiryForm";
 import CareersBody from "@/components/sections/CareersBody";
 import WorkPaths from "@/components/sections/WorkPaths";
+import WorkOptions from "@/components/sections/WorkOptions";
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
 import { workText } from "@/lib/work-text";
 
-// The Work With Us page (asPage: its title is the h1): three pathways, each with its own anchor and form. Job seekers keep the careers content and CV upload;
+// The Work With Us page (asPage: its title is the h1): three pathways shown one at a time, each with its own anchor and form. Job seekers keep the careers content and CV upload;
 // partners and investors send a first-contact enquiry (stored, never answered automatically). The wording is on the admin Text
 // screen (Work With Us); the forms' own labels stay in lib/work-text.ts.
-export default function WorkSection({ locale, cms, wantedJob, asPage = false }: { locale: Locale; cms: SiteText; wantedJob?: string; asPage?: boolean }) {
+export default async function WorkSection({ locale, cms, wantedJob, asPage = false }: { locale: Locale; cms: SiteText; wantedJob?: string; asPage?: boolean }) {
   const t = {
     title: cms.workTitle, intro: cms.workIntro, close: workText[locale].close,
     seekers: cms.workSeekersTitle, seekersIntro: cms.workSeekersIntro, openSeekers: cms.workSeekersOpen,
@@ -32,30 +33,32 @@ export default function WorkSection({ locale, cms, wantedJob, asPage = false }: 
       </section>
     );
   }
+  // The /work page: one option at a time (WorkOptions), each with its description and form (client request, December 2026).
+  // Partners and investors use the same two-column layout as the job seekers' part: a heading and description beside the form, and
+  // above it on a phone. No photos: the page is about the forms (22 December 2026).
+  const business = (kind: "partner" | "investor", heading: string, intro: string, text: string) => (
+    <section className="section">
+      <div className="wrap careers-layout">
+        <div className="career-intro">
+          <h2>{heading}</h2>
+          <p className="work-option__intro">{intro}</p>
+          {text && <p className="work-option__intro">{text}</p>}
+        </div>
+        <BusinessInquiryForm locale={locale} kind={kind} note={kind === "investor" ? cms.workInvestorsNote : undefined} />
+      </div>
+    </section>
+  );
   return (
     <section id="work" className="fig-section onepage-section work-page" aria-labelledby="work-title">
       <div className="fig-wrap">
         <Title id="work-title" className="fig-title">{t.title}</Title>
         <p className="fig-lede fig-lede--wide">{t.intro}</p>
       </div>
-
-      <div id="job-seekers" className="work-path">
-        <div className="wrap work-path__head"><h3>{t.seekers}</h3><p className="lede">{t.seekersIntro}</p></div>
-        <CareersBody locale={locale} wantedJob={wantedJob} base={`/${locale}/work`} />
-      </div>
-
-      <div className="wrap work-pair">
-        <div id="partners" className="work-path">
-          <h3>{t.partners}</h3>
-          <p className="lede">{t.partnersIntro}</p>
-          <BusinessInquiryForm locale={locale} kind="partner" />
-        </div>
-        <div id="investors" className="work-path">
-          <h3>{t.investors}</h3>
-          <p className="lede">{t.investorsIntro}</p>
-          <BusinessInquiryForm locale={locale} kind="investor" note={cms.workInvestorsNote} />
-        </div>
-      </div>
+      <WorkOptions label={t.title} options={[
+        { id: "job-seekers", label: t.seekers, panel: <CareersBody locale={locale} wantedJob={wantedJob} base={`/${locale}/work`} intro={t.seekersIntro} /> },
+        { id: "partners", label: t.partners, panel: business("partner", cms.workPartnersHeading, t.partnersIntro, cms.workPartnersText) },
+        { id: "investors", label: t.investors, panel: business("investor", cms.workInvestorsHeading, t.investorsIntro, cms.workInvestorsText) },
+      ]} />
     </section>
   );
 }

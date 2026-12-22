@@ -21,8 +21,14 @@ export const pageText = {
     },
     about: {
       partners: "Хамтрагч байгууллагууд",
+      workTitle: "Бидний ажил",
       socialMedia: "Сошиал сувгууд",
-      linksToOurSocial: "Манай сошиал сувгуудын холбоос удахгүй нэмэгдэнэ.",
+      whyTitle: "Яагаад A-JET гэж?",
+      whyPoints: [
+        { title: "25 жилийн туршлага", body: "Монголд нисдэг тэрэгний үйлчилгээ үзүүлсэн 25 жилийн туршлагатай баг." },
+        { title: "Airbus EC145", body: "Хоёр хөдөлгүүртэй нисдэг тэрэг. Хоёр нисдэг тэрэгээр нэг дор 16 хүртэл зорчигч нисэх боломжтой." },
+        { title: "Таны хуваарьт тохирсон", body: "Ажил хэргийн болон аяллын нислэгийг таны хуваарь, хэрэгцээнд нийцүүлэн төлөвлөнө." },
+      ],
     },
     estimate: {
       planYourJourney: "Аяллаа төлөвлөх",
@@ -65,6 +71,10 @@ export const pageText = {
     },
     value: {
       toBeConfirmed: "(баталгаажуулах шаардлагатай)",
+    },
+    safety: {
+      certificateHeading: "Гэрчилгээ",
+      certificateScanAlt: "Иргэний нисэхийн ерөнхий газраас олгосон A-JET-ийн агаарын тээвэрлэгчийн гэрчилгээ AT-015",
     },
     quoteResponse: {
       privateServiceQuote: "ҮЙЛЧИЛГЭЭНИЙ ҮНИЙН САНАЛ",
@@ -121,8 +131,14 @@ export const pageText = {
     },
     about: {
       partners: "Partners",
+      workTitle: "How we work",
       socialMedia: "Social media",
-      linksToOurSocial: "Links to our social channels are coming soon.",
+      whyTitle: "Why A-JET",
+      whyPoints: [
+        { title: "25 years of experience", body: "A team with 25 years of helicopter operations in Mongolia." },
+        { title: "Airbus EC145", body: "Twin-engine helicopters. With both aircraft, up to 16 passengers fly together." },
+        { title: "Planned around you", body: "Business and leisure flights planned around your schedule and needs." },
+      ],
     },
     estimate: {
       planYourJourney: "Plan your journey",
@@ -165,6 +181,10 @@ export const pageText = {
     },
     value: {
       toBeConfirmed: "(to be confirmed)",
+    },
+    safety: {
+      certificateHeading: "Certificate",
+      certificateScanAlt: "A-JET's air operator certificate AT-015, issued by the Civil Aviation Authority of Mongolia",
     },
     quoteResponse: {
       privateServiceQuote: "PRIVATE SERVICE QUOTE",

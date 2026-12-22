@@ -2,23 +2,8 @@
   overflow: clip;
 }
 
-.destinationHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, .7fr);
-  align-items: end;
-  gap: clamp(24px, 5vw, 72px);
-}
-
 .destinationHeader h2 {
   margin: 0;
-}
-
-.destinationHeader > p {
-  max-width: 42ch;
-  margin: 0 0 .25rem;
-  color: var(--fig-muted);
-  font-size: clamp(1rem, 1.2vw, 1.2rem);
-  line-height: 1.65;
 }
 
 .destinationList {
@@ -162,17 +147,6 @@
   text-decoration: none;
 }
 
-.destinationLink span,
-.loungeLink span {
-  color: var(--ajet-gold, #d7b98a);
-  transition: transform 180ms ease;
-}
-
-.destinationRow:hover .destinationLink span,
-.loungeFeature:hover .loungeLink span {
-  transform: translate(3px, -2px);
-}
-
 .destinationRow:hover .destinationLink,
 .loungeFeature:hover .loungeLink {
   color: var(--ajet-gold, #d7b98a);
@@ -289,15 +263,6 @@
 }
 
 @media (max-width: 760px) {
-  .destinationHeader {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .destinationHeader > p {
-    max-width: 50ch;
-  }
-
   .destinationList {
     margin-top: 30px;
   }
@@ -397,9 +362,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .destinationPhoto img,
-  .destinationLink span,
-  .loungeLink span {
+  .destinationPhoto img {
     transition: none;
   }
 }

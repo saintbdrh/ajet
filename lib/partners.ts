@@ -1,4 +1,4 @@
-// The organisations the site names as partners (client brief, section 6): Airbus, MIAT, March Nine, Intermed Hospital, SOS Medical,
+// The organisations the site names as partners (client brief, section 6): Airbus, MIAT, March Nine, Intermed Hospital, SOS Medica Mongolia,
 // and The Apollo Restaurant & Lounge for catering. Browser-safe.
 //
 // Logos: the site shows each partner's real logo once the file is supplied and permission confirmed. Put the file in public/img/partners
@@ -15,9 +15,10 @@ export const partners: Record<PartnerId, Partner> = {
   // MIAT and March Nine logos supplied by the client (December 2026).
   miat: { id: "miat", name: "MIAT", logo: "/img/partners/miat.png", role: { mn: "Үндэсний агаарын тээвэрлэгч", en: "National airline" } },
   "march-nine": { id: "march-nine", name: "March Nine", logo: "/img/partners/march-nine.png", role: { mn: "Мэргэжлийн зураг авалт", en: "Professional photography" } },
-  // Intermed and SOS Medica logos supplied by the client (December 2026) for the medical transport service.
-  intermed: { id: "intermed", name: "Intermed Hospital", logo: "/img/partners/intermed.png", role: { mn: "Эмнэлэг", en: "Hospital" } },
-  sos: { id: "sos", name: "SOS Medical", logo: "/img/partners/sos-medica.png", role: { mn: "Эмнэлгийн тусламж", en: "Medical assistance" } },
+  // Intermed and SOS Medica logos supplied by the client (December 2026) for the medical transport service. Under their logos the
+  // About page shows their names, as the client asked (December 2026).
+  intermed: { id: "intermed", name: "Intermed Hospital", logo: "/img/partners/intermed.png", role: { mn: "Интермед Эмнэлэг", en: "Intermed Hospital" } },
+  sos: { id: "sos", name: "SOS Medica Mongolia", logo: "/img/partners/sos-medica.png", role: { mn: "SOS Медика Монгол", en: "SOS Medica Mongolia" } },
   // Logo supplied by the client (December 2026). The catering partner of the resort transfers and celebrations (client, 4 December 2026).
   apollo: { id: "apollo", name: "The Apollo Restaurant & Lounge", logo: "/img/partners/apollo.png", role: { mn: "Ресторан, хоолны үйлчилгээ", en: "Restaurant and catering" } },
   // Logo supplied by the client (December 2026) for the hunting trip charter.
@@ -26,8 +27,8 @@ export const partners: Record<PartnerId, Partner> = {
   "mongol-tour": { id: "mongol-tour", name: "Mongol Tour", logo: "/img/partners/mongol-tour.png", role: { mn: "Ан агнуурын аялал", en: "Hunting trips" } },
 };
 
-/** The partners shown together in the "Partners" strip, in this order. */
-export const partnerStrip: PartnerId[] = ["airbus", "miat", "march-nine", "intermed", "sos"];
+/** The partners shown together in the "Partners" strip, in this order. Airbus was taken off at the client's request (December 2026). */
+export const partnerStrip: PartnerId[] = ["miat", "march-nine", "intermed", "sos"];
 
 // What each partner does (the names are proper names) can be changed on the admin Text screen ("All other text").
 registerUiText("partners", partners);

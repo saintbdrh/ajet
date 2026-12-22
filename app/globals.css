@@ -199,7 +199,8 @@ p{margin:0 0 1em} a{color:inherit;text-decoration:none} img{max-width:100%;displ
 .concierge-success h2{font-size:clamp(2.4rem,5vw,4rem)}
 .concierge-success>p:last-child{max-width:38rem;margin:0;color:var(--muted)}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.check{flex-direction:row!important;align-items:center;gap:.7rem!important;letter-spacing:0!important;text-transform:none!important;font:400 .95rem var(--sans)!important;color:var(--ivory)!important}
+/* Not the public forms (.nf): identity.css styles their consent line, and these !important rules would beat it. */
+.check:not(.nf .check){flex-direction:row!important;align-items:center;gap:.7rem!important;letter-spacing:0!important;text-transform:none!important;font:400 .95rem var(--sans)!important;color:var(--ivory)!important}
 .check input{width:1.05rem;height:1.05rem;accent-color:var(--gold)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .notice{padding:1.2rem 1.4rem;border:1px solid rgba(185,161,122,.4);background:rgba(185,161,122,.055);margin-top:2rem}

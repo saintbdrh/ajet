@@ -21,9 +21,13 @@ type Props = {
    * pointer or keyboard focus is on that element; touch screens and visitors who prefer reduced motion keep the poster.
    */
   hoverPlay?: string;
+  /** For a video: <source> files in order of preference (videoSources in lib/media.ts), used instead of `src`. */
+  sources?: { src: string; type: string }[];
+  /** The photo slot markers (data-slot, data-image-key, …) that let the on-site editor find this element. */
+  slotAttrs?: Record<`data-${string}`, string>;
 };
 
-export default function MediaView({ src, video = false, poster, alt, className, style, loading = "lazy", fetchPriority, srcSet, sizes, hoverPlay }: Props) {
+export default function MediaView({ src, video = false, poster, alt, className, style, loading = "lazy", fetchPriority, srcSet, sizes, hoverPlay, sources, slotAttrs }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   // A lazy video gets its file only when it comes near the screen; until then the poster shows. With `autoPlay` the browser
   // otherwise downloads the whole film (1.5 MB for the Services card) on page load, far below the first screen.
@@ -85,13 +89,16 @@ export default function MediaView({ src, video = false, poster, alt, className, 
   }, [src, near, hoverPlay, hovering]);
 
   if (!video) {
-    return <img className={className} src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={loading} fetchPriority={fetchPriority} style={style} />;
+    return <img {...slotAttrs} className={className} src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={loading} fetchPriority={fetchPriority} style={style} />;
   }
   return (
     <video
+      {...slotAttrs}
+      // <source> children are read only when the element is created, so a lazy film gets a new element once it is near.
+      key={sources ? String(near) : undefined}
       ref={ref}
       className={className}
-      src={near ? src : undefined}
+      src={near && !sources ? src : undefined}
       poster={poster}
       style={style}
       muted
@@ -102,6 +109,8 @@ export default function MediaView({ src, video = false, poster, alt, className, 
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-    />
+    >
+      {near && sources?.map((source) => <source key={source.src} src={source.src} type={source.type} />)}
+    </video>
   );
 }

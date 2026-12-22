@@ -1020,9 +1020,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 }
 
 /* Home: Safety & Maintenance (#safety). Only confirmed content shows: partners by name (or logo once supplied), lists once confirmed. */
-.site .safety-band__intro { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+/* The checks run in two columns across the full width (the intro above them is hidden for now, December 2026). */
+.site .safety-band__intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 2.4vw, 32px); align-items: start; }
 .site .safety-band__intro .eyebrow { display: block; color: var(--ajet-gold); }
-.site .safety-band__checks { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.site .safety-band__checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px clamp(28px, 5vw, 80px); margin: 0; padding: 0; list-style: none; }
 .site .safety-band__checks li { position: relative; padding: 0 0 12px 28px; border-bottom: 1px solid rgb(255 255 255 / 12%); line-height: 1.5; }
 .site .safety-band__checks li::before { content: "✓"; position: absolute; left: 0; color: var(--ajet-gold); }
 .site .safety-band__title { margin: clamp(40px, 5vw, 64px) 0 18px; font-size: 1rem; font-weight: 600; color: var(--fig-muted); }
@@ -1034,7 +1035,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .safety-band__lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fig-gap); }
 .site .safety-band__items { display: grid; margin: 0; padding: 0; list-style: none; }
 .site .safety-band__items li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 12%); }
-@media (max-width: 860px) { .site .safety-band__intro, .site .safety-band__lists { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .site .safety-band__intro, .site .safety-band__checks, .site .safety-band__lists { grid-template-columns: 1fr; } }
 /* Maintenance partners: one quiet line under the checks (label, then the names or logos), not a heading floating in empty space. */
 .site .safety-band__partners { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-top: clamp(36px, 4.5vw, 56px); padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 12%); }
 .site .safety-band__partners .safety-band__title { margin: 0; }
@@ -2548,13 +2549,31 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-cart-anchor { margin-top: clamp(32px, 4vw, 64px); }
 .site .shop-cart-anchor:empty { margin: 0; }
 .site #shop .wrap { padding-bottom: clamp(48px, 6vw, 96px); }
-.site .work-path h3 { margin: 0 0 8px; }
-.site .work-path__head { padding-top: clamp(16px, 2vw, 32px); }
-.site .work-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); padding-block: clamp(32px, 4vw, 64px) clamp(56px, 7vw, 110px); }
-.site .work-path { display: grid; gap: 14px; align-content: start; }
+/* Work With Us page: three options in one row (same buttons as the hero's trip picker, the chosen one in sky blue), then only the
+   chosen path: photo, title and description beside its form (December 2026). */
+.site .work-options__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(28px, 3.4vw, 48px); }
+.site .work-options__tabs button {
+  display: inline-flex; align-items: center; min-height: 58px; padding: 0 30px; border: 1px solid rgb(255 255 255 / 70%); border-radius: var(--ajet-radius-control);
+  background: transparent; color: #fff; font: inherit; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.125rem); font-weight: 500; cursor: pointer;
+  transition: background-color var(--ajet-dur-base) var(--ajet-ease), border-color var(--ajet-dur-base) var(--ajet-ease);
+}
+.site .work-options__tabs button:hover { background: rgb(255 255 255 / 12%); }
+.site .work-options__tabs button[aria-pressed="true"] { border-color: var(--ajet-sky); background: var(--ajet-sky); }
+.site .work-options__tabs button:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
+/* The heading beside each form names a part of the page, so it is card-title size under the page title (22 December 2026). */
+.site .work-options .career-intro h2 { font-size: var(--nd-card-title); line-height: 1.25; }
+.site .work-option__intro { margin: 0 0 1.3rem; color: var(--ajet-grey); font-size: 1rem; line-height: 1.6; } /* body text, 16px */
 .site .work-done { display: grid; gap: 10px; }
+@media (max-width: 1024px) {
+  .site .work-options__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site .work-options__tabs button { justify-content: center; padding: 0 12px; text-align: center; }
+}
+@media (max-width: 640px) {
+  .site .work-options__tabs { grid-template-columns: 1fr; gap: 8px; }
+  .site .work-options__tabs button { justify-content: center; min-height: 48px; padding: 0 16px; }
+}
 @media (max-width: 860px) {
-  .site .work-pair, .site .tour-card--lead, .site .tour-cards { grid-template-columns: 1fr; }
+  .site .tour-card--lead, .site .tour-cards { grid-template-columns: 1fr; }
   .site .tour-card--lead .tour-card__image { height: auto; min-height: 220px; aspect-ratio: 3 / 2; }
 }
 
@@ -2808,7 +2827,18 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* Enquiry-focused presentation while client content is being prepared. */
 .site .fig-hero { min-height: min(960px, var(--screen-h)); padding-block: 150px 48px; }
 .site .fig-hero::before { background: linear-gradient(90deg, rgb(0 20 32 / 48%), transparent 85%), linear-gradient(180deg, rgb(0 20 32 / 20%) 15%, rgb(0 20 32 / 35%) 48%, rgb(0 20 32 / 90%) 100%); }
+/* The client's hero film has bright snow and sky: a soft band along the top keeps the menu readable over it (December 2026). */
+.site .fig-hero:has(> video.fig-hero__photo)::before { background: linear-gradient(180deg, rgb(0 20 32 / 55%), transparent 200px), linear-gradient(90deg, rgb(0 20 32 / 48%), transparent 85%), linear-gradient(180deg, rgb(0 20 32 / 20%) 15%, rgb(0 20 32 / 35%) 48%, rgb(0 20 32 / 90%) 100%); }
 .site .fig-hero__clouds.is-ready { opacity: .22; }
+/* Safety page: the air operator certificate in its own section, a centred sheet of paper with its facts underneath (December 2026). */
+/* Safety page: its title is hidden (it is on the About page), so the label sits right above the first heading. */
+.site .pagehead--statement:has(h1.visually-hidden) { padding-bottom: 0; }
+.site .pagehead--statement:has(h1.visually-hidden) + .section { padding-top: 16px; }
+.site .cert-section { padding-top: 0; }
+.site .cert-sheet { max-width: 960px; margin: clamp(24px, 3vw, 40px) auto 0; }
+.site .cert-sheet img { display: block; width: 100%; height: auto; border-radius: var(--ajet-radius-control); box-shadow: 0 24px 64px rgb(0 0 0 / 45%); }
+.site .cert-sheet figcaption { margin-top: 20px; color: var(--ajet-grey); font-size: .9375rem; line-height: 1.5; text-align: center; }
+.site .cert-sheet figcaption strong { color: var(--ajet-white); font-weight: 600; }
 .site .fig-hero h1 { font-size: clamp(2.6rem, 5.3vw, 5.5rem); line-height: 1.08; max-width: 19ch; color: #fff; text-shadow: 0 2px 28px rgb(0 20 32 / 25%); }
 .site .fig-hero__actions { margin-top: 28px; }
 /* The supporting line under the hero headline (heroLine on the Text screen). */
@@ -2867,6 +2897,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    rules adjust what a phone and a tablet need on top: less empty space, two-up fields, and a swipeable row instead of a tall stack. */
 @media (max-width: 1024px) {
   .site .fig-hero { min-height: auto; padding-block: clamp(104px, 14vw, 140px) 32px; }
+  /* A page that opens with a section (Work With Us): its title clears the fixed header (5rem, as scroll-padding-top in globals.css). */
+  .site main > .fig-section:first-child { padding-top: calc(5rem + 24px); }
 }
 @media (max-width: 640px) {
   .site .fig-section { padding-top: 48px; }
@@ -2900,7 +2932,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* Client brief, December 2026: booking form (flight type, international countries, departure time, night note, weather and permit
    notes, extra services), fully booked days, partner names and logos, the resort list in the place picker, the About Us drop-down,
-   Merch inside the A-Jet Lounge, partners and social links on About, the careers requirement. Tokens only (tokens.css). */
+   Merch inside the A-Jet Lounge, partners and social links on About. Tokens only (tokens.css). */
 .site .hb-day.is-booked { color: rgb(255 255 255 / 22%); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / 30%); cursor: not-allowed; }
 
 .site .cf-notice .bk-muted { margin: 0; font-size: inherit; }
@@ -3076,16 +3108,53 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lounge-merch__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 2.4vw, 32px); }
 .site .lounge-merch__head .fig-title { margin: 0; font-size: var(--ajet-type-display-m); }
 
-/* About: partners and social channels; careers requirement. */
+/* About: partners and social channels. */
 .site .partner-strip { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
 .site .partner-strip li { display: grid; gap: 6px; justify-items: start; }
 .site .partner-strip small { font-size: 0.8125rem; opacity: 0.7; }
 /* A supplied logo gets the same white plate as the partner badge (logos are drawn for a light background). */
 .site .partner-strip .partner-mark:has(img) { padding: 4px 6px; border-radius: var(--ajet-radius-control); background: var(--ajet-white); }
 .site .partner-strip .partner-mark img { height: 44px; }
+/* About page (December 2026), built from the home page pieces: a photo hero, the company text, the "Why A-JET" photo and
+   partners on dark tiles like the landing-site cards. Each logo keeps a small white plate, as logos are drawn for a light background. */
+/* On wide screens the band grows with the width (up to most of the screen's height), so the 3:2 photo is not cut to a thin strip. */
+.site .nd-about .about-hero { min-height: clamp(520px, 60vw, max(820px, min(calc(var(--screen-w) * 0.4), calc(var(--screen-h) * 0.85)))); }
+/* Photo bands: the photo runs edge to edge with the words on it (as in the home hero), darkened under the words. */
+.site .nd-about .about-band { min-height: clamp(560px, 56vw, 880px); margin-top: clamp(64px, 8vw, 116px); }
+/* The About hero keeps its introduction under the title (22 December 2026), although intros elsewhere are hidden (end of file):
+   without it the opening photo carries two words. */
+.site main .about-hero .fig-hero__lede { display: block; max-width: 54ch; }
+/* How we work: a gold bar heading and the company text on the page itself, between the hero and the "Why A-JET" photo. */
+.site .about-profile__text { max-width: 60ch; margin: clamp(20px, 2.4vw, 32px) 0 0; color: var(--ajet-grey); font-size: var(--nd-lede); line-height: 1.55; }
+.site .nd-about .about-band::before { background: linear-gradient(180deg, rgb(0 20 32 / 0%) 25%, rgb(0 20 32 / 55%) 60%, rgb(0 20 32 / 92%) 100%), linear-gradient(90deg, rgb(0 20 32 / 50%), transparent 70%); }
+.site .about-band .nd-bar-title { color: var(--ajet-gold); }
+.site .nd-about .about-band { padding-block: clamp(56px, 7vw, 104px); }
+/* "Why A-JET": the aircraft sits low in its photo, so the words go over the sky at the top. */
+.site .nd-about .about-band--top { align-items: flex-start; }
+.site .nd-about .about-band--top::before { background: linear-gradient(0deg, rgb(0 20 32 / 0%) 35%, rgb(0 20 32 / 60%) 65%, rgb(0 20 32 / 88%) 100%); }
+.site .about-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--fig-gap); margin: clamp(28px, 3.4vw, 48px) 0 0; padding: 0; list-style: none; }
+.site .about-points li { padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 35%); }
+.site .about-points h3 { margin: 0; color: var(--ajet-white); font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
+.site .about-points p { margin: 10px 0 0; color: rgb(255 255 255 / 86%); line-height: 1.55; }
+.site .partner-strip.about-partners__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--fig-gap); margin-top: clamp(28px, 4vw, 58px); }
+.site .partner-strip.about-partners__row li { align-content: space-between; justify-items: start; gap: 24px; min-height: 176px; padding: clamp(20px, 2vw, 28px); border: 1px solid var(--fig-line); border-radius: var(--ajet-radius-control); background: var(--ajet-space); }
+.site .partner-strip.about-partners__row .partner-mark { max-width: 100%; height: 72px; }
+.site .partner-strip.about-partners__row .partner-mark:has(img) { padding: 10px 14px; }
+.site .partner-strip.about-partners__row .partner-mark img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+/* March Nine's logo is a full dark square of its own: it fills its plate, with no white edge around it. */
+.site .partner-strip.about-partners__row .partner-mark[data-partner="march-nine"] { padding: 0; overflow: hidden; }
+.site .partner-strip.about-partners__row .partner-mark__name { padding: 0; border: 0; color: var(--ajet-grey); font-size: 1.5rem; font-weight: 600; opacity: 1; }
+.site .partner-strip.about-partners__row small { color: var(--ajet-grey); font-size: 0.875rem; opacity: 0.72; }
+@media (max-width: 1024px) { .site .nd-about .about-hero { min-height: clamp(440px, 92vw, 680px); } .site .partner-strip.about-partners__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1024px) { .site .nd-about .about-band { min-height: clamp(480px, 100vw, 720px); } }
+@media (max-width: 760px) { .site .about-points { grid-template-columns: 1fr; gap: 16px; } .site .about-points li { padding-top: 16px; } /* Phones: the photo first, edge to edge, melting into the page, and the words under it (as the home destination panels). */
+  .site .nd-about .about-band { display: block; min-height: 0; padding: 0 0 8px; background: transparent; }
+  .site .nd-about .about-band::before { display: none; }
+  .site .nd-about .about-band .fig-hero__photo { position: relative; height: 76vw; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .site .nd-about .about-band .fig-hero__copy { margin-top: -28px; } }
+@media (max-width: 560px) { .site .partner-strip.about-partners__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .site .partner-strip.about-partners__row li:last-child:nth-child(odd) { grid-column: 1 / -1; } .site .partner-strip.about-partners__row li { min-height: 132px; padding: 16px; } .site .partner-strip.about-partners__row .partner-mark { height: 52px; } }
 .site .social-list { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
 .site .social-list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid currentColor; text-decoration: none; }
-.site .career-requirement { margin: 12px 0 20px; padding: 12px 16px; border-left: 2px solid var(--ajet-gold); line-height: 1.55; }
 
 /* 3D EC145 in the Fleet section; the map picker (booking pop-up "Choose on the map"). */
 .site .lp-pop.lp-pop--map { width: min(720px, calc(100vw - 32px)); max-height: min(760px, calc(0.82 * var(--screen-h))); overflow-y: auto; overscroll-behavior: contain; }
@@ -3322,7 +3391,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site {
   --nd-display-xl: clamp(2.6rem, 0.8rem + 5.5vw, 5.75rem); /* "In trusted hands", 92px */
   /* The Figma text styles at 1440px (15 December 2026). Before that they were about 80% of this: 52, 42 and 22px. */
-  --nd-display-l: clamp(1.75rem, 0.9rem + 3.17vw, 3.75rem); /* Main Heading 2: section and page titles, 60px */
+  /* Section and page titles were 60px from 15 December; brought back to 52px on 22 December because they read too big. */
+  --nd-display-l: clamp(1.5rem, 0.8rem + 2.7vw, 3.25rem); /* Main Heading 2: section and page titles, 52px */
   --nd-display-m: clamp(1.4rem, 0.9rem + 2.34vw, 3rem);     /* Main Heading 3: figures, 48px */
   --nd-lede: clamp(1.0625rem, 0.9rem + 0.67vw, 1.5rem);    /* Heading 4: intros and figure labels, 24px */
   --nd-card-title: clamp(1.25rem, 0.9rem + 0.95vw, 1.75rem); /* card titles, 28px */
@@ -3334,7 +3404,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (min-width: 1600px) {
   .site {
     --nd-display-xl: min(calc(0.06389 * var(--screen-w)), 7.2rem);
-    --nd-display-l: min(calc(0.04167 * var(--screen-w)), 4.69rem);
+    --nd-display-l: min(calc(0.03611 * var(--screen-w)), 4.06rem);
     --nd-display-m: min(calc(0.03333 * var(--screen-w)), 3.75rem);
     --nd-lede: min(calc(0.01667 * var(--screen-w)), 1.875rem);
     --nd-card-title: min(calc(0.01944 * var(--screen-w)), 2.19rem);
@@ -3361,7 +3431,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* A title with the thin bar on its left. */
 .site .nd-bar-title { display: flex; align-items: stretch; gap: clamp(20px, 2.8vw, 40px); color: var(--ajet-grey); font-size: var(--nd-display-l); }
 .site .nd-bar-title::before { content: ""; flex: 0 0 2px; margin-block: 0.08em; background: currentColor; }
-.site .nd-bar-title--gold { color: var(--ajet-gold); }
+/* Doubled class: the inner pages' heading colour (.site main:not(:has(.fig-home)) h2) would otherwise turn it grey. */
+.site .nd-bar-title.nd-bar-title--gold { color: var(--ajet-gold); }
 .site .nd-section { padding-block: var(--nd-section) 0; }
 .site .nd-section:last-child { padding-bottom: var(--nd-section); }
 
@@ -3673,6 +3744,14 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 /* The closing band: one centred line and one button. */
 .site .nd-cta { padding-block: var(--nd-section); text-align: center; }
 .site .nd-cta .fig-wrap { display: grid; justify-items: center; gap: clamp(32px, 4vw, 56px); }
+/* The closing band on a photo: edge to edge, darkened evenly, fading into the page above and below. */
+.site .nd-cta--photo { position: relative; display: flex; align-items: flex-start; min-height: clamp(480px, 54vw, 820px); padding-top: clamp(64px, 7vw, 120px); margin-top: clamp(40px, 5vw, 72px); isolation: isolate; overflow: hidden; }
+.site .nd-cta__photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 88%, transparent); }
+.site .nd-cta--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at center, rgb(0 20 32 / 62%), rgb(0 20 32 / 38%) 70%); }
+.site .nd-cta--photo .nd-title { color: var(--ajet-white); text-shadow: 0 2px 28px rgb(0 20 32 / 40%); }
+.site .nd-cta--photo .nd-button { background: rgb(0 20 32 / 35%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.site .nd-cta--photo .nd-button:hover { background: var(--ajet-white); color: var(--ajet-space); }
+@media (max-width: 640px) { .site .nd-cta--photo { min-height: 440px; } }
 
 /* The older inner-page heading rules (".site main:not(:has(.fig-home)) :is(h1, h2)") are more specific; these restate the design. */
 .site main h1.nd-page-title { color: var(--ajet-gold); font-weight: 700; }
@@ -3686,6 +3765,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* ---- Section heads (Services, Helipads): the title on the left, its line on the right, bottoms aligned (December 2026). */
 .site .nd-head { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: end; gap: 20px clamp(40px, 6vw, 112px); }
+/* No intro written yet: the title takes the whole width instead of leaving an empty column. */
+.site .nd-head:has(> .nd-lede:empty) { grid-template-columns: 1fr; }
 .site .nd-head .nd-title { margin: 0; text-wrap: balance; }
 .site .nd-section .nd-head .nd-lede { max-width: 44ch; margin: 0 0 0.3em; text-wrap: pretty; }
 @media (max-width: 900px) { .site .nd-head { grid-template-columns: 1fr; } }
@@ -4089,8 +4170,13 @@ html:has(.fp:modal) { overflow: hidden; }
 .site .nf :is(.bk-fields input, .bk-notes input, .bk-notes textarea) { box-sizing: border-box; border: 1px solid var(--ajet-slate); border-radius: 8px; background: none; color: var(--ajet-white); }
 .site .nf :is(input, textarea)::placeholder { color: var(--ajet-muted); }
 .site .nf :is(.bk-fields input, .bk-notes input, .bk-notes textarea):focus-visible { border-color: var(--ajet-sky); outline: 1px solid var(--ajet-sky); outline-offset: 0; }
-.site .nf input[type="file"] { padding: 10px 12px; color: var(--ajet-muted); font-size: 0.9375rem; }
-.site .nf input[type="file"]::file-selector-button { height: 30px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--ajet-slate); border-radius: var(--ajet-radius-control); background: none; color: var(--ajet-white); font: inherit; cursor: pointer; }
+/* CV upload: our own button and file name under a see-through file input (CareerInterestForm), so the words follow the page language. */
+.site .nf .file-pick { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 52px; padding: 0 12px; border: 1px solid var(--ajet-slate); border-radius: 8px; color: var(--ajet-muted); font-size: 0.9375rem; font-weight: 400; }
+.site .nf .file-pick input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.site .nf .file-pick:has(input:focus-visible) { border-color: var(--ajet-sky); outline: 1px solid var(--ajet-sky); }
+.site .nf .file-pick__button { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border: 1px solid var(--ajet-slate); border-radius: var(--ajet-radius-control); color: var(--ajet-white); }
+.site .nf .file-pick:hover .file-pick__button { background: rgb(255 255 255 / 8%); }
+.site .nf .file-pick__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site .nf .check { display: flex; align-items: flex-start; gap: 12px; color: var(--ajet-white); font-size: 0.9375rem; line-height: 1.5; }
 .site .nf .check span { letter-spacing: 0; }
 .site .nf .check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ajet-sky); }
@@ -4110,7 +4196,7 @@ html:has(.fp:modal) { overflow: hidden; }
 .site .nf :is(.resort-card, .vehicle-card)[aria-checked="true"] { border-color: var(--ajet-sky); box-shadow: 0 0 0 2px var(--ajet-sky); }
 .site .nf .bk-send { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border: 0; }
 .site .nf .bk-send .bk-muted { max-width: none; color: var(--ajet-muted); }
-.site .nf .rq-send { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 24px; border: 1px solid var(--ajet-grey); border-radius: 8px; background: none; color: var(--ajet-white); font: inherit; font-size: 1.0625rem; font-weight: 500; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
+.site .nf .rq-send { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 24px; border: 1px solid var(--ajet-grey); border-radius: 8px; background: none; color: var(--ajet-white); font: inherit; font-size: 1.125rem; font-weight: 500; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
   transition: background-color var(--ajet-dur-fast) var(--ajet-ease), color var(--ajet-dur-fast) var(--ajet-ease); }
 .site .nf .rq-send:hover { background: var(--ajet-grey); color: var(--ajet-space); }
 .site .nf .rq-send:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }

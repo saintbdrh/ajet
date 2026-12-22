@@ -49,7 +49,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
                 <h3><Link href={post.href} onClick={(event) => peek(post, event)}>{post.title}</Link></h3>
                 {post.opening[0] && <p className={styles.destinationDescription}>{post.opening[0]}</p>}
                 <Link className={styles.destinationLink} href={post.href} onClick={(event) => peek(post, event)}>
-                  {labels.discover}<span aria-hidden="true">↗</span>
+                  {labels.discover}
                 </Link>
               </div>
             </li>

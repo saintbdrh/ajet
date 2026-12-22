@@ -25,7 +25,7 @@ export const serviceRequestText = {
     car: "Автомашинаар тосох, хүргэх", food: "Хоол", foodOptions: ["Өглөөний цай", "Үндсэн хоол", "Хэрэггүй"],
     provider: "Хүсэлт илгээх байгууллага", needProvider: "Байгууллагаа сонгоно уу.",
     providerInfo: {
-      sos: "SOS Medical-ийн эмнэлгийн багтай хамтран өвчтөнийг эмнэлгийн тусламжид шуурхай тээвэрлэнэ.",
+      sos: "SOS Медика Монголын эмнэлгийн багтай хамтран өвчтөнийг эмнэлгийн тусламжид шуурхай тээвэрлэнэ.",
       intermed: "Интермед эмнэлгийн дээврийн буух талбай руу шууд газардах өвчтөн тээвэрлэлт.",
     } as Partial<Record<PartnerId, string>>,
     noticeTimes: "Яаралтай ажиллагаа, түргэн тусламжийн нислэгийг 30 минутын өмнө мэдэгдэнэ үү.",
@@ -57,7 +57,7 @@ export const serviceRequestText = {
     car: "Pick-up and drop-off by car", food: "Food", foodOptions: ["Breakfast", "Main meal", "None"],
     provider: "Send the request to", needProvider: "Please choose the medical partner.",
     providerInfo: {
-      sos: "Patient transport to medical care, arranged together with SOS Medical's medical team.",
+      sos: "Patient transport to medical care, arranged together with SOS Medica Mongolia's medical team.",
       intermed: "Patient transport straight to the Intermed Hospital rooftop helipad.",
     } as Partial<Record<PartnerId, string>>,
     noticeTimes: "Please give 30 minutes' notice for emergency and ambulance flights.",

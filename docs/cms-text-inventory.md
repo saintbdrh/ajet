@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 157 editable fields (December 2026). Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 162 editable fields (December 2026). Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (lounges, careers) `lib/lake-tour.ts` and `lib/communication.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, planner) receive only the keys they render, via `pickText()`.
@@ -185,7 +185,7 @@ Shown on: the Lounge page (`/{locale}/lounge`, footer link; `/lounges` redirects
 | `loungeStatus` | Status label | Planned for 2027 | experiences.ts |
 | `loungeImage1` | Image 1 · Caption | A space to unwind | experiences.ts |
 
-### Work With Us (14)
+### Work With Us (19)
 
 Shown on: `/work` (`/careers` redirects there) — `WorkSection`, `BusinessInquiryForm` (investor note)
 
@@ -198,13 +198,18 @@ The forms' own labels stay in `lib/work-text.ts` and `lib/experiences.ts`.
 | `workSeekersTitle` | Job seekers · Heading | For Job Seekers | work-text.ts |
 | `workSeekersIntro` | Job seekers · Introduction | See the open positions and send your details. | work-text.ts |
 | `workSeekersOpen` | Job seekers · Button | See open positions | work-text.ts |
+| `workSeekersText` | Job seekers · Text | The A-JET team brings together pilots, engineers and maintenance technicians, flight operations and passenger service staff. We look for people who put safety first and want to grow in their profession. | work-text.ts |
 | `workPartnersTitle` | Partners · Heading | For Partners | work-text.ts |
 | `workPartnersIntro` | Partners · Introduction | Tell us about your organisation and how we could work together. | work-text.ts |
 | `workPartnersOpen` | Partners · Button | Send a proposal | work-text.ts |
+| `workPartnersHeading` | Partners · Subheading | Partnerships | work-text.ts |
+| `workPartnersText` | Partners · Text | We are open to working with travel companies, hotels and resorts, hospitals, event organisers and other organisations. Our team reviews every proposal and will get back to you. | work-text.ts |
 | `workInvestorsTitle` | Investors · Heading | For Investors | work-text.ts |
 | `workInvestorsIntro` | Investors · Introduction | Tell us about your interest. Your enquiry is handled in confidence. | work-text.ts |
 | `workInvestorsOpen` | Investors · Button | Get in touch | work-text.ts |
 | `workInvestorsNote` | Investors · Note | This is a first introduction. No terms or figures are published here; we will contact you directly. | work-text.ts |
+| `workInvestorsHeading` | Investors · Subheading | Investment | work-text.ts |
+| `workInvestorsText` | Investors · Text | A-JET is building helicopter charter, medical transport and travel services in Mongolia. We welcome a conversation with investors who would like to grow with us. | work-text.ts |
 | `careerOpenPositions` | Subheading | Open positions | |
 | `careerNoPositions` | Text | New roles will be published here as recruitment opens. In the meantime, you can register your interest for future opportunities. | |
 
@@ -275,7 +280,6 @@ Shown on: every page — `SiteHeader`, `SiteFooter` (`navServices` is the header
 | `navFleet` | Link 2 | Fleet | i18n.ts |
 | `navServices` | Link 3 | Services | i18n.ts |
 | `navLounges` | Link 6 | Lounge | experiences.ts |
-| `navCareers` | Link 7 | Careers | experiences.ts |
 | `navSafety` | Link 8 | Safety | i18n.ts |
 | `navAbout` | Link 9 | About | i18n.ts |
 | `navHelipads` | Link 10 | Helipads | i18n.ts |

@@ -22,6 +22,7 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
   const [job, setJob] = useState(jobs.some((item) => item.id === defaultJob) ? defaultJob : "");
   const [token, setToken] = useState("");
   const [problem, setProblem] = useState("");
+  const [cvName, setCvName] = useState("");
   const requestId = useRef<string | null>(null);
   const captchaHost = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
@@ -57,8 +58,8 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
   }
   if (state === "ok") return <div className="career-success" role="status"><h2>{d.register}</h2><p>{d.sent}</p></div>;
   const closeLabel = tripTimeText[locale].close;
-  return <form className="nf" onSubmit={submit} onChange={changed} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
-    <h2>{d.register}</h2>
+  // No heading of its own: the option button and the heading beside the form already say what it is; the label names it.
+  return <form className="nf" aria-label={d.register} onSubmit={submit} onChange={changed} onInvalidCapture={(event) => shake((event.target as HTMLElement).closest("label") ?? (event.target as HTMLElement))}>
     {!enabled && <p className="cf-notice" role="status">{d.unavailable}</p>}
     <div className="bk-fields">
       <label>{d.name}<input name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
@@ -70,7 +71,12 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
     {jobs.length > 0 && <OptionPicker label={d.position} title={d.position} value={job} closeLabel={closeLabel} onChange={(value) => { changed(); setJob(value); }} options={[{ value: "", label: d.generalInterest }, ...jobs.map((item) => ({ value: item.id, label: item.title }))]} />}
     <input type="hidden" name="job" value={job} />
     <label className="bk-notes">{d.about}<textarea name="experience" rows={5} maxLength={2000} /></label>
-    <label className="bk-notes">{d.cvLabel}<input name="cv" type="file" accept="application/pdf,.pdf" /></label>
+    {/* The browser's own file button speaks the browser's language ("Choose File"), so a see-through input lies over our own. */}
+    <label className="bk-notes">{d.cvLabel}<span className="file-pick">
+      <input name="cv" type="file" accept="application/pdf,.pdf" onChange={(event) => setCvName(event.currentTarget.files?.[0]?.name ?? "")} />
+      <span className="file-pick__button" aria-hidden="true">{d.cvChoose}</span>
+      <span className="file-pick__name" aria-hidden="true">{cvName || d.cvNone}</span>
+    </span></label>
     <label className="check"><input name="consent" type="checkbox" required /><span>{d.consent}</span></label>
     <label className="hp" aria-hidden="true">Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
     {siteKey && <><Script id="careers-captcha" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={mountCaptcha} /><div ref={captchaHost} /></>}

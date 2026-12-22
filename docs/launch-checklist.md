@@ -7,7 +7,7 @@ Two parts: **A** the real information only the company can supply, and **B** a d
 Tick when the real value is in the admin and a second person has checked it.
 
 ### Trust and safety (shown publicly, so each must be exact)
-- [ ] Air operator certificate (AOC): number, issuing authority, valid until
+- [ ] Air operator certificate (AOC): number, issuing authority, valid until. Scan received December 2026 and shown on the Safety page: AT-015, Civil Aviation Authority of Mongolia, issued 2023-12-28, valid until 2026-12-31 (renewal needed; a second person still to check)
 - [ ] Maintenance organisation approval (AMO): number, authority, valid until
 - [ ] Insurance: insurer, type of cover (do not publish an amount unless the policy says so)
 - [ ] Crew: number of pilots, licence types, and what may be said about their experience

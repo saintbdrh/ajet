@@ -1032,16 +1032,6 @@
 }
 .site .concierge-step-count + .btn { margin-left: 0.5rem; }
 
-.site .check {
-  flex-direction: row !important;
-  align-items: center;
-  gap: 0.7rem !important;
-  font-size: 0.7rem !important;
-  letter-spacing: 0.1em !important;
-  color: var(--paper-dim) !important;
-  cursor: pointer;
-}
-.site .check input { width: 15px; height: 15px; accent-color: var(--champ); }
 
 .site .concierge-success { display: flex; flex-direction: column; gap: 0.8rem; padding: clamp(1.6rem, 3vw, 2.6rem); border: 1px solid var(--rule); }
 .site .concierge-success h2, .site .concierge-success h3 { font-size: 1.3rem; }

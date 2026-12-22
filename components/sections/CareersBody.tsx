@@ -1,6 +1,5 @@
 import CareerInterestForm from "@/components/CareerInterestForm";
-import SlotImage from "@/components/SlotImage";
-import { getMediaSlots, getSiteText } from "@/lib/content";
+import { getSiteText } from "@/lib/content";
 import { getDatabase } from "@/lib/db";
 import { experienceCopy } from "@/lib/experiences";
 import { getOpenJobs } from "@/lib/hr";
@@ -8,8 +7,9 @@ import type { Locale } from "@/lib/i18n";
 
 // The open positions and the career interest form, used by the Careers page and by the Job Seekers part of the
 // Work With Us section on the home page. `base` is the page the "Apply" links return to (the page that shows this form).
-export default async function CareersBody({ locale, wantedJob, base }: { locale: Locale; wantedJob?: string; base: string }) {
-  const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
+// `intro` ("see the open positions") shows only while a position is open; until then the no-positions line says what to do.
+export default async function CareersBody({ locale, wantedJob, base, intro }: { locale: Locale; wantedJob?: string; base: string; intro?: string }) {
+  const cms = await getSiteText(locale);
   const db = await getDatabase().catch(() => null);
   const jobs = db ? await getOpenJobs(db).catch(() => []) : [];
   const d = experienceCopy[locale];
@@ -17,7 +17,7 @@ export default async function CareersBody({ locale, wantedJob, base }: { locale:
   const deadline = (value: string) => new Intl.DateTimeFormat(mn ? "mn-MN" : "en-GB", { dateStyle: "long", timeZone: "Asia/Ulaanbaatar" }).format(new Date(`${value}T00:00:00Z`));
   const enabled = Boolean(process.env.DATABASE_URL) && (process.env.NODE_ENV !== "production" || Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY));
   return <>
-    <section className="section"><div className="wrap careers-layout"><div className="career-intro"><SlotImage slots={slots} slot="careers-intro" locale={locale} width="1200" height="675" loading="lazy" /><h2>{cms.careerOpenPositions}</h2><p className="career-requirement"><strong>{d.requirementTitle}:</strong> {d.requirement}</p>{jobs.length === 0 ? <p className="lede">{cms.careerNoPositions}</p> : (
+    <section className="section"><div className="wrap careers-layout"><div className="career-intro"><h2>{cms.careerOpenPositions}</h2>{intro && jobs.length > 0 && <p className="work-option__intro">{intro}</p>}{intro && cms.workSeekersText && <p className="work-option__intro">{cms.workSeekersText}</p>}{jobs.length === 0 ? <p className="work-option__intro">{cms.careerNoPositions}</p> : (
           <ul className="job-list">{jobs.map((job) => {
             const title = mn ? job.titleMn : job.titleEn, department = mn ? job.departmentMn : job.departmentEn, location = mn ? job.locationMn : job.locationEn;
             const summary = mn ? job.summaryMn : job.summaryEn, description = mn ? job.descriptionMn : job.descriptionEn;

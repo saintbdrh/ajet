@@ -45,7 +45,7 @@ export const builtInBlogPosts: BlogPost[] = [
     {
       title: "EC145-аар гүйцэтгэх эмнэлгийн нислэг",
       body: [
-        "A-JET нь SOS Medical болон Интермед эмнэлэгтэй хамтран эмнэлгийн нислэг гүйцэтгэдэг. Манай EC145 Улаанбаатар дахь Интермед эмнэлгийн дээврийн буух талбайд шууд буудаг.",
+        "A-JET нь SOS Медика Монгол болон Интермед эмнэлэгтэй хамтран эмнэлгийн нислэг гүйцэтгэдэг. Манай EC145 Улаанбаатар дахь Интермед эмнэлгийн дээврийн буух талбайд шууд буудаг.",
         "Хэн нэгнийг эмнэлгийн тусламжид шуурхай хүргэх шаардлага гарвал хаанаас, хаашаа, хэзээ гэдгээ бидэнд хэлээрэй. Хүсэлт бүрийг манай баг нягталж, боломжийг тантай шууд баталгаажуулна. Яаралтай болон түргэн тусламжийн нислэгийг 30 минутын өмнө мэдэгдэнэ үү.",
         "Энэ нь яаралтай дуудлага биш. Амь нас эрсдэлд байвал яаралтай тусламжийн албанд шууд залгана уу.",
       ].join("\n\n"),
@@ -54,7 +54,7 @@ export const builtInBlogPosts: BlogPost[] = [
     {
       title: "Medical flights with the EC145",
       body: [
-        "A-JET flies medical flights together with SOS Medical and Intermed Hospital. Our EC145 lands directly on the Intermed hospital rooftop helipad in Ulaanbaatar.",
+        "A-JET flies medical flights together with SOS Medica Mongolia and Intermed Hospital. Our EC145 lands directly on the Intermed hospital rooftop helipad in Ulaanbaatar.",
         "When someone needs to reach care quickly, tell us where from, where to and when. Our team reviews every request and confirms what is possible directly with you. Please give 30 minutes' notice for emergency and ambulance flights.",
         "This is an enquiry, not emergency dispatch. If a life is at risk, call the emergency services directly.",
       ].join("\n\n"),

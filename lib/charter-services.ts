@@ -124,7 +124,7 @@ export const charterServices: CharterService[] = [
   {
     id: "air-ambulance",
     group: "specialized",
-    tagline: { mn: "SOS Medical болон Интермед эмнэлэгтэй хамтарсан эмнэлгийн нислэг.", en: "Medical flights with SOS Medical and Intermed Hospital." },
+    tagline: { mn: "SOS Медика Монгол болон Интермед эмнэлэгтэй хамтарсан эмнэлгийн нислэг.", en: "Medical flights with SOS Medica Mongolia and Intermed Hospital." },
     // Drone footage: the A-JET EC145 on the Intermed hospital rooftop helipad in Ulaanbaatar.
     image: "/img/ajet/emergency-intermed-poster.webp",
     video: "/films/emergency-intermed.mp4",

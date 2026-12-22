@@ -36,7 +36,7 @@ export default function LoungePeek({ href, title, kicker, intro, status, note, p
           <h2 id="home-lounge-title">{title}</h2>
           <p>{intro}</p>
           {status && <p className={styles.loungeStatus}>{status}</p>}
-          <Link href={href} className={styles.loungeLink} onClick={peek}>{labels.open}<span aria-hidden="true">↗</span></Link>
+          <Link href={href} className={styles.loungeLink} onClick={peek}>{labels.open}</Link>
         </div>
       </div>
       <dialog ref={dialog} className="booking-dialog service-dialog blog-peek service-peek" aria-labelledby="lounge-peek-title"

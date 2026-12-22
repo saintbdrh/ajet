@@ -22,6 +22,16 @@ export function isVideoKey(key: string | null | undefined): boolean {
   return Boolean(key && /\.(mp4|webm)$/.test(key));
 }
 
+/** Smaller, sharper AV1 copies of shipped films. The client's hero film (December 2026) is 2560px AV1 for browsers that play it, 1920px H.264 for the rest. */
+const AV1_COPIES: Record<string, string> = { "/img/ajet/ajet-hero.mp4": "/img/ajet/ajet-hero-av1.mp4" };
+
+/** The <source> list for a film: its AV1 copy first where there is one, then the file itself. */
+export function videoSources(key: string): { src: string; type: string }[] {
+  const own = { src: mediaUrl(key), type: key.endsWith(".webm") ? "video/webm" : "video/mp4" };
+  const av1 = AV1_COPIES[key];
+  return av1 ? [{ src: av1, type: 'video/mp4; codecs="av01.0.12M.08"' }, own] : [own];
+}
+
 /** Widths of the smaller copies of the company photos in public/img/ajet (scripts/make-photo-sizes.mjs writes them). */
 const PHOTO_WIDTHS = [800, 1200] as const;
 
@@ -69,7 +79,8 @@ const noCredit = { creditText: "", creditUrl: "" };
 
 // The old flight-journey scenes (hero, membership, journey-01…07) were removed in December 2026: no page showed them any more.
 const aboutSlotDefaults: MediaSlot[] = [
-  { key: "corporate", imageKey: "/img/ajet/ec145-cabin.webp", posterKey: null, focalX: 50, focalY: 50, alt: { mn: "A-JET EC145-ийн бодит зорчигчийн бүхээг", en: "Actual A-JET EC145 passenger cabin" }, ...noCredit },
+  // The About page photo: our pilot and EC145 on a helipad in Ulaanbaatar (December 2026; migration 0041 sets it where the placeholder was left).
+  { key: "corporate", imageKey: "/img/ajet/ec145-ub-helipad-pilot.webp", posterKey: null, focalX: 55, focalY: 90, alt: { mn: "Улаанбаатар дахь буух талбай дээрх A-JET-ийн EC145 болон нисгэгч", en: "An A-JET EC145 and its pilot on a helipad in Ulaanbaatar" }, ...noCredit },
 ];
 
 /** Every photo slot the site knows: the About photo, then the photos of each page (lib/photo-slots.ts). Saved rows for any other key
