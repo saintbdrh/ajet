@@ -5,15 +5,18 @@ import { adminText } from "@/lib/admin-dictionary";
 import type { Locale } from "@/lib/i18n";
 
 type Props = {
-  entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout";
+  entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout" | "card" | "partner";
+  /** "*": every change of this kind (cards and partners), so removed ones can be brought back. */
   entityId: string;
   locale: Locale;
   onRestored: () => void;
+  /** The link's text, where "History" alone would be unclear. */
+  label?: string;
 };
 
-type Revision = { id: number; actor: string; createdAt: string; summary: string };
+type Revision = { id: number; entityId: string; actor: string; createdAt: string; summary: string };
 
-export default function AdminHistory({ entityType, entityId, locale, onRestored }: Props) {
+export default function AdminHistory({ entityType, entityId, locale, onRestored, label }: Props) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,14 +39,14 @@ export default function AdminHistory({ entityType, entityId, locale, onRestored 
     }
   }
 
-  async function restore(id: number) {
+  async function restore(id: number, itemId: string) {
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/admin/history", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "restore", entityType, entityId, revisionId: id }),
+        body: JSON.stringify({ action: "restore", entityType, entityId: itemId, revisionId: id }),
       });
       const body = await response.json() as { ok: boolean; error?: string };
       if (!response.ok || !body.ok) throw new Error(body.error ?? adminText(locale, "failed"));
@@ -60,7 +63,7 @@ export default function AdminHistory({ entityType, entityId, locale, onRestored 
   return (
     <div className="admin-history">
       <button type="button" className="admin-link" aria-expanded={open} onClick={() => void loadHistory()}>
-        {adminText(locale, "history")}
+        {label ?? adminText(locale, "history")}
       </button>
       {open && <div className="admin-history-list">
         {busy && <p role="status">{adminText(locale, "loading")}</p>}
@@ -69,7 +72,7 @@ export default function AdminHistory({ entityType, entityId, locale, onRestored 
         {items.map((item) => <article key={item.id}>
           <strong>{item.summary}</strong>
           <span>{item.actor} · {item.createdAt}</span>
-          <button type="button" className="admin-link" disabled={busy} onClick={() => void restore(item.id)}>{adminText(locale, "restore")}</button>
+          <button type="button" className="admin-link" disabled={busy} onClick={() => void restore(item.id, item.entityId)}>{adminText(locale, "restore")}</button>
         </article>)}
       </div>}
     </div>

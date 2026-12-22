@@ -10,7 +10,8 @@
 // The old home scopes (home.page, home.band, home.why, home.journeys, home.ways) had been hidden since the Figma redesign and were
 // removed in December 2026. Saved rows for those scopes stay in the table and are ignored (isLayoutScope).
 // home.sections (December 2026): the home page's sections below the hero and booking bar, which always stay at the top.
-export const layoutScopes = ["services.cards", "home.sections"] as const;
+// home.destinations and home.stats: the cards of Popular Destinations and the figures band, built-in and added ones (lib/home-cards.ts).
+export const layoutScopes = ["services.cards", "home.sections", "home.destinations", "home.stats"] as const;
 export type LayoutScope = (typeof layoutScopes)[number];
 export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
 

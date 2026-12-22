@@ -7,7 +7,7 @@ import { growClose, growOpen } from "@/lib/grow-open";
 import { useSwipeClose } from "@/lib/swipe-close";
 import ImageSlideshow, { type SlideshowImage } from "@/components/home/ImageSlideshow";
 import PartnerMark from "@/components/booking/PartnerMark";
-import type { PartnerId } from "@/lib/partners";
+import type { PartnerBadge } from "@/lib/partners";
 import styles from "@/components/home/HomeEditorial.module.css";
 
 // The home page's blog posts as wide panels in the Lounge feature's style: three in view, the rest a scroll down inside the section
@@ -16,8 +16,8 @@ import styles from "@/components/home/HomeEditorial.module.css";
 // The Partners section under the blog uses the same panels with `eyebrow="PARTNER"`, the partner's logo in the photo's top corner.
 
 /** `images`: the first is the panel's photo; the window shows them all. */
-/** `partner`: a post about a partner shows its logo above the title in the window. */
-export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[]; partner?: PartnerId };
+/** `partner`: a post about a partner shows its logo (when it has one) above the title in the window. */
+export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[]; partner?: PartnerBadge };
 
 export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOURNAL" }: {
   posts: PeekPost[];
@@ -49,7 +49,7 @@ export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOU
                 ? <Link className={styles.destinationPhoto} href={post.href} aria-label={post.title} onClick={(event) => peek(post, event)}>
                     <img src={post.images[0].src} srcSet={post.images[0].srcSet} sizes="(max-width: 760px) 82vw, 68vw"
                       alt={post.images[0].alt} loading="lazy" decoding="async" style={post.images[0].style} />
-                    {post.partner && <span className={styles.photoLogo}><PartnerMark id={post.partner} size="md" light /></span>}
+                    {post.partner?.logo && <span className={styles.photoLogo}><PartnerMark id={post.partner} size="md" light /></span>}
                   </Link>
                 : <div className={styles.destinationPhoto} aria-hidden="true" />}
               <div className={styles.destinationCopy}>
@@ -70,7 +70,7 @@ export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOU
           <div className="booking-dialog__inner">
             {shown.images.length > 0 && <ImageSlideshow key={shown.id} className={`service-dialog__photo ${styles.dialogSlideshow}`}
               imageClassName={styles.destinationSlideImage} images={shown.images} labels={{ previous: labels.previous, next: labels.next }} />}
-            {shown.partner && <p className="nd-article__partner"><PartnerMark id={shown.partner} size="md" light /></p>}
+            {shown.partner?.logo && <p className="nd-article__partner"><PartnerMark id={shown.partner} size="md" light /></p>}
             <div className="booking-dialog__head">
               <h2 id={titleId}>{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>

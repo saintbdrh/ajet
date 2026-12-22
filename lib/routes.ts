@@ -20,6 +20,9 @@ export const placeFields = z.object({
   id: slug.optional(), kind: z.enum(["planner", "landing_site"]), nameMn: name(120), nameEn: name(120),
   latitude: z.number().min(-90).max(90).nullable().default(null), longitude: z.number().min(-180).max(180).nullable().default(null),
   isPublished: z.boolean().default(true), orderIndex: z.number().int().min(0).max(100000).default(0),
+  // A landing site's photo on the home page's Helipads cards (migration 0058); none: one of the shared home-pad photos.
+  imageKey: z.string().trim().min(1).max(300).nullable().default(null),
+  focalX: z.number().int().min(0).max(100).default(50), focalY: z.number().int().min(0).max(100).default(50),
 }).refine((place) => (place.latitude === null) === (place.longitude === null), { path: ["latitude"], message: "Enter both latitude and longitude, or neither." })
   .refine((place) => place.kind !== "planner" || place.latitude !== null, { path: ["latitude"], message: "A planner place needs coordinates." });
 export type PlaceFields = z.infer<typeof placeFields>;
@@ -56,9 +59,11 @@ export const getReferencePlaces = unstable_cache(async (): Promise<RefPlace[]> =
 export const getLandingSites = unstable_cache(async (): Promise<LandingSite[]> => {
   const db = await getDatabase();
   if (!db) return expressSites.map((site) => ({ ...site }));
-  const rows = (await db.prepare("SELECT id, name_mn, name_en, latitude, longitude FROM route_places WHERE kind = 'landing_site' AND is_published = 1 ORDER BY order_index, id")
-    .all<{ id: string; name_mn: string; name_en: string; latitude: number | null; longitude: number | null }>()).results;
-  return rows.length ? rows.map((row) => ({ id: row.id, mn: row.name_mn, en: row.name_en, latitude: row.latitude, longitude: row.longitude })) : expressSites.map((site) => ({ ...site }));
+  const rows = (await db.prepare("SELECT id, name_mn, name_en, latitude, longitude, image_key, focal_x, focal_y FROM route_places WHERE kind = 'landing_site' AND is_published = 1 ORDER BY order_index, id")
+    .all<{ id: string; name_mn: string; name_en: string; latitude: number | null; longitude: number | null; image_key: string | null; focal_x: number; focal_y: number }>()).results;
+  return rows.length
+    ? rows.map((row) => ({ id: row.id, mn: row.name_mn, en: row.name_en, latitude: row.latitude, longitude: row.longitude, ...(row.image_key ? { photo: { key: row.image_key, focalX: row.focal_x, focalY: row.focal_y } } : {}) }))
+    : expressSites.map((site) => ({ ...site }));
 }, ["route-places-landing"], { tags: [PUBLIC_CONTENT_TAG], revalidate: CONTENT_CACHE_SECONDS });
 
 /** The Khagiin Khar Lake tour: its stops and published package price. */
@@ -105,11 +110,11 @@ export const getPublishedRoutes = unstable_cache(async (): Promise<PublicRoute[]
 
 // --- Admin readers -------------------------------------------------------------
 
-export type AdminPlace = { id: string; kind: string; nameMn: string; nameEn: string; latitude: number | null; longitude: number | null; isPublished: boolean; orderIndex: number; updatedAt: string };
+export type AdminPlace = { id: string; kind: string; nameMn: string; nameEn: string; latitude: number | null; longitude: number | null; isPublished: boolean; orderIndex: number; imageKey: string | null; focalX: number; focalY: number; updatedAt: string };
 export async function listPlaces(db: Database): Promise<AdminPlace[]> {
-  const rows = await db.prepare("SELECT id, kind, name_mn, name_en, latitude, longitude, is_published, order_index, updated_at FROM route_places ORDER BY kind, order_index, id")
-    .all<{ id: string; kind: string; name_mn: string; name_en: string; latitude: number | null; longitude: number | null; is_published: number; order_index: number; updated_at: string }>();
-  return rows.results.map((row) => ({ id: row.id, kind: row.kind, nameMn: row.name_mn, nameEn: row.name_en, latitude: row.latitude, longitude: row.longitude, isPublished: row.is_published === 1, orderIndex: row.order_index, updatedAt: row.updated_at }));
+  const rows = await db.prepare("SELECT id, kind, name_mn, name_en, latitude, longitude, is_published, order_index, image_key, focal_x, focal_y, updated_at FROM route_places ORDER BY kind, order_index, id")
+    .all<{ id: string; kind: string; name_mn: string; name_en: string; latitude: number | null; longitude: number | null; is_published: number; order_index: number; image_key: string | null; focal_x: number; focal_y: number; updated_at: string }>();
+  return rows.results.map((row) => ({ id: row.id, kind: row.kind, nameMn: row.name_mn, nameEn: row.name_en, latitude: row.latitude, longitude: row.longitude, isPublished: row.is_published === 1, orderIndex: row.order_index, imageKey: row.image_key, focalX: row.focal_x, focalY: row.focal_y, updatedAt: row.updated_at }));
 }
 
 export type AdminRoute = {

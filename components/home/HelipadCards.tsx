@@ -12,7 +12,7 @@ import { useSwipeClose } from "@/lib/swipe-close";
 type Point = { lat: number; lng: number; radius?: number };
 export type HelipadCard = {
   id: string; name: string; point: Point | null;
-  photo: { src: string; srcSet?: string; style: CSSProperties; slot: string };
+  photo: { src: string; srcSet?: string; style: CSSProperties; slot?: string };
 };
 
 /** One pin, or a circle around an area, on a street map. Leaflet loads only when a card is pressed. */

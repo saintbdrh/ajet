@@ -70,7 +70,8 @@ export const experienceCopy = {
 
 /** A city landing site the airport express offers. */
 /** A city landing site. Coordinates are set on the admin Routes screen; the home page's helipad cards show them only when entered. */
-export type LandingSite = { id: string; en: string; mn: string; latitude?: number | null; longitude?: number | null };
+/** `photo`: the site's own photo on the home page's Helipads cards (Routes screen); without it a shared home-pad photo is shown. */
+export type LandingSite = { id: string; en: string; mn: string; latitude?: number | null; longitude?: number | null; photo?: { key: string; focalX: number; focalY: number } };
 /** Sites whose exact pad is not confirmed: the map shows this area (radius in metres) without a pin or directions, until the
  *  coordinates are entered on the Routes screen. */
 export const landingAreas: Readonly<Record<string, { lat: number; lng: number; radius: number }>> = {

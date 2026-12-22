@@ -33,17 +33,18 @@ const captionOf: Partial<Record<keyof SiteText, keyof SiteText>> = { fact3Value:
 export type StatAircraft = { name: string; seats?: number };
 
 /** The statistics to show, in order, with unfilled figures left out. Without fleet data the client's aircraft (an EC145, 8 seats) shows. */
-export function companyStats(cms: SiteText, locale: Locale, aircraft?: StatAircraft): { value: string; label: string; wide?: boolean }[] {
+/** `id`: the figure's place in the website editor's saved order (home.stats). */
+export function companyStats(cms: SiteText, locale: Locale, aircraft?: StatAircraft): { id: string; value: string; label: string; wide?: boolean }[] {
   const figures = shown.flatMap((id) => {
     const { source } = companyStatsConfig.find((entry) => entry.id === id)!;
     const value = String(cms[source.value] ?? "").trim();
     const caption = source.label?.[locale] ?? String(cms[captionOf[source.value] ?? source.value] ?? "").trim();
-    return value && caption ? [{ value, label: caption }] : [];
+    return value && caption ? [{ id, value, label: caption }] : [];
   });
   return [
     ...figures,
-    { value: `${(aircraft?.seats ?? 8) * 2} ${homeCopy[locale].passengers}`, label: seatsCaption[locale], wide: true },
-    { value: aircraft?.name ?? "Airbus EC145", label: aircraftCaption[locale], wide: true },
+    { id: "seats", value: `${(aircraft?.seats ?? 8) * 2} ${homeCopy[locale].passengers}`, label: seatsCaption[locale], wide: true },
+    { id: "aircraft", value: aircraft?.name ?? "Airbus EC145", label: aircraftCaption[locale], wide: true },
   ];
 }
 

@@ -20,6 +20,8 @@ import { experienceCopy, landingAreas, type LandingSite } from "@/lib/experience
 import { getMediaSlots } from "@/lib/content";
 import { inStock, priceLabel, shopText, type ShopProduct } from "@/lib/shop-types";
 import SlotImage from "@/components/SlotImage";
+import type { HomeCard } from "@/lib/home-cards";
+import { applyOrder } from "@/lib/layout-order";
 import styles from "./HomeEditorial.module.css";
 
 // The home page sections of the December 2026 design ("Home - Section 02"), below the aircraft band and the figures:
@@ -34,7 +36,12 @@ export function BarHeading({ id, children, gold = false }: { id: string; childre
 }
 
 /** Popular destinations as panels in the Lounge feature's style, the photo side alternating. Each image remains editable in the site photo editor. */
-export function Destinations({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
+/** Popular Destinations: the four built-in panels and the ones staff added (website editor), in the editor's order without the ones
+ *  it hid (`order`, `hidden`: layout scope home.destinations). */
+export function Destinations({ locale, cms, services, slots, added = [], order, hidden }: {
+  locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[];
+  added?: HomeCard<"destinations">[]; order?: readonly string[]; hidden?: readonly string[];
+}) {
   const t = homeCopy[locale];
   const trip = (id: CharterServiceId, slot: string, image?: string): PeekService[] => {
     const service = services.find((item) => item.id === id);
@@ -51,9 +58,16 @@ export function Destinations({ locale, cms, services, slots }: { locale: Locale;
     ...trip("scenic-tour", "home-dest-scenic", "/img/ajet/ec145-rooftop-clouds.webp"),
     ...trip("resort-transfers", "home-dest-resort", "/img/ajet/butele-winter-ec145.webp"),
     ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-river-valley.webp"),
+    ...added.map(({ id, content }): PeekService => ({
+      id, title: content.title[locale], href: content.href || `/${locale}`, noButton: !content.href,
+      photo: { src: mediaUrl(content.imageKey), srcSet: photoSrcSet(content.imageKey), alt: content.alt[locale] || content.title[locale], style: { objectPosition: `${content.focalX}% ${content.focalY}%` } },
+      paragraphs: paragraphs(content.body[locale]), lists: [], facts: [], gallery: [],
+    })),
   ];
+  const shown = applyOrder(cards, order, (card) => card.id, hidden);
+  if (shown.length === 0) return null;
   // Some older CMS entries lead with the company name. Keep this editorial feature focused on the experience.
-  const editorialCards = cards.map((card) => ({
+  const editorialCards = shown.map((card) => ({
     ...card,
     paragraphs: card.paragraphs.map((text) => companyVoice(text, locale)),
   }));
@@ -63,7 +77,7 @@ export function Destinations({ locale, cms, services, slots }: { locale: Locale;
         <header className={styles.destinationHeader}>
           <BarHeading id="destinations-title" gold>{t.destinationsTitle}</BarHeading>
         </header>
-        <ServicePeek services={editorialCards} editorial editorialLabel={t.destinationLabel}
+        <ServicePeek services={editorialCards} editorial editorialLabel={t.destinationLabel} list="home.destinations"
           labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook, more: t.discover, previous: t.prev, next: t.next }} />
       </div>
     </section>
@@ -127,11 +141,12 @@ export function ServiceIcon({ id }: { id: string }) {
 }
 
 /** The services on the home and Services pages. The car service is offered on the request form only. */
-const SHOWN_SERVICES: CharterServiceId[] = ["airport-express", "air-ambulance", "photo-film", "scenic-tour", "special-events", "resort-transfers"];
+const SHOWN_SERVICES = new Set<CharterServiceId>(["airport-express", "air-ambulance", "photo-film", "scenic-tour", "special-events", "resort-transfers"]);
 
-/** Their cards. `slots` (home page): each card's photo can be replaced on its own. */
+/** Their cards, in the order and with the shown/hidden choice of the admin Services screen (getCharterServices() sorts and leaves out
+ *  hidden ones). `slots` (home page): each card's photo can be replaced on its own. */
 export const serviceCards = (services: CharterService[], locale: Locale, slots?: readonly MediaSlot[]) =>
-  SHOWN_SERVICES.flatMap((id) => services.filter((service) => service.id === id)).map((service) => peekService(service, locale, slots));
+  services.filter((service) => SHOWN_SERVICES.has(service.id)).map((service) => peekService(service, locale, slots));
 
 /** A service as ServicePeek shows it: the card photo (with `slots`, a home photo slot: home-service-<id>, or `card` for another
  *  slot and its photo), the text, facts and the service's other photos. */
@@ -190,7 +205,7 @@ const smallHospitalStill = mediaUrl("/img/ajet/emergency-intermed-poster.webp");
 /** The blog posts, above the weather, without the posts about partners (those are in PartnersSection below). Pressing a card grows
  *  it into a window with the post's opening (BlogPeek). */
 export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteText; posts: PublicBlogPost[] }) {
-  const own = posts.filter((post) => !isPartnerPost(post.id));
+  const own = posts.filter((post) => !isPartnerPost(post));
   if (own.length === 0) return null;
   return (
     <section id="home-blog" className="nd-section" aria-labelledby="home-blog-title">
@@ -203,7 +218,7 @@ export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteT
 /** "Partners", under the blog (client, 22 December 2026): the posts about partners and partner resorts, in the blog's panels and
  *  window. */
 export function PartnersSection({ locale, posts }: { locale: Locale; posts: PublicBlogPost[] }) {
-  const about = posts.filter((post) => isPartnerPost(post.id));
+  const about = posts.filter((post) => isPartnerPost(post));
   if (about.length === 0) return null;
   const title = pageText[locale === "mn" ? "mn" : "en"].homeSections.partnersTitle;
   return (
@@ -240,7 +255,7 @@ function peekPosts(posts: PublicBlogPost[], locale: Locale) {
   });
 }
 
-/** The four helipad photo slots (lib/photo-slots.ts), repeated when there are more sites. */
+/** The four helipad photo slots (lib/photo-slots.ts), repeated when there are more sites, for sites without a photo of their own. */
 const padSlots = ["home-pad-1", "home-pad-2", "home-pad-3", "home-pad-4"];
 
 /** "Where we can set you down in Ulaanbaatar": the landing sites from the admin Routes screen. A card opens a map
@@ -260,7 +275,10 @@ export function Helipads({ locale, cms, sites, slots }: { locale: Locale; cms: S
             return {
               id: site.id, name: site[locale],
               point: site.latitude != null && site.longitude != null ? { lat: site.latitude, lng: site.longitude } : landingAreas[site.id] ?? null,
-              photo: { src: photo.src, srcSet: photoSrcSet(photo.image), style: photo.style, slot: photo["data-slot"] },
+              // A site's own photo (Routes screen) is not a shared slot, so the on-site editor leaves it alone.
+              photo: site.photo
+                ? { src: mediaUrl(site.photo.key), srcSet: photoSrcSet(site.photo.key), style: { objectPosition: `${site.photo.focalX}% ${site.photo.focalY}%` } }
+                : { src: photo.src, srcSet: photoSrcSet(photo.image), style: photo.style, slot: photo["data-slot"] },
             };
           })} />
       </div>

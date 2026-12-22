@@ -35,7 +35,7 @@ export default async function BlogPost({ params }: Props) {
     <article className="nd-page nd-article">
       {post.image && <img className="nd-article__photo" src={post.image.src} alt={post.image.alt} style={{ objectPosition: post.image.objectPosition }} />}
       <div className="fig-wrap">
-        {post.partner && <p className="nd-article__partner"><PartnerMark id={post.partner} size="md" light /></p>}
+        {post.partner?.logo && <p className="nd-article__partner"><PartnerMark id={post.partner} size="md" light /></p>}
         <h1 className="nd-page-title">{post.title}</h1>
         <div className="nd-article__body">{paragraphs(post.body).map((text, index) => <p key={index}>{text}</p>)}</div>
       </div>

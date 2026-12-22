@@ -1,4 +1,5 @@
 import type { BlogPost } from "@/lib/blog-types";
+import { partnerPosts } from "@/lib/partners";
 
 // The first blog posts: the helicopter information the client asked for in the blog (December 2026). Migration 0036 writes the same
 // posts into blog_posts, where they are edited, unpublished or deleted on the admin Blog screen like any other post. lib/blog.ts shows
@@ -16,7 +17,7 @@ const post = (
 ): BlogPost => ({
   id, titleMn: mn.title, titleEn: en.title, bodyMn: mn.body, bodyEn: en.body,
   imageKey, focalX: 50, focalY, altMn: mn.alt, altEn: en.alt,
-  published: true, publishedAt, updatedBy: "", updatedAt: publishedAt,
+  published: true, publishedAt, partnerId: partnerPosts[id] ?? null, updatedBy: "", updatedAt: publishedAt,
 });
 
 export const builtInBlogPosts: BlogPost[] = [

@@ -12,10 +12,16 @@ const isEditableKey = (key: string) => isCmsCopyKey(key) || isUiTextKey(key);
 import { defaultMediaSlots } from "@/lib/media";
 import { isLayoutScope } from "@/lib/layout-order";
 import { readLayout, writeLayout, type LayoutSnapshot } from "@/lib/layout-store";
+import { homeCardLists, homeCardSchemas, isHomeCardId, type HomeCardList } from "@/lib/home-cards";
+import { writeHomeCard } from "@/lib/home-cards-store";
+import { isBuiltInPartner, partnerContentSchema, PARTNER_ID_PATTERN } from "@/lib/partners";
+import { writePartner } from "@/lib/partners-store";
 
 export const runtime = "nodejs";
 
-const entityType = z.enum(["copy", "photo", "price", "aircraft", "destination", "layout"]);
+const entityType = z.enum(["copy", "photo", "price", "aircraft", "destination", "layout", "card", "partner"]);
+/** Cards and partners staff added can be removed, so their history is listed for the whole kind (id "*"), deleted ones included. */
+const listedByKind = new Set(["card", "partner"]);
 const restoreSchema = z.object({
   action: z.literal("restore"),
   entityType,
@@ -36,6 +42,15 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
   const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
     .filter((key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null));
   if (type === "copy") return locale === "mn" ? "Бичвэр өөрчилсөн" : "Text updated";
+  if (type === "card" || type === "partner") {
+    // A card's title or figure, or a partner's name; then whether it was added, changed or removed.
+    const item = snapshot.after ?? snapshot.before ?? {};
+    const content = isRecord(item.content) ? item.content : item;
+    const title = isRecord(content.title) ? content.title[locale] : isRecord(content.label) ? `${String(content.value ?? "")} ${String(content.label[locale] ?? "")}` : content.name;
+    const what = !snapshot.before ? (locale === "mn" ? "нэмсэн" : "added") : !snapshot.after ? (locale === "mn" ? "устгасан" : "removed") : (locale === "mn" ? "зассан" : "changed");
+    const noun = type === "card" ? (locale === "mn" ? "Карт" : "Card") : (locale === "mn" ? "Хамтрагч" : "Partner");
+    return `${noun} ${what}: ${typeof title === "string" ? title.trim() : ""}`;
+  }
   if (type === "layout") {
     // Arranging or hiding sections (website editor). No row before or after means the page's own order.
     const parts = [
@@ -65,7 +80,7 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
 
 function revalidateEntity(type: string) {
   revalidatePublicContent();
-  if (type === "copy" || type === "layout") {
+  if (type === "copy" || type === "layout" || type === "partner") {
     revalidatePath("/[locale]", "layout");
     return;
   }
@@ -86,11 +101,12 @@ export async function GET(request: Request) {
   }
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503 });
+  const wholeKind = id === "*" && listedByKind.has(parsedType.data);
   const result = await db.prepare(
     `SELECT id, entity_type, entity_id, snapshot_json, actor, created_at
-     FROM content_revisions WHERE entity_type = ? AND entity_id = ?
-     ORDER BY id DESC LIMIT 20`,
-  ).bind(parsedType.data, id).all<RevisionRow>();
+     FROM content_revisions WHERE entity_type = ? AND (? OR entity_id = ?)
+     ORDER BY id DESC LIMIT ${wholeKind ? 40 : 20}`,
+  ).bind(parsedType.data, wholeKind, id).all<RevisionRow>();
   if (!result.success) return NextResponse.json({ ok: false, error: "Could not load change history." }, { status: 500 });
   const items = result.results.map((row) => {
     let parsed: Snapshot = { before: null, after: null };
@@ -100,7 +116,7 @@ export async function GET(request: Request) {
     } catch (error) {
       console.error(`[admin] Invalid change history revision ${row.id}.`, error);
     }
-    return { id: row.id, actor: row.actor, createdAt: row.created_at, summary: summary(row.entity_type, parsed, locale) };
+    return { id: row.id, entityId: row.entity_id, actor: row.actor, createdAt: row.created_at, summary: summary(row.entity_type, parsed, locale) };
   });
   return NextResponse.json({ ok: true, items });
 }
@@ -121,6 +137,8 @@ export async function POST(request: Request) {
     (type === "copy" && (!/^(mn|en):[A-Za-z0-9]+$/.test(id) || !isEditableKey(id.slice(3)))) ||
     (type === "photo" && !/^(hero|membership|corporate|journey-0[1-7])$/.test(id)) ||
     (type === "layout" && !isLayoutScope(id)) ||
+    (type === "card" && !isHomeCardId(id)) ||
+    (type === "partner" && (!PARTNER_ID_PATTERN.test(id) || isBuiltInPartner(id))) ||
     (type !== "copy" && type !== "photo" && type !== "layout" && !/^[a-z0-9-]{2,80}$/.test(id))
   ) return NextResponse.json({ ok: false, error: "Choose a valid item." }, { status: 400 });
 
@@ -150,6 +168,29 @@ export async function POST(request: Request) {
     if (JSON.stringify(await readLayout(db, id)) !== JSON.stringify(snapshot)) {
       await db.transaction((tx) => writeLayout(tx, id, snapshot, authorization.email, "layout_restored"));
     }
+    revalidateEntity(type);
+    return NextResponse.json({ ok: true });
+  }
+  if (type === "card") {
+    // The card as it was before that change, or no card (the change added it). Recorded as a new change.
+    let snapshot: { list: HomeCardList; content: unknown } | null = null;
+    if (restore) {
+      const list = homeCardLists.find((name) => name === restore.list);
+      const content = list && homeCardSchemas[list].safeParse(restore.content);
+      if (!list || !content?.success) return NextResponse.json({ ok: false, error: "This saved version cannot be restored." }, { status: 500 });
+      snapshot = { list, content: content.data };
+    }
+    await db.transaction((tx) => writeHomeCard(tx, id, snapshot, authorization.email, "home_card_restored"));
+    revalidateEntity(type);
+    return NextResponse.json({ ok: true });
+  }
+  if (type === "partner") {
+    const content = restore ? partnerContentSchema.safeParse(restore) : null;
+    if (content && !content.success) return NextResponse.json({ ok: false, error: "This saved version cannot be restored." }, { status: 500 });
+    if (!content && await db.prepare("SELECT 1 FROM blog_posts WHERE partner_id = ?").bind(id).first()) {
+      return NextResponse.json({ ok: false, error: "A blog post is about this partner. Choose another partner for the post first." }, { status: 409 });
+    }
+    await db.transaction((tx) => writePartner(tx, id, content ? content.data : null, authorization.email, "partner_restored"));
     revalidateEntity(type);
     return NextResponse.json({ ok: true });
   }

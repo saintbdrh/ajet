@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { builtInBlogPosts } from "@/lib/blog-seed";
 import { partnerPosts } from "@/lib/partners";
+import { getPartnerBadges } from "@/lib/partners-store";
 import type { BlogPost, PublicBlogPost } from "@/lib/blog-types";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase, type Database } from "@/lib/db";
@@ -15,12 +16,14 @@ type Row = {
   id: string; title_mn: string; title_en: string; body_mn: string; body_en: string;
   image_key: string | null; focal_x: number; focal_y: number; alt_mn: string; alt_en: string;
   published: number; published_at: string | null; updated_by: string; updated_at: string;
+  /** Missing before migration 0058, which fills it in for the built-in partner posts (until then lib/partners.ts partnerPosts says). */
+  partner_id?: string | null;
 };
 
 const postFromRow = (row: Row): BlogPost => ({
   id: row.id, titleMn: row.title_mn, titleEn: row.title_en, bodyMn: row.body_mn, bodyEn: row.body_en,
   imageKey: row.image_key, focalX: row.focal_x, focalY: row.focal_y, altMn: row.alt_mn, altEn: row.alt_en,
-  published: row.published === 1, publishedAt: row.published_at, updatedBy: row.updated_by, updatedAt: row.updated_at,
+  published: row.published === 1, publishedAt: row.published_at, partnerId: row.partner_id === undefined ? partnerPosts[row.id] ?? null : row.partner_id, updatedBy: row.updated_by, updatedAt: row.updated_at,
 });
 
 /** Every post for the admin screen: drafts first by last change, then published ones by date. */
@@ -55,12 +58,13 @@ export async function getPublicBlogPosts(locale: Locale): Promise<PublicBlogPost
   let posts: BlogPost[];
   try { posts = await publishedPosts(); } catch (error) { console.error("[blog] Posts unavailable", error); return []; }
   const mn = locale === "mn";
+  const badge = await getPartnerBadges();
   return posts.map((post) => {
     const title = mn ? post.titleMn : post.titleEn;
     return {
       id: post.id, title, body: mn ? post.bodyMn : post.bodyEn, date: post.publishedAt,
       image: post.imageKey ? { src: mediaUrl(post.imageKey), alt: (mn ? post.altMn : post.altEn) || title, objectPosition: `${post.focalX}% ${post.focalY}%` } : null,
-      partner: partnerPosts[post.id],
+      partner: badge(post.partnerId),
     };
   });
 }

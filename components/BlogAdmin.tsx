@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import ImagePicker from "@/components/ImagePicker";
+import PartnersAdmin, { usePartners } from "@/components/PartnersAdmin";
+import { adminText } from "@/lib/admin-dictionary";
 import { BLOG_BODY_MAX, BLOG_TITLE_MAX, type BlogFields, type BlogPost } from "@/lib/blog-types";
 import { formatShortMoment } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
@@ -34,14 +36,15 @@ const words = {
   },
 };
 
-const blank: BlogFields = { titleMn: "", titleEn: "", bodyMn: "", bodyEn: "", imageKey: null, focalX: 50, focalY: 50, altMn: "", altEn: "", published: false };
+const blank: BlogFields = { titleMn: "", titleEn: "", bodyMn: "", bodyEn: "", imageKey: null, focalX: 50, focalY: 50, altMn: "", altEn: "", published: false, partnerId: null };
 const fieldsOf = (post: BlogPost): BlogFields => ({
   titleMn: post.titleMn, titleEn: post.titleEn, bodyMn: post.bodyMn, bodyEn: post.bodyEn, imageKey: post.imageKey,
-  focalX: post.focalX, focalY: post.focalY, altMn: post.altMn, altEn: post.altEn, published: post.published,
+  focalX: post.focalX, focalY: post.focalY, altMn: post.altMn, altEn: post.altEn, published: post.published, partnerId: post.partnerId,
 });
 
 export default function BlogAdmin({ locale }: { locale: Locale }) {
   const w = words[locale];
+  const partners = usePartners();
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
   // null: no form open; "new": writing a new post; otherwise the id of the post being edited.
   const [editing, setEditing] = useState<string | null>(null);
@@ -123,6 +126,14 @@ export default function BlogAdmin({ locale }: { locale: Locale }) {
           <label>{w.titleEn} <small>({draft.titleEn.length}/{BLOG_TITLE_MAX})</small><input required maxLength={BLOG_TITLE_MAX} value={draft.titleEn} onChange={(event) => set({ titleEn: event.target.value })} /></label>
           <label>{w.bodyMn} <small>{w.bodyHint}</small><textarea rows={8} maxLength={BLOG_BODY_MAX} value={draft.bodyMn} onChange={(event) => set({ bodyMn: event.target.value })} /></label>
           <label>{w.bodyEn} <small>{w.bodyHint}</small><textarea rows={8} maxLength={BLOG_BODY_MAX} value={draft.bodyEn} onChange={(event) => set({ bodyEn: event.target.value })} /></label>
+          <label>{adminText(locale, "partnerField")} <small>{adminText(locale, "partnerHint")}</small>
+            <select value={draft.partnerId ?? ""} onChange={(event) => set({ partnerId: event.target.value || null })}>
+              <option value="">{adminText(locale, "partnerNone")}</option>
+              {partners.choices.map((partner) => <option key={partner.id} value={partner.id}>{partner.name}</option>)}
+              {/* A partner the list has not loaded yet keeps its choice. */}
+              {draft.partnerId && !partners.choices.some((partner) => partner.id === draft.partnerId) && <option value={draft.partnerId}>{draft.partnerId}</option>}
+            </select>
+          </label>
           <label className="admin-tag-picker__option"><input type="checkbox" checked={draft.published} onChange={(event) => set({ published: event.target.checked })} /> {w.publish}</label>
           {draft.published && (!draft.bodyMn.trim() || !draft.bodyEn.trim()) && <p><small>{w.publishHint}</small></p>}
           <div className="admin-blog__actions">
@@ -150,6 +161,7 @@ export default function BlogAdmin({ locale }: { locale: Locale }) {
           </tbody>
         </table></div>
       )}
+      {!editing && <PartnersAdmin locale={locale} partners={partners} />}
     </section>
   );
 }

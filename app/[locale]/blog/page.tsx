@@ -22,7 +22,7 @@ export default async function Blog({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
   const [cms, all] = await Promise.all([getSiteText(locale), getPublicBlogPosts(locale)]);
   // The posts about partners are in the home page's Partners section, not here (client, 22 December 2026).
-  const posts = all.filter((post) => !isPartnerPost(post.id));
+  const posts = all.filter((post) => !isPartnerPost(post));
   const copy = blogPageCopy[locale];
   return (
     <div className="nd-page">

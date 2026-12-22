@@ -243,6 +243,15 @@
 .admin-blog__label { margin: 0 0 .4rem; font-weight: 600; }
 .admin-blog__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .admin-blog__remove { margin-left: auto; color: #b3261e; }
+/* Partners under the blog posts: logo, name, Edit (built-in ones are read-only). */
+.admin-place-tools { display: inline-flex; align-items: center; gap: .35rem; }
+.admin-card-form { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; }
+.admin-partners { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #dbe2e5; }
+.admin-partners h3 { margin: 0; }
+.admin-partner-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.admin-partner-list li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem .6rem; background: #fff; border: 1px solid #dbe2e5; border-radius: 8px; font-size: 14px; }
+.admin-partner-list img, .admin-partner-list li > span { width: 3.5rem; height: 1.75rem; object-fit: contain; }
+.admin-partner-list li.is-built-in small { color: #526872; }
 
 /* Orders & enquiries (components/InboxAdmin.tsx) */
 .admin-inbox .admin-form > * { grid-column: 1 / -1; }

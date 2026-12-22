@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import AdminHistory from "@/components/AdminHistory";
+import HomeCardForm from "@/components/HomeCardForm";
 import { listLabel } from "@/components/editor/strings";
 import { adminText, type AdminCopyKey } from "@/lib/admin-dictionary";
 import { apiRequest } from "@/lib/api-client";
+import { isHomeCardId, type HomeCard, type HomeCardContent, type HomeCardList } from "@/lib/home-cards";
 import type { Locale } from "@/lib/i18n";
 import { homeSectionIds, moveItem, type HomeSectionId } from "@/lib/layout-order";
 import { pageName } from "@/lib/page-names";
@@ -13,7 +15,8 @@ import { sitemapPaths } from "@/lib/sitemap-paths";
 // The website editor inside the admin: the real page in a frame with the on-site editor switched on (click a text or a
 // photo to change it, then Publish in the page's own toolbar), a page list, phone/tablet/desktop widths, and a Sections
 // panel: drag a section (or use its arrows) to change the order, switch it off to hide it, Edit to open the screen that
-// holds its content, and History to put an earlier arrangement back. Each change applies to the live site straight away;
+// holds its content, and History to put an earlier arrangement back. Popular Destinations and the figures also take cards of their own
+// (Add card, then Edit or Remove on the card's row; lib/home-cards.ts). Each change applies to the live site straight away;
 // hidden items stay visible here (faded) so they can be shown again.
 
 type Device = "desktop" | "tablet" | "phone";
@@ -49,6 +52,11 @@ const sectionNames: Record<string, Record<Locale, string>> = {
   facts: { mn: "Тоон баримтын зурвас", en: "Key facts strip" },
 };
 
+/** The lists that take cards staff add, by their layout scope. */
+const cardLists: Record<string, HomeCardList> = { "home.destinations": "destinations", "home.stats": "stats" };
+/** The open card form: a new card for a list (`id` null) or an added card. */
+type CardForm = { list: HomeCardList; id: string | null; content: HomeCardContent[HomeCardList] | null };
+
 const isHomeSection = (id: string): id is HomeSectionId => (homeSectionIds as readonly string[]).includes(id);
 
 /** The admin screen that holds each home section's content (the Weather band has none: it is live data). */
@@ -64,7 +72,8 @@ function readLists(doc: Document, lang: Locale): List[] {
     items: Array.from(list.querySelectorAll<HTMLElement>("[data-ajet-item]"))
       .filter((item) => item.parentElement?.closest("[data-ajet-list]") === list)
       .map((item) => {
-        const heading = item.querySelector("h1, h2, h3, h4")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+        // `data-ajet-label`: a name for items without a heading (the figures).
+        const heading = (item.getAttribute("data-ajet-label") ?? item.querySelector("h1, h2, h3, h4")?.textContent)?.replace(/\s+/g, " ").trim() ?? "";
         const id = item.getAttribute("data-ajet-item") ?? "";
         // The home page's sections always use their admin names: some have no heading, and a heading can be any text.
         if (list.getAttribute("data-ajet-list") === "home.sections" && isHomeSection(id)) return { id, label: adminText(lang, `homeSection_${id}` as AdminCopyKey) };
@@ -91,6 +100,16 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
   const [dragging, setDragging] = useState<{ scope: string; id: string } | null>(null);
   const [historyKey, setHistoryKey] = useState(0);
   const dropped = useRef(false);
+  const [cards, setCards] = useState<HomeCard[]>([]);
+  const [cardForm, setCardForm] = useState<CardForm | null>(null);
+
+  const loadCards = useCallback(async () => {
+    try {
+      const value = await apiRequest<{ cards?: HomeCard[] }>("/api/admin/home-cards", undefined, { cache: "no-store" });
+      setCards(value.cards ?? []);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
+  }, []);
+  useEffect(() => { void Promise.resolve().then(loadCards); }, [loadCards]);
 
   const loadHidden = useCallback(async () => {
     try {
@@ -107,7 +126,7 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
   const loads = useRef(0);
   // `keepNotice`: a reload after a save keeps its "Saved" message.
   const open = (nextLang: Locale, nextPath: string, keepNotice = false) => {
-    setLoading(true); setLists([]); setRendered([]); if (!keepNotice) setNotice("");
+    setLoading(true); setLists([]); setRendered([]); setCardForm(null); if (!keepNotice) setNotice("");
     loads.current += 1;
     setSrc(`${previewUrl(nextLang, nextPath)}&n=${loads.current}`);
   };
@@ -186,6 +205,22 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
   }
 
   const ids = (list: List) => list.items.map((item) => item.id);
+
+  /** Adds or saves a card, or removes it (`content` null), then reloads the page in the frame to show it. */
+  async function saveCard(form: CardForm, content: HomeCardContent[HomeCardList] | null) {
+    if (!content && !window.confirm(adminText(locale, "cardConfirmRemove"))) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const value = await apiRequest<{ cards?: HomeCard[] }>(form.id ? `/api/admin/home-cards/${form.id}` : "/api/admin/home-cards", {
+        method: !form.id ? "POST" : content ? "PUT" : "DELETE",
+        body: content ? JSON.stringify(form.id ? { content } : { list: form.list, content }) : undefined,
+      });
+      setCards(value.cards ?? []);
+      setNotice(adminText(locale, content ? "cardSaved" : "cardRemoved"));
+      setHistoryKey((key) => key + 1);
+      open(lang, path, true);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); } finally { setBusy(false); }
+  }
 
   return (
     <section className="admin-panel admin-users admin-site-editor">
@@ -273,15 +308,37 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
                           <span aria-hidden="true" />
                         </label>
                         {screen && onOpenScreen && <button type="button" className="admin-link" onClick={() => onOpenScreen(screen)}>{adminText(locale, "sectionEdit")}</button>}
+                        {cardLists[list.scope] && isHomeCardId(item.id) && (
+                          <button type="button" className="admin-link" disabled={busy}
+                            onClick={() => setCardForm({ list: cardLists[list.scope], id: item.id, content: cards.find((card) => card.id === item.id)?.content ?? null })}>
+                            {adminText(locale, "cardEdit")}
+                          </button>
+                        )}
                       </span>
                     </li>
                   );
                 })}
               </ol>
+              {cardLists[list.scope] && (cardForm?.list === cardLists[list.scope] ? (
+                <HomeCardForm key={cardForm.id ?? "new"} locale={locale} list={cardForm.list} content={cardForm.content} busy={busy}
+                  onSave={(content) => void saveCard(cardForm, content)} onCancel={() => setCardForm(null)}
+                  onRemove={cardForm.id ? () => void saveCard(cardForm, null) : undefined} />
+              ) : (
+                <>
+                  <p><small>{adminText(locale, "cardBuiltInHint")}</small></p>
+                  <button type="button" className="admin-link" disabled={busy} onClick={() => setCardForm({ list: cardLists[list.scope], id: null, content: null })}>
+                    + {adminText(locale, list.scope === "home.stats" ? "statAdd" : "cardAdd")}
+                  </button>
+                </>
+              ))}
               <AdminHistory key={`${list.scope}-${historyKey}`} entityType="layout" entityId={list.scope} locale={locale}
                 onRestored={() => { setNotice(adminText(locale, "sectionRestored")); setHistoryKey((key) => key + 1); void loadHidden(); open(lang, path, true); }} />
             </div>
           ))}
+          {lists.some((list) => cardLists[list.scope]) && (
+            <AdminHistory key={`cards-${historyKey}`} entityType="card" entityId="*" locale={locale} label={adminText(locale, "cardHistory")}
+              onRestored={() => { setNotice(adminText(locale, "sectionRestored")); setHistoryKey((key) => key + 1); void loadCards(); open(lang, path, true); }} />
+          )}
         </aside>
       </div>
     </section>

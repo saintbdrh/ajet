@@ -86,6 +86,8 @@ const editorStrings = {
     list_home_ways: "Home page: ways to fly cards",
     list_services_cards: "Services page: order of the services",
     list_home_sections: "Home page: sections",
+    list_home_destinations: "Popular destinations: cards",
+    list_home_stats: "A-JET in numbers: figures",
     list_home_page: "Home page: sections",
   },
   mn: {
@@ -169,6 +171,8 @@ const editorStrings = {
     list_home_ways: "Нүүр хуудас: нисэх аргуудын картууд",
     list_services_cards: "Үйлчилгээний хуудас: үйлчилгээний дараалал",
     list_home_sections: "Нүүр хуудас: хэсгүүд",
+    list_home_destinations: "Түгээмэл чиглэлүүд: картууд",
+    list_home_stats: "Тоон үзүүлэлт: тоонууд",
     list_home_page: "Нүүр хуудас: хэсгүүд",
   },
 } satisfies Record<Locale, Record<string, string>>;

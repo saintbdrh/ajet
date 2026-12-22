@@ -24,6 +24,8 @@ type Photo = { src: string; srcSet?: string; alt: string; style?: CSSProperties;
 export type PeekService = {
   id: string; book?: CharterServiceId; title: string; href: string; photo: Photo;
   paragraphs: string[]; lists: { title?: string; items: string[] }[]; facts: string[]; gallery: Photo[];
+  /** No button in the window (a card staff added without a link). */
+  noButton?: boolean;
   /** The partners the service is run with: each logo with a line about it under "Partner(s)". */
   partners?: { label: string; items: { id: PartnerId; about: string }[] };
 };
@@ -34,8 +36,9 @@ const CardPhoto = ({ photo, title, sizes }: { photo: Photo; title: string; sizes
 
 type RailProps = { heading: ReactNode; label: string };
 
-export default function ServicePeek({ services, labels, rail, editorial = false, editorialLabel }: {
-  services: PeekService[]; labels: { close: string; book: string; more: string; previous: string; next: string }; rail?: RailProps; editorial?: boolean; editorialLabel?: string;
+/** `list`: the website editor's name for the cards (data-ajet-list), so they can be arranged and hidden there. */
+export default function ServicePeek({ services, labels, rail, editorial = false, editorialLabel, list }: {
+  services: PeekService[]; labels: { close: string; book: string; more: string; previous: string; next: string }; rail?: RailProps; editorial?: boolean; editorialLabel?: string; list?: string;
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -61,7 +64,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
   // `anchors`: give each card its id as an anchor (the Services page grid; the home rail repeats some services, so it has none).
   const cards = (anchors: boolean) => services.map((service, index) => (
     editorial ? (
-      <li key={service.id} id={anchors ? service.id : undefined} className={`${styles.destinationRow}${index % 2 === 1 ? ` ${styles.photoRight}` : ""}`}>
+      <li key={service.id} id={anchors ? service.id : undefined} data-ajet-item={list ? service.id : undefined} className={`${styles.destinationRow}${index % 2 === 1 ? ` ${styles.photoRight}` : ""}`}>
         <Link className={styles.destinationPhoto} href={service.href} aria-label={service.title} onClick={(event) => peek(service, event)}>
           <CardPhoto photo={service.photo} title={service.title} sizes="(max-width: 760px) 100vw, 68vw" />
         </Link>
@@ -87,7 +90,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
   return (
     <>
       {editorial ? (
-        <ol className={styles.destinationList}>{cards(false)}</ol>
+        <ol className={styles.destinationList} data-ajet-list={list}>{cards(false)}</ol>
       ) : rail ? (
         <Rail {...rail}>{cards(false)}</Rail>
       ) : (
@@ -127,7 +130,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
                 </ul>
               </section>
             )}
-            {shown.book
+            {shown.noButton ? null : shown.book
               ? <button type="button" className="nd-button nd-button--small" onClick={() => book(shown.book!)}>{labels.book}</button>
               : <Link className="nd-button nd-button--small" href={shown.href}>{labels.more}</Link>}
           </div>

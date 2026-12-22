@@ -15,10 +15,12 @@ type Props = Omit<Value, "posterKey"> & {
   allowVideo?: boolean;
   wide?: boolean;
   aspectRatio?: number;
+  /** No description fields: the caller writes the text alternative itself (a logo is described by the partner's name). */
+  noAlt?: boolean;
 };
 
 export default function ImagePicker({
-  locale, imageKey, posterKey = null, focalX, focalY, altMn, altEn, onChange, allowVideo = false, wide = false, aspectRatio = 16 / 9,
+  locale, imageKey, posterKey = null, focalX, focalY, altMn, altEn, onChange, allowVideo = false, wide = false, aspectRatio = 16 / 9, noAlt = false,
 }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ url: string; video: boolean } | null>(null);
@@ -119,10 +121,10 @@ export default function ImagePicker({
         {busy ? adminText(locale, "uploading") : imageKey ? adminText(locale, allowVideo ? "changeMedia" : "changePhoto") : adminText(locale, allowVideo ? "chooseMedia" : "choosePhoto")}
       </button>
       {error && <p className="admin-alert error" role="alert">{error}</p>}
-      <div className="admin-two image-picker-alt">
+      {!noAlt && <div className="admin-two image-picker-alt">
         <label>{adminText(locale, "altMn")}<input required maxLength={300} value={altMn} onChange={(event) => onChange({ ...value, altMn: event.target.value })} /></label>
         <label>{adminText(locale, "altEn")}<input required maxLength={300} value={altEn} onChange={(event) => onChange({ ...value, altEn: event.target.value })} /></label>
-      </div>
+      </div>}
     </div>
   );
 }

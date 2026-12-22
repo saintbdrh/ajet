@@ -4,6 +4,7 @@ import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { apiRoute } from "@/lib/api-route";
 import { revalidatePublicContent } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
+import { usableMediaKind } from "@/lib/media-assets";
 import { placeFields } from "@/lib/routes";
 
 // One place: edit it (hide it with is_published), or delete it (routes that used it stop being shown).
@@ -21,9 +22,12 @@ export const PATCH = apiRoute("admin-route-place-update", async (request: Reques
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
   const p = parsed.data;
+  if (p.imageKey !== null && await usableMediaKind(db, p.imageKey) !== "image") {
+    return NextResponse.json({ ok: false, error: "Choose a photo that has finished uploading." }, { status: 400, headers: privateHeaders });
+  }
   const result = await db.prepare(
-    `UPDATE route_places SET kind = ?, name_mn = ?, name_en = ?, latitude = ?, longitude = ?, is_published = ?, order_index = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-  ).bind(p.kind, p.nameMn, p.nameEn, p.latitude, p.longitude, p.isPublished ? 1 : 0, p.orderIndex, authorization.email, id).run();
+    `UPDATE route_places SET kind = ?, name_mn = ?, name_en = ?, latitude = ?, longitude = ?, is_published = ?, order_index = ?, image_key = ?, focal_x = ?, focal_y = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+  ).bind(p.kind, p.nameMn, p.nameEn, p.latitude, p.longitude, p.isPublished ? 1 : 0, p.orderIndex, p.imageKey, p.focalX, p.focalY, authorization.email, id).run();
   if (!result.meta.changes) return NextResponse.json({ ok: false, error: "Place not found." }, { status: 404, headers: privateHeaders });
   await db.prepare("INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, 'route_place_updated', 'route_place', ?, ?)").bind(authorization.email, id, `${p.nameEn} (${p.isPublished ? "published" : "hidden"})`).run();
   revalidatePublicContent();

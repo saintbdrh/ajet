@@ -21,6 +21,7 @@ import MediaView from "@/components/MediaView";
 import { isVideoKey, mediaUrl, slotStill, videoSources } from "@/lib/media";
 import { photoOf, photoProps } from "@/lib/photos";
 import { getLayout } from "@/lib/layout";
+import { getHomeCards } from "@/lib/home-cards-store";
 import { applyOrder, type HomeSectionId } from "@/lib/layout-order";
 import type { ReactNode } from "react";
 
@@ -32,15 +33,24 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [cms, slots, services, sites, posts, fleet, products, layout] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts(), getLayout()]);
+  const [cms, slots, services, sites, posts, fleet, products, layout, cards] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts(), getLayout(), getHomeCards()]);
   const mn = locale === "mn";
   const hero = photoOf(slots, "home-hero");
   const heroPhoto = photoProps(slots, "home-hero", locale);
 
+  // The figures: the built-in ones (the aircraft and its seats last, on their own row), with the ones staff added before that row.
+  const builtInStats = companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder));
+  const stats = applyOrder([
+    ...builtInStats.filter((stat) => !stat.wide),
+    ...cards.stats.map(({ id, content }) => ({ id, value: content.value, label: content.label[locale] })),
+    ...builtInStats.filter((stat) => stat.wide),
+  ], layout.orders["home.stats"], (stat) => stat.id, layout.hidden["home.stats"]);
+
   const sections: { id: HomeSectionId; node: ReactNode }[] = [
-    { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder))} /> },
+    { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={stats} list="home.stats" /> },
     { id: "fleet", node: <FleetShowcase locale={locale} /> },
-    { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} /> },
+    { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} added={cards.destinations}
+      order={layout.orders["home.destinations"]} hidden={layout.hidden["home.destinations"]} /> },
     { id: "services", node: <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} /> },
     { id: "helipads", node: <Helipads locale={locale} cms={cms} sites={sites} slots={slots} /> },
     { id: "blog", node: <BlogSection locale={locale} cms={cms} posts={posts} /> },

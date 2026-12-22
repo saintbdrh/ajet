@@ -135,6 +135,8 @@ flowchart LR
 | `lib/quote-state.ts`, `lib/quote-workflow.ts` | The quote lifecycle table (also enforced by a database trigger) and the transactional functions that change status and revisions |
 | `lib/content-revisions.ts` | Writes `content_revisions` rows |
 | `lib/layout-order.ts`, `lib/layout.ts`, `lib/layout-store.ts` | Which lists can be arranged, how an order is applied, the cached read of `layout_orders`, and saving one list with its revision |
+| `lib/home-cards.ts`, `lib/home-cards-store.ts` | Cards staff add to Popular Destinations and the figures band: shapes and checks (browser-safe), the cached read and saving one card with its revision |
+| `lib/partners.ts`, `lib/partners-store.ts` | Built-in partners and the shape of added ones (browser-safe); the logos of added partners for public pages and saving one with its revision |
 | `lib/money.ts` | Integer minor units ↔ display amounts |
 | `migrations/`, `scripts/migrate.mjs` | Postgres schema and migration runner |
 

@@ -4,6 +4,9 @@ import { Fragment, useCallback, useEffect, useState, type FormEvent } from "reac
 import type { Locale } from "@/lib/i18n";
 import type { AdminPlace, AdminRoute } from "@/lib/routes";
 import { apiRequest as call } from "@/lib/api-client";
+import ImagePicker from "@/components/ImagePicker";
+import { adminText } from "@/lib/admin-dictionary";
+import { moveItem } from "@/lib/layout-order";
 
 // Маршрут (Routes): the places the planner and the airport express offer, named routes (optionally linked to an internal
 // price), and the tours' stops and package price. Content editors and owners.
@@ -37,8 +40,8 @@ const words = {
 
 type Price = { id: string; labelMn: string; labelEn: string; amountMinor: number; currency: string };
 type View = "places" | "routes" | "tours";
-type PlaceDraft = { id?: string; kind: "planner" | "landing_site"; nameMn: string; nameEn: string; latitude: string; longitude: string; isPublished: boolean; orderIndex: string };
-const blankPlace: PlaceDraft = { kind: "planner", nameMn: "", nameEn: "", latitude: "", longitude: "", isPublished: true, orderIndex: "100" };
+type PlaceDraft = { id?: string; kind: "planner" | "landing_site"; nameMn: string; nameEn: string; latitude: string; longitude: string; isPublished: boolean; orderIndex: string; imageKey: string | null; focalX: number; focalY: number };
+const blankPlace: PlaceDraft = { kind: "planner", nameMn: "", nameEn: "", latitude: "", longitude: "", isPublished: true, orderIndex: "100", imageKey: null, focalX: 50, focalY: 50 };
 type StopDraft = { position: string; variant: string; mn: string; en: string };
 type RouteDraft = {
   id?: string; kind: "standard" | "tour"; nameMn: string; nameEn: string; fromPlace: string; toPlace: string; flightMinutes: string; noteMn: string; noteEn: string;
@@ -86,9 +89,15 @@ export default function RoutesAdmin({ locale }: { locale: Locale }) {
     event.preventDefault();
     if (!placeDraft) return;
     const { id, ...draft } = placeDraft;
-    const body = { kind: draft.kind, nameMn: draft.nameMn, nameEn: draft.nameEn, latitude: num(draft.latitude), longitude: num(draft.longitude), isPublished: draft.isPublished, orderIndex: Number(draft.orderIndex) || 0 };
+    const body = { kind: draft.kind, nameMn: draft.nameMn, nameEn: draft.nameEn, latitude: num(draft.latitude), longitude: num(draft.longitude), isPublished: draft.isPublished, orderIndex: Number(draft.orderIndex) || 0,
+      imageKey: draft.kind === "landing_site" ? draft.imageKey : null, focalX: draft.focalX, focalY: draft.focalY };
     void run(async () => { await call(id ? `/api/admin/route-places/${id}` : "/api/admin/route-places", { method: id ? "PATCH" : "POST", body: JSON.stringify(body) }); setPlaceDraft(null); });
   }
+  /** Moves a place up or down among the places of its kind (the home page's Helipads cards follow the landing sites' order). */
+  const movePlace = (place: AdminPlace, to: number) => {
+    const ids = places.filter((item) => item.kind === place.kind).map((item) => item.id);
+    void run(async () => { await call("/api/admin/route-order", { method: "PUT", body: JSON.stringify({ kind: place.kind, ids: moveItem(ids, place.id, to) }) }); });
+  };
   const removePlace = (id: string) => { if (window.confirm(w.confirmRemove)) void run(async () => { await call(`/api/admin/route-places/${id}`, { method: "DELETE" }); setPlaceDraft(null); }); };
 
   function submitRoute(event: FormEvent) {
@@ -138,6 +147,14 @@ export default function RoutesAdmin({ locale }: { locale: Locale }) {
           <label>{w.lat}<input type="number" step="any" min={-90} max={90} required={placeDraft.kind === "planner"} value={placeDraft.latitude} onChange={(event) => setPlaceDraft({ ...placeDraft, latitude: event.target.value })} /></label>
           <label>{w.lng}<input type="number" step="any" min={-180} max={180} required={placeDraft.kind === "planner"} value={placeDraft.longitude} onChange={(event) => setPlaceDraft({ ...placeDraft, longitude: event.target.value })} /></label>
           <label>{w.order}<input type="number" min={0} value={placeDraft.orderIndex} onChange={(event) => setPlaceDraft({ ...placeDraft, orderIndex: event.target.value })} /></label>
+          {placeDraft.kind === "landing_site" && (
+            <div className="concierge-full">
+              <p className="admin-blog__label">{adminText(locale, "padPhoto")} <small>{adminText(locale, "padPhotoHint")}</small></p>
+              <ImagePicker locale={locale} imageKey={placeDraft.imageKey} focalX={placeDraft.focalX} focalY={placeDraft.focalY}
+                altMn={placeDraft.nameMn} altEn={placeDraft.nameEn} aspectRatio={384 / 566} noAlt
+                onChange={(value) => setPlaceDraft({ ...placeDraft, imageKey: value.imageKey, focalX: value.focalX, focalY: value.focalY })} />
+            </div>
+          )}
           <label className="check"><input type="checkbox" checked={placeDraft.isPublished} onChange={(event) => setPlaceDraft({ ...placeDraft, isPublished: event.target.checked })} />{w.published}</label>
           <p className="concierge-full"><small>{w.placeHelp}</small></p>
           <button className="btn" type="submit" disabled={busy}>{busy ? w.saving : w.save}</button>
@@ -147,14 +164,25 @@ export default function RoutesAdmin({ locale }: { locale: Locale }) {
       ) : (
         <>
           <button className="btn" type="button" onClick={() => { setPlaceDraft({ ...blankPlace }); setNotice(""); }}>{w.newPlace}</button>
-          <div className="admin-table-wrap"><table className="admin-table"><tbody>{places.map((place) => (
+          <div className="admin-table-wrap"><table className="admin-table"><tbody>{places.map((place) => {
+            const same = places.filter((item) => item.kind === place.kind);
+            const at = same.indexOf(place);
+            const name = locale === "mn" ? place.nameMn : place.nameEn;
+            return (
             <tr key={place.id}>
               <td data-label={w.nameEn}><strong>{locale === "mn" ? place.nameMn : place.nameEn}</strong><small>{w[place.kind as "planner" | "landing_site"]}</small></td>
               <td data-label={w.lat}>{place.latitude !== null ? `${place.latitude}, ${place.longitude}` : "—"}</td>
               <td data-label={w.published}><span className="admin-state">{place.isPublished ? w.published : w.hidden}</span></td>
-              <td><button type="button" className="admin-link" onClick={() => { setNotice(""); setPlaceDraft({ id: place.id, kind: place.kind as PlaceDraft["kind"], nameMn: place.nameMn, nameEn: place.nameEn, latitude: place.latitude === null ? "" : String(place.latitude), longitude: place.longitude === null ? "" : String(place.longitude), isPublished: place.isPublished, orderIndex: String(place.orderIndex) }); }}>{w.edit}</button></td>
+              <td>
+                <span className="admin-place-tools">
+                  <button type="button" className="admin-icon-button" disabled={busy || at === 0} aria-label={`${adminText(locale, "sectionMoveUp")}: ${name}`} onClick={() => movePlace(place, at - 1)}>↑</button>
+                  <button type="button" className="admin-icon-button" disabled={busy || at === same.length - 1} aria-label={`${adminText(locale, "sectionMoveDown")}: ${name}`} onClick={() => movePlace(place, at + 1)}>↓</button>
+                  <button type="button" className="admin-link" onClick={() => { setNotice(""); setPlaceDraft({ id: place.id, kind: place.kind as PlaceDraft["kind"], nameMn: place.nameMn, nameEn: place.nameEn, latitude: place.latitude === null ? "" : String(place.latitude), longitude: place.longitude === null ? "" : String(place.longitude), isPublished: place.isPublished, orderIndex: String(place.orderIndex), imageKey: place.imageKey, focalX: place.focalX, focalY: place.focalY }); }}>{w.edit}</button>
+                </span>
+              </td>
             </tr>
-          ))}</tbody></table></div>
+            );
+          })}</tbody></table></div>
         </>
       ))}
 

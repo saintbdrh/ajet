@@ -1,7 +1,7 @@
 import type { Database } from "@/lib/db";
 export function contentRevisionStatement(
   db: Database,
-  entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout",
+  entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout" | "card" | "partner",
   entityId: string,
   before: unknown,
   after: unknown,
