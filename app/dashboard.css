@@ -246,6 +246,9 @@
 /* Partners under the blog posts: logo, name, Edit (built-in ones are read-only). */
 .admin-place-tools { display: inline-flex; align-items: center; gap: .35rem; }
 .admin-card-form { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; }
+/* Added cards and partner logos: a photo preview of a sensible size, with readable text while it is empty. */
+:is(.admin-card-form, .admin-partners) .image-picker-preview { max-width: 360px; color: var(--ajet-white); }
+.admin-partners .image-picker-preview { max-width: 240px; }
 .admin-partners { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #dbe2e5; }
 .admin-partners h3 { margin: 0; }
 .admin-partner-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; margin: 0 0 1rem; padding: 0; list-style: none; }

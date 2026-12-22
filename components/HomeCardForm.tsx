@@ -54,7 +54,7 @@ export default function HomeCardForm<L extends HomeCardList>({ locale, list, con
 
   return (
     <form className="admin-form admin-card-form" onSubmit={submit}>
-      <p className="admin-site-editor__legend">{content ? t("cardEditTitle") : t("cardNew")}</p>
+      <p className="admin-site-editor__legend">{list === "stats" ? (content ? t("statEditTitle") : t("statNew")) : content ? t("cardEditTitle") : t("cardNew")}</p>
       {fields}
       <div className="admin-blog__actions">
         <button className="btn" type="submit" disabled={busy}>{t("cardSave")}</button>
