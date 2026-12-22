@@ -4,6 +4,7 @@ import { companyVoice } from "@/lib/company-voice";
 import { servicePath, type CharterService, type CharterServiceId } from "@/lib/charter-services";
 import type { SiteText } from "@/lib/cms-fields";
 import type { LandingSite } from "@/lib/experiences";
+import { partners } from "@/lib/partners";
 import { blogPageCopy, homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl, photoSrcSet, type MediaSlot } from "@/lib/media";
@@ -13,6 +14,7 @@ import BlogPeek from "@/components/home/BlogPeek";
 import LoungePeek from "@/components/home/LoungePeek";
 import { paragraphs, type PublicBlogPost } from "@/lib/blog-types";
 import { pageText } from "@/lib/text/page-text";
+import { serviceRequestText } from "@/lib/text/service-request";
 import { experienceCopy } from "@/lib/experiences";
 import { getMediaSlots } from "@/lib/content";
 import SlotImage from "@/components/SlotImage";
@@ -124,6 +126,21 @@ export function peekService(service: CharterService, locale: Locale, slots?: rea
     lists,
     facts: service.facts.map((fact) => fact.value[locale]),
     gallery: (service.gallery ?? []).filter((src) => src !== image).map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
+    partners: peekPartners(service, locale),
+  };
+}
+
+/** The service's partners for its pop-up, each with a line about it: the medical partners' own lines from the request form, or the
+ *  service's partner text (one partner), or what the partner does. */
+function peekPartners(service: CharterService, locale: Locale): PeekService["partners"] {
+  const ids = service.providers ?? (service.partner ? [service.partner] : []);
+  if (!ids.length) return undefined;
+  const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
+  const info = serviceRequestText[locale === "mn" ? "mn" : "en"].providerInfo;
+  const about = service.details?.partnerAbout?.[locale]?.trim();
+  return {
+    label: ids.length > 1 ? words.partners : words.partner,
+    items: ids.map((id) => ({ id, about: info[id] ?? (ids.length === 1 && about ? about : partners[id].role[locale]) })),
   };
 }
 

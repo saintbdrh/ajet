@@ -162,6 +162,8 @@ export const charterServices: CharterService[] = [
     facts: [],
     note: { mn: "Үнийг зураг авалтын төслөөр тохиролцоно.", en: "The price is agreed per project." },
     partner: "march-nine",
+    // Shown under the March Nine logo in the service's pop-up and page (22 December 2026).
+    details: { partnerAbout: { mn: "Агаарын зураг авалтыг мэргэжлийн March Nine студитэй хамтран хийдэг.", en: "We film together with March Nine, a professional photo and film studio." } },
     request: { service: "photography" },
   },
   {

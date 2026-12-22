@@ -61,7 +61,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         <div className="wrap">
           <BarHeading id="partners-title">{text.partners}</BarHeading>
           <ul className="partner-strip about-partners__row">
-            {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" /><small>{partners[id].role[locale]}</small></li>)}
+            {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" light /><small>{partners[id].title[locale]}</small></li>)}
           </ul>
         </div>
       </section>

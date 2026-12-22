@@ -8,6 +8,8 @@ import type { CharterServiceId } from "@/lib/charter-services";
 import { growClose, growOpen } from "@/lib/grow-open";
 import { useSwipeClose } from "@/lib/swipe-close";
 import Rail from "@/components/home/Rail";
+import PartnerMark from "@/components/booking/PartnerMark";
+import type { PartnerId } from "@/lib/partners";
 import ImageSlideshow from "@/components/home/ImageSlideshow";
 import styles from "@/components/home/HomeEditorial.module.css";
 
@@ -22,6 +24,8 @@ type Photo = { src: string; srcSet?: string; alt: string; style?: CSSProperties;
 export type PeekService = {
   id: string; book?: CharterServiceId; title: string; href: string; photo: Photo;
   paragraphs: string[]; lists: { title?: string; items: string[] }[]; facts: string[]; gallery: Photo[];
+  /** The partners the service is run with: each logo with a line about it under "Partner(s)". */
+  partners?: { label: string; items: { id: PartnerId; about: string }[] };
 };
 
 const CardPhoto = ({ photo, title, sizes }: { photo: Photo; title: string; sizes: string }) => (
@@ -110,6 +114,19 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
                 </div>
               ))}
             </div>
+            {shown.partners && (
+              <section className="service-peek__partners" aria-label={shown.partners.label}>
+                <p className="partner-badge__label">{shown.partners.label}</p>
+                <ul>
+                  {shown.partners.items.map((partner) => (
+                    <li key={partner.id}>
+                      <PartnerMark id={partner.id} size="md" light />
+                      <p>{partner.about}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {shown.book
               ? <button type="button" className="nd-button nd-button--small" onClick={() => book(shown.book!)}>{labels.book}</button>
               : <Link className="nd-button nd-button--small" href={shown.href}>{labels.more}</Link>}

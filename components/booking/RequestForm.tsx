@@ -67,14 +67,14 @@ export function ServiceRequestButton({ serviceId, className, children }: { servi
   );
 }
 
-/** "Partner" with the partner's logo on a white plate, for a service run with a partner (several ids show one plate each). */
+/** "Partner" with the partner's light logo straight on the dark ground, for a service run with a partner (several ids: one logo each). */
 export function PartnerBadge({ locale, id }: { locale: Locale; id: PartnerId | PartnerId[] }) {
   const ids = Array.isArray(id) ? id : [id];
   const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
   return (
     <p className="partner-badge">
       <span className="partner-badge__label">{ids.length > 1 ? words.partners : words.partner}</span>
-      {ids.map((item) => <span className="partner-badge__plate" key={item}><PartnerMark id={item} size="md" /></span>)}
+      {ids.map((item) => <PartnerMark key={item} id={item} size="md" light />)}
     </p>
   );
 }
