@@ -41,7 +41,7 @@ export const journeyCopy = {
     ],
     pricingTitle: "Get a quote for your plans.", pricingBody: "Send your route, dates and service requirements. Our team will review availability and provide a written quote with prices and booking terms.",
     faq: [
-      ["Can I arrange more than a flight?", "Yes. Request catering, photography or video, and arrival or departure transfers in the same enquiry. Availability and scope are confirmed separately."],
+      ["Can I arrange more than a flight?", "Yes. Request catering, photography or video in the same enquiry. Availability and scope are confirmed separately."],
       ["How many passengers can travel?", "The EC145 cabin can accommodate up to eight passengers. The final number and baggage allowance depend on configuration, route, loading and operational conditions."],
       ["Can I enquire during winter?", "Yes. Requests can be sent online at any time. Winter maintenance, crew training, weather and the seasonal schedule may affect availability; our team will confirm your dates."],
       ["Does an online request confirm my flight?", "No. A-JET reviews your itinerary and sends availability, service details and a written quotation. A booking is confirmed separately with the team."],
@@ -76,7 +76,7 @@ export const journeyCopy = {
     ],
     pricingTitle: "Аяллынхаа үнийн саналыг аваарай.", pricingBody: "Чиглэл, явах өдөр, шаардлагатай үйлчилгээгээ бичээрэй. Манай баг боломжийг шалгаад үнэ, төлбөр болон захиалгын нөхцөлийг бичгээр хүргэнэ.",
     faq: [
-      ["Нислэгээс гадна үйлчилгээ авч болох уу?", "Болно. кейтеринг, гэрэл зураг, видео болон угтах, үдэх тээврийн хүсэлтийг нэг дор илгээж болно. Үйлчилгээ бүрийн боломж, хүрээг тусад нь баталгаажуулна."],
+      ["Нислэгээс гадна үйлчилгээ авч болох уу?", "Болно. Кейтеринг, гэрэл зураг, видеоны хүсэлтийг нэг дор илгээж болно. Үйлчилгээ бүрийн боломж, хүрээг тусад нь баталгаажуулна."],
       ["Хэдэн зорчигч нисэх боломжтой вэ?", "EC145-ийн бүхээгт найм хүртэлх зорчигч багтана. Эцсийн тоо, ачааны боломж нь тохиргоо, чиглэл, ачаалал болон нислэгийн нөхцөлөөс хамаарна."],
       ["Өвлийн улиралд хүсэлт илгээж болох уу?", "Болно. Цахим хүсэлтээ хэдийд ч илгээж болно. Өвлийн техникийн үйлчилгээ, нисгэгчийн сургалт, цаг агаар, улирлын хуваарь нислэгийн боломжид нөлөөлөх тул огноог манай баг баталгаажуулна."],
       ["Цахим хүсэлт илгээснээр нислэг баталгаажих уу?", "Үгүй. A-JET аяллын мэдээллийг хянаж, боломж, үйлчилгээний дэлгэрэнгүй, үнийн саналыг илгээнэ. Захиалгыг багтай тусад нь баталгаажуулна."],

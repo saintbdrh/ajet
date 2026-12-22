@@ -40,7 +40,6 @@ export const privacyText: Record<Locale, PrivacyText> = {
         items: [
           "Нислэгийн болон үйлчилгээний хүсэлт: нэр, утас, и-мэйл (заавал биш), байгууллага, хаанаас хаашаа нисэх, газрын зураг дээр сонгосон цэг, огноо, цаг, зорчигчийн тоо, нэмэлт үйлчилгээ болон таны бичсэн тэмдэглэл.",
           "Эмнэлгийн тээвэр: өвчтөнийг авах газар, дагалдах хүний тоо, хэрэв та бичвэл өвчтөний байдал ба шаардлагатай тоног төхөөрөмж. Эрүүл мэндийн мэдээлэл нь эмзэг мэдээлэл тул зөвхөн тээвэрлэлтийг зохион байгуулахад зайлшгүй хэрэгтэйг нь бичнэ үү.",
-          "Мерч захиалга: нэр, утас, и-мэйл, хүргэлтийн хаяг, сонгосон бараа.",
           "Хамтран ажиллах болон ажлын хүсэлт: нэр, и-мэйл, утас, сонирхсон чиглэл, туршлагын тайлбар, хавсаргасан CV (PDF), мөн түнш, хөрөнгө оруулагчийн хүсэлтэд байгууллага ба зурвас.",
           "Техникийн мэдээлэл: маягт илгээхэд таны IP хаягийг хэт олон удаа илгээхээс сэргийлэхэд ашиглана. Бид IP хаягийг шууд хадгалдаггүй, зөвхөн буцаан тайлах боломжгүй хэлбэрт (hash) хувиргаж нэг хоног хүртэл хадгална.",
         ],
@@ -83,7 +82,6 @@ export const privacyText: Record<Locale, PrivacyText> = {
         ],
         items: [
           "ajet-trip-v1 (sessionStorage): таны бөглөсөн аяллын мэдээлэл болон холбоо барих мэдээллийг дараагийн хүсэлтэд дахин бичихгүйн тулд санана. Энэ табыг хаахад устна.",
-          "ajet-cart-v1 (localStorage): мерчийн сагс. Захиалга илгээх эсвэл сагсаа хоослоход устна.",
           "ajet-banner-closed (localStorage): та хаасан мэдэгдлийг дахин харуулахгүйн тулд.",
           "Cloudflare-ийн аюулгүй байдлын күүки (жишээ нь __cf_bm): робот урсгалыг шүүхэд хэрэглэгдэж болох, 30 минутаас ихгүй хугацаатай.",
           "Ажилтны нэвтрэлтийн күүки (CF_Authorization болон засварлах горим): зөвхөн A-JET-ийн ажилтан админд нэвтрэхэд үүснэ.",
@@ -135,7 +133,6 @@ export const privacyText: Record<Locale, PrivacyText> = {
         items: [
           "Flight and service requests: name, phone, email (optional), organisation, where from and to, a point you chose on the map, date, time, number of passengers, extras and your notes.",
           "Medical transport: where to collect the patient, how many people come along and, if you write it, the patient's condition and equipment needed. Health details are sensitive, so please give only what is needed to arrange the transfer.",
-          "Merch orders: name, phone, email, delivery address and the items.",
           "Work with us and job interest: name, email, phone, area of interest, experience, an attached CV (PDF), and for partner and investor enquiries your organisation and message.",
           "Technical data: when you send a form, your IP address is used to stop repeated sending. We do not store the IP address itself, only a one-way hash of it, for up to one day.",
         ],
@@ -178,7 +175,6 @@ export const privacyText: Record<Locale, PrivacyText> = {
         ],
         items: [
           "ajet-trip-v1 (sessionStorage): remembers the trip and contact details you entered, so you don't type them again for the next request. Deleted when you close the tab.",
-          "ajet-cart-v1 (localStorage): your merch cart. Cleared when you send the order or empty the cart.",
           "ajet-banner-closed (localStorage): so a notice you closed is not shown again.",
           "A Cloudflare security cookie (such as __cf_bm): may be used to filter automated traffic; it lasts no longer than 30 minutes.",
           "Staff sign-in cookies (CF_Authorization and edit mode): only set when A-JET staff sign in to the admin.",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CartLink, ProductImage } from "@/components/shop/ShopClient";
+import ProductImage from "@/components/shop/ProductImage";
 import { isLocale } from "@/lib/i18n";
 import { withSeo } from "@/lib/seo";
 import { getSiteText } from "@/lib/content";
@@ -27,7 +27,6 @@ export default async function Shop({ params }: { params: Promise<{ locale: strin
           <p className="eyebrow">{cms.shopKicker}</p>
           <h1>{cms.shopTitle}</h1>
           <p className="lede">{cms.shopIntro}</p>
-          <CartLink locale={locale} />
         </div>
       </header>
       <section className="section">

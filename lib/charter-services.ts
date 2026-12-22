@@ -17,6 +17,9 @@ export function shortSite(name: string) {
   return coded ? `${short} (${coded[1]})` : short;
 }
 
+/** The car service is offered on the request form only (client, December 2026): no page, card or link of its own. */
+export const hasServicePage = (service: { id: string }) => service.id !== "guest-transfers";
+
 export type CharterServiceId = "airport-express" | "air-ambulance" | "photo-film" | "scenic-tour" | "special-events" | "resort-transfers" | "guest-transfers" | "hunting";
 
 type L = Record<Locale, string>;
@@ -92,7 +95,7 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "Түгжрэлд биш, хотын төвд газардана.", en: "Land in the city, not in traffic." },
     image: "/img/ajet/service-airport-express.webp",
     imageAlt: { mn: "Нар жаргах үеэр нисэх буудлын талбайд зогсож буй A-JET EC145, бүхээг рүү алхаж буй зорчигчид", en: "The A-JET EC145 on the airport apron at sunset, passengers walking to the cabin" },
-    gallery: ["/img/ajet/ec145-apron-portrait.webp", "/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-ub-helipad-pilot.webp", "/img/ajet/ec145-cabin.webp"],
+    gallery: ["/img/ajet/ec145-apron-portrait.webp", "/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-rooftop-snow.webp"],
     title: { mn: "Нисэх буудлын шуурхай нислэг", en: "Airport Express" },
     body: {
       mn: "Онгоцноосоо буугаад 13–15 минутын дараа хотод ирнэ. Чингис хаан олон улсын нисэх буудал болон хотын буух талбайн хооронд хоёр чиглэлд нисдэг.",
@@ -129,7 +132,7 @@ export const charterServices: CharterService[] = [
     image: "/img/ajet/emergency-intermed-poster.webp",
     video: "/films/emergency-intermed.mp4",
     imageAlt: { mn: "Интермед эмнэлгийн дээврийн буух талбайд буусан A-JET EC145", en: "The A-JET EC145 on the Intermed hospital rooftop helipad" },
-    gallery: ["/img/ajet/service-air-ambulance.webp", "/img/ajet/ec145-rooftop.webp", "/img/ajet/ec145-rooftop-clouds.webp", "/img/ajet/ec145-hangar.webp"],
+    gallery: ["/img/ajet/service-air-ambulance.webp", "/img/ajet/ec145-hangar.webp"],
     title: { mn: "Эмнэлгийн тээвэр", en: "Medical Transport" },
     body: {
       mn: "Хэн нэгнийг эмнэлгийн тусламжид шуурхай хүргэх шаардлага гарвал хаанаас, хаашаа, хэзээ гэдгээ бидэнд хэлээрэй. Эмнэлгийн тээврийн хүсэлт бүрийг манай баг нягталж, боломжийг тантай шууд баталгаажуулна.",
@@ -153,7 +156,7 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "Монголыг цөөхөн хүний харсан өнцгөөс.", en: "Mongolia from an angle few ever see." },
     image: "/img/ajet/service-photo-film.webp",
     imageAlt: { mn: "Хээр талын дээгүүр нисэж буй A-JET EC145-ийн нээлттэй хаалганаас зураг авалт хийж буй оператор", en: "A camera operator filming from the open door of the A-JET EC145 over the steppe" },
-    gallery: ["/img/ajet/ec145-in-flight.webp", "/img/ajet/ec145-lakeshore-rocks.webp", "/img/ajet/ec145-snow-expedition.webp", "/img/ajet/ec145-river-valley.webp", "/img/ajet/ec145-alpine-lake.webp"],
+    gallery: ["/img/ajet/ec145-lakeshore-rocks.webp", "/img/ajet/ec145-alpine-lake.webp"],
     title: { mn: "Агаарын зураг авалт", en: "Aerial Filming" },
     body: {
       mn: "Кино баг, гэрэл зурагчид, брэндүүдэд зориулсан тогтвортой нислэг. Хотын дүр төрх, уудам тал, уулын гэрэл гэгээг хаанаас олохыг мэддэг багтай хамт.",
@@ -172,7 +175,7 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "30 минутаас 1 цаг. Хот, Цонжин болдог, хүсвэл Тэрэлж таны хөл доор.", en: "30 minutes to an hour. The city, Tsonjin Boldog and, if you like, Terelj beneath you." },
     image: "/img/ajet/service-scenic-tour.webp",
     imageAlt: { mn: "Нар жаргах үеэр Улаанбаатар хотын дээгүүр нисэж буй A-JET EC145", en: "The A-JET EC145 flying over Ulaanbaatar at sunset" },
-    gallery: ["/img/ajet/ec145-rooftop-sun.webp", "/img/ajet/ec145-rooftop-clouds.webp", "/img/ajet/ec145-rooftop-snow.webp", "/img/ajet/ec145-river-valley.webp", "/img/ajet/ec145-cabin.webp"],
+    gallery: ["/img/ajet/ec145-rooftop-sun.webp", "/img/ajet/ec145-in-flight.webp"],
     title: { mn: "Улаанбаатар дээрээс", en: "Ulaanbaatar from Above" },
     body: {
       mn: "Улаанбаатарын дээгүүр хөөрч, Цонжин болдог дахь Чингис хааны хөшөөг өнгөрнө. Хүсвэл Тэрэлжийн хадат уулсын дээгүүр эргэнэ. 30 минут эсвэл 1 цагийн нислэг.",
@@ -195,7 +198,7 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "Хэн ч мартахгүй ирэлт.", en: "An arrival no one forgets." },
     image: "/img/ajet/service-special-events.webp",
     imageAlt: { mn: "Уулын оройд лааны гэрэлтэй ширээний дэргэд зогсох хос, ард нь буусан A-JET EC145", en: "A couple beside a candlelit table on a mountain ridge, the A-JET EC145 landed behind them" },
-    gallery: ["/img/ajet/ec145-alpine-lake.webp", "/img/ajet/ec145-forest-pad.webp", "/img/ajet/ec145-lake-allterrain.webp", "/img/ajet/ec145-cabin.webp"],
+    gallery: ["/img/ajet/ec145-forest-pad.webp", "/img/ajet/ec145-cabin.webp"],
     title: { mn: "Онцгой мөчүүд", en: "Celebrations" },
     body: {
       mn: "Уулсын дээгүүр гэрлэх санал тавих, хуримандаа нисэж ирэх, зөвхөн та хоёрын мэдэх газарт ойгоо тэмдэглэх. Нислэг, цаг хугацаа, хоолны үйлчилгээг таны мөчид тааруулж төлөвлөнө.",
@@ -225,12 +228,12 @@ export const charterServices: CharterService[] = [
     id: "resort-transfers",
     group: "private",
     tagline: { mn: "Амралт тань хөөрөх мөчөөс эхэлнэ.", en: "Your holiday begins at take-off." },
-    // Butele Resort in winter only (photos supplied by the client, December 2026). The main photo is the one of the client's
-    // "Өвлийн онцгой аялал" poster (4 December 2026), cropped without its text: the EC145 in the snow before the cabins.
+    // The main photo is not of a partner resort: theirs already show on the resort posts and in the gallery below (22 December 2026).
     image: "/img/ajet/service-resort-transfers.webp",
-    imageAlt: { mn: "A-JET EC145-аас гэр амралтын газар руу алхаж буй зочид", en: "Guests walking from the A-JET EC145 to a ger resort and lodge" },
-    // Then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
-    gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-lodge.webp", "/img/ajet/butele-winter-deck.webp",
+    imageAlt: { mn: "Уулын дундах гэр баазад буусан A-JET EC145, бааз руу алхаж буй зочид", en: "The A-JET EC145 landed at a ger camp in the mountains, guests walking to the lodge" },
+    imagePosition: "30% 50%",
+    // Butele Resort in winter (supplied by the client, December 2026), then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
+    gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-deck.webp",
       "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
     logos: ["butele"],
     title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
@@ -241,9 +244,8 @@ export const charterServices: CharterService[] = [
     facts: [],
     groups: [
       { label: { mn: "Чиглэл", en: "Destinations" }, items: resorts },
-      // The client asked for the car and the two food options (breakfast or a meal) to be shown (4 December 2026).
+      // The client asked for the two food options (breakfast or a meal) to be shown (4 December 2026).
       { label: { mn: "Нислэгтэй хамт", en: "With your flight" }, items: [
-        { mn: "Автомашинаар тосох, хүргэх", en: "Pick-up and drop-off by car" },
         { mn: "Хоол: өглөөний цай эсвэл үндсэн хоол", en: "Food: breakfast or a main meal" },
       ] },
     ],
@@ -292,7 +294,7 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "Алслагдсан бүс рүү хүргэж, аяллын дараа тосож авна.", en: "Flown out to remote country, collected when the trip is done." },
     image: "/img/ajet/ec145-steppe-storm.webp",
     imageAlt: { mn: "Алслагдсан хээр талд буусан A-JET EC145", en: "The A-JET EC145 landed on the remote steppe" },
-    gallery: ["/img/ajet/ec145-snow-expedition.webp", "/img/ajet/ec145-reindeer-camp.webp", "/img/ajet/ec145-river-valley.webp"],
+    gallery: ["/img/ajet/ec145-snow-expedition.webp", "/img/ajet/ec145-reindeer-camp.webp", "/img/ajet/ec145-river-valley.webp", "/img/ajet/ec145-lake-allterrain.webp"],
     imagePosition: "40% 60%",
     title: { mn: "Ан агнуурын аялал", en: "Helicopter Charter for Hunting Trips" },
     body: {
@@ -334,8 +336,8 @@ export const charterServices: CharterService[] = [
 /** Built-in wording of the section and the service pages. Editors change it on the admin Text screen (lib/cms-fields.ts, group
  *  "servicePages"); pages read it as cms.charter* / cms.servicePage*. */
 export const charterSectionText = {
-  mn: { title: "Таныг нисгэх зургаан арга.", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Зургууд", more: "Бусад үйлчилгээ" },
-  en: { title: "Six ways we take you flying.", book: "Book now", facts: "At a glance", photos: "Photos", more: "Other services" },
+  mn: { title: "Нислэгийн түгээмэл үйлчилгээнүүд", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Зургууд", more: "Бусад үйлчилгээ" },
+  en: { title: "Popular flight services", book: "Book now", facts: "At a glance", photos: "Photos", more: "Other services" },
 } as const;
 
 // ---- Editing (admin Services screen) ----------------------------------------------------------------------------------------

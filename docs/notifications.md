@@ -10,7 +10,7 @@ How the site tells people things, what is guaranteed, and what is still needed f
 | Client approved / declined a quote | Staff | same |
 | Booking confirmed (`flight_confirmed`) | Client, and staff | client: email; staff: as above |
 | Offer sent | Client | email only, sent once, never stored (it contains the private link) |
-| Merch order request (`shop_order_received`) | Staff | SMS and/or email per recipient, Telegram while it is switched on |
+| Merch order request (`shop_order_received`; not sent since the shop's order form was removed in December 2026) | Staff | SMS and/or email per recipient, Telegram while it is switched on |
 | Partnership enquiry (`partner_inquiry_received`) | Staff | same |
 | Investor enquiry (`investor_inquiry_received`) | Staff ticked for it | SMS (reference only, no name or number) and/or email; never Telegram |
 

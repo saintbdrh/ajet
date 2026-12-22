@@ -15,7 +15,7 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, "Use lowercase letter
 const name = (max: number) => z.string().trim().min(1).max(max);
 const note = (max: number) => z.string().trim().max(max).default("");
 
-/** What an editor enters for a place. A planner place needs coordinates; a landing site does not (none are verified). */
+/** What an editor enters for a place. A planner place needs coordinates; a landing site does not. */
 export const placeFields = z.object({
   id: slug.optional(), kind: z.enum(["planner", "landing_site"]), nameMn: name(120), nameEn: name(120),
   latitude: z.number().min(-90).max(90).nullable().default(null), longitude: z.number().min(-180).max(180).nullable().default(null),

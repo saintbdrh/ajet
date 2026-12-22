@@ -6,13 +6,17 @@ import { flushSync } from "react-dom";
 import { growClose, growOpen } from "@/lib/grow-open";
 import { useSwipeClose } from "@/lib/swipe-close";
 import ImageSlideshow, { type SlideshowImage } from "@/components/home/ImageSlideshow";
+import PartnerMark from "@/components/booking/PartnerMark";
+import type { PartnerId } from "@/lib/partners";
 import styles from "@/components/home/HomeEditorial.module.css";
 
-// The home page's latest blog posts as panels in the Lounge feature's style (on a phone, a row that swipes). Pressing a story grows it
+// The home page's blog posts as wide panels in the Lounge feature's style: three in view, the rest a scroll down inside the section
+// (on a phone, a row that swipes). Pressing a story grows it
 // into a window over the blurred page (lib/grow-open.ts). A modified click or a no-script visit still opens the article page.
 
 /** `images`: the first is the panel's photo; the window shows them all. */
-export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[] };
+/** `partner`: a post about a partner shows its logo above the title in the window. */
+export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[]; partner?: PartnerId };
 
 export default function BlogPeek({ posts, labels, heading, label }: {
   posts: PeekPost[];
@@ -62,6 +66,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
           <div className="booking-dialog__inner">
             {shown.images.length > 0 && <ImageSlideshow key={shown.id} className={`service-dialog__photo ${styles.dialogSlideshow}`}
               imageClassName={styles.destinationSlideImage} images={shown.images} labels={{ previous: labels.previous, next: labels.next }} />}
+            {shown.partner && <p className="nd-article__partner"><PartnerMark id={shown.partner} size="md" light /></p>}
             <div className="booking-dialog__head">
               <h2 id="blog-peek-title">{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>

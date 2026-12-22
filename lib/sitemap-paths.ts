@@ -3,10 +3,10 @@ export const sitemapPaths = [
   "", "/fleet", "/helipads", "/work", "/about", "/safety", "/privacy", "/estimate", "/faq", "/lounge",
 ] as const;
 
-/** One page per service of the home page's Services section (lib/charter-services.ts, servicePath); a test keeps the two equal. */
+/** One page per service of the home page's Services section (lib/charter-services.ts, hasServicePage); a test keeps the two equal. */
 export const charterServicePaths = [
   "/services/airport-express", "/services/air-ambulance", "/services/photo-film", "/services/scenic-tour",
-  "/services/special-events", "/services/resort-transfers", "/services/guest-transfers", "/services/hunting",
+  "/services/special-events", "/services/resort-transfers", "/services/hunting",
 ] as const;
 
 /** Pages with fixed wording (not editable on the Text screen), listed in the sitemap but not in the website editor's page switcher. */

@@ -32,6 +32,10 @@ const config: NextConfig = {
       // The lounge is a section of the home page and job openings are part of Work With Us (one page for each).
       { source: "/:locale(mn|en)/lounges", destination: "/:locale/lounge", permanent: true },
       { source: "/:locale(mn|en)/careers", destination: "/:locale/work", permanent: true },
+      // The shop shows details and prices only; its cart was removed (December 2026).
+      { source: "/:locale(mn|en)/shop/cart", destination: "/:locale/shop", permanent: true },
+      // The car service is offered on the request form only.
+      { source: "/:locale(mn|en)/services/guest-transfers", destination: "/:locale/quote?service=guest-transfers", permanent: false },
       // The older services overview's four pages were replaced by one page per service (December 2026); each goes to the closest new
       // one. /services itself is a page again (the December 2026 design).
       { source: "/:locale(mn|en)/services/charter", destination: "/:locale#charter", permanent: true },

@@ -101,7 +101,7 @@ export default function ShopAdmin({ locale }: { locale: Locale }) {
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!editing) return;
-    // A saved option keeps its id (carts in visitors' browsers refer to it); a new one gets one from its English label.
+    // A saved option keeps its id; a new one gets one from its English label.
     const used = new Set<string>();
     const variants = draft.variants.map((variant, index) => {
       let id = variant.id || slugify(variant.label.en).slice(0, 36) || `option-${index + 1}`;

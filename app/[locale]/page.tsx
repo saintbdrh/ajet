@@ -8,12 +8,13 @@ import { isLocale } from "@/lib/i18n";
 import HashScroll from "@/components/home/HashScroll";
 import AnimatedStats from "@/components/home/AnimatedStats";
 import { BookingSection } from "@/components/home/HomeFeatures";
-import { BlogSection, Destinations, Helipads, LoungeWeatherFeature, ServiceTiles } from "@/components/home/HomeSections";
+import { BlogSection, Destinations, Helipads, LoungeWeatherFeature, MerchSection, ServiceTiles } from "@/components/home/HomeSections";
 import { getPublicBlogPosts } from "@/lib/blog";
 import { companyStats } from "@/lib/company-stats";
 import HeroQuickBook from "@/components/booking/HeroQuickBook";
 import FleetShowcase from "@/components/sections/FleetShowcase";
 import { getLandingSites } from "@/lib/routes";
+import { getShopProducts } from "@/lib/shop";
 import { pageText } from "@/lib/text/page-text";
 import WeatherBand from "@/components/home/WeatherBand";
 import MediaView from "@/components/MediaView";
@@ -28,7 +29,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [cms, slots, services, sites, posts, fleet] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet()]);
+  const [cms, slots, services, sites, posts, fleet, products] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts()]);
   const mn = locale === "mn";
   const hero = photoOf(slots, "home-hero");
   const heroPhoto = photoProps(slots, "home-hero", locale);
@@ -65,6 +66,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Helipads locale={locale} cms={cms} sites={sites} slots={slots} />
       <BlogSection locale={locale} cms={cms} posts={posts} />
       <LoungeWeatherFeature locale={locale} cms={cms} slots={slots} />
+      <MerchSection locale={locale} cms={cms} products={products} />
       <WeatherBand locale={locale} />
     </div>
   );

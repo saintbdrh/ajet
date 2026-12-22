@@ -161,6 +161,42 @@
   margin-top: 0;
 }
 
+/* Wider than a phone: the stories are the wide panels of the destinations, three in view, the rest a scroll down inside the
+   section with a thin gold bar beside it (client, 22 December 2026). At either end the page carries on scrolling. */
+@media (min-width: 761px) {
+  .blogScroll {
+    --story-h: clamp(260px, 22vw, 330px);
+    --story-gap: clamp(16px, 1.8vw, 26px);
+    max-height: calc(3 * var(--story-h) + 2 * var(--story-gap));
+    overflow: hidden auto;
+    scroll-snap-type: y proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ajet-gold) transparent;
+    padding-right: 10px;
+  }
+
+  .blogStoryList {
+    gap: var(--story-gap);
+  }
+
+  .blogStoryList .destinationRow {
+    min-height: var(--story-h);
+    height: var(--story-h);
+    scroll-snap-align: start;
+  }
+
+  .blogStoryList .destinationCopy {
+    padding-block: 24px;
+  }
+
+  .blogStoryList .destinationDescription {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
 .loungeSection {
   padding-block: clamp(16px, 3.8vw, 52px);
 }

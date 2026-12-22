@@ -45,6 +45,7 @@ export default function SiteFooter({
       [`/${locale}/safety`, cms.navSafety],
       [`/${locale}/helipads`, cms.navHelipads],
       [`/${locale}/lounge`, cms.navLounges],
+      [`/${locale}/shop`, cms.shopTitle],
       [`/${locale}/work`, d.foot.work],
       ...(hasBlog ? [[`/${locale}#home-blog`, d.foot.blog] as [string, string]] : []),
     ] },

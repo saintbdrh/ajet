@@ -11,7 +11,7 @@ import { root } from './helpers/ts-resolve.mjs';
 
 // Public on purpose; each has its own protection (rate limit, Turnstile, token, cron secret or nothing to protect).
 const publicRoutes = new Set([
-  'availability', 'careers', 'health', 'inquiry', 'notifications/run', 'quote', 'quote/decision', 'shop/order', 'stats',
+  'availability', 'careers', 'health', 'inquiry', 'notifications/run', 'quote', 'quote/decision', 'stats',
 ]);
 const roles = ['dispatcher', 'content_editor', 'hr'];
 

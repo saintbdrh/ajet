@@ -48,9 +48,9 @@ test('Worker settings override process settings, while blank bindings use the pr
 });
 
 test('Every service of the Services section has its page in the sitemap', () => {
-  // The ids come from the CharterServiceId type in lib/charter-services.ts; each one is a page at /services/<id>.
+  // The ids come from the CharterServiceId type in lib/charter-services.ts; each one is a page at /services/<id>, except the car service (request form only).
   const union = source('lib/charter-services.ts').match(/export type CharterServiceId = ([^;]+);/)[1];
-  const ids = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => `/services/${match[1]}`).sort();
+  const ids = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => match[1]).filter((id) => id !== 'guest-transfers').map((id) => `/services/${id}`).sort();
   assert.deepEqual([...charterServicePaths].sort(), ids);
 });
 

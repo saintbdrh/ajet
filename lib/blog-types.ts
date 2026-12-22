@@ -1,6 +1,7 @@
 // Blog posts: the shapes and the input check shared by the admin Blog screen, its API and the public cards (browser-safe, no
 // database imports). The database side is lib/blog.ts; the table is blog_posts (migration 0034).
 import { z } from "zod";
+import type { PartnerId } from "@/lib/partners";
 
 /** A post as the admin screen edits it. */
 export type BlogPost = {
@@ -16,6 +17,8 @@ export type BlogPost = {
 export type PublicBlogPost = {
   id: string; title: string; body: string; date: string | null;
   image: { src: string; alt: string; objectPosition: string } | null;
+  /** The partner a post is about, shown with its logo (lib/partners.ts partnerPosts). */
+  partner?: PartnerId;
 };
 
 export const BLOG_TITLE_MAX = 140;

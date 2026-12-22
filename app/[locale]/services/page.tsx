@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceRequestButton } from "@/components/booking/RequestForm";
 import { BookingSection } from "@/components/home/HomeFeatures";
-import { BarHeading, CtaBand, SIX_SERVICES, ServiceIcon, peekService } from "@/components/home/HomeSections";
+import { BarHeading, CtaBand, ServiceIcon, serviceCards } from "@/components/home/HomeSections";
 import ServicePeek from "@/components/home/ServicePeek";
 import { getCharterServices } from "@/lib/charter-services-store";
 import { getMediaSlots, getSiteText } from "@/lib/content";
@@ -34,7 +34,6 @@ export default async function Services({ params }: { params: Promise<{ locale: s
   if (!isLocale(locale)) notFound();
   const [cms, services, slots] = await Promise.all([getSiteText(locale), getCharterServices(), getMediaSlots()]);
   const t = servicesPageCopy[locale];
-  const shown = SIX_SERVICES.flatMap((id) => services.filter((service) => service.id === id));
   const medical = services.find((service) => service.id === "air-ambulance");
 
   return (
@@ -45,13 +44,13 @@ export default async function Services({ params }: { params: Promise<{ locale: s
       </header>
 
       <section aria-label={cms.navServices}>
-        <ServicePeek services={shown.map((service) => peekService(service, locale))} labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook,
+        <ServicePeek services={serviceCards(services, locale)} labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook,
           more: homeCopy[locale].discover, previous: homeCopy[locale].prev, next: homeCopy[locale].next }} />
       </section>
 
       <section className="fig-wrap nd-section" aria-labelledby="additional-title">
         <BarHeading id="additional-title">{t.additionalTitle}</BarHeading>
-        <ul className="nd-tiles nd-tiles--two">
+        <ul className="nd-tiles">
           {t.additional.map((item) => (
             <li key={item.id} className="nd-tile">
               <ServiceIcon id={item.id} />

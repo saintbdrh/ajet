@@ -6,7 +6,7 @@ import { isLocale } from "@/lib/i18n";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 import { BookingSection } from "@/components/home/HomeFeatures";
 import CharterServicePage from "@/components/sections/CharterServicePage";
-import { charterServices } from "@/lib/charter-services";
+import { charterServices, hasServicePage } from "@/lib/charter-services";
 import { getCharterServices } from "@/lib/charter-services-store";
 
 // One page per service of the home page's Services section (/services/airport-express, /services/hunting, ...), with the wording
@@ -14,7 +14,7 @@ import { getCharterServices } from "@/lib/charter-services-store";
 type Props = { params: Promise<{ locale: string; service: string }> };
 
 export function generateStaticParams() {
-  return charterServices.map((item) => ({ service: item.id }));
+  return charterServices.filter(hasServicePage).map((item) => ({ service: item.id }));
 }
 
 const shown = async (id: string) => {
@@ -38,7 +38,7 @@ export default async function Service({ params }: Props) {
   return (
     <>
       <JsonLd data={serviceJsonLd(locale, service.title[locale], service.body[locale])} />
-      <CharterServicePage locale={locale} service={service} services={services} cms={cms} />
+      <CharterServicePage locale={locale} service={service} services={services.filter(hasServicePage)} cms={cms} />
       <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
     </>
   );

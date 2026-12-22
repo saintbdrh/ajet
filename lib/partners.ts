@@ -25,7 +25,7 @@ export const partners: Record<PartnerId, Partner> = {
   // Logo supplied by the client (December 2026). The catering partner of the resort transfers and celebrations (client, 4 December 2026).
   apollo: { id: "apollo", name: "The Apollo Restaurant & Lounge", title: { mn: "The Apollo Restaurant & Lounge", en: "The Apollo Restaurant & Lounge" }, logo: "/img/partners/apollo.png", logoLight: "/img/partners/apollo-light.png", role: { mn: "Ресторан, хоолны үйлчилгээ", en: "Restaurant and catering" } },
   // Logo supplied by the client (December 2026) for the resort transfers card.
-  butele: { id: "butele", name: "Butèle Resort", title: { mn: "Butèle Resort", en: "Butèle Resort" }, logo: "/img/partners/butele.png", role: { mn: "Амралтын газар", en: "Resort" } },
+  butele: { id: "butele", name: "Butèle Resort", title: { mn: "Butèle Resort", en: "Butèle Resort" }, logo: "/img/partners/butele.png", logoLight: "/img/partners/butele-light.png", role: { mn: "Амралтын газар", en: "Resort" } },
   // Logo supplied by the client (December 2026) for the hunting trip charter.
   "mongol-tour": { id: "mongol-tour", name: "Mongol Tour", title: { mn: "Монгол Тур", en: "Mongol Tour" }, logo: "/img/partners/mongol-tour.png", role: { mn: "Ан агнуурын аялал", en: "Hunting trips" } },
 };
@@ -33,6 +33,9 @@ export const partners: Record<PartnerId, Partner> = {
 /** The partners shown together in the "Partners" strip, in this order: every partner a service is run with (22 December 2026).
  *  Airbus was taken off at the client's request (December 2026). */
 export const partnerStrip: PartnerId[] = ["miat", "intermed", "sos", "march-nine", "apollo", "mongol-tour"];
+
+/** The blog post about each partner (lib/blog-seed.ts, migration 0046): its page and pop-up show the partner's logo above the title. */
+export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele" };
 
 // The names under the logos and what each partner does can be changed on the admin Text screen ("All other text").
 registerUiText("partners", partners);

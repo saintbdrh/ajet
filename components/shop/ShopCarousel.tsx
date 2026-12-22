@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAutoSlide } from "@/lib/use-auto-slide";
-import { ProductImage } from "@/components/shop/ShopClient";
+import ProductImage from "@/components/shop/ProductImage";
 import type { Locale } from "@/lib/i18n";
 import { inStock, priceLabel, shopText, type ShopProduct } from "@/lib/shop-types";
 import { pageText } from "@/lib/text/page-text";
@@ -18,10 +18,8 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
   const [openId, setOpenId] = useState<string | null>(null);
   const current = products.find((product) => product.id === openId) ?? null;
   const track = useRef<HTMLUListElement>(null);
-  // Slides on its own in a loop (the products repeat once after the last one); waits while a product's details are open.
-  const looping = products.length > 1;
-  useAutoSlide(track, { paused: openId !== null, loop: looping ? products.length : undefined });
-  const copies = looping ? products : [];
+  // Slides on its own when the row is wider than the screen; waits while a product's details are open.
+  useAutoSlide(track, { paused: openId !== null });
   const callText = pageText[locale === "mn" ? "mn" : "en"].shop.toOrderCall;
   return (
     <div className="shop-carousel">
@@ -33,23 +31,6 @@ export default function ShopCarousel({ products, locale, phone }: { products: Sh
               className={`shop-card${openId === product.id ? " is-open" : ""}`}
               aria-expanded={openId === product.id}
               aria-controls="shop-details"
-              onClick={() => setOpenId(openId === product.id ? null : product.id)}
-            >
-              <ProductImage product={product} locale={locale} />
-              <span className="shop-card__body">
-                <span className="shop-card__name">{product.name[locale]}</span>
-                <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {/* The repeated products: shown so the row can keep sliding, hidden from screen readers and the keyboard. */}
-        {copies.map((product) => (
-          <li key={`copy-${product.id}`} className="shop-slide" aria-hidden="true">
-            <button
-              type="button"
-              tabIndex={-1}
-              className={`shop-card${openId === product.id ? " is-open" : ""}`}
               onClick={() => setOpenId(openId === product.id ? null : product.id)}
             >
               <ProductImage product={product} locale={locale} />

@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { builtInBlogPosts } from "@/lib/blog-seed";
+import { partnerPosts } from "@/lib/partners";
 import type { BlogPost, PublicBlogPost } from "@/lib/blog-types";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase, type Database } from "@/lib/db";
@@ -59,6 +60,7 @@ export async function getPublicBlogPosts(locale: Locale): Promise<PublicBlogPost
     return {
       id: post.id, title, body: mn ? post.bodyMn : post.bodyEn, date: post.publishedAt,
       image: post.imageKey ? { src: mediaUrl(post.imageKey), alt: (mn ? post.altMn : post.altEn) || title, objectPosition: `${post.focalX}% ${post.focalY}%` } : null,
+      partner: partnerPosts[post.id],
     };
   });
 }

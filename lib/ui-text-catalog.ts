@@ -58,7 +58,7 @@ export const uiTextSections: Record<string, L> = {
   vehicleRental: { mn: "Машин түрээс", en: "Vehicle rental" },
   experiences: { mn: "Аяллын санаанууд", en: "Experiences" },
   lakeTour: { mn: "Хагийн Хар нуурын аялал", en: "Khagiin Khar Lake tour" },
-  shop: { mn: "Мерч дэлгүүр, лоунж, сагс", en: "Merch shop, lounge, cart" },
+  shop: { mn: "Мерч дэлгүүр, лоунж", en: "Merch shop, lounge" },
   work: { mn: "Бидэнтэй хамтран ажиллах", en: "Work with us" },
   privacy: { mn: "Нууцлалын бодлого", en: "Privacy policy" },
   safetyMaintenance: { mn: "Аюулгүй байдал, засвар үйлчилгээ", en: "Safety and maintenance" },

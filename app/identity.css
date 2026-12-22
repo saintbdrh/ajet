@@ -2480,7 +2480,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* Press feedback on buttons: see "Motion" at the end of this file. */
 
-/* Shop: a calm grid of products, a product page, and the cart with the order-request form. Tokens only, no new colours. */
+/* Shop: a calm grid of products, and a product page. Tokens only, no new colours. */
 .site .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
 .site .shop-card { display: grid; gap: 14px; color: inherit; text-decoration: none; }
 .site .shop-card__name { font-size: 1rem; font-weight: 600; line-height: 1.3; }
@@ -2488,41 +2488,18 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-card:hover .shop-card__name { color: var(--ajet-gold); }
 .site .shop-image { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .site .shop-image--empty { display: grid; place-items: center; border: 1px solid var(--fig-line); background: color-mix(in srgb, currentColor 5%, transparent); color: var(--fig-muted); font-size: clamp(2.5rem, 6vw, 4.5rem); }
-.site .shop-cart-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; color: inherit; font-size: 0.875rem; text-decoration: none; }
-.site .shop-cart-link__count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.75rem; font-weight: 600; }
 .site .shop-product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
 .site .shop-product__body { display: grid; gap: 18px; }
 .site .shop-product__body h1 { margin: 0; }
-.site .shop-product__price { margin: 0; color: var(--fig-muted); font-size: 1.25rem; }
-.site .shop-buy { display: grid; gap: 14px; max-width: 360px; margin-top: 8px; }
-.site .shop-field { display: grid; gap: 6px; font-size: 0.9375rem; }
-.site .shop-field > span { color: var(--fig-muted); }
-.site .shop-field :is(input, select) { width: 100%; min-height: 52px; padding: 10px 16px; border: 1px solid var(--ajet-slate); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
-.site .shop-field--qty input { max-width: 120px; }
+.site .shop-product__price { margin: 0; color: var(--fig-text); font-size: 1.25rem; }
+.site .shop-product__text { margin: 0; max-width: 60ch; color: var(--ajet-grey); line-height: 1.55; }
 .site .shop-note { margin: 0; color: var(--fig-muted); font-size: 0.9375rem; line-height: 1.5; }
-.site .shop-note a { color: inherit; }
-.site .shop-error { margin: 0; min-height: 1.4em; color: var(--ajet-gold); font-size: 0.9375rem; }
-.site .shop-soldout { margin: 0; color: var(--fig-muted); }
-.site .shop-lines { display: grid; gap: 0; margin: 0 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--fig-line); }
-.site .shop-line { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--fig-line); }
-.site .shop-line__image { width: 72px; font-size: 1.5rem; }
-.site .shop-line__main { display: grid; gap: 4px; min-width: 0; }
-.site .shop-line__main a { color: inherit; font-weight: 600; text-decoration: none; }
-.site .shop-line__total { min-width: 90px; text-align: right; }
-.site .shop-link-button { padding: 8px 0; border: 0; background: none; color: var(--fig-muted); font: inherit; text-decoration: none; cursor: pointer; }
-.site .shop-total { display: grid; gap: 6px; justify-items: end; margin: 0 0 48px; font-size: 1.125rem; }
-.site .shop-form { max-width: 560px; }
-.site .shop-done { display: grid; gap: 16px; justify-items: start; max-width: 560px; }
 @media (max-width: 860px) {
   .site .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .shop-product { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .site .shop-grid { grid-template-columns: 1fr; }
-  .site .shop-line { grid-template-columns: 64px minmax(0, 1fr) auto; }
-  .site .shop-line__image { width: 64px; }
-  .site .shop-line__total { grid-column: 2; text-align: left; }
-  .site .shop-total { justify-items: start; }
 }
 @media (prefers-reduced-motion: no-preference) { .site .shop-card__name { transition: color 0.2s; } }
 
@@ -2548,8 +2525,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lounge-single img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .site .lounge-single figcaption { margin-top: 10px; color: var(--fig-muted); font-size: 0.875rem; }
 .site .lounge-single figcaption span { font-size: 1rem; }
-.site .shop-cart-anchor { margin-top: clamp(32px, 4vw, 64px); }
-.site .shop-cart-anchor:empty { margin: 0; }
 .site #shop .wrap { padding-bottom: clamp(48px, 6vw, 96px); }
 /* Work With Us page: three options in one row (same buttons as the hero's trip picker, the chosen one in sky blue), then only the
    chosen path: photo, title and description beside its form (December 2026). */
@@ -2584,10 +2559,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .tour-card__body h3 { font-size: var(--fig-card-title); font-weight: 600; line-height: 1.15; }
 .site .tour-card__body { justify-items: start; }
 .site .shop-image--empty { border-color: var(--ajet-sky); background: var(--ajet-space); }
-.site .shop-field select { background: var(--ajet-space); }
-.site .shop-field :is(input, select):focus-visible { border-color: var(--ajet-sky); outline: 1px solid var(--ajet-sky); outline-offset: 0; }
-.site .shop-cart-link__count { background: var(--ajet-gold); }
-.site .shop-lines, .site .shop-line { border-color: var(--ajet-sky); }
 
 /* Black stays the page colour; a few sections soften into navy and back, so the page does not feel like one flat slab. */
 .site :is(#charter, #lounge, #work) { background: var(--fig-wash); }
@@ -2618,16 +2589,13 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .coming-soon { display: inline-block; margin-top: 20px; }
 .site .lounge-single { margin-top: clamp(28px, 3.4vw, 48px); }
 /* Room between a text and the button under it, in every card and column. */
-.site .fig-card :is(.fig-button, .link-arrow), .site .tour-card__body :is(.fig-button, .link-arrow), .site .shop-buy .fig-button, .site .shop-form .fig-button { margin-top: 20px; }
+.site .fig-card :is(.fig-button, .link-arrow), .site .tour-card__body :is(.fig-button, .link-arrow) { margin-top: 20px; }
 .site .tour-card__body { gap: 16px; }
-.site .shop-buy { gap: 18px; }
 @media (max-width: 640px) { .site .charter-show { aspect-ratio: 4 / 3; } .site .charter-show__caption { max-width: 88%; } }
 @media (prefers-reduced-motion: reduce) { .site .charter-show__slide { transition: none; } }
 /* Product photos are wide mockups (caps, a whistle and its pouch): a 4:3 frame shows more of each than a square. */
 .site .shop-image { aspect-ratio: 4 / 3; }
-.site .shop-line__image { aspect-ratio: 1; }
 .site .shop-image { height: auto; }
-.site .shop-line__image { width: 72px; }
 /* Charter Services cards: the Figma "six ways" card, one short line and one button each. */
 .site .fig-card.charter-card { min-height: clamp(220px, 18.6vw, 268px); align-content: start; }
 .site .charter-card__line { color: var(--fig-muted); font-size: 0.9375rem; }
@@ -2700,11 +2668,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .shop-card > .shop-image { grid-area: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .site .shop-card__body { grid-area: 1 / 1; align-self: end; display: grid; gap: 4px; padding: 40px clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 20px);
   background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 60%) 45%, rgb(0 0 0 / 88%)); color: var(--ajet-white); }
-.site .shop-card__body .shop-card__price { color: var(--ajet-paper-72); }
+.site :is(.shop-card__body, .nd-blog-card) .shop-card__price { color: var(--ajet-paper-72); }
 @media (hover: hover) { .site .shop-card:hover > .shop-image { transform: scale(1.03); } }
 .site .shop-carousel .shop-card.is-open { box-shadow: inset 0 0 0 2px var(--ajet-gold); }
-.site .shop-cart-link { min-height: 44px; padding: 0 18px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 8px; text-decoration: none; transition: border-color 0.2s ease; }
-.site .shop-cart-link:hover { border-color: var(--fig-text); }
 .site .lounge-single { position: relative; padding-bottom: 0; margin-bottom: clamp(48px, 6vw, 96px); }
 .site .lounge-single figcaption { position: absolute; inset: auto 0 0; margin: 0; padding: 72px clamp(18px, 2vw, 28px) clamp(16px, 1.8vw, 24px); border-radius: 0 0 10px 10px;
   background: linear-gradient(180deg, rgb(0 0 0 / 0%), rgb(0 0 0 / 55%) 50%, rgb(0 0 0 / 85%)); color: var(--ajet-white); font-size: clamp(1rem, 0.95rem + 0.25vw, 1.25rem); font-weight: 600; }
@@ -3044,6 +3010,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .pagehead .partner-badge .partner-mark--md img { max-width: 220px; height: 80px; }
 .site .hunting-partner-about { max-width: 57ch; margin-top: 1rem; color: var(--ajet-paper-72); }
 .site .booking-dialog .partner-badge { margin-top: 14px; }
+/* A partner's blog post (page and home pop-up): its light logo above the title (22 December 2026). */
+.site .nd-article__partner { margin: clamp(40px, 6vw, 88px) 0 0; }
+.site .nd-article .nd-article__partner + .nd-page-title { margin-top: 24px; }
+.site .booking-dialog .nd-article__partner { margin: 20px 0 0; }
+.site .nd-article__partner .partner-mark--md img { width: auto; max-width: 200px; height: 64px; object-fit: contain; }
 /* A service pop-up's partners: each light logo with a line about it beside (under it on phones). */
 .site .service-peek__partners { margin: 24px 0; padding-top: 20px; border-top: 1px solid var(--fig-line); }
 .site .service-peek__partners .partner-badge__label { margin: 0 0 14px; color: var(--ajet-gold); }
@@ -3637,9 +3608,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-pad::before { content: ""; position: absolute; inset: calc(var(--photo) - 140px) 0 auto; height: 140px; background: linear-gradient(180deg, rgb(0 0 0 / 0%), #000); pointer-events: none; }
 .site .nd-pad__body { position: relative; display: grid; gap: 18px; margin-top: -48px; padding: 0 clamp(24px, 2.6vw, 38px) clamp(24px, 2.6vw, 38px); }
 .site .nd-pad h3 { margin: 0; color: var(--ajet-grey); font-size: var(--nd-card-title); font-weight: 600; line-height: 1.25; }
-.site .nd-pad__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 30px; border-top: 1px solid rgb(224 224 224 / 18%); color: var(--ajet-muted); font-size: clamp(1rem, 0.9rem + 0.3vw, 1.25rem); }
-.site .nd-pad__foot a { display: inline-flex; align-items: center; gap: 8px; color: var(--ajet-mist); font-weight: 600; text-decoration: none; }
-.site .nd-pad__foot a:hover { color: var(--ajet-gold); }
+.site .nd-pad .nd-stretch::after { top: calc(-1 * var(--photo)); }
 @media (max-width: 1024px) { .site .nd-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .site .nd-pads { grid-template-columns: 1fr; } }
 
@@ -3711,7 +3680,13 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .service-dialog .booking-dialog__inner { padding-top: 0; }
 .site .service-dialog__photo { position: relative; display: block; width: calc(100% + 2 * clamp(20px, 3vw, 36px)); height: clamp(180px, 30vw, 320px); margin: 0 calc(-1 * clamp(20px, 3vw, 36px)) 24px; overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent); mask-image: linear-gradient(180deg, #000 65%, transparent); }
+.site .service-dialog__photo.pad-map { height: clamp(280px, 52dvh, 440px); -webkit-mask-image: none; mask-image: none; }
+.site .service-dialog__photo.pad-map::after { content: none; }
+.site .pad-map .leaflet-bar a { background: var(--ajet-white); color: var(--ajet-space); }
 .site .service-dialog__photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Merch window (components/home/MerchPeek.tsx): the whole product photo at its own shape, nothing cut off or faded (client, 22 December 2026). */
+.site .service-dialog__photo.merch-photo { height: auto; -webkit-mask-image: none; mask-image: none; }
+.site .service-dialog__photo.merch-photo > img { height: auto; max-height: 70dvh; object-fit: contain; }
 .site .service-dialog .booking-dialog__head h2 { font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; color: #fff; }
 .site .service-dialog .booking-dialog__head .eyebrow { display: none; }
 .site .service-dialog .sr-facts { font-size: 1rem; font-weight: 500; }

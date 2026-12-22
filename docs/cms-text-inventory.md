@@ -63,7 +63,7 @@ The eight services themselves (name, short line, text, photo or film, gallery, f
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `charterSectionTitle` | Our services · Heading | Six ways we take you flying. | charter-services.ts |
+| `charterSectionTitle` | Our services · Heading | Popular flight services | charter-services.ts |
 | `charterGroupPrivate` | Our services · Name 1 | Private Charter & Experiences | charter-services.ts |
 | `charterGroupBusiness` | Our services · Name 2 | Business & Transportation | charter-services.ts |
 | `charterGroupSpecialized` | Our services · Name 3 | Specialized Aviation | charter-services.ts |
@@ -141,7 +141,7 @@ Shown on: `/faq` (and FAQ JSON-LD)
 | `faqKicker` | Eyebrow | Questions | i18n.ts |
 | `faqTitle` | Heading | Planning your journey | i18n.ts |
 | `faq1Question` | Question 1 · Question | Can I arrange more than a flight? | i18n.ts |
-| `faq1Answer` | Question 1 · Answer | Yes. Request Sparrow catering, photography or video, and arrival or departure transfers in the same enquiry. Availability and scope are confirmed separately. | i18n.ts |
+| `faq1Answer` | Question 1 · Answer | Yes. Request catering, photography or video in the same enquiry. Availability and scope are confirmed separately. | i18n.ts |
 | `faq2Question` | Question 2 · Question | How many passengers can travel? | i18n.ts |
 | `faq2Answer` | Question 2 · Answer | The EC145 cabin can accommodate up to eight passengers. The final number and baggage allowance depend on configuration, route, loading and operational conditions. | i18n.ts |
 | `faq3Question` | Question 3 · Question | Can I enquire during winter? | i18n.ts |
@@ -242,21 +242,18 @@ Shown on: `/blog`
 | `blogPageTitle` | Page introduction · Heading | Blog | section-copy.ts |
 | `blogPageIntro` | Page introduction · Introduction | News about A-Jet's flights, journeys and new services. | section-copy.ts |
 
-### Merch shop (7)
+### Merch shop (4)
 
-Shown on: `/shop`, the Lounge page, the cart — `shop/page.tsx`, `ShopSection`, `CartView`
+Shown on: `/shop`, the home page, the Lounge page — `shop/page.tsx`, `MerchSection`, `ShopSection`
 
-Products (photo, price, stock, options, order, shown or hidden) are edited on the admin **Shop** screen. Cart and product-page labels stay in `lib/shop-types.ts`.
+Products (photo, price, stock, options, order, shown or hidden) are edited on the admin **Shop** screen. Product-page labels stay in `lib/shop-types.ts`.
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `shopKicker` | Page introduction · Eyebrow | A-Jet Lounge | shop-types.ts |
 | `shopTitle` | Page introduction · Heading | Merch | shop-types.ts |
 | `shopIntro` | Page introduction · Introduction | Keep a little of the sky with you. Caps and keepsakes, made with the same care as our flights. Call our team to order. | shop-types.ts |
-| `shopBuyButton` | Merch on the Lounge page · Button | Shop the merch | shop-types.ts |
-| `shopCheckoutIntro` | Order request · Introduction | Leave your contact details. We will get in touch to agree the products, price and delivery. No payment is taken yet. | shop-types.ts |
-| `shopSuccessTitle` | Order request · Heading | We have received your order request | shop-types.ts |
-| `shopSuccessBody` | Order request · Text | This is not a confirmed order. Our team will check availability, price and delivery, then contact you. | shop-types.ts |
+| `shopBuyButton` | Merch on the Lounge page · Button | View the merch | shop-types.ts |
 
 ### Call to action (5)
 

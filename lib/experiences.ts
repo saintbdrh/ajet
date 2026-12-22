@@ -71,10 +71,15 @@ export const experienceCopy = {
 /** A city landing site the airport express offers. */
 /** A city landing site. Coordinates are set on the admin Routes screen; the home page's helipad cards show them only when entered. */
 export type LandingSite = { id: string; en: string; mn: string; latitude?: number | null; longitude?: number | null };
+/** Sites whose exact pad is not confirmed: the map shows this area (radius in metres) without a pin or directions, until the
+ *  coordinates are entered on the Routes screen. */
+export const landingAreas: Readonly<Record<string, { lat: number; lng: number; radius: number }>> = {
+  "baga-tenger": { lat: 47.8765, lng: 106.964, radius: 800 },
+};
 /** The built-in sites, used until the Routes screen has its own (and whenever there is no database). */
 export const expressSites: readonly LandingSite[] = [
-  { id: "bogd-khan", en: "Bogd Khan Heliport (ZMBK)", mn: "Богд хан хэлипорт (ZMBK)" },
-  { id: "khiimori", en: "Khiimori Helipad", mn: "Хийморь нисдэг тэрэгний буултын талбай" },
+  { id: "bogd-khan", en: "Bogd Khan Heliport (ZMBK)", mn: "Богд хан хэлипорт (ZMBK)", latitude: 47.90056, longitude: 106.91028 },
+  { id: "khiimori", en: "Khiimori Helipad", mn: "Хийморь нисдэг тэрэгний буултын талбай", latitude: 47.88648, longitude: 106.87154 },
   { id: "baga-tenger", en: "Baga Tenger Helipad", mn: "Бага тэнгэр нисдэг тэрэгний буултын талбай" },
 ];
 

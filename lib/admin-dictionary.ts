@@ -454,7 +454,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     lounges: "Лоунж хуудас (/lounge), Мерч дотроо.",
     careers: "«Бидэнтэй хамтран ажиллах» (/work): гурван чиглэл, ажлын байрны хэсэг. Маягтын текстийг «Бусад бүх текст» хэсэгт засна.",
     blog: "Блог хуудасны (/blog) эхлэл. Нийтлэлийг «Блог» цэснээс бичнэ.",
-    shop: "Мерч дэлгүүр (/shop), лоунж хуудас, сагс. Барааг «Дэлгүүр» цэснээс засна.",
+    shop: "Мерч дэлгүүр (/shop), лоунж хуудас. Барааг «Дэлгүүр» цэснээс засна.",
     planner: "Аяллын төлөвлөгч (/estimate). Газрын зураг, сонголтын текстийг «Бусад бүх текст» хэсэгт засна.",
     request: "Үнийн санал хүсэх хуудас (/quote). Захиалгын мөр, маягтын текстийг «Бусад бүх текст» хэсэгт засна.",
     callToAction: "Нисэх парк, бидний тухай, аюулгүй байдал, буух талбай, аялал маршрутын хуудасны төгсгөлд. Жижиг гарчиг, текст нь хүсэлтийн хуудсыг мөн эхлүүлнэ.",
@@ -476,7 +476,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     lounges: "The Lounge page (/lounge), with Merch inside it.",
     careers: "Work With Us (/work): the three pathways and job openings. Form text is under “All other text”.",
     blog: "The top of the blog page (/blog). Posts are written on the Blog screen.",
-    shop: "The Merch shop (/shop), the Lounge page and the cart. Products are edited on the Shop screen.",
+    shop: "The Merch shop (/shop) and the Lounge page. Products are edited on the Shop screen.",
     planner: "The journey planner (/estimate). Map and planner control text is under “All other text”.",
     request: "The request page (/quote). Booking bar and form text is under “All other text”.",
     callToAction: "Closes the fleet, about, safety, helipads and tour pages. The eyebrow and text also open the request page.",
@@ -503,7 +503,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
     smsRequest: "Шинэ хүсэлт", smsApproved: "Үнийн санал зөвшөөрсөн", smsDeclined: "Үнийн санал татгалзсан", smsConfirmed: "Захиалга баталгаажсан", smsShopOrder: "Merch захиалга", smsPartner: "Хамтран ажиллах санал", smsInvestor: "Хөрөнгө оруулалтын санал",
     facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", linkedin: "LinkedIn",
     servicesSection: "Бидний үйлчилгээ", weather: "Цаг агаар", blogSection: "Блог", workSeekers: "Ажил горилогчид",
-    workPartners: "Түнш байгууллага", workInvestors: "Хөрөнгө оруулагч", shopSection: "Лоунж дахь мерч", shopCheckout: "Захиалгын хүсэлт",
+    workPartners: "Түнш байгууллага", workInvestors: "Хөрөнгө оруулагч", shopSection: "Лоунж дахь мерч",
   },
   en: {
     opening: "Opening", services: "Services", routes: "Journeys", routeCard: "Journey card",
@@ -520,7 +520,7 @@ const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
     smsRequest: "New request", smsApproved: "Quote approved", smsDeclined: "Quote declined", smsConfirmed: "Booking confirmed", smsShopOrder: "Merch order", smsPartner: "Partnership enquiry", smsInvestor: "Investor enquiry",
     facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", linkedin: "LinkedIn",
     servicesSection: "Our services", weather: "Weather", blogSection: "Blog", workSeekers: "Job seekers",
-    workPartners: "Partners", workInvestors: "Investors", shopSection: "Merch on the Lounge page", shopCheckout: "Order request",
+    workPartners: "Partners", workInvestors: "Investors", shopSection: "Merch on the Lounge page",
   },
 };
 /** Areas whose number names the item ("Step 2 · Heading"); elsewhere it numbers the part ("Cabin · Button 2"). */

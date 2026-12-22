@@ -12,41 +12,221 @@ const post = (
   id: string, publishedAt: string, imageKey: string,
   mn: { title: string; body: string; alt: string },
   en: { title: string; body: string; alt: string },
+  focalY = 50,
 ): BlogPost => ({
   id, titleMn: mn.title, titleEn: en.title, bodyMn: mn.body, bodyEn: en.body,
-  imageKey, focalX: 50, focalY: 50, altMn: mn.alt, altEn: en.alt,
+  imageKey, focalX: 50, focalY, altMn: mn.alt, altEn: en.alt,
   published: true, publishedAt, updatedBy: "", updatedAt: publishedAt,
 });
 
 export const builtInBlogPosts: BlogPost[] = [
-  // About the partners, from their own websites (miat.com, intermed.mn, sosmedica.mn) and the client's wording for March Nine, Apollo and
-  // Mongol Tour (22 December 2026). Migration 0045 writes it into blog_posts.
-  post("our-partners", "2026-12-22T10:00:00.000Z", "/img/ajet/ec145-rooftop.webp",
+  // One post per partner and resort, each with the partner's logo where there is one (lib/partners.ts partnerPosts), 22 December 2026.
+  // Facts from the partners' own websites (miat.com, intermed.mn, sosmedica.mn), public listings for Toilogt and Baatarvan, and the
+  // client's own wording for March Nine, Apollo, Mongol Tour, Butèle and Caravan. Migration 0046 writes them into blog_posts.
+  post("partner-miat", "2026-12-22T12:00:00.000Z", "/img/ajet/miat-787-clouds.webp",
     {
-      title: "Бидний хамтрагч байгууллагууд",
+      title: "МИАТ: Монголын үндэсний агаарын тээвэрлэгч",
       body: [
-        "A-JET нислэг бүрийг тухайн салбартаа туршлагатай байгууллагуудтай хамтран зохион байгуулдаг. Эмнэлгийн тээвэр, агаарын зураг авалт, хоолны үйлчилгээ, ан агнуурын аялал бүрт мэргэжлийн хамтрагч бий.",
-        "МИАТ бол Монгол Улсын үндэсний агаарын тээвэрлэгч. Монголд иргэний агаарын тээвэр 1956 онд эхэлсэн бөгөөд МИАТ компани 1993 оноос бие даан үйл ажиллагаа явуулж байна. 1996 онд Олон улсын агаарын тээврийн холбоонд (IATA) элссэн.",
-        "Интермед эмнэлэг 2014 оны тавдугаар сараас үйл ажиллагаагаа эхэлсэн нэгдсэн эмнэлэг. 2016 онд олон улсын JCI магадлан итгэмжлэлийг авсан Монголын анхны эмнэлэг бөгөөд яаралтай тусламж нь өдөр бүр 24 цагаар ажилладаг. Манай EC145 Интермед эмнэлгийн дээврийн буух талбайд шууд буудаг.",
-        "SOS Медика Монгол 2004 оноос хойш Улаанбаатарт эмнэлгийн тусламж үйлчилгээ үзүүлж байна. International SOS-той хамтран ажилладаг бөгөөд гэр бүлийн эмчийн үзлэг, оношилгоо, яаралтай тусламж, эмнэлгийн нүүлгэн шилжүүлэлт хийдэг. Эмнэлгийн нислэгийг бид SOS Медика Монгол, Интермед эмнэлэгтэй хамтран гүйцэтгэдэг.",
-        "March Nine Media бол мэргэжлийн зураг авалтын студи. Агаарын зураг авалтыг бид March Nine Media студитэй хамтран хийдэг.",
-        "2024 онд үүсгэн байгуулагдсан Apollo ресторан нь Газар дундын тэнгисийн хоолны баялаг уламжлал, орчин үеийн хоолны урлагийг хослуулсан Mediterranean Fusion концепцтой. Онцгой мөчүүдийн нислэг болон амралтын газар руу хийх нислэгийн хоолыг Apollo бэлтгэдэг.",
-        "\"Монгол Тур\" ХХК нь 1993 оноос хойш Монгол орны олзворын ан агнуурын салбарт үйл ажиллагаа явуулж байна. Ан агнуурын аяллын нислэгийг бид Монгол Туртай хамтран зохион байгуулдаг.",
+        "МИАТ бол Монгол Улсын үндэсний агаарын тээвэрлэгч бөгөөд A-JET-ийн хамтрагч байгууллага.",
+        "Монголд иргэний агаарын тээвэр 1956 онд эхэлсэн. Өнөөгийн МИАТ компани 1993 онд бие даасан компани болж, 906 ажилтантайгаар үйл ажиллагаагаа эхэлсэн.",
+        "МИАТ 1996 онд Олон улсын агаарын тээврийн холбоонд (IATA) элсэж, 2007 онд IATA-гийн нислэгийн аюулгүй ажиллагааны аудитыг (IOSA) амжилттай давсан. 2013 онд Улсын Их Хурлаас үндэсний агаарын тээвэрлэгчийн статус авсан. 2026 онд МИАТ 70 жилийн ойгоо тэмдэглэж байна.",
+        "Нисэх буудлын шуурхай нислэгээр бид онгоцоор ирсэн зорчигчдыг нисэх буудлаас хот руу, эсвэл аяллын газар руу нь шууд хүргэдэг.",
       ].join("\n\n"),
-      alt: "Улаанбаатар дахь дээврийн буух талбайд буусан A-JET EC145",
+      alt: "Үүлсийн дээгүүр нисэж буй МИАТ-ын Boeing 787",
     },
     {
-      title: "Our partners",
+      title: "MIAT: Mongolia's national airline",
       body: [
-        "A-JET runs every flight together with organisations that know their field. Medical transport, aerial filming, catering and hunting trips each have a specialist partner.",
-        "MIAT is Mongolia's national flag carrier. Civil air transport in Mongolia began in 1956, and MIAT has operated as its own company since 1993. It joined the International Air Transport Association (IATA) in 1996.",
-        "Intermed Hospital is a general hospital that opened in May 2014. In 2016 it became the first hospital in Mongolia accredited by Joint Commission International (JCI), and its emergency department is open 24 hours a day. Our EC145 lands directly on the Intermed rooftop helipad.",
-        "SOS Medica Mongolia has provided medical care in Ulaanbaatar since 2004. It works with International SOS and offers family medicine, diagnostics, emergency care and medical evacuation. We fly medical flights together with SOS Medica Mongolia and Intermed Hospital.",
-        "March Nine Media is a professional photo and film studio. We film from the air together with March Nine Media.",
-        "Founded in 2024, The Apollo Restaurant brings the rich traditions of Mediterranean cooking together with modern culinary art in a Mediterranean Fusion concept. Apollo prepares the food for our special-occasion flights and resort flights.",
-        "Mongol Tour LLC has worked in Mongolia's trophy hunting sector since 1993. We arrange hunting trip flights together with Mongol Tour.",
+        "MIAT Mongolian Airlines is Mongolia's national flag carrier and a partner of A-JET.",
+        "Civil air transport in Mongolia began in 1956. The present-day MIAT became an independent company in 1993, starting out with 906 employees.",
+        "MIAT joined the International Air Transport Association (IATA) in 1996 and passed the IATA Operational Safety Audit (IOSA) in 2007. In 2013 Parliament gave it official status as the national flag carrier. In 2026 MIAT marks its 70th anniversary.",
+        "With our airport express flights we take passengers arriving by plane straight from the airport to the city or on to their destination.",
       ].join("\n\n"),
-      alt: "The A-JET EC145 on a rooftop helipad in Ulaanbaatar",
+      alt: "A MIAT Boeing 787 above the clouds",
+    },
+  ),
+  post("partner-intermed", "2026-12-22T11:50:00.000Z", "/img/ajet/partner-intermed-hospital.webp",
+    {
+      title: "Интермед эмнэлэг",
+      body: [
+        "Интермед эмнэлэг нь MCS Групп, Энержи Ресурс, Шунхлай Групп гэсэн гурван компанийн үүсгэн байгуулсан нэгдсэн эмнэлэг бөгөөд 2014 оны тавдугаар сараас үйл ажиллагаагаа эхэлсэн.",
+        "2016 онд олон улсын JCI (Joint Commission International) магадлан итгэмжлэлийг авсан Монголын анхны эмнэлэг. Хэвтэн эмчлүүлэх 90 ортой бөгөөд мэс засал, дотор, хүүхэд, эх барих, эмэгтэйчүүдийн болон эрчимт эмчилгээний тасагтай.",
+        "Яаралтай тусламж, лаборатори, дүрс оношилгоо өдөр бүр 24 цагаар ажилладаг.",
+        "Манай EC145 Улаанбаатар дахь Интермед эмнэлгийн дээврийн буух талбайд шууд буудаг. Эмнэлгийн нислэгийг бид Интермед эмнэлэг, SOS Медика Монголтой хамтран гүйцэтгэдэг.",
+      ].join("\n\n"),
+      alt: "Интермед эмнэлгийн барилга, Улаанбаатарын үдшийн гэрэлд",
+    },
+    {
+      title: "Intermed Hospital",
+      body: [
+        "Intermed Hospital is a general hospital founded by three companies, MCS Group, Energy Resources and Shunkhlai Group. It opened in May 2014.",
+        "In 2016 it became the first hospital in Mongolia accredited by Joint Commission International (JCI). It has 90 inpatient beds and departments for surgery, internal medicine, paediatrics, obstetrics and gynaecology, and intensive care.",
+        "Its emergency, laboratory and imaging services are open 24 hours a day.",
+        "Our EC145 lands directly on the Intermed rooftop helipad in Ulaanbaatar. We fly medical flights together with Intermed Hospital and SOS Medica Mongolia.",
+      ].join("\n\n"),
+      alt: "The Intermed Hospital building in Ulaanbaatar at dusk",
+    },
+  ),
+  post("partner-sos-medica", "2026-12-22T11:40:00.000Z", "/img/ajet/partner-sos-medica-clinic.webp",
+    {
+      title: "SOS Медика Монгол",
+      body: [
+        "SOS Медика Монгол нь 2004 оноос хойш Улаанбаатарт эмнэлгийн тусламж үйлчилгээ үзүүлж буй хувийн эмнэлэг бөгөөд International SOS-той хамтран ажилладаг.",
+        "Гэр бүлийн эмчийн үзлэг, эрүүл мэндийн үзлэг, оношилгоо, яаралтай тусламж, эмнэлгийн нүүлгэн шилжүүлэлт хийдэг. Рентген, хэт авиан болон лабораторийн шинжилгээг өөрсдөө хийдэг.",
+        "Уул уурхай, эрчим хүчний компаниуд, элчин сайдын яамд, олон улсын сургууль, байгууллагууд болон хувь хүн, гэр бүлд үйлчилдэг.",
+        "Эмнэлгийн нислэгийг бид SOS Медика Монгол болон Интермед эмнэлэгтэй хамтран гүйцэтгэдэг.",
+      ].join("\n\n"),
+      alt: "SOS Медика Монгол эмнэлгийн барилга, хаалганы дэргэд зогсох түргэн тусламжийн машин",
+    },
+    {
+      title: "SOS Medica Mongolia",
+      body: [
+        "SOS Medica Mongolia is a private clinic that has provided medical care in Ulaanbaatar since 2004, working together with International SOS.",
+        "It offers family medicine, health checks, diagnostics, emergency care and medical evacuation, with its own X-ray, ultrasound and laboratory.",
+        "It looks after mining and energy companies, embassies, international schools and organisations, as well as individuals and families.",
+        "We fly medical flights together with SOS Medica Mongolia and Intermed Hospital.",
+      ].join("\n\n"),
+      alt: "The SOS Medica Mongolia clinic with an ambulance at the gate",
+    }, 0,
+  ),
+  post("partner-march-nine", "2026-12-22T11:30:00.000Z", "/img/ajet/ec145-reindeer-camp.webp",
+    {
+      title: "March Nine Media",
+      body: [
+        "March Nine Media бол мэргэжлийн гэрэл зураг, видео зураг авалтын студи.",
+        "Агаарын зураг авалтыг бид March Nine Media студитэй хамтран хийдэг. Кино баг, гэрэл зурагчид, брэндүүдэд A-JET-ийн EC145 агаараас тогтвортой зураг авах боломж олгоно.",
+        "Хотын дүр төрх, уудам тал, уулын гэрэл гэгээг хаанаас олохыг мэддэг багтай хамт нисээрэй. Үнийг зураг авалтын төслөөр тохиролцоно.",
+      ].join("\n\n"),
+      alt: "Цаатны хуаранд буусан A-JET EC145",
+    },
+    {
+      title: "March Nine Media",
+      body: [
+        "March Nine Media is a professional photo and film studio.",
+        "We film from the air together with March Nine Media. The A-JET EC145 gives film crews, photographers and brands a steady platform in the sky.",
+        "Fly with a crew that knows where to find the skyline, the open steppe and the mountain light. The price is agreed per project.",
+      ].join("\n\n"),
+      alt: "The A-JET EC145 at a reindeer herders' camp",
+    },
+  ),
+  post("partner-apollo", "2026-12-22T11:20:00.000Z", "/img/ajet/partner-apollo-interior.webp",
+    {
+      title: "The Apollo Restaurant & Lounge",
+      body: [
+        "2024 онд үүсгэн байгуулагдсан Apollo ресторан нь Газар дундын тэнгисийн хоолны баялаг уламжлал, орчин үеийн хоолны урлагийг хослуулсан Mediterranean Fusion концепцтой.",
+        "Онцгой мөчүүдийн нислэгт буюу гэрлэх санал тавих, хурим, ойн баярт Apollo-гийн тансаг хоолыг захиалах боломжтой.",
+        "Амралтын газар руу хийх нислэгт өглөөний цай эсвэл үндсэн хоолны сонголт бий.",
+      ].join("\n\n"),
+      alt: "The Apollo Restaurant & Lounge-ийн танхим",
+    },
+    {
+      title: "The Apollo Restaurant & Lounge",
+      body: [
+        "Founded in 2024, The Apollo Restaurant brings the rich traditions of Mediterranean cooking together with modern culinary art in a Mediterranean Fusion concept.",
+        "For special-occasion flights, such as a proposal, a wedding or an anniversary, you can add Apollo's fine catering.",
+        "On resort flights you can choose breakfast or a main meal.",
+      ].join("\n\n"),
+      alt: "The dining room of The Apollo Restaurant & Lounge",
+    },
+  ),
+  post("partner-mongol-tour", "2026-12-22T11:10:00.000Z", "/img/ajet/partner-mongol-tour-riders.webp",
+    {
+      title: "Монгол Тур",
+      body: [
+        "\"Монгол Тур\" ХХК нь 1993 оноос хойш Монгол орны олзворын ан агнуурын салбарт үйл ажиллагаа явуулж байна.",
+        "Ан агнуурын аяллын нислэгийг бид Монгол Туртай хамтран зохион байгуулдаг. Үйлчлүүлэгчдийг алслагдсан бүсийн зөвшөөрөгдсөн буух цэг хүртэл хүргэж, аяллын дараа урьдчилан тохиролцсон газраас тосож авна.",
+        "Нислэгийн маршрут, буух цэг, хуваарийг цаг агаар, нислэгийн аюулгүй ажиллагааны нөхцөл болон тухайн бүсэд мөрдөх шаардлагад нийцүүлэн төлөвлөнө. Ан агнууртай холбоотой зөвшөөрөл, баримт бичгийг үйлчлүүлэгч эсвэл аялал зохион байгуулагч бүрдүүлнэ.",
+      ].join("\n\n"),
+      alt: "Хээр талд морин аялал хийж буй хүмүүс",
+    },
+    {
+      title: "Mongol Tour",
+      body: [
+        "Mongol Tour LLC has worked in Mongolia's trophy hunting sector since 1993.",
+        "We arrange hunting trip flights together with Mongol Tour, flying guests to an approved landing point in a remote area and collecting them from a place agreed in advance.",
+        "Routes, landing points and schedules are planned around the weather, flight safety conditions and the rules of each area. The client or the trip organiser obtains the permits and documents required for hunting.",
+      ].join("\n\n"),
+      alt: "Riders on a horseback trip across the steppe",
+    },
+  ),
+  post("resort-butele", "2026-12-22T11:00:00.000Z", "/img/ajet/butele-winter-aerial.webp",
+    {
+      title: "Бутэлэ амралт",
+      body: [
+        "Бутэлэ амралт бол A-JET-ийн хамтрагч амралтын газар. Өвлийн онцгой аялалдаа Бутэлэ амралт руу нисээрэй.",
+        "Урт замыг алгасаарай. A-JET-ийн нисдэг тэрэг таныг Улаанбаатараас амралтын газарт шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
+        "Нислэгтэй хамт The Apollo Restaurant & Lounge-ийн өглөөний цай эсвэл үндсэн хоолыг захиалж болно. Нислэгийн хугацаа, үнийг чиглэл бүрээр баталгаажуулна.",
+      ].join("\n\n"),
+      alt: "Өвлийн Бутэлэ амралтын газар, агаараас",
+    },
+    {
+      title: "Butèle Resort",
+      body: [
+        "Butèle Resort is A-JET's partner resort. Fly there for a winter getaway.",
+        "Skip the long drive. The A-JET helicopter flies you from Ulaanbaatar straight to the resort, so the first hour of your stay is spent there, not on the road.",
+        "With your flight you can add breakfast or a main meal from The Apollo Restaurant & Lounge. Travel time and price are confirmed for each destination.",
+      ].join("\n\n"),
+      alt: "Butèle Resort in winter, from the air",
+    },
+  ),
+  post("resort-toilogt", "2026-12-22T10:50:00.000Z", "/img/ajet/toilogt-camp.webp",
+    {
+      title: "Тойлогт кемп",
+      body: [
+        "Тойлогт кемп нь Хөвсгөл нуурын баруун эрэгт, шинэсэн ойн дунд байрлах гэр бааз.",
+        "Улаанбаатараас Хөвсгөл рүү ихэвчлэн онгоцоор Мөрөн хүрээд, тэндээс 150 орчим км машинаар явдаг. A-JET-ийн нисдэг тэрэг таныг Улаанбаатараас кемп рүү шууд хүргэнэ.",
+        "Нислэгтэй хамт The Apollo Restaurant & Lounge-ийн өглөөний цай эсвэл үндсэн хоолыг захиалж болно. Нислэгийн хугацаа, үнийг чиглэл бүрээр баталгаажуулна.",
+      ].join("\n\n"),
+      alt: "Хөвсгөл нуурын эрэг дээрх Тойлогт кемп",
+    },
+    {
+      title: "Toilogt Camp",
+      body: [
+        "Toilogt Camp is a ger camp on the western shore of Lake Khövsgöl, among the larch forest.",
+        "The usual way there from Ulaanbaatar is a flight to Mörön and then around 150 km by car. The A-JET helicopter flies you from Ulaanbaatar straight to the camp.",
+        "With your flight you can add breakfast or a main meal from The Apollo Restaurant & Lounge. Travel time and price are confirmed for each destination.",
+      ].join("\n\n"),
+      alt: "Toilogt Camp on the shore of Lake Khövsgöl",
+    },
+  ),
+  post("resort-baatarvan", "2026-12-22T10:40:00.000Z", "/img/ajet/baatarvan-resort.webp",
+    {
+      title: "Баатарваан амралт",
+      body: [
+        "Баатарваан амралт нь Булган аймгийн Хутаг-Өндөр суманд байрлах амралт, сувиллын газар.",
+        "Урт замыг алгасаарай. A-JET-ийн нисдэг тэрэг таныг Улаанбаатараас амралтын газарт шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
+        "Нислэгтэй хамт The Apollo Restaurant & Lounge-ийн өглөөний цай эсвэл үндсэн хоолыг захиалж болно. Нислэгийн хугацаа, үнийг чиглэл бүрээр баталгаажуулна.",
+      ].join("\n\n"),
+      alt: "Баатарваан амралтын газар",
+    },
+    {
+      title: "Baatarvan Resort",
+      body: [
+        "Baatarvan Resort is a wellness resort in Khutag-Öndör soum, Bulgan Province.",
+        "Skip the long drive. The A-JET helicopter flies you from Ulaanbaatar straight to the resort, so the first hour of your stay is spent there, not on the road.",
+        "With your flight you can add breakfast or a main meal from The Apollo Restaurant & Lounge. Travel time and price are confirmed for each destination.",
+      ].join("\n\n"),
+      alt: "Baatarvan Resort",
+    },
+  ),
+  post("resort-caravan", "2026-12-22T10:30:00.000Z", "/img/ajet/caravan-resort.webp",
+    {
+      title: "Караван амралтын газар",
+      body: [
+        "Караван амралтын газар бол A-JET-ийн нисдэг тэргээр шууд очих боломжтой амралтын газруудын нэг.",
+        "Урт замыг алгасаарай. A-JET-ийн нисдэг тэрэг таныг Улаанбаатараас амралтын газарт шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
+        "Нислэгтэй хамт The Apollo Restaurant & Lounge-ийн өглөөний цай эсвэл үндсэн хоолыг захиалж болно. Нислэгийн хугацаа, үнийг чиглэл бүрээр баталгаажуулна.",
+      ].join("\n\n"),
+      alt: "Караван амралтын газар",
+    },
+    {
+      title: "Caravan Resort",
+      body: [
+        "Caravan Resort is one of the resorts the A-JET helicopter flies to directly.",
+        "Skip the long drive. The A-JET helicopter flies you from Ulaanbaatar straight to the resort, so the first hour of your stay is spent there, not on the road.",
+        "With your flight you can add breakfast or a main meal from The Apollo Restaurant & Lounge. Travel time and price are confirmed for each destination.",
+      ].join("\n\n"),
+      alt: "Caravan Resort",
     },
   ),
   post("ec145-helicopter", "2026-12-04T10:00:00.000Z", "/img/ajet/ec145-in-flight.webp",

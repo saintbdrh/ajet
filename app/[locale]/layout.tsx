@@ -28,6 +28,7 @@ import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
 import { getDestinations, getElementStyles, getFleet, getMediaSlots, getSiteText, getUiCopy } from "@/lib/content";
 import { getPublicBlogPosts } from "@/lib/blog";
+import { hasServicePage } from "@/lib/charter-services";
 import { getCharterServices } from "@/lib/charter-services-store";
 import { pageText } from "@/lib/text/page-text";
 import { getDatabase } from "@/lib/db";
@@ -157,7 +158,7 @@ export default async function RootLayout({ children, params }: { children: React
         />
         <main id="main-content">{children}</main>
         <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} hasBlog={hasBlog}
-          services={services.map((service) => [service.id, service.title[locale]] as [string, string])} />
+          services={services.filter(hasServicePage).map((service) => [service.id, service.title[locale]] as [string, string])} />
         <MediaSlotOverrides slots={slots} locale={locale} />
         {!editorOwnsStyleBinding && styles.length > 0 && <ElementStyleScope locale={locale} fields={styleFields} pageGroups={editorPageGroups} rules={styles} />}
         {banner && <SiteBanner {...banner} closeLabel={pageText[locale === "mn" ? "mn" : "en"].layout.close} />}

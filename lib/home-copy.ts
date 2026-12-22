@@ -31,14 +31,13 @@ export const homeCopy = {
 /** The services page (/services). */
 export const servicesPageCopy = {
   mn: {
-    title: "Таныг нисгэх зургаан арга.",
+    title: "Нислэгийн түгээмэл үйлчилгээнүүд",
     intro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
     discover: "Дэлгэрэнгүй", onRequest: "Хүсэлтээр", priceOnRequest: "Үнэ хүсэлтээр",
     additionalTitle: "Нэмэлт үйлчилгээ",
     additional: [
       { id: "catering", title: "Хоол, ундаа", body: "Нислэгийн турш таны хүссэнээр бэлтгэсэн шинэхэн хоол, хөнгөн зууш, ундаа." },
       { id: "photography", title: "Гэрэл зураг", body: "March Nine багийн мэргэжлийн зураг авалт. Хөөрөхийн өмнө болон буусны дараа нисдэг тэрэгтэй тань зургийг авна." },
-      { id: "transfers", title: "Хувийн тээвэр", body: "Гэр, оффис эсвэл таны сонгосон газраас буух талбай хүртэл хүргэж, нислэгийн дараа буцаан хүргэнэ." },
       { id: "camper", title: "Зөөврийн гал тогоо", body: "Apollo рестораны зөөврийн гал тогоо очих газарт тань гадаа хувийн зоог бэлтгэнэ." },
     ],
     medicalTitle: "Эмнэлгийн болон яаралтай тээвэр",
@@ -50,14 +49,13 @@ export const servicesPageCopy = {
     emergencyNotice: ["Яаралтай болон түргэн тусламжийн нислэгийг дор хаяж ", "30 минутын", " өмнө захиална."],
   },
   en: {
-    title: "Six ways we take you flying.",
+    title: "Popular flight services",
     intro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
     discover: "Discover More", onRequest: "On Request", priceOnRequest: "Price on Request",
     additionalTitle: "Additional services",
     additional: [
       { id: "catering", title: "Catering", body: "Freshly prepared meals, light refreshments and beverages tailored to your preferences throughout your flight." },
       { id: "photography", title: "Photography", body: "Professional photography by the March Nine team, at the helicopter before take-off and after landing." },
-      { id: "transfers", title: "Private Transfer", body: "Pick-up and drop-off from home, office or your chosen location to the helipad, and a return transfer after the flight." },
       { id: "camper", title: "Mobile Camper", body: "Private outdoor dining from The Apollo Restaurant's mobile camper, bringing fine cuisine to your destination." },
     ],
     medicalTitle: "Medical & Urgent Transport",

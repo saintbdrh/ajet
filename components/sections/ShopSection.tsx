@@ -8,8 +8,7 @@ import { shopText } from "@/lib/shop-types";
 import RollLabel from "@/components/RollLabel";
 
 // Merch (client brief 8.2), inside the A-Jet Lounge section: the products in a row that slides sideways; pressing one opens its
-// details underneath, with the number to call. "Shop the merch" opens the merch pages, where visitors view the products, choose
-// options and quantity, and send an order from the cart (the team confirms price and delivery; there is no online payment yet).
+// details underneath, with the number to call. The button opens the merch pages (details and price; nothing is sold online).
 // It keeps the #shop anchor so older links still land here.
 export default async function ShopSection({ locale }: { locale: Locale }) {
   const t = shopText[locale];

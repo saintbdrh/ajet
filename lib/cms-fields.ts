@@ -41,7 +41,7 @@ export type CmsArea =
   | "guideItem" | "question" | "experiences" | "experience" | "lakeTour" | "image" | "links"
   | "contact" | "shared" | "smsRequest" | "smsApproved" | "smsDeclined" | "smsConfirmed" | "smsShopOrder" | "smsPartner" | "smsInvestor"
   | "facebook" | "instagram" | "youtube" | "linkedin"
-  | "servicesSection" | "weather" | "blogSection" | "workSeekers" | "workPartners" | "workInvestors" | "shopSection" | "shopCheckout";
+  | "servicesSection" | "weather" | "blogSection" | "workSeekers" | "workPartners" | "workInvestors" | "shopSection";
 
 export type CmsField = {
   key: string;
@@ -105,14 +105,11 @@ export const cmsFields = [
   field("blogPageTitle", "blog", "title", (l) => blogCopy[l].title, { area: "intro" }),
   field("blogPageIntro", "blog", "intro", (l) => blogCopy[l].intro, ml({ area: "intro" })),
 
-  // The Merch shop (/shop, the Lounge page and the cart). Products are edited on the admin Shop screen; the cart's own labels are not edited here.
+  // The Merch shop (/shop and the Lounge page). Products are edited on the admin Shop screen.
   field("shopKicker", "shop", "kicker", (l) => shopText[l].kicker, { area: "intro" }),
   field("shopTitle", "shop", "title", (l) => shopText[l].title, { area: "intro" }),
   field("shopIntro", "shop", "intro", (l) => shopText[l].intro, ml({ area: "intro" })),
   field("shopBuyButton", "shop", "button", (l) => shopText[l].buy, { area: "shopSection" }),
-  field("shopCheckoutIntro", "shop", "intro", (l) => shopText[l].checkoutIntro, ml({ area: "shopCheckout" })),
-  field("shopSuccessTitle", "shop", "title", (l) => shopText[l].successTitle, { area: "shopCheckout" }),
-  field("shopSuccessBody", "shop", "text", (l) => shopText[l].successBody, ml({ area: "shopCheckout" })),
 
   // Fleet page
   field("fleetKicker", "fleet", "kicker", (l) => d(l).fleet.kicker, { area: "intro" }),

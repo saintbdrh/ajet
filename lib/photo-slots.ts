@@ -36,11 +36,11 @@ export const siteSlotDefaults: MediaSlot[] = [
   slot({ key: "home-service-photo-film", image: "/img/ajet/service-photo-film.webp", mn: "Агаарын зураг авалт", en: "Aerial photo and film" }),
   slot({ key: "home-service-scenic-tour", image: "/img/ajet/service-scenic-tour.webp", mn: "Улаанбаатар дээрээс", en: "Scenic tour" }),
   slot({ key: "home-service-special-events", image: "/img/ajet/service-special-events.webp", x: 30, mn: "Онцгой мөчүүд", en: "Special events" }),
-  slot({ key: "home-service-resort-transfers", image: "/img/ajet/service-resort-transfers.webp", x: 12, mn: "Амралтын газар руу", en: "Resort transfers" }),
+  slot({ key: "home-service-resort-transfers", image: "/img/ajet/service-resort-transfers.webp", x: 30, mn: "Амралтын газар руу", en: "Resort transfers" }),
   slot({ key: "home-pad-1", image: "/img/ajet/ec145-ub-helipad.webp", mn: "Буух талбай", en: "Helipad" }),
   slot({ key: "home-pad-2", image: "/img/ajet/ec145-ub-helipad-pilot.webp", mn: "Буух талбай", en: "Helipad" }),
-  slot({ key: "home-pad-3", image: "/img/ajet/ec145-rooftop.webp", mn: "Буух талбай", en: "Helipad" }),
-  slot({ key: "home-pad-4", image: "/img/ajet/ec145-rooftop-sun.webp", mn: "Буух талбай", en: "Helipad" }),
+  slot({ key: "home-pad-3", image: "/img/ajet/ec145-rooftop-sun.webp", mn: "Буух талбай", en: "Helipad" }),
+  slot({ key: "home-pad-4", image: "/img/ajet/ec145-forest-pad.webp", mn: "Буух талбай", en: "Helipad" }),
 
   // Other pages (express-hero went with the old /airport-express page in December 2026)
   // careers-intro, work-partners and work-investors went when the Work With Us page dropped its photos (22 December 2026).
