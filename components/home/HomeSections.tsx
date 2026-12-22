@@ -155,17 +155,17 @@ function peekService(service: CharterService, locale: Locale, slots?: readonly M
   };
 }
 
-/** The service's partners for its pop-up, each with a line about it: the medical partners' own lines from the request form, or the
- *  service's partner text (one partner), or what the partner does. */
+/** The service's partners for its pop-up, each with a line about it: the medical partners' and resorts' own lines, or the service's
+ *  text about its partner, or what the partner does. */
 function peekPartners(service: CharterService, locale: Locale): PeekService["partners"] {
-  const ids = service.providers ?? (service.partner ? [service.partner] : []);
+  const ids = [...new Set([...(service.providers ?? service.logos ?? []), ...(service.partner ? [service.partner] : [])])];
   if (!ids.length) return undefined;
   const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
   const info = serviceRequestText[locale === "mn" ? "mn" : "en"].providerInfo;
   const about = service.details?.partnerAbout?.[locale]?.trim();
   return {
     label: ids.length > 1 ? words.partners : words.partner,
-    items: ids.map((id) => ({ id, about: info[id] ?? (ids.length === 1 && about ? about : partners[id].role[locale]) })),
+    items: ids.map((id) => ({ id, about: info[id] ?? (id === service.partner && about ? about : partners[id].role[locale]) })),
   };
 }
 

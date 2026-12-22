@@ -57,7 +57,7 @@ export type CharterService = {
   providers?: PartnerId[];
   /** The partner shown with its logo under "Partner" in the request pop-up and the service's page. */
   partner?: PartnerId;
-  /** Logos shown in the tile's top-right corner, without a label (transparent PNGs in public/img/partners). */
+  /** Partners shown before `partner` in the service's pop-up, each with its logo and a line (lib/text/service-request.ts providerInfo). */
   logos?: PartnerId[];
   /** Extra wording for the service's own page (/services/<id>): a longer headline, more paragraphs, a titled list (terms)
    *  and a line about the partner. Without it the page shows the tile's text, facts and lists. */
@@ -235,7 +235,7 @@ export const charterServices: CharterService[] = [
     // Butele Resort in winter (supplied by the client, December 2026), then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
     gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-deck.webp",
       "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
-    logos: ["butele"],
+    logos: ["butele", "baatarvan"],
     title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
     body: {
       mn: "Урт замыг алгасаарай. Бид таныг амралтын газар, жуулчны баазад шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",

@@ -7,7 +7,7 @@
 import type { Locale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
 
-export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | "apollo" | "mongol-tour" | "butele";
+export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | "apollo" | "mongol-tour" | "butele" | "baatarvan";
 /** `title`: the name written under the logo on the About page, in each language (proper names stay as the partner writes them). */
 /** `logoLight`: the logo for a dark ground with no white plate (white, or the partner's own light colours), as on the About page and in
  *  the service pop-ups (22 December 2026); without it the usual logo is shown. */
@@ -26,6 +26,8 @@ export const partners: Record<PartnerId, Partner> = {
   apollo: { id: "apollo", name: "The Apollo Restaurant & Lounge", title: { mn: "The Apollo Restaurant & Lounge", en: "The Apollo Restaurant & Lounge" }, logo: "/img/partners/apollo.png", logoLight: "/img/partners/apollo-light.png", role: { mn: "Ресторан, хоолны үйлчилгээ", en: "Restaurant and catering" } },
   // Logo supplied by the client (December 2026) for the resort transfers card.
   butele: { id: "butele", name: "Butèle Resort", title: { mn: "Butèle Resort", en: "Butèle Resort" }, logo: "/img/partners/butele.png", logoLight: "/img/partners/butele-light.png", role: { mn: "Амралтын газар", en: "Resort" } },
+  // Logo from the resort's own site (baatarvan.com), used with its permission (client, 22 December 2026). Gold, so it suits a dark ground as it is.
+  baatarvan: { id: "baatarvan", name: "Baatarvan Resort", title: { mn: "Баатарван амралт", en: "Baatarvan Resort" }, logo: "/img/partners/baatarvan.png", logoLight: "/img/partners/baatarvan.png", role: { mn: "Амралтын газар", en: "Resort" } },
   // Logo supplied by the client (December 2026) for the hunting trip charter.
   "mongol-tour": { id: "mongol-tour", name: "Mongol Tour", title: { mn: "Монгол Тур", en: "Mongol Tour" }, logo: "/img/partners/mongol-tour.png", role: { mn: "Ан агнуурын аялал", en: "Hunting trips" } },
 };
@@ -35,7 +37,7 @@ export const partners: Record<PartnerId, Partner> = {
 export const partnerStrip: PartnerId[] = ["miat", "intermed", "sos", "march-nine", "apollo", "mongol-tour"];
 
 /** The blog post about each partner (lib/blog-seed.ts, migration 0046): its page and pop-up show the partner's logo above the title. */
-export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele" };
+export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele", "resort-baatarvan": "baatarvan" };
 
 // The names under the logos and what each partner does can be changed on the admin Text screen ("All other text").
 registerUiText("partners", partners);

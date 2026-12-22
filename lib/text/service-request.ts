@@ -27,6 +27,8 @@ export const serviceRequestText = {
     providerInfo: {
       sos: "SOS Медика Монголын эмнэлгийн багтай хамтран өвчтөнийг эмнэлгийн тусламжид шуурхай тээвэрлэнэ.",
       intermed: "Интермед эмнэлгийн дээврийн буух талбай руу шууд газардах өвчтөн тээвэрлэлт.",
+      butele: "Бутэлэ амралт бол A-JET-ийн хамтрагч амралтын газар. Өвлийн онцгой аялалдаа Бутэлэ амралт руу нисээрэй.",
+      baatarvan: "Баатарван амралт нь Булган аймгийн Хутаг-Өндөр суманд байрлах амралт, сувиллын газар.",
     } as Partial<Record<PartnerId, string>>,
     noticeTimes: "Яаралтай ажиллагаа, түргэн тусламжийн нислэгийг 30 минутын өмнө мэдэгдэнэ үү.",
     duration: "Нислэгийн хугацаа", durations: ["30 минут", "1 цаг"], terelj: "Тэрэлж", tereljOptions: ["Тэрэлжийг оруулах", "Тэрэлжгүй"], removeTerelj: "Тэрэлжийг хасах",
@@ -59,6 +61,8 @@ export const serviceRequestText = {
     providerInfo: {
       sos: "Patient transport to medical care, arranged together with SOS Medica Mongolia's medical team.",
       intermed: "Patient transport straight to the Intermed Hospital rooftop helipad.",
+      butele: "Butèle Resort is A-JET's partner resort. Fly there for a winter getaway.",
+      baatarvan: "Baatarvan Resort is a wellness resort in Khutag-Öndör soum, Bulgan Province.",
     } as Partial<Record<PartnerId, string>>,
     noticeTimes: "Please give 30 minutes' notice for emergency and ambulance flights.",
     duration: "Flight time", durations: ["30 minutes", "1 hour"], terelj: "Terelj", tereljOptions: ["Include Terelj", "Without Terelj"], removeTerelj: "Remove Terelj",

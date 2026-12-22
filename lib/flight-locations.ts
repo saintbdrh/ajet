@@ -70,7 +70,7 @@ export function internationalPlace(id: string, country: CountryId, city: string,
 export const resortPlaces = [
   { id: "caravan", mn: "Караван амралтын газар", en: "Caravan Resort" },
   { id: "butele", mn: "Бутэлэ амралт", en: "Butèle Resort" },
-  { id: "baatarvan", mn: "Баатарваан амралт", en: "Baatarvan Resort" },
+  { id: "baatarvan", mn: "Баатарван амралт", en: "Baatarvan Resort" },
   { id: "toilogt", mn: "Тойлогт кемп", en: "Toilogt Camp" },
 ] as const;
 
