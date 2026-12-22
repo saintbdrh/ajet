@@ -134,7 +134,7 @@ flowchart LR
 | `lib/notification-templates.ts`, `lib/sms-text.ts`, `lib/phone.ts` | Alert texts per language, SMS length (UCS-2), `+976` number normalization |
 | `lib/quote-state.ts`, `lib/quote-workflow.ts` | The quote lifecycle table (also enforced by a database trigger) and the transactional functions that change status and revisions |
 | `lib/content-revisions.ts` | Writes `content_revisions` rows |
-| `lib/layout-order.ts`, `lib/layout.ts` | Which lists can be arranged, how an order is applied, and the cached read of `layout_orders` |
+| `lib/layout-order.ts`, `lib/layout.ts`, `lib/layout-store.ts` | Which lists can be arranged, how an order is applied, the cached read of `layout_orders`, and saving one list with its revision |
 | `lib/money.ts` | Integer minor units ↔ display amounts |
 | `migrations/`, `scripts/migrate.mjs` | Postgres schema and migration runner |
 

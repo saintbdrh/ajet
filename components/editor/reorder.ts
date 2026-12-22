@@ -50,10 +50,10 @@ export function clearOrders(): void {
   }
 }
 
-/** A readable name for an item: its heading, else its id. */
+/** A readable name for an item: its heading, else the label of its own section (the home page figures have no heading), else its id. */
 export function itemLabel(scope: string, id: string): string {
   const list = listsOnPage().get(scope);
   const item = list ? itemsOf(list).find((element) => element.getAttribute("data-ajet-item") === id) : undefined;
-  const heading = item?.querySelector("h1, h2, h3, h4")?.textContent?.replace(/\s+/g, " ").trim();
+  const heading = (item?.querySelector("h1, h2, h3, h4")?.textContent ?? item?.querySelector(":scope > [aria-label]")?.getAttribute("aria-label"))?.replace(/\s+/g, " ").trim();
   return heading ? (heading.length > 48 ? `${heading.slice(0, 47)}…` : heading) : id;
 }

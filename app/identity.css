@@ -3415,6 +3415,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-bar-title.nd-bar-title--gold { color: var(--ajet-gold); }
 .site .nd-section { padding-block: var(--nd-section) 0; }
 .site .nd-section:last-child { padding-bottom: var(--nd-section); }
+/* Home: each section sits in its own wrapper (the order editors choose, app/[locale]/page.tsx), so only the last wrapper's section is the page's last. */
+.site .fig-home__part:not(:last-child) > .nd-section:last-child { padding-bottom: 0; }
 
 /* Buttons: outlined, square-ish (4px), 58px tall. */
 .site .nd-button {

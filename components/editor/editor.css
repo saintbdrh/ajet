@@ -691,7 +691,8 @@ body[data-ajet-compare="true"] [data-ajet-changed="true"] {
 /* --- Arranging cards and sections ------------------------------------------ */
 
 /* The home page's sections sit in a block container; `order` needs a flex or grid parent to take effect. */
-.ajet-editing .fig-band[data-ajet-arranging] {
+.ajet-editing .fig-band[data-ajet-arranging],
+.ajet-editing .fig-home__parts[data-ajet-arranging] {
   display: flex;
   flex-direction: column;
 }

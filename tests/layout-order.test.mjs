@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/ts-resolve.mjs';
 
-const { applyOrder, normalizeOrder, moveItem, sameOrder, isLayoutScope, isItemId, layoutScopes } = await import('../lib/layout-order.ts');
+const { applyOrder, normalizeOrder, moveItem, sameOrder, isLayoutScope, isItemId, layoutScopes, homeSectionIds, effectiveHidden } = await import('../lib/layout-order.ts');
 
 const cards = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
 const ids = (items) => items.map((item) => item.id).join('');
@@ -36,6 +36,7 @@ test('Moving a card changes only its place', () => {
 
 test('Only known lists and plain ids are accepted from the browser', () => {
   assert.ok(isLayoutScope('services.cards'));
+  assert.ok(isLayoutScope('home.sections'));
   assert.equal(isLayoutScope('home.ways'), false, 'the removed home sections (December 2026) are no longer a scope');
   for (const bad of ['home', 'home.ways ', '../etc', '', 'admin.users', 42, null, undefined]) assert.equal(isLayoutScope(bad), false, String(bad));
   assert.ok(layoutScopes.every((scope) => /^[a-z]+(\.[a-z]+)+$/.test(scope)), 'scopes match the database constraint');
@@ -50,4 +51,14 @@ test('Hidden items are left out and come back when shown again', () => {
   assert.equal(ids(applyOrder(cards, ['c', 'a'], idOf, ['x'])), 'cabd', 'an unknown id hides nothing');
   assert.equal(ids(applyOrder(cards, ['c', 'a'], idOf, [])), 'cabd', 'nothing hidden keeps every item');
   assert.equal(cards.length, 4, 'the page list itself is not changed');
+});
+
+test('The home page sections are plain ids, and nothing is hidden until an editor hides it', () => {
+  assert.ok(homeSectionIds.every(isItemId), 'every section id fits the saved-order rules');
+  assert.equal(new Set(homeSectionIds).size, homeSectionIds.length, 'no section id twice');
+  assert.deepEqual(effectiveHidden({}), {}, 'with no choice saved, every section shows');
+  assert.deepEqual(effectiveHidden({ 'home.sections': [] }), {}, 'showing everything again leaves nothing hidden');
+  assert.deepEqual(effectiveHidden({ 'home.sections': ['merch'] }), { 'home.sections': ['merch'] });
+  const sections = homeSectionIds.map((id) => ({ id }));
+  assert.deepEqual(applyOrder(sections, ['weather', 'stats'], idOf, ['blog']).map(idOf).slice(0, 3), ['weather', 'stats', 'fleet']);
 });

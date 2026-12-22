@@ -5,7 +5,7 @@ import { adminText } from "@/lib/admin-dictionary";
 import type { Locale } from "@/lib/i18n";
 
 type Props = {
-  entityType: "copy" | "photo" | "price" | "aircraft" | "destination";
+  entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout";
   entityId: string;
   locale: Locale;
   onRestored: () => void;

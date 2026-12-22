@@ -245,7 +245,7 @@ erDiagram
     }
 ```
 
-- `content_revisions.entity_type` + `entity_id` point at a row in `site_copy` (`entity_id` = `locale:key`), `media_slots`, `pricing_items`, `aircraft` or `destinations`. `snapshot_json` = `{"before": {...} | null, "after": {...} | null}`.
+- `content_revisions.entity_type` + `entity_id` point at a row in `site_copy` (`entity_id` = `locale:key`), `media_slots`, `pricing_items`, `aircraft`, `destinations` or `layout_orders` (`layout`, `entity_id` = the scope; snapshot `{ order, hidden }`, migration 0057). `snapshot_json` = `{"before": {...} | null, "after": {...} | null}`.
 - Live-editor name edits write to the same `aircraft`, `destinations`, `route_places`, and `charter_services` records as the admin screens. Aircraft and destination changes use `content_revisions`; service and route-place name changes are recorded in `admin_audit_log`.
 - `admin_audit_log.entity_id` holds a quote id for quote actions.
 - `media_slots.image_key` / `aircraft.image_key` / `destinations.image_key` / `media_slots.poster_key`: `/img/...` = static file in `public/`; `uploads/<uuid>.<ext>` = object in the bucket, matching a `media_assets.key` with `status = 'ready'` (checked on save). A slot whose `image_key` ends in `.mp4`/`.webm` is a video and must have a `poster_key` image.
@@ -275,7 +275,7 @@ erDiagram
 | `notification_recipients.phone` | empty, or `+976` and 8 digits |
 | `pricing_items.kind` | `route`, `hourly`, `membership`, `other` |
 | `pricing_items.unit` | `per_flight`, `per_hour`, `per_package` |
-| `content_revisions.entity_type` | `copy`, `photo`, `price`, `aircraft`, `destination` |
+| `content_revisions.entity_type` | `copy`, `photo`, `price`, `aircraft`, `destination`, `layout` |
 | `media_assets.kind` / `status` | `image`, `video` / `pending`, `ready` |
 | `media_slots.slot_key` | declared slots in `lib/media.ts` and `lib/photo-slots.ts`, or valid generated keys (`photo-*`) for public page images; retired rows are ignored unless a current image resolves to their key |
 | `element_styles` (migration 0039) | One JSONB style per public route and bound element occurrence. Text: alignment, 50–300% size, bold, and x/y (−600..600 px). Image: 20–200% width, left/center/right position, and x/y. `page` excludes locale; `target` combines the bound CMS/photo key and DOM occurrence index. The editor publishes through `PUT /api/admin/styles`; writes/resets are audit logged. A style follows its element only while the page structure and same-key element order remain stable. |
@@ -312,7 +312,7 @@ Migration 0001 inserts: 1 placeholder aircraft (`sample-1`), 4 placeholder desti
 
 ## Layout orders (migration 0012)
 
-`layout_orders (scope TEXT PRIMARY KEY, item_ids JSONB, updated_by, updated_at)`: one row per arrangeable list (today only `services.cards`; rows for the removed home scopes are ignored), written by `PUT /api/admin/layout` from the on-site editor. `item_ids` is the card or section ids in display order; ids the page no longer renders are ignored and new ones come last. Changes are logged in `admin_audit_log` (`layout_order_saved`) with the previous order.
+`layout_orders (scope TEXT PRIMARY KEY, item_ids JSONB, updated_by, updated_at)`: one row per arrangeable list (`home.sections`, the home page sections, and `services.cards`; rows for the removed home scopes are ignored), written by `PUT /api/admin/layout` from the website editor's Sections panel or the on-site editor. `item_ids` is the card or section ids in display order; ids the page no longer renders are ignored and new ones come last. Each change is a `content_revisions` row (`layout`) and an `admin_audit_log` line (`layout_order_saved`, `layout_visibility_saved`, `layout_restored`), written by `lib/layout-store.ts`.
 
 ## Customers (migration 0013)
 

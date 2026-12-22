@@ -7,11 +7,16 @@
 // page already renders: an id that no longer exists is ignored, and a new item the order has never heard of
 // keeps its default place after the ones that are listed, so adding a card in code never breaks a saved order.
 
-// The home page's arrangeable sections (home.page, home.band, home.why, home.journeys, home.ways) had been hidden since the Figma
-// redesign and were removed in December 2026. Saved rows for those scopes stay in the table and are ignored (isLayoutScope).
-export const layoutScopes = ["services.cards"] as const;
+// The old home scopes (home.page, home.band, home.why, home.journeys, home.ways) had been hidden since the Figma redesign and were
+// removed in December 2026. Saved rows for those scopes stay in the table and are ignored (isLayoutScope).
+// home.sections (December 2026): the home page's sections below the hero and booking bar, which always stay at the top.
+export const layoutScopes = ["services.cards", "home.sections"] as const;
 export type LayoutScope = (typeof layoutScopes)[number];
 export type LayoutOrders = Partial<Record<LayoutScope, string[]>>;
+
+/** The home page's sections in the design's order (app/[locale]/page.tsx renders them in this order unless an editor arranged them). */
+export const homeSectionIds = ["stats", "fleet", "destinations", "services", "helipads", "blog", "partners", "lounge", "merch", "weather"] as const;
+export type HomeSectionId = (typeof homeSectionIds)[number];
 
 /** Sections hidden until an editor shows them (website editor -> Sections). Nothing starts hidden. */
 export const defaultHidden: LayoutOrders = {};

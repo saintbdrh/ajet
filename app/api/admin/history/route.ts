@@ -10,10 +10,12 @@ import { isUiTextKey } from "@/lib/ui-text-catalog";
 // A named field (lib/cms-fields.ts) or a dictionary string ("All other text", lib/ui-text-catalog.ts).
 const isEditableKey = (key: string) => isCmsCopyKey(key) || isUiTextKey(key);
 import { defaultMediaSlots } from "@/lib/media";
+import { isLayoutScope } from "@/lib/layout-order";
+import { readLayout, writeLayout, type LayoutSnapshot } from "@/lib/layout-store";
 
 export const runtime = "nodejs";
 
-const entityType = z.enum(["copy", "photo", "price", "aircraft", "destination"]);
+const entityType = z.enum(["copy", "photo", "price", "aircraft", "destination", "layout"]);
 const restoreSchema = z.object({
   action: z.literal("restore"),
   entityType,
@@ -34,6 +36,15 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
   const changed = [...new Set([...Object.keys(before), ...Object.keys(after)])]
     .filter((key) => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null));
   if (type === "copy") return locale === "mn" ? "Бичвэр өөрчилсөн" : "Text updated";
+  if (type === "layout") {
+    // Arranging or hiding sections (website editor). No row before or after means the page's own order.
+    const parts = [
+      ...(changed.includes("order") ? [locale === "mn" ? "дараалал" : "order"] : []),
+      ...(changed.includes("hidden") ? [locale === "mn" ? "харагдах хэсгүүд" : "shown sections"] : []),
+    ];
+    if (!snapshot.after) return locale === "mn" ? "Хэсгүүд: анхны байдал руу буцсан" : "Sections: back to the page's own layout";
+    return `${locale === "mn" ? "Хэсгүүд" : "Sections"}: ${parts.join(", ") || (locale === "mn" ? "өөрчлөлтгүй" : "no change")}`;
+  }
   const labels: Record<string, { mn: string; en: string }> = {
     amount_minor: { mn: "Үнэ", en: "Price" }, currency: { mn: "Мөнгөн тэмдэгт", en: "Currency" },
     is_published: { mn: "Сайтад харагдах эсэх", en: "Website visibility" },
@@ -54,7 +65,7 @@ function summary(type: string, snapshot: Snapshot, locale: "mn" | "en") {
 
 function revalidateEntity(type: string) {
   revalidatePublicContent();
-  if (type === "copy") {
+  if (type === "copy" || type === "layout") {
     revalidatePath("/[locale]", "layout");
     return;
   }
@@ -109,7 +120,8 @@ export async function POST(request: Request) {
   if (
     (type === "copy" && (!/^(mn|en):[A-Za-z0-9]+$/.test(id) || !isEditableKey(id.slice(3)))) ||
     (type === "photo" && !/^(hero|membership|corporate|journey-0[1-7])$/.test(id)) ||
-    (type !== "copy" && type !== "photo" && !/^[a-z0-9-]{2,80}$/.test(id))
+    (type === "layout" && !isLayoutScope(id)) ||
+    (type !== "copy" && type !== "photo" && type !== "layout" && !/^[a-z0-9-]{2,80}$/.test(id))
   ) return NextResponse.json({ ok: false, error: "Choose a valid item." }, { status: 400 });
 
   const db = await getDatabase();
@@ -130,6 +142,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "This saved version cannot be restored." }, { status: 500 });
   }
   const restore = rawSnapshot.before as Record<string, unknown> | null;
+
+  if (type === "layout" && isLayoutScope(id)) {
+    // The arrangement before that change: its order and hidden sections, or no row (the page's own layout). Recorded as a new change.
+    const ids = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === "string") ? value as string[] : null;
+    const snapshot: LayoutSnapshot | null = restore === null ? null : { order: ids(restore.order) ?? [], hidden: ids(restore.hidden) };
+    if (JSON.stringify(await readLayout(db, id)) !== JSON.stringify(snapshot)) {
+      await db.transaction((tx) => writeLayout(tx, id, snapshot, authorization.email, "layout_restored"));
+    }
+    revalidateEntity(type);
+    return NextResponse.json({ ok: true });
+  }
   let before: unknown;
   let after: unknown;
   let statements: Statement[];

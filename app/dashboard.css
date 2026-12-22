@@ -264,10 +264,32 @@
 .admin-site-editor__stage iframe { height: 78vh; max-width: 100%; border: 1px solid #dbe2e5; border-radius: 6px; background: #fff; transition: width .25s ease; }
 .admin-site-editor__loading { position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); padding: .4rem .9rem; background: var(--ajet-space); color: #eaf1f5; border-radius: 999px; font-size: 13px; }
 .admin-site-editor__sections { display: grid; gap: .75rem; }
-.admin-site-editor__list { flex-direction: column; flex-wrap: nowrap; }
-.admin-site-editor__list .admin-tag-picker__option { align-items: flex-start; font-size: 14px; }
+.admin-site-editor__list { display: grid; gap: .5rem; }
+.admin-site-editor__list p { margin: 0; }
+.admin-site-editor__legend { font-size: 14px; font-weight: 700; color: var(--ajet-space); }
 @media (max-width: 1200px) { .admin-site-editor__layout { grid-template-columns: 1fr; } .admin-site-editor__stage { order: -1; } }
 .admin-site-editor__list .admin-tag { margin-left: .4rem; }
+/* Sections panel: one row per section, dragged by its grip or moved with the arrows, with a show/hide switch. */
+.admin-section-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.admin-section-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem .5rem; padding: .5rem .6rem; background: #fff; border: 1px solid #dbe2e5; border-radius: 8px; font-size: 14px; cursor: grab; }
+.admin-section-row:hover { border-color: #526872; }
+.admin-section-row.is-dragging { opacity: .5; border-style: dashed; }
+.admin-section-row.is-off .admin-section-row__name { color: #526872; }
+.admin-section-row__grip { color: #526872; letter-spacing: -.15em; user-select: none; }
+.admin-section-row__name { font-weight: 600; overflow-wrap: anywhere; }
+.admin-section-row__tools { grid-column: 2; display: flex; align-items: center; gap: .35rem; }
+.admin-section-row__tools .admin-icon-button { width: 28px; height: 28px; padding: 0; border: 1px solid #dbe2e5; border-radius: 6px; background: #f4f6f8; color: var(--ajet-space); cursor: pointer; }
+.admin-section-row__tools .admin-icon-button:disabled { opacity: .35; cursor: default; }
+.admin-section-row__tools .admin-link { margin-left: auto; }
+.admin-switch { position: relative; display: inline-flex; width: 36px; height: 20px; flex: none; }
+.admin-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.admin-switch span { width: 100%; border-radius: 999px; background: #dbe2e5; transition: background .15s ease; }
+.admin-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.admin-switch input:checked + span { background: var(--ajet-space); }
+.admin-switch input:checked + span::after { transform: translateX(16px); }
+.admin-switch input:focus-visible + span { outline: 2px solid var(--ajet-sky); outline-offset: 2px; }
+.admin-switch input:disabled + span { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .admin-switch span, .admin-switch span::after { transition: none; } }
 
 /* Phones: header tools fit the screen (the menu itself is a sheet, see "Navigation shell" below). */
 @media (max-width: 700px) {

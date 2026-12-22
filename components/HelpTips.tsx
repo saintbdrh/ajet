@@ -30,8 +30,8 @@ const tips: Tips = {
     en: ["Pick a period to see the monthly figures.", "Offer values only come from amounts staff entered; nothing is estimated.", "\"Download for Excel\" saves the monthly table as a file."],
   },
   website: {
-    mn: ["Зүүн талаас хуудсаа сонгоно. Хуудсан дээрх текст, зураг дээр дарж засна.", "Хуудасны доод самбараас \"Нийтлэх\" дарахад зочдод харагдана.", "Баруун талын тэмдэглэгээг арилгавал хэсэг сайтаас шууд нуугдана."],
-    en: ["Pick a page on the left, then click a text or photo on it to edit.", "Press Publish in the bar at the bottom of the page to show it to visitors.", "Untick a section on the right to hide it from the site straight away."],
+    mn: ["Зүүн талаас хуудсаа сонгоно. Хуудсан дээрх текст, зураг дээр дарж засна.", "Хуудасны доод самбараас \"Нийтлэх\" дарахад зочдод харагдана.", "Баруун талын жагсаалтад хэсгийг чирж дарааллыг өөрчилнө. Унтраавал сайтаас шууд нуугдана."],
+    en: ["Pick a page on the left, then click a text or photo on it to edit.", "Press Publish in the bar at the bottom of the page to show it to visitors.", "Drag a section in the list on the right to change the order. Switch it off to hide it from the site straight away."],
   },
   media: {
     mn: ["\"Файл байршуулах\" дарж зураг, бичлэг нэмнэ; зураг автоматаар шахагдана.", "\"Ашиглагдаагүй\" шүүлтүүр хаана ч ашиглаагүй файлыг харуулна.", "Хуудсанд байрлуулахдаа \"Зураг\" хэсэг эсвэл вэбсайт засварлагчийг ашиглана."],

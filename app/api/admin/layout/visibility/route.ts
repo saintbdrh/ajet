@@ -1,14 +1,16 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminResponse, requireAdmin } from "@/lib/admin-api";
 import { apiRoute } from "@/lib/api-route";
 import { revalidatePublicContent } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
-import { defaultHidden, effectiveHidden, isItemId, isLayoutScope, normalizeOrder } from "@/lib/layout-order";
+import { effectiveHidden, isItemId, isLayoutScope, normalizeOrder } from "@/lib/layout-order";
+import { writeLayout } from "@/lib/layout-store";
 
 // Hiding and showing sections and cards of the arrangeable lists (owners and content editors), from the website editor.
 // A hidden item disappears for visitors; editors previewing the site still see it (faded) so they can show it again.
-// The saved order is kept. Every change is written to the audit log with the hidden items before and after.
+// The saved order is kept. Every change is one change in the content history and one line in the audit log.
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store, max-age=0" };
 
@@ -37,15 +39,8 @@ export const PUT = apiRoute("admin-layout-visibility-save", async (request: Requ
   const hidden = normalizeOrder(parsed.data.hidden);
   const db = await getDatabase();
   if (!db) return NextResponse.json({ ok: false, error: "Database is unavailable." }, { status: 503, headers: privateHeaders });
-  await db.transaction(async (tx) => {
-    const before = await tx.prepare("SELECT hidden_ids FROM layout_orders WHERE scope = ?").bind(scope).first<{ hidden_ids: string[] | null }>();
-    await tx.prepare(
-      `INSERT INTO layout_orders (scope, hidden_ids, updated_by) VALUES (?, ?::jsonb, ?)
-       ON CONFLICT (scope) DO UPDATE SET hidden_ids = EXCLUDED.hidden_ids, updated_by = EXCLUDED.updated_by, updated_at = CURRENT_TIMESTAMP`,
-    ).bind(scope, JSON.stringify(hidden), authorization.email).run();
-    await tx.prepare("INSERT INTO admin_audit_log (actor, action, entity, entity_id, detail) VALUES (?, 'layout_visibility_saved', 'layout', ?, ?)")
-      .bind(authorization.email, scope, JSON.stringify({ before: before?.hidden_ids ?? defaultHidden[scope] ?? [], after: hidden })).run();
-  });
+  await db.transaction((tx) => writeLayout(tx, scope, { hidden }, authorization.email, "layout_visibility_saved"));
   revalidatePublicContent();
+  revalidatePath("/[locale]", "page");
   return NextResponse.json({ ok: true, hidden }, { headers: privateHeaders });
 });

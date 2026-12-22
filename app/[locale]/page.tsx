@@ -20,6 +20,9 @@ import WeatherBand from "@/components/home/WeatherBand";
 import MediaView from "@/components/MediaView";
 import { isVideoKey, mediaUrl, slotStill, videoSources } from "@/lib/media";
 import { photoOf, photoProps } from "@/lib/photos";
+import { getLayout } from "@/lib/layout";
+import { applyOrder, type HomeSectionId } from "@/lib/layout-order";
+import type { ReactNode } from "react";
 
 // Home page, built from the December 2026 design ("Home - Domestic Flights", "Home - International Flights", "Home - Section 02"):
 // the hero with the booking bar, the aircraft band, the figures, Popular Flight Destinations, the six services in an expandable photo
@@ -29,10 +32,23 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [cms, slots, services, sites, posts, fleet, products] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts()]);
+  const [cms, slots, services, sites, posts, fleet, products, layout] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts(), getLayout()]);
   const mn = locale === "mn";
   const hero = photoOf(slots, "home-hero");
   const heroPhoto = photoProps(slots, "home-hero", locale);
+
+  const sections: { id: HomeSectionId; node: ReactNode }[] = [
+    { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder))} /> },
+    { id: "fleet", node: <FleetShowcase locale={locale} /> },
+    { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} /> },
+    { id: "services", node: <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} /> },
+    { id: "helipads", node: <Helipads locale={locale} cms={cms} sites={sites} slots={slots} /> },
+    { id: "blog", node: <BlogSection locale={locale} cms={cms} posts={posts} /> },
+    { id: "partners", node: <PartnersSection locale={locale} posts={posts} /> },
+    { id: "lounge", node: <LoungeWeatherFeature locale={locale} cms={cms} slots={slots} /> },
+    { id: "merch", node: <MerchSection locale={locale} cms={cms} products={products} /> },
+    { id: "weather", node: <WeatherBand locale={locale} /> },
+  ];
 
   return (
     <div className="fig-home nd-home">
@@ -59,16 +75,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
       </div>
 
-      <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder))} />
-      <FleetShowcase locale={locale} />
-      <Destinations locale={locale} cms={cms} services={services} slots={slots} />
-      <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} />
-      <Helipads locale={locale} cms={cms} sites={sites} slots={slots} />
-      <BlogSection locale={locale} cms={cms} posts={posts} />
-      <PartnersSection locale={locale} posts={posts} />
-      <LoungeWeatherFeature locale={locale} cms={cms} slots={slots} />
-      <MerchSection locale={locale} cms={cms} products={products} />
-      <WeatherBand locale={locale} />
+      {/* The sections below the hero, in the design's order unless an editor arranged or hid them (admin: Website editor ->
+          Sections, lib/layout-order.ts homeSectionIds). The markers let the website editor and the on-site editor find them. */}
+      <div className="fig-home__parts" data-ajet-list="home.sections">
+        {applyOrder(sections, layout.orders["home.sections"], (section) => section.id, layout.hidden["home.sections"])
+          .map((section) => <div key={section.id} className="fig-home__part" data-ajet-item={section.id}>{section.node}</div>)}
+      </div>
     </div>
   );
 }

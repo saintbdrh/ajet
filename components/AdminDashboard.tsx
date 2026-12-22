@@ -1075,7 +1075,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     schedule: "Нисдэг тэрэг бүрийн захиалга, хаалт, засвар үйлчилгээ. Давхар захиалга үүсэхгүй.",
     coordinates: "Газрын зураг дээр координат хайж, хүсэлттэй холбоно.",
     reports: "Хүсэлт, нислэг, чиглэл, үнийн саналын сар бүрийн тоо баримт.",
-    website: "Хуудсыг шууд засах, хэсгүүдийг нуух, харуулах.",
+    website: "Хуудсыг шууд засах, хэсгүүдийн дарааллыг өөрчлөх, нуух.",
     media: "Байршуулсан бүх зураг, бичлэг, хаана ашиглагдаж буй.",
     seo: "Хуудас бүрийн Google-д харагдах гарчиг, тайлбар.",
     banner: "Бүх хуудсанд гарах богино зарлал.",
@@ -1098,7 +1098,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     schedule: "Each helicopter's bookings, blocks and maintenance. No double bookings.",
     coordinates: "Find coordinates on the map and link them to a request.",
     reports: "Monthly figures for requests, flights, routes and offers.",
-    website: "Edit pages directly, and hide or show sections.",
+    website: "Edit pages directly, and arrange or hide sections.",
     media: "Every uploaded photo and video, and where each is used.",
     seo: "The title and description each page shows on Google.",
     banner: "A short announcement on every page.",
@@ -1454,7 +1454,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
           {tab === "inbox" && !preview && can("dispatcher") && <InboxAdmin locale={locale} />}
           {!preview && can("content_editor") && (
             <>
-              {tab === "website" && <WebsiteEditor locale={locale} />}
+              {tab === "website" && <WebsiteEditor locale={locale} onOpenScreen={(screen) => { if (tabs.some((item) => item.id === screen)) openTab(screen as Tab); }} />}
               {tab === "media" && <MediaLibrary locale={locale} />}
               {tab === "seo" && <SeoAdmin locale={locale} />}
               {tab === "banner" && <BannerAdmin locale={locale} />}
