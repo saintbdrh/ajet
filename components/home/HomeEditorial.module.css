@@ -74,6 +74,36 @@
   transform: scale(1.025);
 }
 
+/* A partner's logo in the photo's outer top corner (Partners section, 22 December 2026): its light version, with a soft shadow so it
+   reads on a bright sky. */
+.photoLogo {
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 2vw, 28px);
+  left: clamp(18px, 2vw, 28px);
+  pointer-events: none;
+}
+
+.photoRight .photoLogo {
+  right: clamp(18px, 2vw, 28px);
+  left: auto;
+}
+
+.destinationRow .destinationPhoto .photoLogo img,
+.destinationRow:hover .destinationPhoto .photoLogo img {
+  width: auto;
+  max-width: clamp(110px, 12vw, 170px);
+  height: clamp(40px, 4.4vw, 64px);
+  object-fit: contain;
+  object-position: left top;
+  filter: drop-shadow(0 1px 10px rgb(0 0 0 / 55%));
+  transform: none;
+}
+
+.photoRight .destinationPhoto .photoLogo img {
+  object-position: right top;
+}
+
 .destinationCopy {
   width: 43%;
   margin-left: auto;

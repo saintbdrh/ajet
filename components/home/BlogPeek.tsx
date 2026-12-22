@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { growClose, growOpen } from "@/lib/grow-open";
 import { useSwipeClose } from "@/lib/swipe-close";
@@ -13,17 +13,20 @@ import styles from "@/components/home/HomeEditorial.module.css";
 // The home page's blog posts as wide panels in the Lounge feature's style: three in view, the rest a scroll down inside the section
 // (on a phone, a row that swipes). Pressing a story grows it
 // into a window over the blurred page (lib/grow-open.ts). A modified click or a no-script visit still opens the article page.
+// The Partners section under the blog uses the same panels with `eyebrow="PARTNER"`, the partner's logo in the photo's top corner.
 
 /** `images`: the first is the panel's photo; the window shows them all. */
 /** `partner`: a post about a partner shows its logo above the title in the window. */
 export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[]; partner?: PartnerId };
 
-export default function BlogPeek({ posts, labels, heading, label }: {
+export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOURNAL" }: {
   posts: PeekPost[];
   labels: { discover: string; readFull: string; close: string; previous: string; next: string };
   heading: ReactNode;
   label: string;
+  eyebrow?: string;
 }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   useSwipeClose(dialog, "close");
   const [shown, setShown] = useState<PeekPost | null>(null);
@@ -46,10 +49,11 @@ export default function BlogPeek({ posts, labels, heading, label }: {
                 ? <Link className={styles.destinationPhoto} href={post.href} aria-label={post.title} onClick={(event) => peek(post, event)}>
                     <img src={post.images[0].src} srcSet={post.images[0].srcSet} sizes="(max-width: 760px) 82vw, 68vw"
                       alt={post.images[0].alt} loading="lazy" decoding="async" style={post.images[0].style} />
+                    {post.partner && <span className={styles.photoLogo}><PartnerMark id={post.partner} size="md" light /></span>}
                   </Link>
                 : <div className={styles.destinationPhoto} aria-hidden="true" />}
               <div className={styles.destinationCopy}>
-                <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span> JOURNAL</p>
+                <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span> {eyebrow}</p>
                 <h3><Link href={post.href} onClick={(event) => peek(post, event)}>{post.title}</Link></h3>
                 {post.opening[0] && <p className={styles.destinationDescription}>{post.opening[0]}</p>}
                 <Link className={styles.destinationLink} href={post.href} onClick={(event) => peek(post, event)}>
@@ -60,7 +64,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
           ))}
         </ol>
       </div>
-      <dialog ref={dialog} className="booking-dialog service-dialog blog-peek" aria-labelledby="blog-peek-title"
+      <dialog ref={dialog} className="booking-dialog service-dialog blog-peek" aria-labelledby={titleId}
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         {shown && (
           <div className="booking-dialog__inner">
@@ -68,7 +72,7 @@ export default function BlogPeek({ posts, labels, heading, label }: {
               imageClassName={styles.destinationSlideImage} images={shown.images} labels={{ previous: labels.previous, next: labels.next }} />}
             {shown.partner && <p className="nd-article__partner"><PartnerMark id={shown.partner} size="md" light /></p>}
             <div className="booking-dialog__head">
-              <h2 id="blog-peek-title">{shown.title}</h2>
+              <h2 id={titleId}>{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>
             </div>
             <div className="blog-peek__text">{shown.opening.map((text, index) => <p key={index}>{text}</p>)}</div>

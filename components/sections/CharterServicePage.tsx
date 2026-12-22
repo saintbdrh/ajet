@@ -20,7 +20,7 @@ export default function CharterServicePage({ locale, service, services, cms }: {
   const groupNames: Record<CharterGroupId, string> = { private: cms.charterGroupPrivate, business: cms.charterGroupBusiness, specialized: cms.charterGroupSpecialized };
   const group = groupNames[service.group];
   const paragraphs = details?.paragraphs?.length ? details.paragraphs.map((item) => item[locale]) : [service.body[locale]];
-  const partners = service.providers ?? (service.partner ? [service.partner] : []);
+  const partners = service.providers ?? [...new Set([...(service.logos ?? []), ...(service.partner ? [service.partner] : [])])];
   const gallery = service.gallery ?? [];
   // Other services: the rest of this group first, then the others in page order, three in all.
   const others = [
@@ -70,7 +70,7 @@ export default function CharterServicePage({ locale, service, services, cms }: {
               </dl>
             )}
             {partners.length > 0 && <PartnerBadge locale={locale} id={partners} />}
-            {details?.partnerAbout && <p className="svc-card__partner">{details.partnerAbout[locale]}</p>}
+            {service.partner && details?.partnerAbout && <p className="svc-card__partner">{details.partnerAbout[locale]}</p>}
             <p className="svc-card__note">{service.note[locale]}</p>
             <ServiceRequestButton serviceId={service.id} className="fig-button fig-button--light svc-card__cta"><RollLabel>{t.book}</RollLabel></ServiceRequestButton>
           </aside>

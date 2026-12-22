@@ -5,6 +5,7 @@ import { getPublicBlogPosts } from "@/lib/blog";
 import { getSiteText } from "@/lib/content";
 import { blogPageCopy } from "@/lib/home-copy";
 import { isLocale } from "@/lib/i18n";
+import { isPartnerPost } from "@/lib/partners";
 import { withSeo } from "@/lib/seo";
 
 // Blog and news (client brief 9.1), design of December 2026: the gold title, then every published post as a photo card, two to a
@@ -19,7 +20,9 @@ async function baseMetadata({ params }: { params: Promise<{ locale: string }> })
 export default async function Blog({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, posts] = await Promise.all([getSiteText(locale), getPublicBlogPosts(locale)]);
+  const [cms, all] = await Promise.all([getSiteText(locale), getPublicBlogPosts(locale)]);
+  // The posts about partners are in the home page's Partners section, not here (client, 22 December 2026).
+  const posts = all.filter((post) => !isPartnerPost(post.id));
   const copy = blogPageCopy[locale];
   return (
     <div className="nd-page">

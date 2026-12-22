@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { companyVoice } from "@/lib/company-voice";
 import { servicePath, type CharterService, type CharterServiceId } from "@/lib/charter-services";
 import type { SiteText } from "@/lib/cms-fields";
-import { partners } from "@/lib/partners";
+import { isPartnerPost, partners } from "@/lib/partners";
 import { blogPageCopy, homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl, photoSrcSet, type MediaSlot } from "@/lib/media";
@@ -187,35 +187,57 @@ export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale;
 
 const smallHospitalStill = mediaUrl("/img/ajet/emergency-intermed-poster.webp");
 
-/** The latest three blog posts, above the weather. Pressing a card grows it into a window with the post's opening (BlogPeek). */
+/** The blog posts, above the weather, without the posts about partners (those are in PartnersSection below). Pressing a card grows
+ *  it into a window with the post's opening (BlogPeek). */
 export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteText; posts: PublicBlogPost[] }) {
-  if (posts.length === 0) return null;
-  const t = blogPageCopy[locale];
+  const own = posts.filter((post) => !isPartnerPost(post.id));
+  if (own.length === 0) return null;
   return (
     <section id="home-blog" className="nd-section" aria-labelledby="home-blog-title">
       <BlogPeek heading={<h2 id="home-blog-title" className="nd-title nd-rail__title">{cms.blogPageTitle}</h2>}
-        label={cms.blogPageTitle}
-        labels={{ discover: t.discover, readFull: t.readFull, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next }}
-        posts={posts.map((post) => {
-          const title = post.id === "ec145-helicopter" ? homeCopy[locale].aircraftPostTitle : post.title;
-          const opening = paragraphs(post.body).slice(0, 2).map((text) => companyVoice(text, locale));
-          const related = post.id === "ec145-helicopter"
-            ? ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-lake-allterrain.webp"]
-            : post.id === "ec145-medical-flights"
-              ? ["/img/ajet/ec145-rooftop-snow.webp"]
-              // MIAT's own photo of its 787 (miat.com, used with MIAT's permission).
-              : post.id === "partner-miat"
-                ? ["/img/ajet/miat-787-sea.webp"]
-                : [];
-          const own = post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : [];
-          const more = related.map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: homeCopy[locale].aircraftPhotoAlt }));
-          // The hospital still is a 576px video frame, too small for a panel: the window keeps it, the panel leads with a rooftop landing.
-          const images = (post.image?.src === smallHospitalStill ? [...more, ...own] : [...own, ...more])
-         .filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
-          return { id: post.id, title, href: `/${locale}/blog/${post.id}`, images, opening, partner: post.partner };
-        })} />
+        label={cms.blogPageTitle} labels={peekLabels(locale)} posts={peekPosts(own, locale)} />
     </section>
   );
+}
+
+/** "Partners", under the blog (client, 22 December 2026): the posts about partners and partner resorts, in the blog's panels and
+ *  window. */
+export function PartnersSection({ locale, posts }: { locale: Locale; posts: PublicBlogPost[] }) {
+  const about = posts.filter((post) => isPartnerPost(post.id));
+  if (about.length === 0) return null;
+  const title = pageText[locale === "mn" ? "mn" : "en"].homeSections.partnersTitle;
+  return (
+    <section id="home-partners" className="nd-section" aria-labelledby="home-partners-title">
+      <BlogPeek eyebrow="PARTNER" heading={<h2 id="home-partners-title" className="nd-title nd-rail__title">{title}</h2>}
+        label={title} labels={peekLabels(locale)} posts={peekPosts(about, locale)} />
+    </section>
+  );
+}
+
+const peekLabels = (locale: Locale) => {
+  const t = blogPageCopy[locale];
+  return { discover: t.discover, readFull: t.readFull, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next };
+};
+
+function peekPosts(posts: PublicBlogPost[], locale: Locale) {
+  return posts.map((post) => {
+    const title = post.id === "ec145-helicopter" ? homeCopy[locale].aircraftPostTitle : post.title;
+    const opening = paragraphs(post.body).slice(0, 2).map((text) => companyVoice(text, locale));
+    const related = post.id === "ec145-helicopter"
+      ? ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-lake-allterrain.webp"]
+      : post.id === "ec145-medical-flights"
+        ? ["/img/ajet/ec145-rooftop-snow.webp"]
+        // MIAT's own photo of its 787 (miat.com, used with MIAT's permission).
+        : post.id === "partner-miat"
+          ? ["/img/ajet/miat-787-sea.webp"]
+          : [];
+    const own = post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : [];
+    const more = related.map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: homeCopy[locale].aircraftPhotoAlt }));
+    // The hospital still is a 576px video frame, too small for a panel: the window keeps it, the panel leads with a rooftop landing.
+    const images = (post.image?.src === smallHospitalStill ? [...more, ...own] : [...own, ...more])
+      .filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
+    return { id: post.id, title, href: `/${locale}/blog/${post.id}`, images, opening, partner: post.partner };
+  });
 }
 
 /** The four helipad photo slots (lib/photo-slots.ts), repeated when there are more sites. */

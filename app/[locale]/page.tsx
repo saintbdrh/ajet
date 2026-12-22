@@ -8,7 +8,7 @@ import { isLocale } from "@/lib/i18n";
 import HashScroll from "@/components/home/HashScroll";
 import AnimatedStats from "@/components/home/AnimatedStats";
 import { BookingSection } from "@/components/home/HomeFeatures";
-import { BlogSection, Destinations, Helipads, LoungeWeatherFeature, MerchSection, ServiceTiles } from "@/components/home/HomeSections";
+import { BlogSection, Destinations, Helipads, LoungeWeatherFeature, MerchSection, PartnersSection, ServiceTiles } from "@/components/home/HomeSections";
 import { getPublicBlogPosts } from "@/lib/blog";
 import { companyStats } from "@/lib/company-stats";
 import HeroQuickBook from "@/components/booking/HeroQuickBook";
@@ -65,6 +65,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} />
       <Helipads locale={locale} cms={cms} sites={sites} slots={slots} />
       <BlogSection locale={locale} cms={cms} posts={posts} />
+      <PartnersSection locale={locale} posts={posts} />
       <LoungeWeatherFeature locale={locale} cms={cms} slots={slots} />
       <MerchSection locale={locale} cms={cms} products={products} />
       <WeatherBand locale={locale} />

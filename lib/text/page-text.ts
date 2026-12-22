@@ -55,6 +55,7 @@ export const pageText = {
     },
     homeSections: {
       theAJetEc145: "Нуурын эрэгт буусан A-JET EC145",
+      partnersTitle: "Хамтрагчид",
     },
     fleet: {
       theAJetEc145: "Ойн дундах буух талбайд зогсож буй A-JET EC145 (JU5598)",
@@ -165,6 +166,7 @@ export const pageText = {
     },
     homeSections: {
       theAJetEc145: "The A-JET EC145 landed on a lakeshore",
+      partnersTitle: "Partners",
     },
     fleet: {
       theAJetEc145: "The A-JET EC145 (JU5598) on a helipad among the forest",

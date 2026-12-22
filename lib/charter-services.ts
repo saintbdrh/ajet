@@ -235,7 +235,8 @@ export const charterServices: CharterService[] = [
     // Butele Resort in winter (supplied by the client, December 2026), then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
     gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-deck.webp",
       "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
-    logos: ["butele", "baatarvan"],
+    // The partner resorts; The Apollo was taken off this service at the client's request (22 December 2026).
+    logos: ["butele", "baatarvan", "caravan"],
     title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
     body: {
       mn: "Урт замыг алгасаарай. Бид таныг амралтын газар, жуулчны баазад шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
@@ -249,14 +250,6 @@ export const charterServices: CharterService[] = [
         { mn: "Хоол: өглөөний цай эсвэл үндсэн хоол", en: "Food: breakfast or a main meal" },
       ] },
     ],
-    // The food is served by The Apollo Restaurant & Lounge, in the client's own words.
-    partner: "apollo",
-    details: {
-      partnerAbout: {
-        mn: "2024 онд үүсгэн байгуулагдсан Apollo ресторан нь Газар дундын тэнгисийн хоолны баялаг уламжлал, орчин үеийн хоолны урлагийг хослуулсан Mediterranean Fusion концепцтой танд хоол үйлчилгээний сервисийг санал болгож байна.",
-        en: "Founded in 2024, The Apollo Restaurant brings the rich traditions of Mediterranean cooking together with modern culinary art in a Mediterranean Fusion concept, and offers you its catering service.",
-      },
-    },
     note: { mn: "Нислэгийн хугацаа, үнийг чиглэл бүрээр баталгаажуулна.", en: "Travel time and price are confirmed for each destination." },
     request: { service: "transfers" },
   },
