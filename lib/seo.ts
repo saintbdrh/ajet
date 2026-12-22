@@ -4,12 +4,13 @@ import { BRAND, isLocale, type Locale } from "@/lib/i18n";
 import { pageSeoOverride } from "@/lib/page-seo";
 import { publicSiteUrl } from "@/lib/site-url";
 
-/** Default social-share image, shared by the layout and every page. */
+/** The picture shown when a link to any page is shared: the EC145 on the lakeshore (client, 22 December 2026), cut from
+    ec145-lakeshore-rocks.webp to 1200x630. A JPEG, because some apps do not preview WebP. */
 export const OG_IMAGE = {
-  url: "/img/places/terelj-valley.webp",
-  width: 2000,
-  height: 1500,
-  alt: "Gorkhi-Terelj National Park, Mongolia",
+  url: "/img/ajet-share.jpg",
+  width: 1200,
+  height: 630,
+  alt: "The A-JET EC145 helicopter on a rocky lakeshore in Mongolia",
 };
 
 export const ogLocale = (locale: Locale) => (locale === "mn" ? "mn_MN" : "en_US");
