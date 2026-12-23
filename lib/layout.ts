@@ -53,3 +53,8 @@ export async function getLayout(): Promise<{ orders: LayoutOrders; hidden: Layou
     return { orders: {}, hidden: effectiveHidden({}) };
   }
 }
+
+/** What visitors miss in each list now, also for an editor (the on-site editor fades these and can show them again). */
+export async function getSavedHidden(): Promise<LayoutOrders> {
+  try { return effectiveHidden((await getLayoutRows()).hidden); } catch { return effectiveHidden({}); }
+}

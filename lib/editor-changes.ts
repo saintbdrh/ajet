@@ -18,12 +18,15 @@ export type Changes = {
   order: Record<string, string[]>;
   /** Per-page element adjustments, staged for the same review, undo and publish flow as content. */
   styles: Record<string, StyleChange>;
+  /** List scope to every item id visitors will not see; only lists that differ from what is saved. Optional in older drafts. */
+  hidden?: Record<string, string[]>;
 };
 
-export const emptyChanges: Changes = { text: {}, photos: {}, order: {}, styles: {} };
+export const emptyChanges: Changes = { text: {}, photos: {}, order: {}, styles: {}, hidden: {} };
 
 export const countChanges = (changes: Changes): number =>
-  Object.keys(changes.text).length + Object.keys(changes.photos).length + Object.keys(changes.order).length + Object.keys(changes.styles).length;
+  Object.keys(changes.text).length + Object.keys(changes.photos).length + Object.keys(changes.order).length + Object.keys(changes.styles).length
+  + Object.keys(changes.hidden ?? {}).length;
 
 export const samePhoto = (a: PhotoValue, b: PhotoValue): boolean =>
   a.imageKey === b.imageKey && a.focalX === b.focalX && a.focalY === b.focalY && a.altMn === b.altMn && a.altEn === b.altEn;
@@ -63,6 +66,22 @@ export function stageOrder(changes: Changes, scope: string, ids: string[], saved
   return { ...changes, order };
 }
 
+/** Stages what one list hides; going back to what is saved drops it from the draft. */
+export function stageHidden(changes: Changes, scope: string, ids: string[], saved: string[]): Changes {
+  const hidden = { ...(changes.hidden ?? {}) };
+  const same = ids.length === saved.length && ids.every((id) => saved.includes(id));
+  if (same) delete hidden[scope];
+  else hidden[scope] = ids;
+  return { ...changes, hidden };
+}
+
+/** Hides `id` in `scope`, or shows it again when it is hidden. */
+export function toggleHidden(changes: Changes, scope: string, id: string, saved: string[]): Changes {
+  const current = changes.hidden?.[scope] ?? saved;
+  const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+  return stageHidden(changes, scope, next, saved);
+}
+
 function sameStyle(a: ElementStyle | null, b: ElementStyle | null): boolean {
   const normalize = (style: ElementStyle | null) => {
     const value = normalizeElementStyle(style);
@@ -81,7 +100,12 @@ export function stageStyle(changes: Changes, value: StyleChange, saved: ElementS
   return { ...changes, styles };
 }
 
-export function removeChange(changes: Changes, kind: "text" | "photo" | "order" | "style", key: string): Changes {
+export function removeChange(changes: Changes, kind: "text" | "photo" | "order" | "style" | "hidden", key: string): Changes {
+  if (kind === "hidden") {
+    const hidden = { ...(changes.hidden ?? {}) };
+    delete hidden[key];
+    return { ...changes, hidden };
+  }
   if (kind === "text") {
     const text = { ...changes.text };
     delete text[key];
@@ -139,7 +163,7 @@ export const contentPayload = (locale: "mn" | "en", changes: Changes, keys?: rea
 export const layoutPayload = (changes: Changes) => ({ lists: changes.order });
 
 /** After a publish: what failed stays in the draft, what succeeded is cleared. */
-export function afterPublish(changes: Changes, published: { text: boolean; textKeys?: string[]; photos: string[]; order?: boolean; styles?: string[] }): Changes {
+export function afterPublish(changes: Changes, published: { text: boolean; textKeys?: string[]; photos: string[]; order?: boolean; styles?: string[]; hidden?: string[] }): Changes {
   const text = published.textKeys
     ? Object.fromEntries(Object.entries(changes.text).filter(([key]) => !published.textKeys!.includes(key)))
     : published.text ? {} : changes.text;
@@ -148,5 +172,6 @@ export function afterPublish(changes: Changes, published: { text: boolean; textK
     text,
     photos: Object.fromEntries(Object.entries(changes.photos).filter(([key]) => !published.photos.includes(key))),
     styles: Object.fromEntries(Object.entries(changes.styles).filter(([key]) => !(published.styles ?? []).includes(key))),
+    hidden: Object.fromEntries(Object.entries(changes.hidden ?? {}).filter(([scope]) => !(published.hidden ?? []).includes(scope))),
   };
 }

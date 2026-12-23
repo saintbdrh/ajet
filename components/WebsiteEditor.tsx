@@ -53,7 +53,7 @@ const sectionNames: Record<string, Record<Locale, string>> = {
 };
 
 /** The lists that take cards staff add, by their layout scope. */
-const cardLists: Record<string, HomeCardList> = { "home.destinations": "destinations", "home.stats": "stats" };
+const cardLists: Record<string, HomeCardList> = { "home.destinations": "destinations", "home.stats": "stats", "fleet.highlights": "highlights" };
 /** The open card form: a new card for a list (`id` null) or an added card. */
 type CardForm = { list: HomeCardList; id: string | null; content: HomeCardContent[HomeCardList] | null };
 
@@ -327,7 +327,7 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
                 <>
                   <p><small>{adminText(locale, "cardBuiltInHint")}</small></p>
                   <button type="button" className="admin-link" disabled={busy} onClick={() => setCardForm({ list: cardLists[list.scope], id: null, content: null })}>
-                    + {adminText(locale, list.scope === "home.stats" ? "statAdd" : "cardAdd")}
+                    + {adminText(locale, list.scope === "home.destinations" ? "cardAdd" : "statAdd")}
                   </button>
                 </>
               ))}

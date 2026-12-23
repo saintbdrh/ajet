@@ -100,7 +100,9 @@ export function bindText(root: HTMLElement, index: Map<string, string[]>): numbe
     const keys = index.get(ownText(element));
     if (!keys?.length) continue;
     element.classList.add(TEXT_CLASS);
-    element.setAttribute("data-ajet-key", keys[0]);
+    // A wording used by several fields ("Airbus EC145"): the page can name the one it renders with data-ajet-field.
+    const prefer = element.getAttribute("data-ajet-field");
+    element.setAttribute("data-ajet-key", prefer && keys.includes(prefer) ? prefer : keys[0]);
     bound += 1;
   }
   return bound;

@@ -28,8 +28,9 @@ import { BRAND, isLocale, locales, t } from "@/lib/i18n";
 import { pickText } from "@/lib/cms-fields";
 import { getDestinations, getElementStyles, getFleet, getMediaSlots, getSiteText, getUiCopy } from "@/lib/content";
 import { getPublicBlogPosts } from "@/lib/blog";
-import { hasServicePage } from "@/lib/charter-services";
 import { getCharterServices } from "@/lib/charter-services-store";
+import { getHomeCards } from "@/lib/home-cards-store";
+import { getSavedHidden } from "@/lib/layout";
 import { pageText } from "@/lib/text/page-text";
 import { getDatabase } from "@/lib/db";
 import { listPlaces } from "@/lib/routes";
@@ -66,9 +67,9 @@ export default async function RootLayout({ children, params }: { children: React
   const needsRecordFields = styles.some((rule) => rule.target.startsWith("text:db:"));
   const recordFieldsForStyles = await (async () => {
     if (!needsRecordFields) return [];
-    const [fleet, destinations, db] = await Promise.all([getFleet(), getDestinations(), getDatabase()]);
+    const [fleet, destinations, db, cards] = await Promise.all([getFleet(), getDestinations(), getDatabase(), getHomeCards()]);
     const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
-    return editorRecordFields(locale, services, fleet, destinations, places);
+    return editorRecordFields(locale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
   })();
   // Visitors only need the fields that saved styles point at, plus any field showing the same words (they decide which key an
   // element binds to, so the occurrence numbers match the editor's). Sending every field made each page ~600 KB heavier.
@@ -107,11 +108,12 @@ export default async function RootLayout({ children, params }: { children: React
       const recordFields = canEdit
         ? await (async () => {
           if (recordFieldsForStyles.length) return recordFieldsForStyles;
-          const [fleet, destinations, db] = await Promise.all([getFleet(), getDestinations(), getDatabase()]);
+          const [fleet, destinations, db, cards] = await Promise.all([getFleet(), getDestinations(), getDatabase(), getHomeCards()]);
           const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
-          return editorRecordFields(locale, services, fleet, destinations, places);
+          return editorRecordFields(locale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
         })()
         : [];
+      const savedHidden = canEdit ? await getSavedHidden() : {};
       const editorSlots: EditorSlot[] = slots.map((slot) => ({
         key: slot.key,
         imageKey: slot.imageKey,
@@ -135,6 +137,7 @@ export default async function RootLayout({ children, params }: { children: React
           pages={editorPages(locale)}
           pageGroups={editorPageGroups}
           styles={styles}
+          savedHidden={savedHidden}
         />
       );
     }
@@ -157,8 +160,7 @@ export default async function RootLayout({ children, params }: { children: React
           hasBlog={hasBlog}
         />
         <main id="main-content">{children}</main>
-        <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} hasBlog={hasBlog}
-          services={services.filter(hasServicePage).map((service) => [service.id, service.title[locale]] as [string, string])} />
+        <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
         <MediaSlotOverrides slots={slots} locale={locale} />
         {!editorOwnsStyleBinding && styles.length > 0 && <ElementStyleScope locale={locale} fields={styleFields} pageGroups={editorPageGroups} rules={styles} />}
         {banner && <SiteBanner {...banner} closeLabel={pageText[locale === "mn" ? "mn" : "en"].layout.close} />}

@@ -78,7 +78,8 @@ export const uiTextSections: Record<string, L> = {
 export type UiTextField = { key: string; source: string; defaults: L; multiline: boolean; languages: Locale[] };
 
 const hasLetter = /\p{L}/u;
-const looksLikeData = (text: string) => /^(\/|https?:|mailto:|tel:|#|\+?\d)/.test(text) || /^[a-z0-9_.-]+$/.test(text) || /^\S+@\S+\.\S+$/.test(text);
+// A number with words after it ("16 зорчигч", "240 км/ц") is wording; a bare number or phone number is not.
+const looksLikeData = (text: string) => /^(\/|https?:|mailto:|tel:|#)/.test(text) || /^\+?\d[^\p{L}]*$/u.test(text) || /^[a-z0-9_.-]+$/.test(text) || /^\S+@\S+\.\S+$/.test(text);
 const isWording = (text: string) => hasLetter.test(text) && !looksLikeData(text.trim());
 const pair = (defaults: L) => `${defaults.mn}\u0000${defaults.en}`;
 const namedFields = new Set(cmsFields.map((field) => pair(field.defaults)));

@@ -9,7 +9,9 @@ export type ChangeRow =
   | { kind: "style"; key: string; page: string; target: string; label: string; before: string; after: string }
   | { kind: "photo"; key: string; label: string; beforeUrl: string; afterUrl: string }
   /** A list or section order; `before`/`after` are the item names in order. */
-  | { kind: "order"; key: string; label: string; before: string[]; after: string[] };
+  | { kind: "order"; key: string; label: string; before: string[]; after: string[] }
+  /** What a list hides: `before` is what visitors miss now, `after` says what is hidden or shown again. */
+  | { kind: "hidden"; key: string; label: string; before: string[]; after: string[] };
 
 type Props = {
   locale: Locale;
@@ -37,7 +39,7 @@ export default function ChangesPanel({ locale, rows, onJump, onRevert, onClose }
         {rows.map((row) => (
           <li key={`${row.kind}:${row.key}`} className="ajet-change">
             <p className="ajet-change__label">{row.label}</p>
-            {row.kind === "order" ? (
+            {row.kind === "order" || row.kind === "hidden" ? (
               <div className="ajet-change__pair">
                 <div className="ajet-change__side ajet-change__side--before">
                   <span>{editorText(locale, "before")}</span>

@@ -774,3 +774,74 @@ body[data-ajet-compare="true"] [data-ajet-changed="true"] {
     transition: none;
   }
 }
+
+/* Hiding, adding and opening (December 2026). A hidden item stays on the page for the editor, faded, so it can be shown again. */
+.ajet-editing [data-ajet-hidden] {
+  opacity: 0.32;
+  outline: 2px dashed #c4553a;
+  outline-offset: -2px;
+}
+
+.ajet-order button.ajet-order__hide {
+  font-size: 13px;
+  padding: 0 8px;
+}
+
+.ajet-order button.ajet-order__hide--off {
+  background: #c4553a;
+  font-size: 12px;
+}
+
+.ajet-add,
+.ajet-open {
+  position: fixed;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(16 24 36 / 88%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
+  color: #fff;
+  font: 600 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.ajet-add {
+  background: var(--ajet-sky);
+}
+
+.ajet-add:hover,
+.ajet-add:focus-visible,
+.ajet-open:hover,
+.ajet-open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.ajet-panel__form {
+  display: grid;
+  gap: 12px;
+}
+
+.ajet-panel__form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* A text cut short with an ellipsis (card descriptions) shows in full while it is typed. */
+.ajet-editing .ajet-editing-now {
+  -webkit-line-clamp: unset !important;
+  line-clamp: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* A handle is only its grip until it is pointed at or focused, so it covers as little of the card's text as possible. A hidden
+   item keeps its "show again" button in view. */
+.ajet-order:not(:hover, :focus-within, .ajet-order--dragging) > :not(.ajet-order__grip, .ajet-order__hide--off) {
+  display: none;
+}

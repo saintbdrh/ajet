@@ -5,8 +5,7 @@
 // its text, logo and `status: "confirmed"` only once the operator supplies them in writing (and permission to use the logo).
 //
 // STILL TO BE SUPPLIED BY ANU:
-// - the exact name of the international maintenance partner, its logo and permission to use it
-// - the official MIAT logo file and permission to use it; a description of the work MIAT performs
+// - a description of the work MIAT Technics and Salus Aviation perform for A-JET
 // - maintenance schedules and inspection intervals; technical service descriptions; aircraft-specific (EC145) requirements
 // - the official safety statement
 import type { Locale } from "@/lib/i18n";
@@ -27,8 +26,9 @@ export type MaintenancePartner = {
 };
 
 export const maintenancePartners: MaintenancePartner[] = [
-  { id: "miat", name: { mn: "МИАТ", en: "MIAT" }, logo: null, description: null, status: "pending" },
-  { id: "international", name: null, logo: null, description: null, status: "pending" },
+  // Named with their logos by the client (23 December 2026); what each one does for A-JET is still to be supplied.
+  { id: "miat", name: { mn: "MIAT Technics", en: "MIAT Technics" }, logo: "/img/partners/miat-technics-light.png", description: null, status: "confirmed" },
+  { id: "international", name: { mn: "Salus Aviation", en: "Salus Aviation" }, logo: "/img/partners/salus-light.svg", description: null, status: "confirmed" },
 ];
 
 export type MaintenanceItem = { id: string; title: L; detail: L | null; status: Status };

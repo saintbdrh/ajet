@@ -34,7 +34,7 @@ export default function MerchPeek({ products, labels }: {
         {products.map((product) => (
           <li key={product.id} className="nd-blog-card">
             {product.image && <img src={product.image} alt="" loading="lazy" decoding="async" />}
-            <div><h3><Link className="nd-stretch" href={product.href} onClick={(event) => peek(product, event)}>{product.name}</Link></h3>
+            <div><h3><Link className="nd-stretch" href={product.href} data-ajet-open="" onClick={(event) => peek(product, event)}>{product.name}</Link></h3>
               {product.price && <p className="shop-card__price">{product.price}</p>}</div>
           </li>
         ))}

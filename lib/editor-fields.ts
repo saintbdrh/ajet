@@ -16,6 +16,10 @@ import { uiTextFields, uiTextSection } from "@/lib/ui-text-catalog";
 import type { Aircraft, Destination } from "@/lib/content";
 import type { CharterService } from "@/lib/charter-services";
 import type { AdminPlace } from "@/lib/routes";
+import type { HomeCard, HomeCardList } from "@/lib/home-cards";
+import type { PublicBlogPost } from "@/lib/blog-types";
+import { companyVoice } from "@/lib/company-voice";
+import { serviceTexts, withParagraphs } from "@/lib/record-text";
 
 export type EditorField = {
   key: string;
@@ -30,8 +34,11 @@ export type EditorField = {
   record?: InlineTextTarget;
 };
 
+/** `path`: which wording of the record (lib/record-text.ts); a service without one means its title. */
 export type InlineTextTarget =
-  | { type: "service"; id: string; locale: Locale }
+  | { type: "service"; id: string; locale: Locale; path?: string }
+  | { type: "card"; id: string; path: string; locale?: Locale }
+  | { type: "blog"; id: string; locale: Locale; path: string }
   | { type: "aircraft"; id: string }
   | { type: "destination"; id: string; locale: Locale }
   | { type: "route-place"; id: string; locale: Locale };
@@ -127,32 +134,48 @@ export function editorUiFields(locale: Locale, saved: Record<string, string>): E
     });
 }
 
-/** Names rendered from public records, which must be saved back to the same records as their admin screens. */
+/** Wording rendered from public records (services, aircraft, destinations, places, added home cards, blog posts), which must be saved
+ *  back to the same records as their admin screens. */
 export function editorRecordFields(
   locale: Locale,
-  services: readonly Pick<CharterService, "id" | "title">[],
+  services: readonly (Pick<CharterService, "id" | "title"> & Partial<Pick<CharterService, "tagline" | "body" | "note" | "facts" | "groups" | "details">>)[],
   aircraft: readonly Pick<Aircraft, "id" | "name">[],
   destinations: readonly Pick<Destination, "id" | "name">[],
   places: readonly Pick<AdminPlace, "id" | "nameMn" | "nameEn" | "isPublished">[],
+  cards: readonly HomeCard<HomeCardList>[] = [],
+  posts: readonly Pick<PublicBlogPost, "id" | "title" | "body">[] = [],
 ): EditorField[] {
   const section = locale === "mn" ? "Өгөгдлийн сан" : "Database content";
-  const field = (target: InlineTextTarget, key: string, label: string, value: string): EditorField => ({
+  const field = (target: InlineTextTarget, key: string, label: string, value: string, multiline = false): EditorField => ({
     key,
     label: `${section} · ${label}`,
     group: "record",
     groupLabel: section,
     value,
     defaultValue: value,
-    multiline: false,
+    multiline,
     record: target,
   });
+  // A long text gives a field for itself and one for each paragraph (pop-ups show paragraphs one by one), and the home page cards tell
+  // some texts in the company's voice (lib/company-voice.ts), so that wording gets a field too: whichever the page shows is bound.
+  const texts = (base: string, text: string, make: (suffix: string, key: string, value: string, multiline: boolean) => EditorField): EditorField[] =>
+    !text.trim() ? [] : withParagraphs(text).flatMap(([suffix, value]) => {
+      const multiline = suffix === "" && value.includes("\n");
+      const voiced = companyVoice(value, locale);
+      return [make(suffix, `${base}${suffix}`, value, multiline), ...(voiced !== value ? [make(suffix, `${base}${suffix}~voice`, voiced, multiline)] : [])];
+    });
+  const serviceWord = locale === "mn" ? "үйлчилгээ" : "service";
+  const cardWord = locale === "mn" ? "нэмсэн карт" : "added card";
+  const postWord = locale === "mn" ? "мэдээ" : "post";
   return [
-    ...services.map((service) => field(
-      { type: "service", id: service.id, locale },
-      `db:service:${service.id}:title:${locale}`,
-      `${service.id} · ${locale === "mn" ? "үйлчилгээний нэр" : "service name"}`,
-      service.title[locale],
-    )),
+    ...services.flatMap((service) => serviceTexts(service).flatMap(([path, value]) => texts(
+      path === "title" ? `db:service:${service.id}:title:${locale}` : `db:service:${service.id}:${path}:${locale}`,
+      value[locale] ?? "",
+      (suffix, key, text, multiline) => field(
+        path === "title" && !suffix ? { type: "service", id: service.id, locale } : { type: "service", id: service.id, locale, path: `${path}${suffix}` },
+        key, `${service.id} · ${path === "title" ? (locale === "mn" ? "үйлчилгээний нэр" : "service name") : `${serviceWord} ${path}${suffix}`}`, text, multiline,
+      ),
+    ))),
     ...aircraft.map((item) => field(
       { type: "aircraft", id: item.id },
       `db:aircraft:${item.id}:name`,
@@ -171,5 +194,21 @@ export function editorRecordFields(
       `${item.id} · ${locale === "mn" ? "буух цэг / газрын нэр" : "landing site / place name"}`,
       locale === "mn" ? item.nameMn : item.nameEn,
     )),
+    ...cards.flatMap((card) => {
+      const content = card.content as { value?: string; label?: { mn: string; en: string }; title?: { mn: string; en: string }; body?: { mn: string; en: string } };
+      const out: EditorField[] = [];
+      if (typeof content.value === "string") out.push(field({ type: "card", id: card.id, path: "value" }, `db:card:${card.id}:value`, `${cardWord} · ${card.list}`, content.value));
+      for (const name of ["label", "title", "body"] as const) {
+        const text = content[name]?.[locale];
+        if (text) out.push(...texts(`db:card:${card.id}:${name}:${locale}`, text, (suffix, key, value, multiline) =>
+          field({ type: "card", id: card.id, path: `${name}${suffix}`, locale }, key, `${cardWord} · ${card.list} ${name}${suffix}`, value, multiline)));
+      }
+      return out;
+    }),
+    ...posts.flatMap((post) => [
+      field({ type: "blog", id: post.id, locale, path: "title" }, `db:blog:${post.id}:title:${locale}`, `${postWord} · ${post.title}`, post.title),
+      ...texts(`db:blog:${post.id}:body:${locale}`, post.body, (suffix, key, value, multiline) =>
+        field({ type: "blog", id: post.id, locale, path: `body${suffix}` }, key, `${postWord} · ${post.title} ${suffix || "body"}`, value, multiline)),
+    ]),
   ];
 }

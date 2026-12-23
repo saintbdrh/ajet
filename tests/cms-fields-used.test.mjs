@@ -67,6 +67,10 @@ const retiredKeys = [
   'navAirportExpress', 'footerContactLink',
   // The lake band, weather map and blog teaser of the home page, removed with the December 2026 design.
   'homeLakeRoute', 'homeLakeTotal', 'homeLakeCapacity', 'homeLakePerPerson', 'homeLakeCta', 'homeLakeNotice', 'weatherTitle', 'weatherMapLabel', 'weatherNote', 'weatherLink', 'blogSectionTitle', 'blogSectionLink',
+  // The aircraft panel's "helicopters in the fleet" row, removed at the owner's request (December 2026).
+  'fleetCountLabel',
+  // The footer's landing-site and lounge links, removed when the footer was trimmed (December 2026).
+  'navLounges', 'navHelipads',
   // The request type names of the step form, retired with the one request form (December 2026).
   'serviceCharterName', 'serviceCateringName', 'servicePhotographyName',
   // The Careers link of the About page, removed with its four page links (the menu says "Work with us" from its own text; December 2026).

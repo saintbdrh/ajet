@@ -41,6 +41,7 @@ export async function getHomeCards(): Promise<{ [L in HomeCardList]: HomeCard<L>
   return {
     destinations: cards.filter((card): card is HomeCard<"destinations"> => card.list === "destinations"),
     stats: cards.filter((card): card is HomeCard<"stats"> => card.list === "stats"),
+    highlights: cards.filter((card): card is HomeCard<"highlights"> => card.list === "highlights"),
   };
 }
 

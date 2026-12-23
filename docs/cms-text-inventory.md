@@ -92,7 +92,6 @@ Shown on: `/fleet` — `fleet/page.tsx`, `AircraftGallery`, `PassengerGuide`; th
 | `fleetEnginesLabel` | Aircraft · Caption 1 | Engines | section-copy.ts |
 | `fleetSeatsLabel` | Aircraft · Caption 2 | Passenger seats | section-copy.ts |
 | `fleetCountValue` | Aircraft · Heading 3 | 2 | section-copy.ts |
-| `fleetCountLabel` | Aircraft · Caption 3 | Helicopters in the fleet | section-copy.ts |
 | `fleetRangeLabel` | Aircraft · Caption 4 | Range | section-copy.ts |
 | `fleetCruiseLabel` | Aircraft · Caption 5 | Cruise speed | section-copy.ts |
 | `fleetPayloadLabel` | Aircraft · Caption 6 | Payload | section-copy.ts |
@@ -276,10 +275,8 @@ Shown on: every page — `SiteHeader`, `SiteFooter` (`navServices` is the header
 | `navEstimate` | Link 1 | Plan your journey | i18n.ts |
 | `navFleet` | Link 2 | Fleet | i18n.ts |
 | `navServices` | Link 3 | Services | i18n.ts |
-| `navLounges` | Link 6 | Lounge | experiences.ts |
 | `navSafety` | Link 8 | Safety | i18n.ts |
 | `navAbout` | Link 9 | About | i18n.ts |
-| `navHelipads` | Link 10 | Helipads | i18n.ts |
 | `navQuote` | Button | Request a quote | i18n.ts |
 
 ### Footer & contact (8)

@@ -1,17 +1,17 @@
 // Cards staff add to the home page from the website editor (browser-safe: shapes and input checks only; the database side is
 // lib/home-cards-store.ts, table home_cards, migration 0058).
 //
-// Two lists take new cards: Popular Destinations (a panel with a photo, a title, text and a link, in the design of the built-in
-// panels) and the figures band (a number and its caption). The built-in cards stay in code; a card's place and shown/hidden state are
-// the list's order in layout_orders (home.destinations, home.stats), so built-in and added cards are arranged together.
+// Three lists take new cards: Popular Destinations (a panel with a photo, a title, text and a link, in the design of the built-in
+// panels), the figures band and the aircraft band's facts (each a number and its caption). The built-in cards stay in code; a card's place and shown/hidden state are
+// the list's order in layout_orders (home.destinations, home.stats, fleet.highlights), so built-in and added cards are arranged together.
 import { z } from "zod";
 import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN } from "@/lib/media";
 
-export const homeCardLists = ["destinations", "stats"] as const;
+export const homeCardLists = ["destinations", "stats", "highlights"] as const;
 export type HomeCardList = (typeof homeCardLists)[number];
 
 /** The layout scope that orders each list (lib/layout-order.ts). */
-export const homeCardScope = { destinations: "home.destinations", stats: "home.stats" } as const satisfies Record<HomeCardList, string>;
+export const homeCardScope = { destinations: "home.destinations", stats: "home.stats", highlights: "fleet.highlights" } as const satisfies Record<HomeCardList, string>;
 
 /** Ids of added cards: "card-" and random letters, so they never meet a built-in card's id and fit the saved-order rules. */
 export const isHomeCardId = (value: unknown): value is string => typeof value === "string" && /^card-[a-z0-9]{6,24}$/.test(value);
@@ -44,12 +44,17 @@ export const statCardSchema = z.object({
 });
 export type StatCard = z.infer<typeof statCardSchema>;
 
-export const homeCardSchemas = { destinations: destinationCardSchema, stats: statCardSchema } as const;
-export type HomeCardContent = { destinations: DestinationCard; stats: StatCard };
+export const homeCardSchemas = { destinations: destinationCardSchema, stats: statCardSchema, highlights: statCardSchema } as const;
+export type HomeCardContent = { destinations: DestinationCard; stats: StatCard; highlights: StatCard };
 
 export type HomeCard<L extends HomeCardList = HomeCardList> = { id: string; list: L; content: HomeCardContent[L]; updatedBy: string; updatedAt: string };
 
 export const blankHomeCard: { [L in HomeCardList]: HomeCardContent[L] } = {
   destinations: { title: { mn: "", en: "" }, body: { mn: "", en: "" }, imageKey: "", focalX: 50, focalY: 50, alt: { mn: "", en: "" }, href: "" },
   stats: { value: "", label: { mn: "", en: "" } },
+  highlights: { value: "", label: { mn: "", en: "" } },
 };
+
+/** The list a layout scope adds cards to, if it takes added cards. */
+export const homeCardListOf = (scope: string): HomeCardList | undefined =>
+  homeCardLists.find((list) => homeCardScope[list] === scope);

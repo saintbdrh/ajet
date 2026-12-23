@@ -3614,11 +3614,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (max-width: 1024px) { .site .nd-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .site .nd-pads { grid-template-columns: 1fr; } }
 
-/* ---- Footer: the logo on a hairline ending in the mark, four columns, the copyright and social icons. */
+/* ---- Footer: the logo on a hairline ending in the mark, three columns, the copyright and social icons. */
 .site .nd-foot { padding-block: clamp(64px, 8vw, 110px) clamp(32px, 4vw, 48px); background: var(--ajet-space); }
-.site .nd-foot .fig-foot__main { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.1fr); gap: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px); }
+.site .nd-foot .fig-foot__main { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr); gap: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px); }
 .site .nd-foot .nd-foot__rule { grid-column: 1 / -1; display: flex; align-items: center; gap: clamp(24px, 4vw, 56px); }
-.site .nd-foot .fig-foot__links { grid-column: span 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: inherit; }
+.site .nd-foot .fig-foot__links { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; }
 .site .nd-foot__line { flex: 1; height: 1px; background: var(--ajet-line); }
 .site .nd-foot__mark { width: 80px; height: auto; opacity: 0.3; }
 .site .nd-foot .fig-foot__heading { margin: 0 0 clamp(20px, 2.4vw, 34px); color: var(--ajet-slate); font-size: clamp(1.125rem, 1rem + 0.42vw, 1.375rem); font-weight: 700; letter-spacing: 0; text-transform: none; }
@@ -3787,6 +3787,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 
 /* The service cards (ServicePeek) under the home section's title, then their pop-up: the blog pop-up with the service's facts in gold, its lists and its photos, three to a row. */
 .site #charter .nd-service-peek { margin-top: clamp(24px, 3vw, 44px); }
+/* Service cards are portrait, 4:5, so the photo has room above the title (client, 23 December 2026). */
+.site .nd-service-peek .nd-blog-card { min-height: 0; aspect-ratio: 4 / 5; }
 /* The destinations row (home) keeps its portrait cards, now full photographs with the name (ServicePeek). */
 .site .nd-destinations .nd-destinations__row > .nd-blog-card { min-height: 0; aspect-ratio: 476 / 553; }
 .site .service-peek .sr-facts { margin: 0 0 18px; }

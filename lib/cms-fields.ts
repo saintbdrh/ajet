@@ -120,7 +120,6 @@ export const cmsFields = [
   field("fleetEnginesLabel", "fleet", "caption", (l) => fleetCopy[l].engines, { area: "aircraft", n: 1 }),
   field("fleetSeatsLabel", "fleet", "caption", (l) => fleetCopy[l].seats, { area: "aircraft", n: 2 }),
   field("fleetCountValue", "fleet", "title", () => "2", { area: "aircraft", n: 3 }),
-  field("fleetCountLabel", "fleet", "caption", (l) => fleetCopy[l].fleet, { area: "aircraft", n: 3 }),
   field("fleetRangeLabel", "fleet", "caption", (l) => fleetCopy[l].range, { area: "aircraft", n: 4 }),
   field("fleetCruiseLabel", "fleet", "caption", (l) => fleetCopy[l].cruise, { area: "aircraft", n: 5 }),
   field("fleetPayloadLabel", "fleet", "caption", (l) => fleetCopy[l].payload, { area: "aircraft", n: 6 }),
@@ -231,10 +230,8 @@ export const cmsFields = [
   field("navEstimate", "navigation", "link", (l) => d(l).nav.estimate, { n: 1 }),
   field("navFleet", "navigation", "link", (l) => d(l).nav.fleet, { n: 2 }),
   field("navServices", "navigation", "link", (l) => d(l).nav.services, { n: 3 }),
-  field("navLounges", "navigation", "link", (l) => x(l).lounges, { n: 6 }),
   field("navSafety", "navigation", "link", (l) => d(l).nav.safety, { n: 8 }),
   field("navAbout", "navigation", "link", (l) => d(l).nav.about, { n: 9 }),
-  field("navHelipads", "navigation", "link", (l) => d(l).nav.helipads, { n: 10 }),
   field("navQuote", "navigation", "button", (l) => d(l).nav.quote),
 
   // Footer and contact details

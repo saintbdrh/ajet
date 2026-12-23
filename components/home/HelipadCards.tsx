@@ -64,7 +64,7 @@ export default function HelipadCards({ pads, labels }: { pads: HelipadCard[]; la
             <div className="nd-pad__body">
               <h3>
                 {pad.point
-                  ? <a className="nd-stretch" href={`https://www.google.com/maps/search/?api=1&query=${pad.point.lat},${pad.point.lng}`} onClick={(event) => peek(pad, event)}>{pad.name}</a>
+                  ? <a className="nd-stretch" data-ajet-open="" href={`https://www.google.com/maps/search/?api=1&query=${pad.point.lat},${pad.point.lng}`} onClick={(event) => peek(pad, event)}>{pad.name}</a>
                   : pad.name}
               </h3>
             </div>

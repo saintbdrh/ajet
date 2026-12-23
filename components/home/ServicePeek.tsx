@@ -70,7 +70,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
         </Link>
         <div className={styles.destinationCopy}>
           <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span>{editorialLabel}</p>
-          <h3><Link href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
+          <h3><Link href={service.href} data-ajet-open="" onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
           {service.paragraphs[0] && <p className={styles.destinationDescription}>{service.paragraphs[0]}</p>}
           <Link className={styles.destinationLink} href={service.href} onClick={(event) => peek(service, event)}>
             {labels.more}
@@ -81,7 +81,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
       <li key={service.id} id={anchors ? service.id : undefined} className="nd-blog-card">
         <CardPhoto photo={service.photo} title={service.title} sizes="(max-width: 760px) 80vw, 33vw" />
         <div>
-          <h3><Link className="nd-stretch" href={service.href} onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
+          <h3><Link className="nd-stretch" href={service.href} data-ajet-open="" onClick={(event) => peek(service, event)}>{service.title}</Link></h3>
         </div>
       </li>
     )

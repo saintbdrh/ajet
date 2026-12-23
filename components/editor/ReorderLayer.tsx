@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useBrowserValue } from "@/lib/use-browser-value";
 import { createPortal } from "react-dom";
-import { moveItem } from "@/lib/layout-order";
+import { isLayoutScope, moveItem } from "@/lib/layout-order";
 import { pageScale } from "@/lib/page-scale";
 import type { Locale } from "@/lib/i18n";
 import { itemLabel, itemsOf, listsOnPage } from "./reorder";
 import { editorText } from "./strings";
 
-type Handle = { scope: string; id: string; label: string; top: number; left: number; index: number; count: number; vertical: boolean };
+type Handle = { scope: string; id: string; label: string; top: number; left: number; index: number; count: number; vertical: boolean; hidden: boolean; canHide: boolean };
+type Spot = { key: string; top: number; left: number };
 
 type Props = {
   locale: Locale;
@@ -23,15 +24,29 @@ type Props = {
   onDragStart: () => void;
   onDragLive: (scope: string, ids: string[]) => void;
   onDragEnd: () => void;
+  /** What each list hides (draft over saved): those items are faded, and their button shows them again. */
+  hidden: Record<string, string[]>;
+  onToggleHidden: (scope: string, id: string) => void;
+  /** Lists that take new cards get an add button after their last item. */
+  canAdd: (scope: string) => boolean;
+  onAdd: (scope: string) => void;
+  /** A card whose link opens a pop-up (`data-ajet-open`) gets an Open button: clicks on the page edit, so it needs its own way in. */
+  onOpen: (link: HTMLElement) => void;
 };
+
+const OPENER = "[data-ajet-open]";
 
 /**
  * Move handles on every card or section that can be arranged: a grip to drag it, and arrows for one step
  * earlier or later (also usable with the keyboard). Drawn in a portal above the page, because the
  * page's own elements belong to React; the handles follow the items while scrolling.
  */
-export default function ReorderLayer({ locale, orders, version, onMove, onDragStart, onDragLive, onDragEnd }: Props) {
+export default function ReorderLayer({ locale, orders, version, onMove, onDragStart, onDragLive, onDragEnd, hidden, onToggleHidden, canAdd, onAdd, onOpen }: Props) {
   const [handles, setHandles] = useState<Handle[]>([]);
+  const [adders, setAdders] = useState<Spot[]>([]);
+  const [openers, setOpeners] = useState<(Spot & { link: HTMLElement })[]>([]);
+  const hiddenRef = useRef(hidden);
+  const canAddRef = useRef(canAdd);
   const [dragging, setDragging] = useState<string | null>(null);
   // The portal only exists in the browser; rendering it on the first pass would not match the server's HTML.
   const mounted = useBrowserValue(() => true, false);
@@ -41,34 +56,68 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
 
   useEffect(() => {
     ordersRef.current = orders;
+    hiddenRef.current = hidden;
+    canAddRef.current = canAdd;
   });
 
   const measure = useCallback(() => {
     const next: Handle[] = [];
+    const nextAdders: Spot[] = [];
     const scale = pageScale();
+    const onScreen = (rect: DOMRect) => rect.width >= 24 && rect.height >= 24 && rect.bottom >= 0 && rect.top <= window.innerHeight;
     for (const [scope, list] of listsOnPage()) {
       const order = ordersRef.current[scope] ?? [];
       const items = itemsOf(list);
-      if (items.length < 2) continue;
+      const off = new Set(hiddenRef.current[scope] ?? []);
+      for (const item of items) item.toggleAttribute("data-ajet-hidden", off.has(item.getAttribute("data-ajet-item") ?? ""));
+      if (canAddRef.current(scope)) {
+        const rect = list.getBoundingClientRect();
+        if (onScreen(rect)) {
+          nextAdders.push({
+            key: scope,
+            // Just under the list, at its start, clear of the last card's text.
+            top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 56)) / scale,
+            left: Math.max(8, Math.min(rect.left, window.innerWidth - 160)) / scale,
+          });
+        }
+      }
+      if (!items.length) continue;
       const rects = items.map((item) => item.getBoundingClientRect());
       // Items stacked on top of each other are moved with up/down arrows, items side by side with left/right.
       const sorted = [...items.keys()].sort((a, b) => (order.indexOf(items[a].getAttribute("data-ajet-item") ?? "") - order.indexOf(items[b].getAttribute("data-ajet-item") ?? "")));
       const first = rects[sorted[0]];
-      const second = rects[sorted[1]];
-      const vertical = second.top >= first.bottom - 4;
+      const second = rects[sorted[1]] ?? first;
+      const vertical = items.length < 2 || second.top >= first.bottom - 4;
       items.forEach((item, position) => {
         const rect = rects[position];
-        if (rect.width < 24 || rect.height < 24 || rect.bottom < 0 || rect.top > window.innerHeight) return;
+        if (!onScreen(rect)) return;
         const id = item.getAttribute("data-ajet-item") ?? "";
         const index = Math.max(0, order.indexOf(id));
         next.push({
-          scope, id, label: itemLabel(scope, id), index, count: items.length, vertical,
+          scope, id, label: itemLabel(scope, id), index, count: items.length, vertical, hidden: off.has(id), canHide: isLayoutScope(scope),
           top: Math.max(8, Math.min(rect.top + 10, window.innerHeight - 56)) / scale,
           left: Math.max(8, Math.min(rect.left + 10, window.innerWidth - 150)) / scale,
         });
       });
     }
     setHandles(next);
+    setAdders(nextAdders);
+    // Open buttons: one per card with a pop-up, at its top right (a dialog that is open covers them).
+    const nextOpeners: (Spot & { link: HTMLElement })[] = [];
+    const seen = new Set<Element>();
+    for (const link of document.querySelectorAll<HTMLElement>(OPENER)) {
+      const card = link.closest("li, [data-ajet-item]") ?? link;
+      if (seen.has(card) || link.closest("dialog")) continue;
+      seen.add(card);
+      const rect = card.getBoundingClientRect();
+      if (!onScreen(rect)) continue;
+      nextOpeners.push({
+        key: `${nextOpeners.length}:${link.getAttribute("href") ?? ""}`, link,
+        top: Math.max(8, Math.min(rect.top + 10, window.innerHeight - 56)) / scale,
+        left: Math.max(8, Math.min(rect.right - 92, window.innerWidth - 100)) / scale,
+      });
+    }
+    setOpeners(nextOpeners);
   }, []);
 
   useEffect(() => {
@@ -88,6 +137,9 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
       if (frame) cancelAnimationFrame(frame);
     };
   }, [measure, version]);
+
+  // Leaving edit mode takes the fading off.
+  useEffect(() => () => { for (const item of document.querySelectorAll("[data-ajet-hidden]")) item.removeAttribute("data-ajet-hidden"); }, []);
 
   // --- Dragging ---------------------------------------------------------------
   useEffect(() => {
@@ -161,9 +213,26 @@ export default function ReorderLayer({ locale, orders, version, onMove, onDragSt
             <button type="button" disabled={handle.index === 0} onClick={() => step(handle, -1)} aria-label={editorText(locale, "moveEarlier")} title={editorText(locale, "moveEarlier")}>{handle.vertical ? "↑" : "←"}</button>
             <button type="button" disabled={handle.index >= handle.count - 1} onClick={() => step(handle, 1)} aria-label={editorText(locale, "moveLater")} title={editorText(locale, "moveLater")}>{handle.vertical ? "↓" : "→"}</button>
             <span className="ajet-order__pos" aria-hidden="true">{handle.index + 1}/{handle.count}</span>
+            {handle.canHide && (
+              <button type="button" className={`ajet-order__hide${handle.hidden ? " ajet-order__hide--off" : ""}`} onClick={() => onToggleHidden(handle.scope, handle.id)}
+                aria-label={`${editorText(locale, handle.hidden ? "showItem" : "hideItem")}: ${handle.label}`} title={editorText(locale, handle.hidden ? "showItem" : "hideItem")}>
+                {handle.hidden ? editorText(locale, "showItem") : "✕"}
+              </button>
+            )}
           </div>
         );
       })}
+      {adders.map((spot) => (
+        <button key={`add:${spot.key}`} type="button" className="ajet-add" style={{ top: spot.top, left: spot.left }} onClick={() => onAdd(spot.key)}>
+          + {editorText(locale, "addItem")}
+        </button>
+      ))}
+      {openers.map((spot) => (
+        <button key={`open:${spot.key}`} type="button" className="ajet-open" style={{ top: spot.top, left: spot.left }} onClick={() => onOpen(spot.link)}
+          title={editorText(locale, "openPopupHint")}>
+          {editorText(locale, "openPopup")} ↗
+        </button>
+      ))}
     </div>,
     document.body,
   );

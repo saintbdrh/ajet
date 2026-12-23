@@ -7,7 +7,8 @@ export const homeCopy = {
   mn: {
     aircraftIntro: "Хоёр хөдөлгүүрт нисдэг тэргээр тав тухтай, хувийн нислэг үйлдээрэй.",
     aircraftBook: "Энэ нисдэг тэргийг захиалах", aircraftLabel: "Нисдэг тэрэг", prev: "Өмнөх", next: "Дараах",
-    passengers: "зорчигч", engines: "Хоёр хөдөлгүүртэй",
+    passengers: "зорчигч", engines: "Хос турбинтай",
+    specSeats: "8 зорчигч", specCruise: "240 км/ц", specRange: "600 км",
     destinationsTitle: "Түгээмэл нислэгийн чиглэлүүд", discover: "Дэлгэрэнгүй үзэх",
     destinationLabel: "Чиглэл", loungeLink: "Лоунжтой танилцах",
     servicesIntro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
@@ -18,7 +19,8 @@ export const homeCopy = {
   en: {
     aircraftIntro: "Discover the freedom of private helicopter travel, with a twin-engine aircraft designed for a range of missions.",
     aircraftBook: "Book this aircraft", aircraftLabel: "Aircraft", prev: "Previous", next: "Next",
-    passengers: "passengers", engines: "Twin-engine",
+    passengers: "passengers", engines: "Twin turbine",
+    specSeats: "8 passengers", specCruise: "240 km/h", specRange: "600 km",
     destinationsTitle: "Popular destinations", discover: "Discover more",
     destinationLabel: "Destination", loungeLink: "Discover the lounge",
     servicesIntro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",

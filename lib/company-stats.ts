@@ -4,7 +4,6 @@
 // are shown only when filled in, so a missing figure is hidden, never shown as 0. The aircraft and its seats come from the Fleet data.
 import type { SiteText } from "@/lib/cms-fields";
 import type { Locale } from "@/lib/i18n";
-import { homeCopy } from "@/lib/home-copy";
 import { registerUiText } from "@/lib/ui-text-registry";
 
 type L = Record<Locale, string>;
@@ -20,9 +19,12 @@ const companyStatsConfig: { id: string; source: StatSource }[] = [
   // The flight record figure and its caption from the Text screen (fact 3), only when filled in.
   { id: "record", source: { kind: "fact", value: "fact3Value" } },
 ];
-// Captions of the second row, the aircraft and its seats (from the Fleet data).
+// The second row, the aircraft and its seats: both the figure and its caption are wording staff can change (on the page or the
+// Text screen), so the figure is text too, not worked out from the fleet's seats.
 const aircraftCaption: L = { mn: "хоёр хөдөлгүүртэй нисдэг тэрэг", en: "Twin-engine helicopter" };
 const seatsCaption: L = { mn: "нийт зорчигчийн багтаамж", en: "Combined passenger capacity" };
+const aircraftFigure: L = { mn: "Airbus EC145", en: "Airbus EC145" };
+const seatsFigure: L = { mn: "16 зорчигч", en: "16 passengers" };
 
 // The design's order (December 2026 frames): years, flight record and flight hours (then the owner's fourth figure) on the first row;
 // the aircraft and its seats on a second row of two (`wide`).
@@ -30,11 +32,9 @@ const shown = ["years", "record", "hours", "helicopters"];
 
 const captionOf: Partial<Record<keyof SiteText, keyof SiteText>> = { fact3Value: "fact3Label" };
 
-export type StatAircraft = { name: string; seats?: number };
-
-/** The statistics to show, in order, with unfilled figures left out. Without fleet data the client's aircraft (an EC145, 8 seats) shows. */
-/** `id`: the figure's place in the website editor's saved order (home.stats). */
-export function companyStats(cms: SiteText, locale: Locale, aircraft?: StatAircraft): { id: string; value: string; label: string; wide?: boolean }[] {
+/** The statistics to show, in order, with unfilled figures left out. `id`: the figure's place in the website editor's saved order
+ *  (home.stats). */
+export function companyStats(cms: SiteText, locale: Locale): { id: string; value: string; label: string; wide?: boolean; field?: string }[] {
   const figures = shown.flatMap((id) => {
     const { source } = companyStatsConfig.find((entry) => entry.id === id)!;
     const value = String(cms[source.value] ?? "").trim();
@@ -43,11 +43,12 @@ export function companyStats(cms: SiteText, locale: Locale, aircraft?: StatAircr
   });
   return [
     ...figures,
-    { id: "seats", value: `${(aircraft?.seats ?? 8) * 2} ${homeCopy[locale].passengers}`, label: seatsCaption[locale], wide: true },
-    { id: "aircraft", value: aircraft?.name ?? "Airbus EC145", label: aircraftCaption[locale], wide: true },
+    { id: "seats", value: seatsFigure[locale], label: seatsCaption[locale], wide: true },
+    // "Airbus EC145" is other fields' wording too: name this one for the on-site editor (its key in "All other text").
+    { id: "aircraft", value: aircraftFigure[locale], label: aircraftCaption[locale], wide: true, field: "uiCompanyStatsAircraftAircraftFigure" },
   ];
 }
 
 // The stat captions can be changed on the admin Text screen ("All other text"); the numbers are not wording and stay out.
 registerUiText("companyStats", companyStatsConfig);
-registerUiText("companyStatsAircraft", { aircraft: aircraftCaption, seats: seatsCaption });
+registerUiText("companyStatsAircraft", { aircraft: aircraftCaption, seats: seatsCaption, aircraftFigure, seatsFigure });

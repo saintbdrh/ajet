@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { photoSrcSet } from "@/lib/media";
 
 export type AircraftSpec = { label: string; value: string };
+/** A fact of the first panel; `id` is its place in the saved order (layout scope fleet.highlights). */
+export type AircraftHighlight = AircraftSpec & { id: string };
 
 /**
  * The aircraft band under the home hero (design of December 2026, "Home - Section 02"): a full-width photograph with two panels the
@@ -14,7 +16,7 @@ export type AircraftSpec = { label: string; value: string };
  */
 export default function AircraftBand({ title, name, intro, specs, highlights, photos, action, prevLabel, nextLabel }: {
   title: string; name: string; intro: string; specs: AircraftSpec[]; photos: { src: string; alt: string; image?: string; slot?: string; style?: React.CSSProperties }[];
-  highlights: AircraftSpec[];
+  highlights: AircraftHighlight[];
   action: { href: string; label: string }; prevLabel: string; nextLabel: string;
 }) {
   const [index, setIndex] = useState(0);
@@ -43,8 +45,8 @@ export default function AircraftBand({ title, name, intro, specs, highlights, ph
           {index === 0 ? (
             <>
               <p className="nd-aircraft__intro">{intro}</p>
-              <dl className="nd-aircraft__highlights">
-                {highlights.map((item) => <div key={item.label}><dt>{item.value}</dt><dd>{item.label}</dd></div>)}
+              <dl className="nd-aircraft__highlights" data-ajet-list="fleet.highlights">
+                {highlights.map((item) => <div key={item.id} data-ajet-item={item.id} data-ajet-label={`${item.value} ${item.label}`}><dt>{item.value}</dt><dd>{item.label}</dd></div>)}
               </dl>
             </>
           ) : (

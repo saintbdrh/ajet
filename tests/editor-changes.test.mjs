@@ -16,7 +16,7 @@ test('A text edit is held in the draft and shows instead of the saved text', () 
   assert.equal(countChanges(changes), 1);
   assert.equal(effectiveText(changes, 'homeTitle', 'Saved title', 'Built-in title'), 'New title');
   assert.equal(effectiveText(changes, 'other', 'Saved other', 'Built-in other'), 'Saved other', 'untouched fields show what is saved');
-  assert.deepEqual(emptyChanges, { text: {}, photos: {}, order: {}, styles: {} }, 'staging never changes the previous draft');
+  assert.deepEqual(emptyChanges, { text: {}, photos: {}, order: {}, styles: {}, hidden: {} }, 'staging never changes the previous draft');
 });
 
 test('An edit that leaves the text as saved is not a change', () => {
@@ -121,4 +121,16 @@ test('element styles participate in change counts, undo state, review reverts, a
   assert.equal(countChanges(afterPublish(staged, { text: true, photos: [] })), 1, 'a failed style remains staged');
   assert.equal(countChanges(afterPublish(staged, { text: true, photos: [], styles: ['/quote\u0000text:quote.note:0'] })), 0);
   assert.equal(countChanges(stageStyle(emptyChanges, { ...change, style: { kind: 'text', size: 100, x: 0 } }, null)), 0);
+});
+
+test('hiding an item counts, shows again, and clears after publishing', async () => {
+  const { toggleHidden } = await import('../lib/editor-changes.ts');
+  const hidden = toggleHidden(emptyChanges, 'home.stats', 'success', ['card-abcdef1']);
+  assert.deepEqual(hidden.hidden['home.stats'], ['card-abcdef1', 'success']);
+  assert.equal(countChanges(hidden), 1);
+  assert.equal(countChanges(toggleHidden(hidden, 'home.stats', 'success', ['card-abcdef1'])), 0, 'shown again is no change');
+  assert.equal(countChanges(toggleHidden(emptyChanges, 'home.stats', 'card-abcdef1', ['card-abcdef1'])), 1, 'a saved hidden item can be shown');
+  assert.equal(countChanges(removeChange(hidden, 'hidden', 'home.stats')), 0);
+  assert.equal(countChanges(afterPublish(hidden, { text: true, photos: [] })), 1, 'a failed visibility change stays staged');
+  assert.equal(countChanges(afterPublish(hidden, { text: true, photos: [], hidden: ['home.stats'] })), 0);
 });

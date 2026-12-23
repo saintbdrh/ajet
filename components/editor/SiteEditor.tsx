@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   afterPublish, contentPayload, countChanges, effectiveText, emptyChanges, emptyHistory, layoutPayload, redo as redoStep, remember,
-  removeChange, stageOrder, stagePhoto, stageStyle, stageText, undo as undoStep, type Changes, type History, type PhotoValue,
+  removeChange, stageOrder, stagePhoto, stageStyle, stageText, toggleHidden, undo as undoStep, type Changes, type History, type PhotoValue,
 } from "@/lib/editor-changes";
+import { homeCardListOf, type HomeCardList } from "@/lib/home-cards";
+import type { LayoutOrders } from "@/lib/layout-order";
 import type { EditorField, EditorPage, EditorSlot } from "@/lib/editor-fields";
 import { elementStyleKey, normalizeElementStyle, type ElementStyle, type ElementStyleRule } from "@/lib/element-styles";
 import { applyElementStyle, assignElementStyleTargets, pageStylePath, styleTargetSelector } from "@/lib/element-style-dom";
@@ -17,6 +19,7 @@ import EditorToolbar from "./EditorToolbar";
 import PhotoPanel from "./PhotoPanel";
 import ReorderLayer from "./ReorderLayer";
 import TextPanel from "./TextPanel";
+import AddPanel from "./AddPanel";
 import { clearOrders, itemLabel, paintOrders, readOrders } from "./reorder";
 import type { PhotoDraft } from "./types";
 import { applyPhoto, applyText, bindInputs, bindPhotos, bindText, buildTextIndex, discoverPhotoSlots, INPUT_CLASS, normalizeText, PHOTO_CLASS, prepareUnassignedPhotos, TEXT_CLASS } from "./bind";
@@ -26,6 +29,7 @@ import "./editor.css";
 type Panel =
   | { kind: "text"; key: string; candidates: string[]; styleTarget: string | null }
   | { kind: "photo"; key: string; styleTarget: string | null }
+  | { kind: "add"; scope: string; list: HomeCardList; styleTarget?: null }
   | null;
 
 type Props = {
@@ -39,6 +43,8 @@ type Props = {
   /** Public path → copy group, so two fields with the same text can be told apart. */
   pageGroups: Record<string, string>;
   styles: ElementStyleRule[];
+  /** What each list hides from visitors now (lib/layout.ts getSavedHidden); the page still renders those items for the editor. */
+  savedHidden?: LayoutOrders;
 };
 
 const slotValue = (slot: EditorSlot): PhotoValue => ({ imageKey: slot.imageKey, focalX: slot.focalX, focalY: slot.focalY, altMn: slot.altMn, altEn: slot.altEn });
@@ -73,7 +79,7 @@ function styleSummary(locale: Locale, style: ElementStyle | null): string {
  * reaches visitors until Publish, which goes through the existing admin APIs (they keep their own
  * authorisation, validation and revision history, so every publish can still be restored).
  */
-export default function SiteEditor({ locale, email, readOnly, fields, slots: initialSlots, pages, pageGroups, styles: initialStyles }: Props) {
+export default function SiteEditor({ locale, email, readOnly, fields, slots: initialSlots, pages, pageGroups, styles: initialStyles, savedHidden: initialHidden = {} }: Props) {
   const pathname = usePathname() ?? `/${locale}`;
   const path = pathname.replace(/^\/(mn|en)/, "");
   const stylePage = pageStylePath(pathname, locale);
@@ -88,6 +94,10 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const [savedStyles, setSavedStyles] = useState<Record<string, ElementStyle>>(() => Object.fromEntries(
     initialStyles.map((rule) => [elementStyleKey(rule.page, rule.target), rule.style]),
   ));
+  const [savedHidden, setSavedHidden] = useState<Record<string, string[]>>(() => ({ ...initialHidden }) as Record<string, string[]>);
+  const savedHiddenRef = useRef(savedHidden);
+  // Set for one programmatic click on a card's link (the Open button), so the click opens the pop-up instead of editing.
+  const passThrough = useRef(false);
   const savedOrdersRef = useRef(savedOrders);
   const savedStylesRef = useRef(savedStyles);
   const dragBefore = useRef<Changes | null>(null);
@@ -229,6 +239,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     paintRef.current = paint;
     savedOrdersRef.current = savedOrders;
     savedStylesRef.current = savedStyles;
+    savedHiddenRef.current = savedHidden;
   });
 
   useEffect(() => {
@@ -266,11 +277,16 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       }
       bindPhotos(document.body, slotsRef.current);
       assignElementStyleTargets(document.body);
-      // A list seen for the first time: the order it was rendered in is the published order.
+      // A list seen for the first time: the order it was rendered in is the published order. A card added since (the add button)
+      // joins the end of its list's published order.
       const found = readOrders();
-      const unseen = Object.keys(found).filter((scope) => !(scope in savedOrdersRef.current));
+      const unseen = Object.keys(found).filter((scope) => !(scope in savedOrdersRef.current)
+        || found[scope].some((id) => !savedOrdersRef.current[scope].includes(id)));
       if (unseen.length) {
-        const next = { ...savedOrdersRef.current, ...Object.fromEntries(unseen.map((scope) => [scope, found[scope]])) };
+        const next = { ...savedOrdersRef.current, ...Object.fromEntries(unseen.map((scope) => {
+          const saved = savedOrdersRef.current[scope] ?? [];
+          return [scope, [...saved, ...found[scope].filter((id) => !saved.includes(id))]];
+        })) };
         savedOrdersRef.current = next;
         setSavedOrders(next);
       }
@@ -362,12 +378,42 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   useEffect(() => {
     if (readOnly) return;
     function onClick(event: MouseEvent) {
+      if (passThrough.current) {
+        passThrough.current = false;
+        return;
+      }
       const target = event.target;
       if (!(target instanceof Element) || target.closest("[data-ajet-ui]")) return;
+      // The text under the pointer. A card's title link is often stretched over the whole card with ::after, so the click reaches
+      // the title even on the card's description: then the text whose own box holds the pointer wins.
+      const inside = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      };
+      const textAt = (): HTMLElement | null => {
+        const direct = target.closest<HTMLElement>(`.${TEXT_CLASS}, .${INPUT_CLASS}`);
+        if (direct && inside(direct)) return direct;
+        const under = document.elementsFromPoint(event.clientX, event.clientY)
+          .map((element) => element.closest<HTMLElement>(`.${TEXT_CLASS}, .${INPUT_CLASS}`))
+          .find((element): element is HTMLElement => Boolean(element) && inside(element!) && !element!.closest("[data-ajet-ui]"));
+        return under ?? null;
+      };
       // Placing the caret inside the text being typed: keep any link around it from being followed.
       if (editing.current?.el.contains(target)) {
         event.preventDefault();
         event.stopPropagation();
+        return;
+      }
+      // Inside an open pop-up only its text is edited, typed in place (a side panel would sit behind the pop-up): its photos, arrows,
+      // close button and backdrop keep working as for visitors.
+      const popup = target.closest("dialog[open]");
+      if (popup) {
+        const text = textAt();
+        const key = text?.getAttribute("data-ajet-key");
+        if (!text || !key) return;
+        event.preventDefault();
+        event.stopPropagation();
+        startInline(text, key);
         return;
       }
       const photo = target.closest(`.${PHOTO_CLASS}`);
@@ -383,7 +429,9 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
         setPanel({ kind: "photo", key, styleTarget: photo.getAttribute("data-ajet-style-target") });
         return;
       }
-      const coveredPhoto = target.closest("a.nd-stretch")
+      // A text whose own box holds the pointer wins over the photo behind a stretched card link.
+      const text = textAt();
+      const coveredPhoto = !text && target.closest("a.nd-stretch")
         ? document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.classList.contains(PHOTO_CLASS))
         : undefined;
       if (coveredPhoto) {
@@ -399,7 +447,6 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           return;
         }
       }
-      const text = target.closest<HTMLElement>(`.${TEXT_CLASS}, .${INPUT_CLASS}`);
       if (!text) {
         // A card whose whole area is a link (stretched over its photo) would otherwise be followed: open the photo underneath.
         const under = document.elementsFromPoint(event.clientX, event.clientY).find((element) => element.classList.contains(PHOTO_CLASS));
@@ -438,6 +485,13 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const moveOrder = useCallback((scope: string, ids: string[]) => edit(setOrder(scope, ids)), [edit, setOrder]);
   const dragStart = useCallback(() => { dragBefore.current = changesRef.current; }, []);
   const dragLive = useCallback((scope: string, ids: string[]) => setDraft(setOrder(scope, ids)), [setDraft, setOrder]);
+  const hideOrShow = useCallback((scope: string, id: string) => edit(toggleHidden(changesRef.current, scope, id, savedHiddenRef.current[scope] ?? [])), [edit]);
+  const openPopup = useCallback((link: HTMLElement) => {
+    finishInline(true);
+    passThrough.current = true;
+    link.click();
+    passThrough.current = false;
+  }, [finishInline]);
   const dragEnd = useCallback(() => {
     const before = dragBefore.current;
     dragBefore.current = null;
@@ -503,7 +557,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
     if (countChanges(draft) === 0) return;
     setPublishing(true);
     setError("");
-    const done = { text: false, textKeys: [] as string[], photos: [] as string[], order: false, styles: [] as string[] };
+    const done = { text: false, textKeys: [] as string[], photos: [] as string[], order: false, styles: [] as string[], hidden: [] as string[] };
     let failed = false;
     try {
       if (Object.keys(draft.order).length === 0) done.order = true;
@@ -515,6 +569,19 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
         });
         const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (response.ok && data.ok) done.order = true;
+        else {
+          failed = true;
+          setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
+        }
+      }
+      for (const [scope, hidden] of Object.entries(draft.hidden ?? {})) {
+        const response = await fetch("/api/admin/layout/visibility", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scope, hidden }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (response.ok && data.ok) done.hidden.push(scope);
         else {
           failed = true;
           setError(typeof data.error === "string" ? data.error : editorText(locale, "saveFailed"));
@@ -596,6 +663,14 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       savedOrdersRef.current = next;
       setSavedOrders(next);
     }
+    if (done.hidden.length) {
+      setSavedHidden((current) => {
+        const next = { ...current };
+        for (const scope of done.hidden) next[scope] = draft.hidden?.[scope] ?? [];
+        savedHiddenRef.current = next;
+        return next;
+      });
+    }
     if (done.textKeys.length) {
       setValues((current) => {
         const next = { ...current };
@@ -656,6 +731,17 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
       before: (savedOrders[scope] ?? []).map((id) => itemLabel(scope, id)),
       after: changes.order[scope].map((id) => itemLabel(scope, id)),
     })),
+    ...Object.entries(changes.hidden ?? {}).map(([scope, ids]): ChangeRow => {
+      const before = savedHidden[scope] ?? [];
+      return {
+        kind: "hidden", key: scope, label: listLabel(locale, scope),
+        before: before.map((id) => itemLabel(scope, id)),
+        after: [
+          ...ids.filter((id) => !before.includes(id)).map((id) => `${editorText(locale, "hiddenChange")}: ${itemLabel(scope, id)}`),
+          ...before.filter((id) => !ids.includes(id)).map((id) => `${editorText(locale, "shownChange")}: ${itemLabel(scope, id)}`),
+        ],
+      };
+    }),
     ...Object.entries(changes.styles).map(([key, change]): ChangeRow => {
       const targetName = change.target.split(":").slice(1, -1).join(":");
       return {
@@ -672,7 +758,7 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
   const jump = (row: ChangeRow) => {
     const selector = row.kind === "style" ? styleTargetSelector(row.target)
       : row.kind === "text" ? `[data-ajet-key="${CSS.escape(row.key)}"]`
-      : row.kind === "order" ? `[data-ajet-list="${CSS.escape(row.key)}"]` : `[data-ajet-slot="${CSS.escape(row.key)}"]`;
+      : row.kind === "order" || row.kind === "hidden" ? `[data-ajet-list="${CSS.escape(row.key)}"]` : `[data-ajet-slot="${CSS.escape(row.key)}"]`;
     const element = document.querySelector(selector);
     if (!element) return;
     element.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -727,6 +813,29 @@ export default function SiteEditor({ locale, email, readOnly, fields, slots: ini
           onDragStart={dragStart}
           onDragLive={dragLive}
           onDragEnd={dragEnd}
+          hidden={{ ...savedHidden, ...(changes.hidden ?? {}) }}
+          onToggleHidden={hideOrShow}
+          canAdd={(scope) => Boolean(homeCardListOf(scope))}
+          onAdd={(scope) => {
+            const list = homeCardListOf(scope);
+            if (!list) return;
+            finishInline(true);
+            setReview(false);
+            setError("");
+            setPanel({ kind: "add", scope, list });
+          }}
+          onOpen={openPopup}
+        />
+      )}
+
+      {panel?.kind === "add" && (
+        <AddPanel
+          key={panel.scope}
+          locale={locale}
+          list={panel.list}
+          scope={panel.scope}
+          onClose={() => setPanel(null)}
+          onAdded={() => { setPanel(null); setNotice(editorText(locale, "added")); router.refresh(); }}
         />
       )}
 

@@ -1,34 +1,39 @@
-import AircraftBand, { type AircraftSpec } from "@/components/home/AircraftBand";
+import AircraftBand, { type AircraftHighlight, type AircraftSpec } from "@/components/home/AircraftBand";
 import { getFleet, getMediaSlots, getSiteText } from "@/lib/content";
 import { photoOf, slotPhoto } from "@/lib/photos";
 import { homeCopy } from "@/lib/home-copy";
 import type { Locale } from "@/lib/i18n";
+import { getLayout } from "@/lib/layout";
+import { getHomeCards } from "@/lib/home-cards-store";
+import { applyOrder } from "@/lib/layout-order";
 
 // The aircraft band of the home page (#fleet): the company's two identical EC145s shown as one aircraft (components/home/AircraftBand).
-// Client-supplied facts (twin engines, 8 seats, 2 aircraft) always show; range, cruise speed and payload appear once they are entered
-// and marked verified, with their source, on the admin Aircraft screen (the site never shows an unchecked figure). The labels and the
-// number of helicopters are on the admin Text screen (Fleet · Aircraft). Photos: the A-JET livery edits (December 2026).
+// The panel's figures are the owner's (December 2026): seats, cruise speed, range and engines, each one wording staff can type over
+// on the page or the Text screen ("All other text", home). A payload appears once it is entered and marked verified, with its
+// source, on the admin Aircraft screen. The labels and the number of helicopters are on the admin Text screen (Fleet · Aircraft).
+// Photos: the A-JET livery edits (December 2026).
 // The two photos are slots home-fleet-1 and home-fleet-2 (lib/photo-slots.ts): replace them or move their focus in the on-site editor.
 const photoSlots = ["home-fleet-1", "home-fleet-2"];
 
 export default async function FleetShowcase({ locale }: { locale: Locale }) {
-  const [cms, fleet, slots] = await Promise.all([getSiteText(locale), getFleet(), getMediaSlots()]);
+  const [cms, fleet, slots, layout, cards] = await Promise.all([getSiteText(locale), getFleet(), getMediaSlots(), getLayout(), getHomeCards()]);
   const t = homeCopy[locale];
   const aircraft = fleet.find((item) => !item.placeholder);
   const verified = aircraft?.specificationsVerified ? aircraft : undefined;
   const aircraftCount = Number(cms.fleetCountValue) || 2;
   const seatsPerAircraft = aircraft?.seats ?? 8;
-  const highlights: AircraftSpec[] = [
-    { value: `${aircraftCount * seatsPerAircraft}`, label: t.combinedCapacity },
-    { value: `${aircraftCount}`, label: t.helicopterCount },
-    { value: "2", label: t.enginesPerHelicopter },
-  ];
+  // The first panel's facts: the built-in three, then the ones staff added, in the order an editor chose (layout scope fleet.highlights).
+  const highlights = applyOrder<AircraftHighlight>([
+    { id: "capacity", value: `${aircraftCount * seatsPerAircraft}`, label: t.combinedCapacity },
+    { id: "helicopters", value: `${aircraftCount}`, label: t.helicopterCount },
+    { id: "engines", value: "2", label: t.enginesPerHelicopter },
+    ...cards.highlights.map(({ id, content }) => ({ id, value: content.value, label: content.label[locale] })),
+  ], layout.orders["fleet.highlights"], (item) => item.id, layout.hidden["fleet.highlights"]);
   const specs: AircraftSpec[] = [
-    { label: cms.fleetSeatsLabel, value: `${verified?.seats ?? 8} ${t.passengers}` },
+    { label: cms.fleetSeatsLabel, value: t.specSeats },
+    { label: cms.fleetCruiseLabel, value: t.specCruise },
+    { label: cms.fleetRangeLabel, value: t.specRange },
     { label: cms.fleetEnginesLabel, value: t.engines },
-    ...(cms.fleetCountValue ? [{ label: cms.fleetCountLabel, value: cms.fleetCountValue }] : []),
-    ...(verified?.cruiseKmh ? [{ label: cms.fleetCruiseLabel, value: `${verified.cruiseKmh} km/h` }] : []),
-    ...(verified?.rangeKm ? [{ label: cms.fleetRangeLabel, value: `${verified.rangeKm} km` }] : []),
     ...(verified?.payloadKg ? [{ label: cms.fleetPayloadLabel, value: `${verified.payloadKg} kg` }] : []),
   ];
   return (

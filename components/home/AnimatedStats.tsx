@@ -5,7 +5,8 @@ import AnimatedCounter from "@/components/home/AnimatedCounter";
 import { useBrowserValue } from "@/lib/use-browser-value";
 
 /** `wide`: one of the home page's second-row figures (the aircraft and its seats), two to a row. */
-export type Stat = { id?: string; value: string; label: string; wide?: boolean };
+/** `field`: the text field the figure's wording comes from, for the on-site editor when several fields share it (data-ajet-field). */
+export type Stat = { id?: string; value: string; label: string; wide?: boolean; field?: string };
 
 /**
  * The key numbers of the company, each counting up once when the section scrolls into view. Without JavaScript, or for visitors who
@@ -37,7 +38,7 @@ export default function AnimatedStats({ stats, label, id, className, list }: { s
             <div key={stat.id ?? stat.label} className={stat.wide ? "is-wide" : undefined}
               data-ajet-item={list ? stat.id : undefined} data-ajet-label={list ? `${stat.value} ${stat.label}` : undefined}>
               {/* Screen readers always get the final number, not the counting one. */}
-              <dt aria-label={stat.value}><span aria-hidden="true">{still ? stat.value : <AnimatedCounter value={stat.value} run={run} />}</span></dt>
+              <dt aria-label={stat.value}><span aria-hidden="true" data-ajet-field={stat.field}>{still ? stat.value : <AnimatedCounter value={stat.value} run={run} />}</span></dt>
               <dd>{stat.label}</dd>
             </div>
           ))}

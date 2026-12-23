@@ -3,7 +3,7 @@ import { withSeo } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import HeroClouds from "@/components/home/HeroClouds";
 import { getCharterServices } from "@/lib/charter-services-store";
-import { getFleet, getMediaSlots, getSiteText } from "@/lib/content";
+import { getMediaSlots, getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import HashScroll from "@/components/home/HashScroll";
 import AnimatedStats from "@/components/home/AnimatedStats";
@@ -33,13 +33,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [cms, slots, services, sites, posts, fleet, products, layout, cards] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getFleet(), getShopProducts(), getLayout(), getHomeCards()]);
+  const [cms, slots, services, sites, posts, products, layout, cards] = await Promise.all([getSiteText(locale), getMediaSlots(), getCharterServices(), getLandingSites(), getPublicBlogPosts(locale), getShopProducts(), getLayout(), getHomeCards()]);
   const mn = locale === "mn";
   const hero = photoOf(slots, "home-hero");
   const heroPhoto = photoProps(slots, "home-hero", locale);
 
   // The figures: the built-in ones (the aircraft and its seats last, on their own row), with the ones staff added before that row.
-  const builtInStats = companyStats(cms, locale, fleet.find((aircraft) => !aircraft.placeholder));
+  const builtInStats = companyStats(cms, locale);
   const stats = applyOrder([
     ...builtInStats.filter((stat) => !stat.wide),
     ...cards.stats.map(({ id, content }) => ({ id, value: content.value, label: content.label[locale] })),

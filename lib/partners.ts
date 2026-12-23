@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN, mediaUrl } from "@/lib/media";
 import { registerUiText } from "@/lib/ui-text-registry";
 
-export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | "apollo" | "mongol-tour" | "butele" | "baatarvan" | "caravan" | "toilogt";
+export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | "apollo" | "mongol-tour" | "butele" | "baatarvan" | "caravan" | "toilogt" | "salus";
 /** `title`: the name written under the logo on the About page, in each language (proper names stay as the partner writes them). */
 /** `logoLight`: the logo for a dark ground with no white plate (white, or the partner's own light colours), as on the About page and in
  *  the service pop-ups (22 December 2026); without it the usual logo is shown. */
@@ -17,9 +17,12 @@ export type Partner = { id: PartnerId; name: string; title: Record<Locale, strin
 
 export const partners: Record<PartnerId, Partner> = {
   airbus: { id: "airbus", name: "Airbus", title: { mn: "Airbus", en: "Airbus" }, role: { mn: "Нисдэг тэрэг үйлдвэрлэгч", en: "Helicopter manufacturer" } },
-  // MIAT and March Nine logos supplied by the client (December 2026). MIAT shows its plain wordmark, cut from the 70th-anniversary
-  // logo the client sent (22 December 2026).
-  miat: { id: "miat", name: "MIAT", title: { mn: "МИАТ", en: "MIAT Mongolian Airlines" }, logo: "/img/partners/miat.png", logoLight: "/img/partners/miat-light.png", role: { mn: "Үндэсний агаарын тээвэрлэгч", en: "National airline" } },
+  // MIAT Technics, MIAT's maintenance (MRO) company, in place of the airline (client, 23 December 2026), with the logo the client sent.
+  // March Nine logo supplied by the client (December 2026).
+  miat: { id: "miat", name: "MIAT Technics", title: { mn: "MIAT Technics", en: "MIAT Technics" }, logo: "/img/partners/miat-technics.png", logoLight: "/img/partners/miat-technics-light.png", role: { mn: "Агаарын хөлгийн засвар үйлчилгээ", en: "Aircraft maintenance (MRO)" } },
+  // Helicopter maintenance partner (client, 23 December 2026). Logo from the company's own site (salusaviation.com); the light version
+  // turns its navy lettering white for a dark ground.
+  salus: { id: "salus", name: "Salus Aviation", title: { mn: "Salus Aviation", en: "Salus Aviation" }, logo: "/img/partners/salus.svg", logoLight: "/img/partners/salus-light.svg", role: { mn: "Нисдэг тэрэгний засвар үйлчилгээ", en: "Helicopter maintenance (MRO)" }, url: "https://www.salusaviation.com/" },
   "march-nine": { id: "march-nine", name: "March Nine", title: { mn: "March Nine Media", en: "March Nine Media" }, logo: "/img/partners/march-nine.png", logoLight: "/img/partners/march-nine-light.png", role: { mn: "Мэргэжлийн зураг авалт", en: "Professional photography" } },
   // Intermed and SOS Medica logos supplied by the client (December 2026) for the medical transport service.
   intermed: { id: "intermed", name: "Intermed Hospital", title: { mn: "Интермед Эмнэлэг", en: "Intermed Hospital" }, logo: "/img/partners/intermed.png", logoLight: "/img/partners/intermed-light.png", role: { mn: "Эмнэлэг", en: "Hospital" } },
@@ -40,11 +43,11 @@ export const partners: Record<PartnerId, Partner> = {
 
 /** The partners shown together in the "Partners" strip, in this order: every partner a service is run with (22 December 2026).
  *  Airbus was taken off at the client's request (December 2026). */
-export const partnerStrip: PartnerId[] = ["miat", "intermed", "sos", "march-nine", "apollo", "mongol-tour"];
+export const partnerStrip: PartnerId[] = ["miat", "salus", "intermed", "sos", "march-nine", "apollo", "mongol-tour"];
 
 /** The blog post about each partner (lib/blog-seed.ts, migration 0046): its page and pop-up show the partner's logo above the title.
  *  Migration 0058 copies this into blog_posts.partner_id, which the Blog screen then changes; this list is only used before that. */
-export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele", "resort-baatarvan": "baatarvan", "resort-caravan": "caravan", "resort-toilogt": "toilogt" };
+export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-salus": "salus", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele", "resort-baatarvan": "baatarvan", "resort-caravan": "caravan", "resort-toilogt": "toilogt" };
 
 /** Posts about a partner or a partner resort (the partner chosen on the Blog screen). They are shown in the home page's Partners section,
  *  not in the blog (client, 22 December 2026). */

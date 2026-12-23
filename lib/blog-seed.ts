@@ -22,28 +22,51 @@ const post = (
 
 export const builtInBlogPosts: BlogPost[] = [
   // One post per partner and resort, each with the partner's logo where there is one (lib/partners.ts partnerPosts), 22 December 2026.
-  // Facts from the partners' own websites (miat.com, intermed.mn, sosmedica.mn), public listings for Toilogt and Baatarvan, and the
+  // Facts from the partners' own websites (salusaviation.com, intermed.mn, sosmedica.mn), news reports and EASA's Part-145 list for
+  // MIAT Technics (23 December 2026), public listings for Toilogt and Baatarvan, and the
   // client's own wording for March Nine, Apollo, Mongol Tour, Butèle and Caravan. Migration 0046 writes them into blog_posts.
   post("partner-miat", "2026-12-22T12:00:00.000Z", "/img/ajet/miat-787-clouds.webp",
     {
-      title: "МИАТ: Монголын үндэсний агаарын тээвэрлэгч",
+      title: "MIAT Technics: агаарын хөлгийн засвар үйлчилгээ",
       body: [
-        "МИАТ бол Монгол Улсын үндэсний агаарын тээвэрлэгч бөгөөд A-JET-ийн хамтрагч байгууллага.",
-        "Монголд иргэний агаарын тээвэр 1956 онд эхэлсэн. Өнөөгийн МИАТ компани 1993 онд бие даасан компани болж, 906 ажилтантайгаар үйл ажиллагаагаа эхэлсэн.",
-        "МИАТ 1996 онд Олон улсын агаарын тээврийн холбоонд (IATA) элсэж, 2007 онд IATA-гийн нислэгийн аюулгүй ажиллагааны аудитыг (IOSA) амжилттай давсан. 2013 онд Улсын Их Хурлаас үндэсний агаарын тээвэрлэгчийн статус авсан. 2026 онд МИАТ 70 жилийн ойгоо тэмдэглэж байна.",
-        "Нисэх буудлын шуурхай нислэгээр бид онгоцоор ирсэн зорчигчдыг нисэх буудлаас хот руу, эсвэл аяллын газар руу нь шууд хүргэдэг.",
+        "MIAT Technics бол МИАТ компанийн агаарын хөлгийн засвар үйлчилгээний (MRO) нэгж бөгөөд A-JET-ийн хамтрагч байгууллага.",
+        "Европын Нисэхийн Аюулгүй Ажиллагааны Агентлагийн (EASA) Part-145 зөвшөөрөл (EASA.145.0293) болон ISO 9001 чанарын удирдлагын гэрчилгээтэй.",
+        "2019 онд Boeing 737 MAX онгоцны засвар үйлчилгээг өөрийн EASA зөвшөөрлөөр хийж эхэлсэн бөгөөд 2020 онд Украйны олон улсын агаарын тээврийн компанийн онгоцонд C-check буюу их засвар хийсэн. Мөн Boeing 787-9 онгоцны анхны их засварыг гүйцэтгэж, Монголд өргөн их биет онгоцны засвар үйлчилгээг анх удаа хийсэн.",
+        "Korean Air, Jeju Air, Jin Air, t'way Air зэрэг гадаадын агаарын тээврийн компаниудад үйлчилдэг.",
       ].join("\n\n"),
       alt: "Үүлсийн дээгүүр нисэж буй МИАТ-ын Boeing 787",
     },
     {
-      title: "MIAT: Mongolia's national airline",
+      title: "MIAT Technics: aircraft maintenance",
       body: [
-        "MIAT Mongolian Airlines is Mongolia's national flag carrier and a partner of A-JET.",
-        "Civil air transport in Mongolia began in 1956. The present-day MIAT became an independent company in 1993, starting out with 906 employees.",
-        "MIAT joined the International Air Transport Association (IATA) in 1996 and passed the IATA Operational Safety Audit (IOSA) in 2007. In 2013 Parliament gave it official status as the national flag carrier. In 2026 MIAT marks its 70th anniversary.",
-        "With our airport express flights we take passengers arriving by plane straight from the airport to the city or on to their destination.",
+        "MIAT Technics is the aircraft maintenance (MRO) arm of MIAT Mongolian Airlines and a partner of A-JET.",
+        "It holds EASA Part-145 approval (EASA.145.0293) and ISO 9001 quality management certification.",
+        "In 2019 it began maintaining the Boeing 737 MAX under its own EASA approval, and in 2020 it carried out a C-check for Ukraine International Airlines. It has also completed its first heavy maintenance of a Boeing 787-9, the first widebody maintenance in Mongolia.",
+        "Its customers include Korean Air, Jeju Air, Jin Air and t'way Air.",
       ].join("\n\n"),
       alt: "A MIAT Boeing 787 above the clouds",
+    },
+  ),
+  post("partner-salus", "2026-12-22T11:55:00.000Z", "/img/ajet/ec145-forest-pad-side.webp",
+    {
+      title: "Salus Aviation: нисдэг тэрэгний засвар үйлчилгээ",
+      body: [
+        "Salus Aviation нь нисдэг тэрэг, онгоцны засвар үйлчилгээ, худалдаа, түрээсийн үйлчилгээ үзүүлдэг Шинэ Зеландын компани бөгөөд A-JET-ийн хамтрагч байгууллага.",
+        "Компанийн түүх 1936 онд Шинэ Зеландад байгуулагдсан Airwork компаниас эхэлдэг. Одоо Окланд, Куинстаун, Хамилтон хотод, мөн АНУ-ын Боулдер Сити, Өмнөд Африкийн Претори хотод баазтай.",
+        "Нисдэг тэрэгний турбин хөдөлгүүр, хөдөлгөөнт эд анги, сэнсний их засвар болон авионикийн ажил хийдэг бөгөөд Kawasaki, Bell, MD Helicopters, Honeywell-ийн эрх бүхий үйлчилгээний төв юм.",
+        "Шинэ Зеланд, АНУ (FAA), Европын (EASA) Part 145 зөвшөөрлөөс гадна Монгол Улсын Иргэний нисэхийн ерөнхий газрын Part 145 гэрчилгээтэй.",
+      ].join("\n\n"),
+      alt: "Ойн дундах буух талбай дээрх A-JET-ийн EC145",
+    },
+    {
+      title: "Salus Aviation: helicopter maintenance",
+      body: [
+        "Salus Aviation is a New Zealand aviation company that maintains, sells and leases helicopters and fixed-wing aircraft, and a partner of A-JET.",
+        "Its history goes back to 1936, when Airwork was founded in New Zealand. Today it has bases in Auckland, Queenstown and Hamilton, in Boulder City in the United States and in Pretoria in South Africa.",
+        "It overhauls helicopter turbine engines, dynamic components and blades, works on avionics, and is an authorised service centre for Kawasaki, Bell, MD Helicopters and Honeywell.",
+        "Besides its New Zealand, FAA and EASA Part 145 approvals, it holds a Part 145 certificate from the Civil Aviation Authority of Mongolia.",
+      ].join("\n\n"),
+      alt: "The A-JET EC145 on a helipad among the forest",
     },
   ),
   post("partner-intermed", "2026-12-22T11:50:00.000Z", "/img/ajet/partner-intermed-hospital.webp",

@@ -54,7 +54,7 @@ export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOU
                 : <div className={styles.destinationPhoto} aria-hidden="true" />}
               <div className={styles.destinationCopy}>
                 <p className={styles.destinationEyebrow}><span>{String(index + 1).padStart(2, "0")}</span> {eyebrow}</p>
-                <h3><Link href={post.href} onClick={(event) => peek(post, event)}>{post.title}</Link></h3>
+                <h3><Link href={post.href} data-ajet-open="" onClick={(event) => peek(post, event)}>{post.title}</Link></h3>
                 {post.opening[0] && <p className={styles.destinationDescription}>{post.opening[0]}</p>}
                 <Link className={styles.destinationLink} href={post.href} onClick={(event) => peek(post, event)}>
                   {labels.discover}
