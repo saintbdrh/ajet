@@ -5,13 +5,13 @@ import { registerUiText } from "@/lib/ui-text-registry";
 
 export const homeCopy = {
   mn: {
-    aircraftIntro: "Хоёр хөдөлгүүрт нисдэг тэргээр тав тухтай, хувийн нислэг үйлдээрэй.",
+    aircraftIntro: "Олон зориулалттай, хоёр хөдөлгүүрт нисдэг тэргээр хувийн нислэг хийж, тав тухтай аялах боломжтой.",
     aircraftBook: "Энэ нисдэг тэргийг захиалах", aircraftLabel: "Нисдэг тэрэг", prev: "Өмнөх", next: "Дараах",
     passengers: "зорчигч", engines: "Хос турбинтай",
     specSeats: "8 зорчигч", specCruise: "240 км/ц", specRange: "600 км",
-    destinationsTitle: "Түгээмэл нислэгийн чиглэлүүд", discover: "Дэлгэрэнгүй үзэх",
-    destinationLabel: "Чиглэл", loungeLink: "Лоунжтой танилцах",
-    servicesIntro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
+    destinationsTitle: "Түгээмэл чиглэлүүд", discover: "Дэлгэрэнгүй үзэх",
+    destinationLabel: "Очих газар", loungeLink: "Лоунжтой танилцах",
+    servicesIntro: "Ажил хэрэг, аялал, эмнэлгийн тээвэр. Нислэг бүрийг таны хэрэгцээнд нийцүүлнэ.",
     directions: "Чиглэл харах",
     combinedCapacity: "зорчигч · нийт багтаамж", helicopterCount: "Airbus EC145 нисдэг тэрэг", enginesPerHelicopter: "хөдөлгүүр / нисдэг тэрэг",
     aircraftPostTitle: "Airbus EC145 нисдэг тэрэг", aircraftPhotoAlt: "Манай EC145 нисдэг тэрэг",
@@ -23,7 +23,7 @@ export const homeCopy = {
     specSeats: "8 passengers", specCruise: "240 km/h", specRange: "600 km",
     destinationsTitle: "Popular destinations", discover: "Discover more",
     destinationLabel: "Destination", loungeLink: "Discover the lounge",
-    servicesIntro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
+    servicesIntro: "Business, leisure and medical flights, each arranged around your needs.",
     directions: "Directions",
     combinedCapacity: "passengers · combined capacity", helicopterCount: "Airbus EC145 helicopters", enginesPerHelicopter: "engines per helicopter",
     aircraftPostTitle: "The Airbus EC145", aircraftPhotoAlt: "Our Airbus EC145 helicopter",
@@ -33,21 +33,21 @@ export const homeCopy = {
 /** The services page (/services). */
 export const servicesPageCopy = {
   mn: {
-    title: "Нислэгийн түгээмэл үйлчилгээнүүд",
+    title: "Түгээмэл захиалдаг нислэгүүд",
     intro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
     discover: "Дэлгэрэнгүй", onRequest: "Хүсэлтээр", priceOnRequest: "Үнэ хүсэлтээр",
     additionalTitle: "Нэмэлт үйлчилгээ",
     additional: [
-      { id: "catering", title: "Хоол, ундаа", body: "Нислэгийн турш таны хүссэнээр бэлтгэсэн шинэхэн хоол, хөнгөн зууш, ундаа." },
-      { id: "photography", title: "Гэрэл зураг", body: "March Nine багийн мэргэжлийн зураг авалт. Хөөрөхийн өмнө болон буусны дараа нисдэг тэрэгтэй тань зургийг авна." },
-      { id: "camper", title: "Зөөврийн гал тогоо", body: "Apollo рестораны зөөврийн гал тогоо очих газарт тань гадаа хувийн зоог бэлтгэнэ." },
+      { id: "catering", title: "Хоол, ундаа", body: "Таны сонголтоор шинэхэн бэлтгэсэн хоол, хөнгөн зууш, ундаа." },
+      { id: "photography", title: "Гэрэл зураг", body: "March Nine багийн мэргэжлийн зураг авалт, хөөрөхийн өмнө болон газардсаны дараа." },
+      { id: "camper", title: "Зөөврийн гал тогоо", body: "Очих газарт тань, задгай агаарт Apollo рестораны хувийн зоог." },
     ],
     medicalTitle: "Эмнэлгийн болон яаралтай тээвэр",
-    medicalIntro: "Эмнэлгийн тусламж, яаралтай тээврийг найдвартай, шуурхай, мэргэжлийн түвшинд зохион байгуулна.",
+    medicalIntro: "Мэргэжлийн эмнэлгийн байгууллагуудтай хамтран зохион байгуулна.",
     sendRequest: "Хүсэлт илгээх",
     partners: { sos: "Эмнэлгийн яаралтай тусламж, өвчтөнийг шуурхай тээвэрлэх.", intermed: "Өвчтөн шилжүүлэх, эмнэлгийн нарийн мэргэжлийн тусламж." },
     duration: "Хугацаа", cta: "Үнийн санал авах",
-    airportNotice: ["Нисэх буудлын нислэгийг дор хаяж ", "3 цагийн", " өмнө захиална."],
+    airportNotice: ["Нисэх буудлаас тосох, нисэх буудалд хүргэх нислэгийг дор хаяж ", "3 цагийн", " өмнө захиална."],
     emergencyNotice: ["Яаралтай болон түргэн тусламжийн нислэгийг дор хаяж ", "30 минутын", " өмнө захиална."],
   },
   en: {
@@ -56,12 +56,12 @@ export const servicesPageCopy = {
     discover: "Discover More", onRequest: "On Request", priceOnRequest: "Price on Request",
     additionalTitle: "Additional services",
     additional: [
-      { id: "catering", title: "Catering", body: "Freshly prepared meals, light refreshments and beverages tailored to your preferences throughout your flight." },
-      { id: "photography", title: "Photography", body: "Professional photography by the March Nine team, at the helicopter before take-off and after landing." },
-      { id: "camper", title: "Mobile Camper", body: "Private outdoor dining from The Apollo Restaurant's mobile camper, bringing fine cuisine to your destination." },
+      { id: "catering", title: "Catering", body: "Freshly prepared meals, light refreshments and drinks, to your preference." },
+      { id: "photography", title: "Photography", body: "Professional photography by March Nine, before take-off and after landing." },
+      { id: "camper", title: "Mobile Camper Kitchen", body: "Private outdoor dining by The Apollo Restaurant, at your destination." },
     ],
     medicalTitle: "Medical & Urgent Transport",
-    medicalIntro: "Coordinated medical assistance and emergency transport for safe, timely, and professional care.",
+    medicalIntro: "Arranged together with professional medical partners.",
     sendRequest: "Send Request",
     partners: { sos: "Emergency medical support and rapid patient transport.", intermed: "Coordinated patient transfers and specialised medical care." },
     duration: "Duration", cta: "Request a quote",
@@ -72,13 +72,13 @@ export const servicesPageCopy = {
 
 /** The journey planner page (/estimate): the line under its title. */
 export const planCopy = {
-  mn: { intro: "Нислэгээ төлөвлөж, чиглэлүүдтэй танилцаад, аялалдаа тохирсон үнийн санал аваарай." },
-  en: { intro: "Plan your private flight, explore destinations and request a tailored quote." },
+  mn: { intro: "Очих газраа сонгож, үнийн санал авна уу." },
+  en: { intro: "Choose your destination and request a quote." },
 } satisfies Record<Locale, Record<string, string>>;
 
 /** The blog pages (/blog and /blog/<id>). */
 export const blogPageCopy = {
-  mn: { discover: "Дэлгэрэнгүй", empty: "Одоогоор нийтлэл алга. Удахгүй нэмэгдэнэ.", readFull: "Бүтнээр нь унших", close: "Хаах" },
+  mn: { discover: "Дэлгэрэнгүй", empty: "Одоогоор нийтлэл байхгүй. Удахгүй нэмэгдэнэ.", readFull: "Бүтнээр нь унших", close: "Хаах" },
   en: { discover: "Discover more", empty: "No posts yet. They are coming soon.", readFull: "Read the full post", close: "Close" },
 } satisfies Record<Locale, Record<string, string>>;
 

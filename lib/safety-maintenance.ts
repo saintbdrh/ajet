@@ -49,9 +49,9 @@ export const maintenanceTypes: MaintenanceItem[] = [
 
 export const safetyMaintenanceText = {
   mn: {
-    maintenanceTitle: "Техникийн үйлчилгээ ба түншүүд", partners: "Техникийн үйлчилгээний түнш", schedule: "Төлөвлөгөөт засвар үйлчилгээ ба үзлэг", types: "Засвар үйлчилгээний төрөл",
+    maintenanceTitle: "Техникийн үйлчилгээ, хамтрагчид", partners: "Техникийн үйлчилгээний түнш", schedule: "Төлөвлөгөөт засвар үйлчилгээ, үзлэг", types: "Засвар үйлчилгээний төрөл",
     pending: "Баталгаажуулж байна", logoPending: "Албан ёсны лого удахгүй", unnamed: "Олон улсын техникийн үйлчилгээний түнш",
-    pendingNote: "Дэлгэрэнгүй мэдээллийг операторын баталгаажуулсны дараа нийтэлнэ.",
+    pendingNote: "Оператор баталгаажуулсны дараа дэлгэрэнгүй мэдээллийг нийтэлнэ.",
   },
   en: {
     maintenanceTitle: "Maintenance and partners", partners: "Maintenance partner", schedule: "Scheduled Maintenance & Inspections", types: "Types of maintenance",

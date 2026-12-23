@@ -22,7 +22,7 @@ const companyStatsConfig: { id: string; source: StatSource }[] = [
 // The second row, the aircraft and its seats: both the figure and its caption are wording staff can change (on the page or the
 // Text screen), so the figure is text too, not worked out from the fleet's seats.
 const aircraftCaption: L = { mn: "хоёр хөдөлгүүртэй нисдэг тэрэг", en: "Twin-engine helicopter" };
-const seatsCaption: L = { mn: "нийт зорчигчийн багтаамж", en: "Combined passenger capacity" };
+const seatsCaption: L = { mn: "зорчигчийн нийт багтаамж", en: "Combined passenger capacity" };
 const aircraftFigure: L = { mn: "Airbus EC145", en: "Airbus EC145" };
 const seatsFigure: L = { mn: "16 зорчигч", en: "16 passengers" };
 

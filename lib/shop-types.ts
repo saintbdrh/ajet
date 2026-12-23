@@ -32,8 +32,8 @@ export const defaultProducts: ShopProduct[] = [
   },
   {
     id: "default-summer-cap", slug: "summer-cap", imageKey: "/img/shop/cap-navy.jpg", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 20,
-    name: { mn: "Зуны нарны халхавчтай малгай", en: "Summer visor / baseball cap" },
-    description: { mn: "Зуны улиралд зориулсан нарны халхавчтай малгай. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A light cap for summer. Full details coming soon." },
+    name: { mn: "Зуны саравчтай малгай", en: "Summer visor / baseball cap" },
+    description: { mn: "Зуны улиралд зориулсан саравчтай малгай. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A light cap for summer. Full details coming soon." },
   },
   {
     id: "default-signal-whistle", slug: "signal-whistle", imageKey: "/img/shop/whistle.jpg", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 30,
@@ -52,13 +52,13 @@ export const inStock = (product: Pick<ShopProduct, "stock">): boolean => product
 export const shopText = {
   mn: {
     title: "Мерч", kicker: "A-Jet Лоунж", buy: "Мерч үзэх",
-    intro: "Тэнгэрийн дурсамжийг газар дээр авч үлдээрэй. Малгай, дурсгалын зүйлсийг нислэгтэйгээ адил анхааралтай бүтээсэн. Захиалахдаа манай багт залгаарай.",
-    empty: "Одоогоор бүтээгдэхүүн алга.", back: "Бүх бүтээгдэхүүн",
-    placeholderNote: "Үнэ, дэлгэрэнгүй мэдээлэл удахгүй нэмэгдэнэ.", outOfStock: "Дууссан", order: "Захиалах бол холбогдоорой",
+    intro: "A-JET-ийн малгай, дурсгалын зүйлс. Захиалга өгөх бол манай багтай утсаар холбогдоно уу.",
+    empty: "Одоогоор бүтээгдэхүүн байхгүй байна.", back: "Бүх бүтээгдэхүүн",
+    placeholderNote: "Үнэ, дэлгэрэнгүй мэдээллийг удахгүй нийтэлнэ.", outOfStock: "Дууссан", order: "Захиалга өгөх бол холбогдоно уу",
   },
   en: {
     title: "Merch", kicker: "A-Jet Lounge", buy: "View the merch",
-    intro: "Keep a little of the sky with you. Caps and keepsakes, made with the same care as our flights. Call our team to order.",
+    intro: "Caps and keepsakes from A-JET. Please call our team to order.",
     empty: "There are no products yet.", back: "All products",
     placeholderNote: "Price and details are coming soon.", outOfStock: "Sold out", order: "Get in touch to order",
   },

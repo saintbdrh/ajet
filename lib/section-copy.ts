@@ -4,7 +4,7 @@ import { registerUiText } from "@/lib/ui-text-registry";
 
 /** The /blog page title and intro on the admin Text screen. */
 export const blogCopy = {
-  mn: { title: "Мэдээлэл", intro: "A-Jet-ийн нислэг, аялал, шинэ үйлчилгээний мэдээ." },
+  mn: { title: "Мэдээлэл", intro: "A-Jet-ийн нислэг, аялал, шинэ үйлчилгээний талаарх мэдээ." },
   en: { title: "Blog", intro: "News about A-Jet's flights, journeys and new services." },
 } as const;
 
@@ -12,20 +12,20 @@ export const blogCopy = {
 export const homeLakeCopy = {
   mn: {
     title: "Хагийн Хар нуурын нислэг",
-    body: "Улаанбаатараас хөөрч, Естийн рашаан, Минж голын орчмыг дайран уулсын дундах Хагийн Хар нуурын эрэгт газардана.",
+    body: "Естийн рашаан, Минж голын орчмыг дайран, уулсын дундах Хагийн Хар нуурын эрэгт газардана.",
   },
   en: {
     title: "Khagiin Khar Lake Charter",
-    body: "Lift off from Ulaanbaatar, pass the Yestiin hot springs and the Minj River area, and land beside Khagiin Khar, a lake among the mountains.",
+    body: "Over the Yestiin hot springs and the Minj River area, landing beside Khagiin Khar Lake among the mountains.",
   },
 } as const;
 
 /** Fleet labels (the Text screen fields fleet*Label default to these). */
 export const fleetCopy = {
   mn: {
-    engines: "Хөдөлгүүр", seats: "Зорчигчийн суудал", fleet: "Нисдэг тэрэг паркт",
-    range: "Нислэгийн зай", cruise: "Аялах хурд", payload: "Ачааны даац",
-    label: "EC145 нисдэг тэрэгний зургууд", prev: "Өмнөх зураг", next: "Дараах зураг",
+    engines: "Хөдөлгүүр", seats: "Зорчигчийн суудал", fleet: "нисдэг тэрэг",
+    range: "Нислэгийн зай", cruise: "Аяллын хурд", payload: "Ашигт даац",
+    label: "EC145 нисдэг тэрэгний гэрэл зургууд", prev: "Өмнөх зураг", next: "Дараах зураг",
   },
   en: {
     engines: "Engines", seats: "Passenger seats", fleet: "Helicopters in the fleet",

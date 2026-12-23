@@ -28,7 +28,7 @@ type L = Record<Locale, string>;
 export type CharterGroupId = "private" | "business" | "specialized";
 export const charterGroups: { id: CharterGroupId; title: L }[] = [
   { id: "private", title: { mn: "Хувийн нислэг, аялал", en: "Private Charter & Experiences" } },
-  { id: "business", title: { mn: "Бизнес ба тээвэр", en: "Business & Transportation" } },
+  { id: "business", title: { mn: "Ажил хэрэг, тээвэр", en: "Business & Transportation" } },
   { id: "specialized", title: { mn: "Тусгай зориулалтын нислэг", en: "Specialized Aviation" } },
 ];
 
@@ -92,14 +92,14 @@ export const charterServices: CharterService[] = [
   {
     id: "airport-express",
     group: "business",
-    tagline: { mn: "Түгжрэлд биш, хотын төвд газардана.", en: "Land in the city, not in traffic." },
+    tagline: { mn: "Нисэх буудлаас хотод 13–15 минутад.", en: "Airport to city in 13–15 minutes." },
     image: "/img/ajet/service-airport-express.webp",
     imageAlt: { mn: "Нар жаргах үеэр нисэх буудлын талбайд зогсож буй A-JET EC145, бүхээг рүү алхаж буй зорчигчид", en: "The A-JET EC145 on the airport apron at sunset, passengers walking to the cabin" },
     gallery: ["/img/ajet/ec145-apron-portrait.webp", "/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-rooftop-snow.webp"],
     title: { mn: "Нисэх буудлын шуурхай нислэг", en: "Airport Express" },
     body: {
-      mn: "Онгоцноосоо буугаад 13–15 минутын дараа хотод ирнэ. Чингис хаан олон улсын нисэх буудал болон хотын буух талбайн хооронд хоёр чиглэлд нисдэг.",
-      en: "Step off your flight and be in the city 13–15 minutes later. We fly between Chinggis Khaan International Airport and the city's helipads, in both directions.",
+      mn: "Чингис хаан олон улсын нисэх буудал болон хотын буух талбайн хооронд, хоёр чиглэлд нислэг үйлдэнэ.",
+      en: "Direct flights between Chinggis Khaan International Airport and the city’s helipads, in both directions.",
     },
     facts: [
       { label: { mn: "Үнэ", en: "Price" }, value: { mn: "$3,150", en: "$3,150" } },
@@ -127,7 +127,7 @@ export const charterServices: CharterService[] = [
   {
     id: "air-ambulance",
     group: "specialized",
-    tagline: { mn: "SOS Медика Монгол болон Интермед эмнэлэгтэй хамтарсан эмнэлгийн нислэг.", en: "Medical flights with SOS Medica Mongolia and Intermed Hospital." },
+    tagline: { mn: "SOS Медика Монгол, Интермед эмнэлэгтэй хамтран.", en: "Medical flights with SOS Medica Mongolia and Intermed Hospital." },
     // Drone footage: the A-JET EC145 on the Intermed hospital rooftop helipad in Ulaanbaatar.
     image: "/img/ajet/emergency-intermed-poster.webp",
     video: "/films/emergency-intermed.mp4",
@@ -135,8 +135,8 @@ export const charterServices: CharterService[] = [
     gallery: ["/img/ajet/service-air-ambulance.webp", "/img/ajet/ec145-hangar.webp"],
     title: { mn: "Эмнэлгийн тээвэр", en: "Medical Transport" },
     body: {
-      mn: "Хэн нэгнийг эмнэлгийн тусламжид шуурхай хүргэх шаардлага гарвал хаанаас, хаашаа, хэзээ гэдгээ бидэнд хэлээрэй. Эмнэлгийн тээврийн хүсэлт бүрийг манай баг нягталж, боломжийг тантай шууд баталгаажуулна.",
-      en: "When someone needs to reach care quickly, tell us where from, where to and when. Our team reviews every medical transport request and confirms what is possible directly with you.",
+      mn: "Өвчтөнийг эмнэлгийн тусламжид хүргэх нислэг. Хүсэлт бүрийг нягталж, боломжийг тантай шууд баталгаажуулна.",
+      en: "Patient flights to medical care. We review every request and confirm directly with you what is possible.",
     },
     facts: [
       // Only the medical notice time here: the 3 hours' notice is for the airport service and sits on that card (airport-express).
@@ -159,8 +159,8 @@ export const charterServices: CharterService[] = [
     gallery: ["/img/ajet/ec145-lakeshore-rocks.webp", "/img/ajet/ec145-alpine-lake.webp"],
     title: { mn: "Агаарын зураг авалт", en: "Aerial Filming" },
     body: {
-      mn: "Кино баг, гэрэл зурагчид, брэндүүдэд зориулсан тогтвортой нислэг. Хотын дүр төрх, уудам тал, уулын гэрэл гэгээг хаанаас олохыг мэддэг багтай хамт.",
-      en: "A steady platform for film crews, photographers and brands, with a crew that knows where to find the skyline, the open steppe and the mountain light.",
+      mn: "Кино, гэрэл зураг, брэндийн зураг авалтад зориулсан тогтвортой нислэг, туршлагатай баг.",
+      en: "A steady aerial platform and an experienced crew for film, photography and brand shoots.",
     },
     facts: [],
     note: { mn: "Үнийг зураг авалтын төслөөр тохиролцоно.", en: "The price is agreed per project." },
@@ -172,14 +172,14 @@ export const charterServices: CharterService[] = [
   {
     id: "scenic-tour",
     group: "private",
-    tagline: { mn: "30 минутаас 1 цаг. Хот, Цонжин болдог, хүсвэл Тэрэлж таны хөл доор.", en: "30 minutes to an hour. The city, Tsonjin Boldog and, if you like, Terelj beneath you." },
+    tagline: { mn: "Хот, тал, уулс. Нэг нислэгээр.", en: "City, steppe and mountains in a single flight." },
     image: "/img/ajet/service-scenic-tour.webp",
     imageAlt: { mn: "Нар жаргах үеэр Улаанбаатар хотын дээгүүр нисэж буй A-JET EC145", en: "The A-JET EC145 flying over Ulaanbaatar at sunset" },
     gallery: ["/img/ajet/ec145-rooftop-sun.webp", "/img/ajet/ec145-in-flight.webp"],
-    title: { mn: "Улаанбаатар дээрээс", en: "Ulaanbaatar from Above" },
+    title: { mn: "Улаанбаатарыг дээрээс", en: "Ulaanbaatar from Above" },
     body: {
-      mn: "Улаанбаатарын дээгүүр хөөрч, Цонжин болдог дахь Чингис хааны хөшөөг өнгөрнө. Хүсвэл Тэрэлжийн хадат уулсын дээгүүр эргэнэ. 30 минут эсвэл 1 цагийн нислэг.",
-      en: "Lift off over Ulaanbaatar and pass the Chinggis Khaan statue at Tsonjin Boldog. Add the rock formations of Terelj if you like. A 30-minute or one-hour flight.",
+      mn: "Улаанбаатар болон Цонжин болдог дахь Чингис хааны хөшөөг агаараас үзэх хувийн нислэг. Хүсвэл Тэрэлжийг багтаана.",
+      en: "A private flight over Ulaanbaatar and the Chinggis Khaan statue at Tsonjin Boldog. Terelj can be included on request.",
     },
     facts: [
       { label: { mn: "Хугацаа", en: "Duration" }, value: { mn: "30 минут – 1 цаг", en: "30 minutes – 1 hour" } },
@@ -195,14 +195,14 @@ export const charterServices: CharterService[] = [
   {
     id: "special-events",
     group: "private",
-    tagline: { mn: "Хэн ч мартахгүй ирэлт.", en: "An arrival no one forgets." },
+    tagline: { mn: "Онцгой өдрөө тэнгэрт тэмдэглээрэй.", en: "Mark the occasion in the air." },
     image: "/img/ajet/service-special-events.webp",
     imageAlt: { mn: "Уулын оройд лааны гэрэлтэй ширээний дэргэд зогсох хос, ард нь буусан A-JET EC145", en: "A couple beside a candlelit table on a mountain ridge, the A-JET EC145 landed behind them" },
     gallery: ["/img/ajet/ec145-forest-pad.webp", "/img/ajet/ec145-cabin.webp"],
     title: { mn: "Онцгой мөчүүд", en: "Celebrations" },
     body: {
-      mn: "Уулсын дээгүүр гэрлэх санал тавих, хуримандаа нисэж ирэх, зөвхөн та хоёрын мэдэх газарт ойгоо тэмдэглэх. Нислэг, цаг хугацаа, хоолны үйлчилгээг таны мөчид тааруулж төлөвлөнө.",
-      en: "A proposal above the mountains, a wedding arrival, an anniversary somewhere only the two of you know. We plan the flight, the timing and the catering around your moment.",
+      mn: "Гэрлэх санал, хурим, ойн баяр. Нислэг, цаг, хоолны үйлчилгээг таны төлөвлөгөөнд нийцүүлнэ.",
+      en: "Proposals, weddings and anniversaries. Flight, timing and catering, arranged around your plans.",
     },
     facts: [],
     groups: [{
@@ -237,10 +237,10 @@ export const charterServices: CharterService[] = [
       "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
     // The partner resorts; The Apollo was taken off this service at the client's request (22 December 2026).
     logos: ["butele", "baatarvan", "caravan"],
-    title: { mn: "Амралтын газар руу", en: "Resort Transfers" },
+    title: { mn: "Амралтын газар", en: "Resort Transfers" },
     body: {
-      mn: "Урт замыг алгасаарай. Бид таныг амралтын газар, жуулчны баазад шууд буулгах тул амралтын эхний цаг тань замд биш, тэнд өнгөрнө.",
-      en: "Skip the long drive. We land you at the resort or camp, so the first hour of your stay is spent there, not on the road.",
+      mn: "Хотын түгжрэл, урт замыг алгасаж, амралтын газартаа шууд бууна.",
+      en: "Skip the traffic and the long drive. Land directly at your resort.",
     },
     facts: [],
     groups: [
@@ -258,15 +258,15 @@ export const charterServices: CharterService[] = [
     // The client's own photos (public/img/ajet/sprinter-*), lightly graded and cropped for the web.
     id: "guest-transfers",
     group: "business",
-    tagline: { mn: "Нислэгийн өмнө, дараа A-JET-ийн автомашинаар тосож, хүргэнэ.", en: "Met and driven in an A-JET car, before and after your flight." },
+    tagline: { mn: "Нислэгийн өмнө тосож, дараа нь хүргэнэ.", en: "Ground transfers before and after your flight." },
     image: "/img/ajet/sprinter-rear.webp",
     imageAlt: { mn: "A-JET-ийн хар өнгийн Mercedes-Benz Sprinter", en: "The black A-JET Mercedes-Benz Sprinter" },
     gallery: ["/img/ajet/sprinter-side-left.webp", "/img/ajet/sprinter-side-right.webp", "/img/ajet/ec145-ub-helipad.webp"],
     imagePosition: "50% 55%",
     title: { mn: "Зочин тосох, хүргэх үйлчилгээ", en: "Guest Pick-up and Drop-off" },
     body: {
-      mn: "A-JET Aviation нь захиалгат нислэгийн зочдыг Mercedes-Benz Sprinter эсвэл BYD жийпээр тосож, нисдэг тэрэгний буух талбай, зочид буудал болон тохиролцсон байршилд хүргэнэ.",
-      en: "A-JET Aviation meets charter flight guests in a Mercedes-Benz Sprinter or a BYD SUV and drives them to the helipad, their hotel or an agreed location.",
+      mn: "Mercedes-Benz Sprinter эсвэл BYD жийпээр нисдэг тэрэгний буух талбай, зочид буудал эсвэл тохиролцсон газарт хүргэнэ.",
+      en: "By Mercedes-Benz Sprinter or BYD SUV to the helipad, your hotel or an agreed location.",
     },
     facts: [],
     groups: [{
@@ -291,8 +291,8 @@ export const charterServices: CharterService[] = [
     imagePosition: "40% 60%",
     title: { mn: "Ан агнуурын аялал", en: "Helicopter Charter for Hunting Trips" },
     body: {
-      mn: "Ан агнуурын аяллаар зорчих үйлчлүүлэгчдийг алслагдсан бүсийн зөвшөөрөгдсөн буух цэг хүртэл хүргэж, аяллын дараа урьдчилан тохиролцсон газраас тосож авна.",
-      en: "We fly hunting parties to an approved landing point in a remote area and collect them from a pre-arranged place after the trip.",
+      mn: "Алслагдсан нутаг дахь зөвшөөрөгдсөн буух цэгт хүргэж, аяллын дараа урьдчилан тохиролцсон газраас тосож авна.",
+      en: "Flights to approved landing points in remote areas, with collection from a pre-arranged location after the trip.",
     },
     facts: [],
     partner: "mongol-tour",
@@ -329,7 +329,7 @@ export const charterServices: CharterService[] = [
 /** Built-in wording of the section and the service pages. Editors change it on the admin Text screen (lib/cms-fields.ts, group
  *  "servicePages"); pages read it as cms.charter* / cms.servicePage*. */
 export const charterSectionText = {
-  mn: { title: "Нислэгийн түгээмэл үйлчилгээнүүд", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Зургууд", more: "Бусад үйлчилгээ" },
+  mn: { title: "Түгээмэл захиалдаг нислэгүүд", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Гэрэл зураг", more: "Бусад үйлчилгээ" },
   en: { title: "Popular flight services", book: "Book now", facts: "At a glance", photos: "Photos", more: "Other services" },
 } as const;
 

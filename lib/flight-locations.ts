@@ -45,7 +45,7 @@ export const DEPARTURE_TIMES: string[] = Array.from({ length: 29 }, (_, index) =
 });
 export const isDepartureTime = (value: string) => DEPARTURE_TIMES.includes(value);
 export const nightNote = {
-  mn: "Хөөрөх цагийг 05:00–19:00 хооронд сонгоно. Нисдэг тэрэг харааны нислэгийн журмаар, зөвхөн өдрийн гэрэлд нисдэг: харанхуйд буух талбай, газрын саад, цаг агаарыг найдвартай харах боломжгүй. Сонгосон цагт харанхуй байвал манай баг өөр цаг санал болгоно.",
+  mn: "Хөөрөх цагаа 05:00–19:00 цагийн хооронд сонгоно уу. Нисдэг тэрэг харааны нислэгийн журмаар зөвхөн өдрийн гэрэлд нисдэг. Харанхуйд буух талбай, газрын саад, цаг агаарын нөхцөлийг нүдээр найдвартай ялган харах боломжгүй. Таны сонгосон цагт харанхуй байвал манай баг өөр цаг санал болгоно.",
   en: "Choose a departure time between 05:00 and 19:00. Helicopters fly under visual flight rules, in daylight only: in the dark the landing site, terrain and weather cannot be seen reliably. If it is dark at the time you choose, our team will suggest another.",
 } as const;
 

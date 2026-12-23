@@ -44,7 +44,7 @@ export const smsTemplateDefaults: Record<SmsTemplateKey, Record<AlertLocale, str
   smsClientApproved: { mn: "A-JET: {id} үнийн саналыг зөвшөөрлөө.", en: "A-JET: Client approved quote {id}." },
   smsClientDeclined: { mn: "A-JET: {id} үнийн саналаас татгалзлаа.", en: "A-JET: Client declined quote {id}." },
   smsFlightConfirmed: { mn: "A-JET: {id} баталгаажлаа. {date}.", en: "A-JET: {id} confirmed for {date}." },
-  smsShopOrder: { mn: "A-JET: Merch захиалга {id}. {name} {phone}.", en: "A-JET: Merch order {id}. {name} {phone}." },
+  smsShopOrder: { mn: "A-JET: Мерчийн захиалга {id}. {name} {phone}.", en: "A-JET: Merch order {id}. {name} {phone}." },
   smsPartnerInquiry: { mn: "A-JET: Хамтран ажиллах санал {id}. {name} {phone}.", en: "A-JET: Partnership enquiry {id}. {name} {phone}." },
   // Only the reference, no name or number: an investor enquiry is confidential, and a text message can be read over a shoulder.
   smsInvestorInquiry: { mn: "A-JET: Хөрөнгө оруулалтын санал {id}. Админд үзнэ үү.", en: "A-JET: Investor enquiry {id}. See the admin." },

@@ -4,9 +4,9 @@ import { registerUiText } from "@/lib/ui-text-registry";
 export const uiText = {
   mn: {
     openMenu: "Цэс нээх", closeMenu: "Цэс хаах", menu: "Цэс",
-    sending: "Илгээж байна…", sent: "Илгээгдлээ", copied: "Хуулагдлаа",
+    sending: "Илгээж байна…", sent: "Илгээгдлээ", copied: "Хууллаа",
     slideToApprove: "Зөвшөөрөхийн тулд баруун тийш гулсуулна уу", approveOffer: "Үнийн саналыг зөвшөөрөх",
-    contact: "Холбогдох", closeContact: "Холбоо барих цэсийг хаах", call: "Залгах", messenger: "Messenger", requestQuote: "Үнийн санал авах",
+    contact: "Холбоо барих", closeContact: "Холбоо барих цэсийг хаах", call: "Залгах", messenger: "Messenger", requestQuote: "Үнийн санал авах",
   },
   en: {
     openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu",

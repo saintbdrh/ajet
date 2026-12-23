@@ -3789,6 +3789,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site #charter .nd-service-peek { margin-top: clamp(24px, 3vw, 44px); }
 /* Service cards are portrait, 4:5, so the photo has room above the title (client, 23 December 2026). */
 .site .nd-service-peek .nd-blog-card { min-height: 0; aspect-ratio: 4 / 5; }
+/* A little less side padding, so a long title such as "Эрэн хайх, нүүлгэн шилжүүлэх нислэг" takes two lines, not three (23 December 2026). */
+.site .nd-service-peek .nd-blog-card > div { padding: clamp(16px, 1.6vw, 28px); }
 /* The destinations row (home) keeps its portrait cards, now full photographs with the name (ServicePeek). */
 .site .nd-destinations .nd-destinations__row > .nd-blog-card { min-height: 0; aspect-ratio: 476 / 553; }
 .site .service-peek .sr-facts { margin: 0 0 18px; }
