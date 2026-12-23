@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { EditorField } from "@/lib/editor-fields";
 import type { ElementStyle } from "@/lib/element-styles";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { editorText } from "./strings";
 import StyleControls from "./StyleControls";
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   field: EditorField;
   /** When several fields render the same text, the editor lets the user pick the right one. */
   candidates: EditorField[];

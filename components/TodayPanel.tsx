@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminStatusText } from "@/lib/admin-dictionary";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import type { ActivityEntry, TodayItem, UpcomingFlight } from "@/lib/today";
 import { formatShortMoment, formatShortWeekday } from "@/lib/format";
 
@@ -52,7 +52,7 @@ const actionWords: Record<string, { mn: string; en: string }> = {
 const shortDetail = (detail: string) => !detail || /^[[{]/.test(detail.trim()) ? "" : `: ${detail.slice(0, 80)}`;
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   onOpen: (tab: TodayItem["tab"], filter?: string) => void;
   onOpenRequest: (id: string) => void;
   /** Quick actions the person may use; a missing one is not shown. */

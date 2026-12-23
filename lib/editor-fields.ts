@@ -11,7 +11,7 @@ import {
 } from "@/lib/cms-fields";
 import { cmsFieldText, cmsSectionText } from "@/lib/admin-dictionary";
 import { sitemapPaths } from "@/lib/sitemap-paths";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { uiTextFields, uiTextSection } from "@/lib/ui-text-catalog";
 import type { Aircraft, Destination } from "@/lib/content";
 import type { CharterService } from "@/lib/charter-services";
@@ -36,12 +36,12 @@ export type EditorField = {
 
 /** `path`: which wording of the record (lib/record-text.ts); a service without one means its title. */
 export type InlineTextTarget =
-  | { type: "service"; id: string; locale: Locale; path?: string }
-  | { type: "card"; id: string; path: string; locale?: Locale }
-  | { type: "blog"; id: string; locale: Locale; path: string }
+  | { type: "service"; id: string; locale: TextLocale; path?: string }
+  | { type: "card"; id: string; path: string; locale?: TextLocale }
+  | { type: "blog"; id: string; locale: TextLocale; path: string }
   | { type: "aircraft"; id: string }
-  | { type: "destination"; id: string; locale: Locale }
-  | { type: "route-place"; id: string; locale: Locale };
+  | { type: "destination"; id: string; locale: TextLocale }
+  | { type: "route-place"; id: string; locale: TextLocale };
 
 export type EditorPage = { path: string; label: string; group: CmsGroup };
 
@@ -68,7 +68,6 @@ export type EditorSlot = {
  */
 export const editorPageGroups: Record<string, CmsGroup> = {
   "": "home",
-  "/fleet": "fleet",
   "/helipads": "helipads",
   "/work": "careers",
   "/lounge": "lounges",
@@ -85,7 +84,7 @@ export function editorGroupForPath(path: string): CmsGroup | null {
 }
 
 /** The page switcher: every public page (the quote form included), labelled with its copy group. */
-export function editorPages(locale: Locale): EditorPage[] {
+export function editorPages(locale: TextLocale): EditorPage[] {
   const paths = [...sitemapPaths, "/quote"] as string[];
   const groupOf = (path: string) => editorPageGroups[path] ?? "home";
   const counts = new Map<CmsGroup, number>();
@@ -99,7 +98,7 @@ export function editorPages(locale: Locale): EditorPage[] {
   });
 }
 
-export function editorFields(locale: Locale, text: SiteText): EditorField[] {
+export function editorFields(locale: TextLocale, text: SiteText): EditorField[] {
   return cmsFields.map((field) => ({
     key: field.key,
     label: `${cmsSectionText(locale, field.group)} · ${cmsFieldText(locale, field)}`,
@@ -116,7 +115,7 @@ export function editorFields(locale: Locale, text: SiteText): EditorField[] {
  * wording, not only the named fields. `saved` is the locale's ui* rows (getUiCopy). Listed after the named fields, so a
  * named field wins when both show the same text.
  */
-export function editorUiFields(locale: Locale, saved: Record<string, string>): EditorField[] {
+export function editorUiFields(locale: TextLocale, saved: Record<string, string>): EditorField[] {
   return uiTextFields
     .filter((field) => field.languages.includes(locale) && field.defaults[locale].trim())
     .map((field) => {
@@ -137,7 +136,7 @@ export function editorUiFields(locale: Locale, saved: Record<string, string>): E
 /** Wording rendered from public records (services, aircraft, destinations, places, added home cards, blog posts), which must be saved
  *  back to the same records as their admin screens. */
 export function editorRecordFields(
-  locale: Locale,
+  locale: TextLocale,
   services: readonly (Pick<CharterService, "id" | "title"> & Partial<Pick<CharterService, "tagline" | "body" | "note" | "facts" | "groups" | "details">>)[],
   aircraft: readonly Pick<Aircraft, "id" | "name">[],
   destinations: readonly Pick<Destination, "id" | "name">[],

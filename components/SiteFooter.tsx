@@ -35,7 +35,6 @@ export default function SiteFooter({
   const columns: { label: string; links: [string, string][] }[] = [
     { label: d.foot.company, links: [
       [`/${locale}/about`, cms.navAbout],
-      [`/${locale}/fleet`, cms.navFleet],
       [`/${locale}/safety`, cms.navSafety],
       [`/${locale}/work`, d.foot.work],
     ] },
@@ -96,7 +95,7 @@ export default function SiteFooter({
         )}
         {credits.length > 0 && (
           <details className="fig-foot__credits">
-            <summary>{pageText[locale === "mn" ? "mn" : "en"].footer.photoCredits}</summary>
+            <summary>{pageText[locale].footer.photoCredits}</summary>
             <p>
               {credits.map(([text, url], index) => (
                 <span key={text}>

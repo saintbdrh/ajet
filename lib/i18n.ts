@@ -1,8 +1,15 @@
 import { journeyCopy } from "@/lib/journey";
 import { uiText } from "@/lib/ui-text";
 import { registerUiText } from "@/lib/ui-text-registry";
-export const locales = ["mn", "en"] as const;
+import { withZh } from "@/lib/zh";
+// The public site's languages. Chinese (zh) is a reading language only: what the staff write and store is Mongolian and English
+// (TextLocale), and Chinese pages show the Chinese of the English (lib/zh.ts).
+export const locales = ["mn", "en", "zh"] as const;
 export type Locale = (typeof locales)[number];
+export type TextLocale = "mn" | "en";
+export const textLocales = ["mn", "en"] as const;
+/** The stored language a page reads from: Chinese pages read the English. */
+export const textLocale = (locale: Locale): TextLocale => (locale === "zh" ? "en" : locale);
 export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
 export const BRAND = process.env.NEXT_PUBLIC_BRAND ?? "A-JET Aviation";
 
@@ -10,7 +17,7 @@ export const BRAND = process.env.NEXT_PUBLIC_BRAND ?? "A-JET Aviation";
 // lib/cms-fields.ts, which reads its defaults from here, lib/journey.ts,
 // lib/experiences.ts and lib/lake-tour.ts. Pages read editable strings through
 // getSiteText(locale) in lib/content.ts, never straight from these dictionaries.
-const dict = {
+const dict = withZh({
   mn: {
     brandTag: "Нислэг",
     ui: uiText.mn,
@@ -20,7 +27,7 @@ const dict = {
       quote: "Үнийн санал авах", estimate: "Аяллаа төлөвлөх", contact: "Холбоо барих",
     },
     siteTitle: "Монгол дахь нисдэг тэрэгний захиалгат нислэг",
-    desc: "Монгол дахь нисдэг тэрэгний захиалгат нислэг, хоолны үйлчилгээ, Private Transfer, мэргэжлийн зураг авалт. Таны аяллын зохицуулалтыг A-JET-ийн баг баталгаажуулна.",
+    desc: "Монгол дахь нисдэг тэрэгний захиалгат нислэг, хоолны үйлчилгээ, хувийн тээвэр, мэргэжлийн зураг авалт. Таны аяллын зохицуулалтыг A-JET-ийн баг баталгаажуулна.",
     // cta: the hero booking bar's main button.
     hero: { cta: "Үнийн санал авах", phone: "Утсаар холбогдох" },
     home: {
@@ -125,7 +132,7 @@ const dict = {
     services: {
       kicker: "Манай нислэг",
       title: "Нислэг ба нэмэлт үйлчилгээ.",
-      intro: "Захиалгат нислэг, хоолны үйлчилгээ, мэргэжлийн зураг авалт, явуулын кампер болон Private Transfer үйлчилгээг манай багтай тохиролцоно уу.",
+      intro: "Захиалгат нислэг, хоолны үйлчилгээ, мэргэжлийн зураг авалт, зөөврийн гал тогоо болон хувийн тээврийн үйлчилгээг манай багтай тохиролцоно уу.",
       items: journeyCopy.mn.services,
       more: "Бүх үйлчилгээ",
     },
@@ -165,7 +172,7 @@ const dict = {
       kicker: "Очих газар", title: "Монгол орон, тэнгэрээс.",
       intro: "Очих газраа илгээнэ үү. Зай, буух талбай, түлш цэнэглэлт, зөвшөөрлийг нягталж, боломжит маршрут санал болгоно.",
       coordinatesUnavailable: "Очих газрын координат одоогоор баталгаажаагүй байна.",
-      disclaimer: "Цаг агаарын мэдээг зөвхөн танилцуулах зорилгоор харуулав. Нислэг үйлдэх эсэхийг нисгэгч болон нислэгийн үйл ажиллагааны алба шийднэ.",
+      disclaimer: "Цаг агаарын мэдээлэл нь зөвхөн мэдээллийн зорилготой ба явах нислэгийн цаг агаарын мэдээллийг тухай бүрт нь нисэх баг хүлээн авч ажиллана.",
       map: "Очих газруудын газрын зураг",
       time: "Нислэгийн хугацаа", pending: "Хугацааг баталгаажуулна",
     },
@@ -186,7 +193,7 @@ const dict = {
     foot: {
       tagline: "Улаанбаатараас нисдэг тэргээр хийх захиалгат нислэг. Ажил хэргийн болон аяллын нислэгээ A-JET-тэй төлөвлөнө үү.",
       explore: "Аяллын мэдээлэл", company: "Компани", contact: "Холбоо барих", groupServices: "Үйлчилгээ", groupHelp: "Тусламж",
-      work: "Бидэнтэй хамтран ажиллах", blog: "Мэдээлэл",
+      work: "Хамтран ажиллах", blog: "Мэдээлэл",
       legal: "Нууцлал · Үйлчилгээний нөхцөл",
       note: "Нисгэгч болон нислэгийн үйл ажиллагааны алба шалгасны дараа нислэг бүрийг баталгаажуулна.",
       rights: "© 2026 A-JET Aviation. Бүх эрх хуулиар хамгаалагдсан.",
@@ -378,7 +385,7 @@ const dict = {
       faqLink: "Frequently asked questions", privacyLink: "Your information",
     },
   },
-} as const;
+} as const);
 
 type Widen<T> = T extends string
   ? string

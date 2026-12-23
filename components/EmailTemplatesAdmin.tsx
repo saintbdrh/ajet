@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { apiRequest as call } from "@/lib/api-client";
 
 type Version = { subject: string; body: string; custom: boolean };
-type Item = { key: string; kind: "quote" | "customer" | "application"; label: Record<Locale, string>; mn: Version; en: Version };
+type Item = { key: string; kind: "quote" | "customer" | "application"; label: Record<TextLocale, string>; mn: Version; en: Version };
 
 const words = {
   mn: {
@@ -28,19 +28,19 @@ const words = {
   },
 };
 
-export default function EmailTemplatesAdmin({ locale }: { locale: Locale }) {
+export default function EmailTemplatesAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [items, setItems] = useState<Item[] | null>(null);
   const [placeholders, setPlaceholders] = useState<string[]>([]);
   const [key, setKey] = useState("");
-  const [lang, setLang] = useState<Locale>("mn");
+  const [lang, setLang] = useState<TextLocale>("mn");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  function show(list: Item[], nextKey: string, nextLang: Locale) {
+  function show(list: Item[], nextKey: string, nextLang: TextLocale) {
     const item = list.find((entry) => entry.key === nextKey);
     if (!item) return;
     setKey(nextKey); setLang(nextLang); setSubject(item[nextLang].subject); setBody(item[nextLang].body);
@@ -59,7 +59,7 @@ export default function EmailTemplatesAdmin({ locale }: { locale: Locale }) {
     return () => { cancelled = true; };
   }, [w.failed]);
 
-  async function reload(nextKey: string, nextLang: Locale) {
+  async function reload(nextKey: string, nextLang: TextLocale) {
     const data = await call<{ items: Item[] }>("/api/admin/mail/templates", { cache: "no-store" });
     setItems(data.items); show(data.items, nextKey, nextLang);
   }
@@ -104,7 +104,7 @@ export default function EmailTemplatesAdmin({ locale }: { locale: Locale }) {
               {items.filter((entry) => entry.kind === kind).map((entry) => <option key={entry.key} value={entry.key}>{entry.label[locale]}</option>)}
             </optgroup>)}
           </select></label>
-          <label>{w.language}<select value={lang} onChange={(event) => show(items, key, event.target.value as Locale)}>
+          <label>{w.language}<select value={lang} onChange={(event) => show(items, key, event.target.value as TextLocale)}>
             <option value="mn">Монгол{current?.mn.custom ? ` (${w.custom})` : ` (${w.builtIn})`}</option>
             <option value="en">English{current?.en.custom ? ` (${w.custom})` : ` (${w.builtIn})`}</option>
           </select></label>

@@ -5,7 +5,7 @@ import { useBrowserValue } from "@/lib/use-browser-value";
 import { createPortal } from "react-dom";
 import { isLayoutScope, moveItem } from "@/lib/layout-order";
 import { pageScale } from "@/lib/page-scale";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { itemLabel, itemsOf, listsOnPage } from "./reorder";
 import { editorText } from "./strings";
 
@@ -13,7 +13,7 @@ type Handle = { scope: string; id: string; label: string; top: number; left: num
 type Spot = { key: string; top: number; left: number };
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   /** The order each list shows right now (draft over saved). */
   orders: Record<string, string[]>;
   /** Bumped whenever the order is painted, so the handles are measured again. */

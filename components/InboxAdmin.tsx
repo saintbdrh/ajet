@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { formatShortMoment } from "@/lib/format";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import {
   INQUIRY_STATUSES, ORDER_STATUSES, STAFF_NOTE_MAX, localized,
   type InboxInquiry, type InboxOrder, type InboxUpdate,
@@ -48,7 +48,7 @@ const isOpen = (entry: Entry) => entry.type === "order"
   ? entry.item.status === "requested" || entry.item.status === "confirmed"
   : entry.item.status !== "closed";
 
-export default function InboxAdmin({ locale }: { locale: Locale }) {
+export default function InboxAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [orders, setOrders] = useState<InboxOrder[] | null>(null);
   const [inquiries, setInquiries] = useState<InboxInquiry[]>([]);

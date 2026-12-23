@@ -6,14 +6,14 @@ import PartnersAdmin, { usePartners } from "@/components/PartnersAdmin";
 import { adminText } from "@/lib/admin-dictionary";
 import { BLOG_BODY_MAX, BLOG_TITLE_MAX, type BlogFields, type BlogPost } from "@/lib/blog-types";
 import { formatShortMoment } from "@/lib/format";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 // The admin Blog screen (owners and content editors): every post with its state, and one form to write or change a post in both
-// languages with a photo. Published posts show as swipe cards on the home page and on /blog; a draft stays here.
+// languages with a photo. Published posts show as swipe cards on the home page; a draft stays here.
 
 const words = {
   mn: {
-    title: "Блог", intro: "Нийтлэл бичиж, зурагтай нь нийтэлнэ. Нийтэлсэн нийтлэл нүүр хуудасны Блог хэсэг болон /blog хуудсанд карт хэлбэрээр харагдана.",
+    title: "Блог", intro: "Нийтлэл бичиж, зурагтай нь нийтэлнэ. Нийтэлсэн нийтлэл нүүр хуудасны Мэдээлэл хэсэгт карт хэлбэрээр харагдаж, дарахад бүтнээрээ нээгдэнэ.",
     add: "Шинэ нийтлэл", loading: "Ачаалж байна…", empty: "Одоогоор нийтлэл алга. «Шинэ нийтлэл» дээр дарж эхлээрэй.",
     colTitle: "Гарчиг", colState: "Төлөв", colDate: "Огноо", edit: "Засах", published: "Нийтэлсэн", draft: "Ноорог",
     newTitle: "Шинэ нийтлэл", editTitle: "Нийтлэл засах", photo: "Зураг", titleMn: "Гарчиг (монгол)", titleEn: "Гарчиг (англи)",
@@ -24,7 +24,7 @@ const words = {
     saved: "Хадгаллаа. Сайт шинэчлэгдлээ.", removed: "Нийтлэлийг устгалаа.", lastSaved: "Сүүлд хадгалсан",
   },
   en: {
-    title: "Blog", intro: "Write posts with a photo. Published posts show as cards in the Blog section of the home page and on /blog.",
+    title: "Blog", intro: "Write posts with a photo. Published posts show as cards in the home page's News section and open whole in a pop-up.",
     add: "New post", loading: "Loading…", empty: "No posts yet. Press “New post” to start.",
     colTitle: "Title", colState: "State", colDate: "Date", edit: "Edit", published: "Published", draft: "Draft",
     newTitle: "New post", editTitle: "Edit post", photo: "Photo", titleMn: "Title (Mongolian)", titleEn: "Title (English)",
@@ -42,7 +42,7 @@ const fieldsOf = (post: BlogPost): BlogFields => ({
   focalX: post.focalX, focalY: post.focalY, altMn: post.altMn, altEn: post.altEn, published: post.published, partnerId: post.partnerId,
 });
 
-export default function BlogAdmin({ locale }: { locale: Locale }) {
+export default function BlogAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const partners = usePartners();
   const [posts, setPosts] = useState<BlogPost[] | null>(null);

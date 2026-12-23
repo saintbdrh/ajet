@@ -7,7 +7,7 @@ import { listLabel } from "@/components/editor/strings";
 import { adminText, type AdminCopyKey } from "@/lib/admin-dictionary";
 import { apiRequest } from "@/lib/api-client";
 import { isHomeCardId, type HomeCard, type HomeCardContent, type HomeCardList } from "@/lib/home-cards";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { homeSectionIds, moveItem, type HomeSectionId } from "@/lib/layout-order";
 import { pageName } from "@/lib/page-names";
 import { sitemapPaths } from "@/lib/sitemap-paths";
@@ -48,7 +48,7 @@ const words = {
 const previewUrl = (lang: string, path: string) => `/api/edit-mode?to=${encodeURIComponent(`/${lang}${path}?adminPreview=1`)}`;
 
 /** Names for sections that have no heading of their own on the page. */
-const sectionNames: Record<string, Record<Locale, string>> = {
+const sectionNames: Record<string, Record<TextLocale, string>> = {
   facts: { mn: "Тоон баримтын зурвас", en: "Key facts strip" },
 };
 
@@ -66,7 +66,7 @@ const homeSectionScreens: Record<HomeSectionId, string | null> = {
 };
 
 /** Lists the frame's arrangeable lists and their items (the same markers the on-site editor uses). */
-function readLists(doc: Document, lang: Locale): List[] {
+function readLists(doc: Document, lang: TextLocale): List[] {
   return Array.from(doc.querySelectorAll<HTMLElement>("[data-ajet-list]")).map((list) => ({
     scope: list.getAttribute("data-ajet-list") ?? "",
     items: Array.from(list.querySelectorAll<HTMLElement>("[data-ajet-item]"))
@@ -82,11 +82,11 @@ function readLists(doc: Document, lang: Locale): List[] {
   })).filter((list) => list.scope && list.items.length);
 }
 
-export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale; onOpenScreen?: (screen: string) => void }) {
+export default function WebsiteEditor({ locale, onOpenScreen }: { locale: TextLocale; onOpenScreen?: (screen: string) => void }) {
   const w = words[locale];
   const frame = useRef<HTMLIFrameElement>(null);
   const [path, setPath] = useState("");
-  const [lang, setLang] = useState<Locale>(locale);
+  const [lang, setLang] = useState<TextLocale>(locale);
   const [device, setDevice] = useState<Device>("desktop");
   const [src, setSrc] = useState(() => previewUrl(locale, ""));
   const [loading, setLoading] = useState(true);
@@ -125,7 +125,7 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
   // Each load gets a new number, so pressing Reload on the same page loads it again.
   const loads = useRef(0);
   // `keepNotice`: a reload after a save keeps its "Saved" message.
-  const open = (nextLang: Locale, nextPath: string, keepNotice = false) => {
+  const open = (nextLang: TextLocale, nextPath: string, keepNotice = false) => {
     setLoading(true); setLists([]); setRendered([]); setCardForm(null); if (!keepNotice) setNotice("");
     loads.current += 1;
     setSrc(`${previewUrl(nextLang, nextPath)}&n=${loads.current}`);
@@ -166,7 +166,7 @@ export default function WebsiteEditor({ locale, onOpenScreen }: { locale: Locale
       const match = url.origin === window.location.origin ? /^\/(mn|en)(\/.*)?$/.exec(url.pathname) : null;
       if (!match) return;
       event.preventDefault();
-      const nextLang = match[1] as Locale;
+      const nextLang = match[1] as TextLocale;
       const nextPath = (match[2] ?? "").replace(/\/$/, "");
       setLang(nextLang); setPath(nextPath); open(nextLang, nextPath);
     }, true);

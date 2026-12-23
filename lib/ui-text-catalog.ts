@@ -30,10 +30,10 @@ import "@/lib/partners";
 import "@/lib/place-photos";
 import "@/lib/flight-locations";
 import { cmsFields } from "@/lib/cms-fields";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { registeredUiText } from "@/lib/ui-text-registry";
 
-type L = Record<Locale, string>;
+type L = Record<TextLocale, string>;
 /** Where each dictionary shows on the site, as the admin sees it. */
 export const uiTextSections: Record<string, L> = {
   pageText: { mn: "Цэс, жижиг текстүүд (дээд цэс, товч, тэмдэглэл)", en: "Menus and small text (top menu, buttons, notes)" },
@@ -75,7 +75,7 @@ export const uiTextSections: Record<string, L> = {
 };
 
 /** languages: the ones the string exists in (the Mongolian weekday names have no English twin). */
-export type UiTextField = { key: string; source: string; defaults: L; multiline: boolean; languages: Locale[] };
+export type UiTextField = { key: string; source: string; defaults: L; multiline: boolean; languages: TextLocale[] };
 
 const hasLetter = /\p{L}/u;
 // A number with words after it ("16 зорчигч", "240 км/ц") is wording; a bare number or phone number is not.
@@ -97,4 +97,4 @@ export const uiTextFields: UiTextField[] = registeredUiText()
 
 const keys: ReadonlySet<string> = new Set(uiTextFields.map((field) => field.key));
 export const isUiTextKey = (key: string) => keys.has(key);
-export const uiTextSection = (locale: Locale, source: string) => uiTextSections[source]?.[locale] ?? source;
+export const uiTextSection = (locale: TextLocale, source: string) => uiTextSections[source]?.[locale] ?? source;

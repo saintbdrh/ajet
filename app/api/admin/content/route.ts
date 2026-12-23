@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   }
   const values: Record<"mn" | "en", Record<string, string>> = { mn: {}, en: {} };
   for (const row of result.results) {
-    if (isLocale(row.locale) && isEditableKey(row.key)) {
+    if ((row.locale === "mn" || row.locale === "en") && isEditableKey(row.key)) {
       values[row.locale][row.key] = row.value;
     }
   }

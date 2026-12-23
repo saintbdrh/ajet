@@ -1,6 +1,8 @@
 import { isDepartureTime } from "@/lib/flight-locations";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
+import { loc } from "@/lib/zh";
 
 export type PlannerPoint = { id: string; name: string; lat: number; lng: number };
 /** A place the planner offers by name, with coordinates. */
@@ -15,7 +17,7 @@ export const referencePlaces: RefPlace[] = [
   // Added December 2026 (migration 0038): places the site names, then the aimag centres, coordinates from OpenStreetMap.
   { id: "chinggis-airport", mn: "Чингис хаан нисэх буудал", en: "Chinggis Khaan International Airport", lat: 47.647, lng: 106.82 },
   { id: "tsonjin-boldog", mn: "Цонжин Болдог", en: "Tsonjin Boldog", lat: 47.8081, lng: 107.5298 },
-  { id: "khagiin-khar", mn: "Хагийн хар нуур", en: "Khagiin Khar Lake", lat: 48.4104, lng: 107.9133 },
+  { id: "khagiin-khar", mn: "Хагийн Хар нуур", en: "Khagiin Khar Lake", lat: 48.4104, lng: 107.9133 },
   { id: "kharkhorin", mn: "Хархорин", en: "Kharkhorin", lat: 47.1975, lng: 102.8238 },
   { id: "orkhon-waterfall", mn: "Орхоны хүрхрээ", en: "Orkhon Waterfall", lat: 46.7874, lng: 101.9602 },
   { id: "khongoryn-els", mn: "Хонгорын элс", en: "Khongoryn Els", lat: 43.7708, lng: 102.1719 },
@@ -46,13 +48,13 @@ export const referencePlaces: RefPlace[] = [
 /** Places offered by the planner and the home quote bar: reference places plus verified, published destinations. */
 export function plannerPlaces(
   locale: Locale,
-  destinations: { id: string; name: Record<Locale, string>; lat: number; lng: number; placeholder?: boolean; coordinatesVerified?: boolean }[],
+  destinations: { id: string; name: Record<TextLocale, string>; lat: number; lng: number; placeholder?: boolean; coordinatesVerified?: boolean }[],
   /** The reference places to start from: those edited on the Routes screen (see getReferencePlaces), else the built-in ones. */
   base: readonly RefPlace[] = referencePlaces,
 ): PlannerPoint[] {
-  const places: PlannerPoint[] = base.map((p) => ({ id: p.id, name: p[locale], lat: p.lat, lng: p.lng }));
+  const places: PlannerPoint[] = base.map((p) => ({ id: p.id, name: loc(p, locale), lat: p.lat, lng: p.lng }));
   for (const p of destinations.filter((item) => !item.placeholder && item.coordinatesVerified)) {
-    const point = { id: p.id, name: p.name[locale], lat: p.lat, lng: p.lng };
+    const point = { id: p.id, name: loc(p.name, locale), lat: p.lat, lng: p.lng };
     const index = places.findIndex((item) => item.id === p.id);
     if (index === -1) places.push(point); else places[index] = point;
   }
@@ -102,7 +104,7 @@ export function plannerEnquiry(query: Record<string, string | string[] | undefin
   return { from, to, notes, pax: String(pax), waiting: String(waiting), roundTrip: value("roundTrip") === "true", date: validDate ? rawDate : "", time: isDepartureTime(value("time")) ? value("time") : "", aircraft: selected?.name ?? "" };
 }
 
-export const plannerCopy = {
+export const plannerCopy = withZh({
   en: {
     kicker: "ROUTE PLANNER", title: "Plan your helicopter route.",
     intro: "Choose your departure and destination, check the direct distance and add your travel details. Send the plan to our team for review and a written quote.",
@@ -139,7 +141,7 @@ export const plannerCopy = {
     mapError: "Газрын зураг ачаалагдсангүй. Жагсаалтаас байршил сонгох эсвэл координат оруулж үргэлжлүүлнэ үү.", loading: "Газрын зургийг ачаалж байна…", hours: "цаг", waitingNote: "Очих газартаа хэдэн цаг саатахаа оруулна уу. Нисдэг тэрэгний хүлээлгийн нөхцөл, төлбөрийг үнийн саналд тусгана.",
     reset: "Шинээр төлөвлөх", saved: "Координатыг орууллаа.", point: "Зураг дээр тэмдэглэх", small: "A-JET · Чиглэл төлөвлөх",
   },
-} satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<TextLocale, Record<string, string>>);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("planner", plannerCopy);

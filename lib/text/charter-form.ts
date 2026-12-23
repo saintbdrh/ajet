@@ -1,13 +1,14 @@
 // The one request form (components/booking/RequestForm.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
 type Extra = "catering" | "transfers" | "camper" | "photography";
-export const charterFormText = {
+export const charterFormText = withZh({
   mn: {
     // Short names for the service list in the request form; a service without one shows its own title.
-    serviceNames: { "airport-express": "Нисэх буудал ↔ хот", "air-ambulance": "Эмнэлгийн нислэг", "photo-film": "Агаарын зураг авалт", "scenic-tour": "Үзэсгэлэнт газраар аялах нислэг", "special-events": "Онцгой үйл явдал", "resort-transfers": "Амралтын газар", "guest-transfers": "Зочин тосох, хүргэх", hunting: "Ан агнуурын аялал" },
+    serviceNames: { "airport-express": "Нисэх буудал ↔ хот", "air-ambulance": "Эмнэлгийн нислэг", "photo-film": "Агаарын зураг авалт", "scenic-tour": "Үзэсгэлэнт газраар аялах нислэг", "special-events": "Онцгой үйл явдал", "resort-transfers": "Амралтын газар", hunting: "Ан агнуурын аялал" },
     kicker: "Нислэгийн хүсэлт", title: "Нислэг хүсэх", service: "Үйлчилгээ", servicePrompt: "Та ямар төрлийн нислэг хүсэж байна вэ?", charter: "Захиалгат нислэг",
-    moreOptions: "Нэмэлт сонголт (заавал биш)", scope: "Хаашаа нисэх вэ?", domestic: "Монгол Улс дотор", international: "Олон улс",
+    scope: "Хаашаа нисэх вэ?", domestic: "Монгол Улс дотор", international: "Олон улс",
     intlIntro: "Монгол Улсаас хөрш хоёр орон болох ОХУ, БНХАУ болон Казахстан руу нислэг үйлдэх боломжтой.",
     both: "8-аас олон зорчигчтой бол хоёр нисдэг тэргээр нислэг зохион байгуулж болно. Манай баг тухайн өдөр хоёр нисдэг тэрэг ашиглах боломжтой эсэхийг нягталж, баталгаажуулна.",
     country: "Очих улс", city: "Хот, байршил (заавал биш)", cityPh: "Жишээ: Эрхүү",
@@ -25,7 +26,7 @@ export const charterFormText = {
     extra: {
       catering: { name: "Хоолны үйлчилгээ" },
       transfers: { name: "Хувийн тээвэр" },
-      camper: { name: "Явуулын кампер" },
+      camper: { name: "Зөөврийн гал тогоо" },
       photography: { name: "Зураг авалт" },
     } as Record<Extra, { name: string }>,
     notConfirmed: "Хүсэлт илгээснээр нислэг баталгаажихгүй. Манай баг нислэгийн чиглэл, цаг, үнийг баталгаажуулна.", send: "Хүсэлт илгээх", sending: "Илгээж байна…",
@@ -39,9 +40,9 @@ export const charterFormText = {
     reference: "Хүсэлтийн дугаар", again: "Шинэ хүсэлт",
   },
   en: {
-    serviceNames: { "airport-express": "Airport ↔ Ulaanbaatar", "air-ambulance": "Medical flight", "photo-film": "Aerial photography", "scenic-tour": "Scenic tour", "special-events": "Special occasion", "resort-transfers": "Resort transfer", "guest-transfers": "Guest pick-up or drop-off", hunting: "Hunting trip" },
+    serviceNames: { "airport-express": "Airport ↔ Ulaanbaatar", "air-ambulance": "Medical flight", "photo-film": "Aerial photography", "scenic-tour": "Scenic tour", "special-events": "Special occasion", "resort-transfers": "Resort transfer", hunting: "Hunting trip" },
     kicker: "Flight request", title: "Request a flight", service: "Service", servicePrompt: "What kind of flight do you need?", charter: "Private charter",
-    moreOptions: "More options (optional)", scope: "Where are you flying?", domestic: "Within Mongolia", international: "International",
+    scope: "Where are you flying?", domestic: "Within Mongolia", international: "International",
     intlIntro: "We fly from Mongolia to our two neighbours, Russia and China, and to Kazakhstan.",
     both: "For groups larger than eight, we can arrange both helicopters, subject to availability.",
     country: "Country", city: "City or place (optional)", cityPh: "For example: Irkutsk",
@@ -72,7 +73,7 @@ export const charterFormText = {
     okTitle: "Request received", ok: "Your flight request has been received. Our team will review the route, availability, and pricing before contacting you.",
     reference: "Request number", again: "New request",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("charterForm", charterFormText);

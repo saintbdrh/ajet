@@ -50,7 +50,7 @@ suite('Deleting a place leaves its routes without it; deleting a tour deletes it
   await pool.query(`DELETE FROM route_places WHERE id = 'gobi'`);
   const route = (await pool.query(`SELECT from_place, to_place FROM routes WHERE id = 'ub-gobi'`)).rows[0];
   assert.deepEqual(route, { from_place: 'ub', to_place: null }, 'the route stays, the missing end is empty (it is then not shown)');
-  assert.equal((await pool.query(`SELECT count(*)::int AS n FROM route_stops WHERE route_id = 'khagiin-khar'`)).rows[0].n, 9);
+  assert.equal((await pool.query(`SELECT count(*)::int AS n FROM route_stops WHERE route_id = 'khagiin-khar'`)).rows[0].n, 10);
   await pool.query(`DELETE FROM routes WHERE id = 'khagiin-khar'`);
   assert.equal((await pool.query(`SELECT count(*)::int AS n FROM route_stops`)).rows[0].n, 0);
 });

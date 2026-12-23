@@ -8,6 +8,7 @@ import { getMediaSlots, getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import { BarHeading, CtaBand } from "@/components/home/HomeSections";
 import { pageText } from "@/lib/text/page-text";
+import { loc } from "@/lib/zh";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -19,7 +20,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
   if (!isLocale(locale)) notFound();
   const [cms, slots] = await Promise.all([getSiteText(locale), getMediaSlots()]);
   const mn = locale === "mn";
-  const text = pageText[mn ? "mn" : "en"].about;
+  const text = pageText[locale].about;
   // Only full web addresses are linked; an empty field hides that channel.
   const social = ([["Facebook", cms.socialFacebook], ["Instagram", cms.socialInstagram], ["YouTube", cms.socialYoutube], ["LinkedIn", cms.socialLinkedin]] as const)
     .filter(([, href]) => /^https:\/\/\S+$/.test(href.trim())).map(([label, href]) => [label, href.trim()] as const);
@@ -61,7 +62,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         <div className="wrap">
           <BarHeading id="partners-title">{text.partners}</BarHeading>
           <ul className="partner-strip about-partners__row">
-            {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" light /><small>{partners[id].title[locale]}</small></li>)}
+            {partnerStrip.map((id) => <li key={id}><PartnerMark id={id} size="md" light /><small>{loc(partners[id].title, locale)}</small></li>)}
           </ul>
         </div>
       </section>

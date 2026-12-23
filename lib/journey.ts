@@ -1,5 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
+import { loc } from "@/lib/zh";
 
 export const serviceIds = ["charter", "catering", "photography"] as const;
 export type ServiceId = (typeof serviceIds)[number];
@@ -11,7 +13,7 @@ export type RequestServiceId = (typeof requestServiceIds)[number];
 export const isRequestServiceId = (value: unknown): value is RequestServiceId => requestServiceIds.some((id) => id === value);
 export const vehicleRentalName = { en: "Vehicle rental", mn: "Автомашин түрээс" } as const;
 
-export const journeyCopy = {
+export const journeyCopy = withZh({
   en: {
     kicker: "A-JET SERVICES", title: "Flights and the services to go with them.",
     intro: "Book a private helicopter flight and ask us about catering, photography and ground transfers. We will confirm the available services and costs for your trip.",
@@ -77,15 +79,15 @@ export const journeyCopy = {
     pricingTitle: "Аяллын үнийн санал.", pricingBody: "Чиглэл, явах өдөр, шаардлагатай үйлчилгээгээ мэдэгдэнэ үү. Манай баг тухайн өдөр үйлчлэх боломжийг нягталж, үнэ, төлбөрийн болон захиалгын нөхцөлийг тусгасан үнийн саналыг бичгээр хүргэнэ.",
     faq: [
       ["Нэмэлт үйлчилгээ авч болох уу?", "Болно. Хоолны үйлчилгээ, гэрэл зураг, дүрс бичлэгийг нислэгийн хүсэлтдээ нэмнэ үү. Боломж, хамрах хүрээг тусад нь баталгаажуулна."],
-      ["Хэдэн зорчигч нисэх боломжтой вэ?", "Найм хүртэл. Эцсийн тоо, ачааны хэмжээ бүхээгийн зохион байгуулалт, чиглэл, ачаалал, нислэгийн нөхцөлөөс хамаарна."],
+      ["Хэдэн зорчигч нисэх боломжтой вэ?", "Нэг нисдэг тэргээр найм, хоёр нисдэг тэргээр 16 хүртэл зорчигч ниснэ. Эцсийн тоо, ачааны хэмжээ бүхээгийн зохион байгуулалт, чиглэл, ачаалал, нислэгийн нөхцөлөөс хамаарна."],
       ["Өвлийн улиралд хүсэлт илгээж болох уу?", "Болно. Хүсэлтийг хэдийд ч илгээж болно. Өвлийн техникийн үйлчилгээ, нисгэгчийн сургалт, цаг агаар, улирлын хуваарь нөлөөлж болзошгүй тул огноог манай баг баталгаажуулна."],
       ["Цахим хүсэлт илгээснээр нислэг баталгаажих уу?", "Үгүй. Хүсэлтийг нягталж, боломж, үйлчилгээний мэдээлэл, үнийн саналыг илгээнэ. Захиалгыг дараа нь тусад нь баталгаажуулна."],
     ],
   },
-} as const;
+} as const);
 
 export const serviceName = (locale: Locale, id: RequestServiceId) =>
-  id === "vehicle" ? vehicleRentalName[locale] : journeyCopy[locale].services.find((s) => s.id === id)!.name;
+  id === "vehicle" ? loc(vehicleRentalName, locale) : journeyCopy[locale].services.find((s) => s.id === id)!.name;
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("journey", journeyCopy);

@@ -40,7 +40,8 @@ export default async function Quote({ params, searchParams }: { params: Promise<
     departure: route ? { id: "from", type: "custom", locationName: route.from.slice(0, 120) } : undefined,
     stops: route ? [{ name: route.to }] : destination.length >= 2 ? [{ name: destination }] : undefined,
     date: planned?.date, time: planned?.time, pax: planned ? Number(planned.pax) || undefined : undefined,
-    extras: query.extras === "transfers" ? ["transfers"] : undefined, note: note || undefined,
+    // The old car service's links (removed 23 December 2026) ask for the private transfer extra.
+    extras: query.extras === "transfers" || query.service === "guest-transfers" ? ["transfers"] : undefined, note: note || undefined,
   };
 
   return (

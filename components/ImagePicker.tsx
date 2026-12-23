@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { adminText } from "@/lib/admin-dictionary";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { isVideoKey, mediaUrl } from "@/lib/media";
 import { MAX_VIDEO_SECONDS, MEDIA_TYPES, imageTypes, inspectVideo, optimizedImage, uploadFile, videoTypes } from "@/lib/media-upload";
 
 type Value = { imageKey: string | null; posterKey: string | null; focalX: number; focalY: number; altMn: string; altEn: string };
 type Props = Omit<Value, "posterKey"> & {
-  locale: Locale;
+  locale: TextLocale;
   posterKey?: string | null;
   onChange: (value: Value) => void;
   /** Accept MP4/WebM videos as well as images (photo slots only). */

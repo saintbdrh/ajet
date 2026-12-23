@@ -13,7 +13,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { previewCopy, previewQuotes } from "@/lib/admin-preview";
 import { cmsFields } from "@/lib/cms-fields";
 import { uiTextFields, uiTextSection } from "@/lib/ui-text-catalog";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { adminConfirm, adminStatusText, adminText, cmsFieldText, cmsSectionHelp, cmsSectionText } from "@/lib/admin-dictionary";
 import ImagePicker from "@/components/ImagePicker";
 import AdminHistory from "@/components/AdminHistory";
@@ -50,7 +50,7 @@ const HrAdmin = dynamic(() => import("@/components/HrAdmin"));
 const RoutesAdmin = dynamic(() => import("@/components/RoutesAdmin"));
 
 type Tab = "today" | "calendar" | "schedule" | "coordinates" | "reports" | "website" | "media" | "seo" | "banner" | "blog" | "services" | "shop" | "inbox" | "content" | "photos" | "prices" | "aircraft" | "destinations" | "routes" | "quotes" | "customers" | "hr" | "flights" | "users" | "notifications" | "templates" | "settings" | "profile";
-type CopyResponse = { values: Record<Locale, Record<string, string>> };
+type CopyResponse = { values: Record<TextLocale, Record<string, string>> };
 type ItemsResponse<T> = { items: T[] };
 type AdminPhoto = MediaSlot & { updatedAt?: string; previous?: Partial<MediaSlot> | null; previousRevisionId?: number | null };
 type AdminPrice = {
@@ -67,7 +67,7 @@ type QuotePriceSuggestion = {
 
 /** A request taken by phone, as typed into the admin before it is saved. */
 type PhoneDraft = {
-  locale: Locale; service: "charter" | "catering" | "photography" | "vehicle"; name: string; phone: string; email: string; org: string;
+  locale: TextLocale; service: "charter" | "catering" | "photography" | "vehicle"; name: string; phone: string; email: string; org: string;
   from: string; to: string; roundTrip: boolean; date: string; time: string; pax: string; notes: string;
 };
 const blankPhoneDraft = (): PhoneDraft => ({ locale: "mn", service: "charter", name: "", phone: "", email: "", org: "", from: "", to: "", roundTrip: false, date: "", time: "", pax: "1", notes: "" });
@@ -210,7 +210,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     try { localStorage.setItem("ajet-admin-closed-groups", JSON.stringify(next)); } catch { /* storage blocked */ }
     return next;
   });
-  const [locale, setLocale] = useState<Locale>(preview ? "en" : "mn");
+  const [locale, setLocale] = useState<TextLocale>(preview ? "en" : "mn");
   /** Today's date in Ulaanbaatar (YYYY-MM-DD), to flag requests whose flight date has passed. */
   const todayInUlaanbaatar = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar" }).format(new Date());
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -273,8 +273,8 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [viewPath, setViewPath] = useState("/mn");
-  const [copy, setCopy] = useState<Record<Locale, Record<string, string | null>>>({ mn: {}, en: {} });
-  const [savedCopy, setSavedCopy] = useState<Record<Locale, Record<string, string | null>>>({ mn: {}, en: {} });
+  const [copy, setCopy] = useState<Record<TextLocale, Record<string, string | null>>>({ mn: {}, en: {} });
+  const [savedCopy, setSavedCopy] = useState<Record<TextLocale, Record<string, string | null>>>({ mn: {}, en: {} });
   // "All other text" groups render their fields only once opened (about a thousand strings in all).
   const [openUiGroups, setOpenUiGroups] = useState<string[]>([]);
   const [photos, setPhotos] = useState<AdminPhoto[]>([]);
@@ -1048,9 +1048,9 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
   const visibleFields = cmsFields.filter((field) => matchesQuery([field.key, cmsFieldText(locale, field), cmsSectionText(locale, field.group), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" ")));
   const visibleUiFields = tab === "content" ? uiTextFields.filter((field) => matchesQuery([field.key, uiTextSection(locale, field.source), field.defaults.mn, field.defaults.en, copy.mn[field.key] ?? "", copy.en[field.key] ?? ""].join(" "))) : [];
   // A dictionary string has no name of its own: its legend is the built-in wording, in the admin's language.
-  const uiLegend = (defaults: Record<Locale, string>) => { const text = defaults[locale] || defaults[locale === "mn" ? "en" : "mn"]; return text.length > 80 ? `${text.slice(0, 80)}…` : text; };
+  const uiLegend = (defaults: Record<TextLocale, string>) => { const text = defaults[locale] || defaults[locale === "mn" ? "en" : "mn"]; return text.length > 80 ? `${text.slice(0, 80)}…` : text; };
   // One editable text in both languages: saved wording, the built-in default under it, reset and history.
-  const copyPair = (key: string, legend: string, defaults: Record<Locale, string>, multiline: boolean, input?: string, languages: readonly Locale[] = ["mn", "en"]) => <fieldset className="cms-field-pair" key={key}>
+  const copyPair = (key: string, legend: string, defaults: Record<TextLocale, string>, multiline: boolean, input?: string, languages: readonly TextLocale[] = ["mn", "en"]) => <fieldset className="cms-field-pair" key={key}>
     <legend>{legend}</legend>
     {languages.map((language) => {
       const value = copy[language][key];
@@ -1079,7 +1079,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     media: "Байршуулсан бүх зураг, бичлэг, хаана ашиглагдаж буй.",
     seo: "Хуудас бүрийн Google-д харагдах гарчиг, тайлбар.",
     banner: "Бүх хуудсанд гарах богино зарлал.",
-    blog: "Нийтлэл бичиж, нүүр хуудас болон /blog-д карт хэлбэрээр нийтлэх.",
+    blog: "Нийтлэл бичиж, нүүр хуудсанд карт хэлбэрээр нийтлэх.",
     services: "Үйлчилгээний карт, хуудас бүрийн текст, зураг, дараалал.",
     shop: "Merch дэлгүүрийн бараа: зураг, үнэ, үлдэгдэл, сонголт.",
     inbox: "Merch дэлгүүрийн захиалга, хамтран ажиллах санал: хэн, юу хүссэн, хаана явж байгаа.",
@@ -1102,7 +1102,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
     media: "Every uploaded photo and video, and where each is used.",
     seo: "The title and description each page shows on Google.",
     banner: "A short announcement on every page.",
-    blog: "Write posts and publish them as cards on the home page and /blog.",
+    blog: "Write posts and publish them as cards on the home page.",
     services: "The service cards and each service page: text, photos, order.",
     shop: "The Merch shop's products: photo, price, stock, options.",
     inbox: "Merch shop orders and Work With Us enquiries: who asked for what, and where each one stands.",
@@ -1126,7 +1126,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
         <Link className="brand" href={`/${locale}`}><img src="/img/brand/ajet-logo.svg" width="125" height="38" alt="A-JET Aviation" /><span className="dashboard-brand-label">{adminText(locale, "admin")}</span></Link>
         <div className="admin-user">
           {!preview && <AdminTopTools locale={locale} screens={tabs.map((item) => ({ id: item.id, label: adminText(locale, item.label) }))} onOpen={(target) => { openTab(target.tab as Tab); if (target.requestId) setDetailId(target.requestId); }} />}
-          <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
+          <label className="admin-language"><span className="sr-only">{adminText(locale, "language")}</span><select aria-label={adminText(locale, "language")} value={locale} onChange={(event) => setLocale(event.target.value as TextLocale)}><option value="mn">МН</option><option value="en">EN</option></select></label>
           {!preview && (can("content_editor") || can("dispatcher")) && (
             <a className="admin-edit-cta" href={`/api/edit-mode?to=/${locale}`}>
               {locale === "mn" ? "Сайтыг шууд засах" : "Edit the site"}
@@ -1396,7 +1396,7 @@ export default function AdminDashboard({ email, role, extraRoles = [], logoutUrl
                     <label>{locale === "mn" ? "Имэйл (заавал биш)" : "Email (optional)"}<input type="email" maxLength={120} value={phoneDraft.email} onChange={(event) => setPhoneDraft({ ...phoneDraft, email: event.target.value })} /></label>
                     <label>{locale === "mn" ? "Байгууллага (заавал биш)" : "Organisation (optional)"}<input maxLength={120} value={phoneDraft.org} onChange={(event) => setPhoneDraft({ ...phoneDraft, org: event.target.value })} /></label>
                     <label>{locale === "mn" ? "Үйлчилгээ" : "Service"}<select value={phoneDraft.service} onChange={(event) => setPhoneDraft({ ...phoneDraft, service: event.target.value as PhoneDraft["service"] })}>{(["charter", "catering", "photography", "vehicle"] as const).map((id) => <option key={id} value={id}>{serviceName(locale, id)}</option>)}</select></label>
-                    <label>{locale === "mn" ? "Харилцах хэл" : "Client's language"}<select value={phoneDraft.locale} onChange={(event) => setPhoneDraft({ ...phoneDraft, locale: event.target.value as Locale })}><option value="mn">Монгол</option><option value="en">English</option></select></label>
+                    <label>{locale === "mn" ? "Харилцах хэл" : "Client's language"}<select value={phoneDraft.locale} onChange={(event) => setPhoneDraft({ ...phoneDraft, locale: event.target.value as TextLocale })}><option value="mn">Монгол</option><option value="en">English</option></select></label>
                     <label>{locale === "mn" ? "Хаанаас" : "From"}<input required minLength={2} maxLength={120} value={phoneDraft.from} onChange={(event) => setPhoneDraft({ ...phoneDraft, from: event.target.value })} /></label>
                     <label>{locale === "mn" ? "Хаашаа" : "To"}<input required minLength={2} maxLength={120} value={phoneDraft.to} onChange={(event) => setPhoneDraft({ ...phoneDraft, to: event.target.value })} /></label>
                     <label>{locale === "mn" ? "Огноо" : "Date"}<input required type="date" value={phoneDraft.date} onChange={(event) => setPhoneDraft({ ...phoneDraft, date: event.target.value })} /></label>

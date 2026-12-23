@@ -15,7 +15,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
   if (!isLocale(locale)) notFound();
   const t = privacyText[locale];
   const cms = await getSiteText(locale);
-  const updated = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : "en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+  const updated = new Intl.DateTimeFormat(locale === "mn" ? "mn-MN" : locale === "zh" ? "zh-CN" : "en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`));
   const phones = cms.contactPhone.split(",").map((value) => value.trim()).filter(Boolean);
   const email = cms.contactEmail.trim();

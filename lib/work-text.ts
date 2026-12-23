@@ -3,8 +3,9 @@
 
 import type { Locale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const workText = {
+export const workText = withZh({
   mn: {
     kicker: "Хамтрах", title: "Хамтран ажиллах", intro: "Ажил горилогч, хамтрагч байгууллага, хөрөнгө оруулагчдад.",
     seekers: "Ажил горилогчдод", seekersIntro: "Нээлттэй ажлын байртай танилцаж, анкетаа илгээнэ үү.",
@@ -44,7 +45,7 @@ export const workText = {
     error: "Could not send. Please try again or contact us by phone.",
     openSeekers: "See open positions", openPartners: "Send a proposal", openInvestors: "Get in touch", close: "Close",
   },
-} as const;
+} as const);
 
 export type WorkText = (typeof workText)[Locale];
 

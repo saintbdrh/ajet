@@ -5,7 +5,7 @@ import OptionPicker from "@/components/booking/OptionPicker";
 import SubmitButton, { submitState } from "@/components/SubmitButton";
 import { shake, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import { textLocale, type Locale } from "@/lib/i18n";
 import { experienceCopy } from "@/lib/experiences";
 import { tripTimeText } from "@/lib/text/trip-time";
 
@@ -43,7 +43,7 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
     try {
       // Sent as a form so a CV can be attached; the browser sets the multipart header itself.
       const body = new FormData();
-      body.set("id", requestId.current); body.set("locale", locale); body.set("token", token);
+      body.set("id", requestId.current); body.set("locale", textLocale(locale)); body.set("token", token);
       for (const field of ["name", "email", "phone", "area", "experience", "website", "job"]) body.set(field, String(form.get(field) ?? ""));
       body.set("consent", form.get("consent") === "on" ? "true" : "false");
       const cv = form.get("cv");
@@ -83,7 +83,6 @@ export default function CareerInterestForm({ locale, enabled, jobs = [], default
     {state === "error" && <p className="bk-error" aria-live="polite">{problem === "job_closed" ? d.jobClosed : problem.startsWith("cv_") ? d.cvInvalid : d.error}</p>}
     <div className="bk-send">
       <SubmitButton className="rq-send" state={submitState(state)} locale={locale} disabled={!enabled || Boolean(siteKey && !token)}>{d.submit}</SubmitButton>
-      <p className="bk-muted">{d.privacy}</p>
     </div>
   </form>;
 }

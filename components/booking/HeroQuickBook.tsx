@@ -14,6 +14,7 @@ import { contactPhones } from "@/lib/phone";
 import { locationPickerText } from "@/lib/text/location-picker";
 import { quickBookText as text } from "@/lib/text/quick-book";
 import { tripTimeText } from "@/lib/text/trip-time";
+import { loc } from "@/lib/zh";
 
 // The hero's booking bar (design of December 2026, "Home - Domestic Flights" and "Home - International Flights"): three tabs above a
 // white bar, Domestic Flights · International Flights · Call for Inquiries (a phone link), then From · To · When · Take-Off · Passengers
@@ -63,7 +64,7 @@ export default function HeroQuickBook({ locale, submitLabel, phone }: { locale: 
         {abroad ? (
           <div className="quote-bar__field">
             <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={!!problem} closeLabel={closeLabel}
-              options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale], flag: `/img/flags/${item.id}.svg` }))}
+              options={internationalCountries.map((item) => ({ value: item.id, label: loc(item, locale), hint: loc(item.hint, locale), flag: `/img/flags/${item.id}.svg` }))}
               onChange={(value) => { setCountry(value as CountryId); setProblem(""); }} />
           </div>
         ) : (

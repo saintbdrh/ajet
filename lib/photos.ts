@@ -8,6 +8,7 @@
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n";
 import { defaultMediaSlots, mediaUrl, slotStill, type Localized, type MediaSlot } from "@/lib/media";
+import { loc } from "@/lib/zh";
 
 type PhotoFallback = { alt: Localized; focalX?: number; focalY?: number };
 
@@ -59,7 +60,7 @@ export function photoProps(slots: readonly MediaSlot[], key: string, locale: Loc
   const slot = photoOf(slots, key);
   return {
     src: mediaUrl(slotStill(slot)),
-    alt: slot.alt[locale],
+    alt: loc(slot.alt, locale),
     style: { objectPosition: `${slot.focalX}% ${slot.focalY}%`, ...extra } as CSSProperties,
     "data-slot": slot.key,
     "data-image-key": slotStill(slot),

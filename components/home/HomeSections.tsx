@@ -5,7 +5,7 @@ import { servicePath, type CharterService, type CharterServiceId } from "@/lib/c
 import type { SiteText } from "@/lib/cms-fields";
 import { isPartnerPost, partners } from "@/lib/partners";
 import { blogPageCopy, homeCopy } from "@/lib/home-copy";
-import type { Locale } from "@/lib/i18n";
+import { textLocale, type Locale } from "@/lib/i18n";
 import { mediaUrl, photoSrcSet, type MediaSlot } from "@/lib/media";
 import { slotPhoto } from "@/lib/photos";
 import ServicePeek, { type PeekService } from "@/components/home/ServicePeek";
@@ -23,6 +23,7 @@ import SlotImage from "@/components/SlotImage";
 import type { HomeCard } from "@/lib/home-cards";
 import { applyOrder } from "@/lib/layout-order";
 import styles from "./HomeEditorial.module.css";
+import { loc } from "@/lib/zh";
 
 // The home page sections of the December 2026 design ("Home - Section 02"), below the aircraft band and the figures:
 // Popular Flight Destinations (a row of photo cards that scrolls sideways), the six service cards (full photo cards that grow into a
@@ -51,7 +52,7 @@ export function Destinations({ locale, cms, services, slots, added = [], order, 
   const cards: PeekService[] = [
     {
       id: "khagiin-khar", title: cms.homeLakeTitle, href: `/${locale}/estimate#tours`,
-      photo: { src: lake.src, srcSet: photoSrcSet(lake.image), alt: pageText[locale === "mn" ? "mn" : "en"].homeSections.theAJetEc145, style: lake.style, slot: lake["data-slot"] },
+      photo: { src: lake.src, srcSet: photoSrcSet(lake.image), alt: pageText[locale].homeSections.theAJetEc145, style: lake.style, slot: lake["data-slot"] },
       paragraphs: [cms.homeLakeBody], lists: [], facts: [],
       gallery: ["/img/ajet/ec145-lake-allterrain.webp"].map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
     },
@@ -59,9 +60,9 @@ export function Destinations({ locale, cms, services, slots, added = [], order, 
     ...trip("resort-transfers", "home-dest-resort", "/img/ajet/butele-winter-ec145.webp"),
     ...trip("hunting", "home-dest-hunting", "/img/ajet/ec145-river-valley.webp"),
     ...added.map(({ id, content }): PeekService => ({
-      id, title: content.title[locale], href: content.href || `/${locale}`, noButton: !content.href,
-      photo: { src: mediaUrl(content.imageKey), srcSet: photoSrcSet(content.imageKey), alt: content.alt[locale] || content.title[locale], style: { objectPosition: `${content.focalX}% ${content.focalY}%` } },
-      paragraphs: paragraphs(content.body[locale]), lists: [], facts: [], gallery: [],
+      id, title: loc(content.title, locale), href: content.href || `/${locale}`, noButton: !content.href,
+      photo: { src: mediaUrl(content.imageKey), srcSet: photoSrcSet(content.imageKey), alt: loc(content.alt, locale) || loc(content.title, locale), style: { objectPosition: `${content.focalX}% ${content.focalY}%` } },
+      paragraphs: paragraphs(loc(content.body, locale)), lists: [], facts: [], gallery: [],
     })),
   ];
   const shown = applyOrder(cards, order, (card) => card.id, hidden);
@@ -69,7 +70,7 @@ export function Destinations({ locale, cms, services, slots, added = [], order, 
   // Some older CMS entries lead with the company name. Keep this editorial feature focused on the experience.
   const editorialCards = shown.map((card) => ({
     ...card,
-    paragraphs: card.paragraphs.map((text) => companyVoice(text, locale)),
+    paragraphs: card.paragraphs.map((text) => companyVoice(text, textLocale(locale))),
   }));
   return (
     <section className={`nd-section nd-destinations ${styles.destinations}`} aria-labelledby="destinations-title">
@@ -93,10 +94,10 @@ export function MerchSection({ locale, cms, products }: { locale: Locale; cms: S
       <div className="fig-wrap nd-service-peek">
         <div className="nd-head"><h2 id="merch-title" className="nd-title">{cms.shopTitle}</h2></div>
         <MerchPeek products={products.map((product) => ({
-          id: product.id, href: `/${locale}/shop/${product.slug}`, name: product.name[locale],
+          id: product.id, href: `/${locale}/shop/${product.slug}`, name: loc(product.name, locale),
           image: product.imageKey ? mediaUrl(product.imageKey) : null,
           price: product.priceMinor === null ? null : inStock(product) ? priceLabel(product, locale) : shopText[locale].outOfStock,
-          description: product.description[locale], variants: product.variants.map((variant) => variant.label[locale]).join(" · "),
+          description: loc(product.description, locale), variants: product.variants.map((variant) => loc(variant.label, locale)).join(" · "),
         }))} labels={{ close: blogPageCopy[locale].close, order: shopText[locale].order, orderHref: "#contact" }} />
       </div>
     </section>
@@ -108,12 +109,17 @@ export function LoungeWeatherFeature({ locale, cms, slots }: { locale: Locale; c
   const copy = experienceCopy[locale];
   const t = homeCopy[locale];
   const photo = slotPhoto(slots, "lounge-1");
+  // The pop-up's slideshow: the Lounge photo, then the A-JET items (slots lounge-2 to lounge-7; the pilot suit was kept back for the About page and the tote bag is in the merch), shown whole on white since most
+  // are product shots on a white ground.
+  const gallery = ["lounge-2", "lounge-3", "lounge-4", "lounge-5", "lounge-6", "lounge-7"].map((key) => {
+    const item = slotPhoto(slots, key);
+    return { src: item.src, srcSet: photoSrcSet(item.image), alt: loc(item.alt, locale), style: { ...item.style, objectFit: "contain" as const, backgroundColor: "var(--ajet-white)" }, slot: item["data-slot"] };
+  });
   return (
     <section className={`fig-section ${styles.loungeSection}`} aria-labelledby="home-lounge-title">
       <div className="fig-wrap">
-        <LoungePeek href={`/${locale}/lounge`} title={cms.loungeTitle} kicker={copy.loungeKicker} intro={copy.loungeIntro}
-          status={cms.loungeStatus && `${cms.loungeStatus} · ${copy.concept}`} note={copy.loungeNote}
-          photo={{ src: photo.src, srcSet: photoSrcSet(photo.image), alt: photo.alt[locale], style: photo.style, slot: photo["data-slot"] }}
+        <LoungePeek href={`/${locale}/lounge`} title={cms.loungeTitle} kicker={copy.loungeKicker} intro={copy.loungeIntro} gallery={gallery}
+          photo={{ src: photo.src, srcSet: photoSrcSet(photo.image), alt: loc(photo.alt, locale), style: photo.style, slot: photo["data-slot"] }}
           labels={{ open: t.loungeLink, more: t.discover, close: blogPageCopy[locale].close, previous: t.prev, next: t.next }} />
       </div>
     </section>
@@ -128,7 +134,6 @@ export const serviceIcons: Record<string, ReactNode> = {
   "scenic-tour": <path d="M4 20V9h5v11M9 20V4h7v16M16 20v-8h4v8M3 20h18M11.5 7.5h2M11.5 10.5h2M11.5 13.5h2M6 12h1M6 15h1M18 15h0" />,
   "special-events": <path d="m12 3 2.2 5 5.3.5-4 3.6 1.2 5.3L12 14.6 7.3 17.4l1.2-5.3-4-3.6 5.3-.5zM12 1v1M3 6l1 .6M21 6l-1 .6" />,
   "resort-transfers": <path d="M4 20v-6h6v6M4 14l3-3 3 3M13 20v-9a4 4 0 0 1 8 0M17 7V5M13 20h8M15 20v-4h4v4" />,
-  "guest-transfers": <path d="M3 16V9a2 2 0 0 1 2-2h9l4 4h2a1 1 0 0 1 1 1v4h-2M3 16h2m4 0h6M7 18a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM17 18a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM5 10h8" />,
   hunting: <path d="M3 20 10 8l3 5 2-3 6 10zM15 6a2 2 0 1 0 0-.01" />,
   catering: <path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 8V6M10 6h4M3 20h18" />,
   photography: <><path d="M4 8h3l2-2h6l2 2h3v11H4z" /><circle cx="12" cy="13" r="3.2" /></>,
@@ -156,15 +161,15 @@ function peekService(service: CharterService, locale: Locale, slots?: readonly M
   const image = slot?.image ?? still;
   const style = slot?.style ?? (service.imagePosition ? { objectPosition: service.imagePosition } : undefined);
   const lists = [
-    ...(service.groups ?? []).map((group) => ({ title: group.label[locale], items: group.items.map((item) => item[locale]) })),
-    ...(service.details?.list?.length ? [{ title: service.details.listTitle?.[locale], items: service.details.list.map((item) => item[locale]) }] : []),
+    ...(service.groups ?? []).map((group) => ({ title: loc(group.label, locale), items: group.items.map((item) => loc(item, locale)) })),
+    ...(service.details?.list?.length ? [{ title: loc(service.details.listTitle, locale), items: service.details.list.map((item) => loc(item, locale)) }] : []),
   ];
   return {
-    id: service.id, book: service.id, title: service.title[locale], href: servicePath(locale, service.id),
-    photo: { src: mediaUrl(image), srcSet: photoSrcSet(image), alt: (card && slot ? slot.alt : service.imageAlt)[locale], style, slot: slot?.["data-slot"] },
-    paragraphs: service.details?.paragraphs?.length ? service.details.paragraphs.map((text) => text[locale]) : [service.body[locale]],
+    id: service.id, book: service.id, title: loc(service.title, locale), href: servicePath(locale, service.id),
+    photo: { src: mediaUrl(image), srcSet: photoSrcSet(image), alt: loc((card && slot ? slot.alt : service.imageAlt), locale), style, slot: slot?.["data-slot"] },
+    paragraphs: service.details?.paragraphs?.length ? service.details.paragraphs.map((text) => loc(text, locale)) : [loc(service.body, locale)],
     lists,
-    facts: service.facts.map((fact) => fact.value[locale]),
+    facts: service.facts.map((fact) => loc(fact.value, locale)),
     gallery: (service.gallery ?? []).filter((src) => src !== image).map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
     partners: peekPartners(service, locale),
   };
@@ -175,12 +180,12 @@ function peekService(service: CharterService, locale: Locale, slots?: readonly M
 function peekPartners(service: CharterService, locale: Locale): PeekService["partners"] {
   const ids = [...new Set([...(service.providers ?? service.logos ?? []), ...(service.partner ? [service.partner] : [])])];
   if (!ids.length) return undefined;
-  const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
-  const info = serviceRequestText[locale === "mn" ? "mn" : "en"].providerInfo;
-  const about = service.details?.partnerAbout?.[locale]?.trim();
+  const words = pageText[locale].serviceRequest;
+  const info = serviceRequestText[locale].providerInfo;
+  const about = loc(service.details?.partnerAbout, locale)?.trim();
   return {
     label: ids.length > 1 ? words.partners : words.partner,
-    items: ids.map((id) => ({ id, about: info[id] ?? (id === service.partner && about ? about : partners[id].role[locale]) })),
+    items: ids.map((id) => ({ id, about: info[id] ?? (id === service.partner && about ? about : loc(partners[id].role, locale)) })),
   };
 }
 
@@ -220,7 +225,7 @@ export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteT
 export function PartnersSection({ locale, posts }: { locale: Locale; posts: PublicBlogPost[] }) {
   const about = posts.filter((post) => isPartnerPost(post));
   if (about.length === 0) return null;
-  const title = pageText[locale === "mn" ? "mn" : "en"].homeSections.partnersTitle;
+  const title = pageText[locale].homeSections.partnersTitle;
   return (
     <section id="home-partners" className="nd-section" aria-labelledby="home-partners-title">
       <BlogPeek eyebrow="PARTNER" heading={<h2 id="home-partners-title" className="nd-title nd-rail__title">{title}</h2>}
@@ -231,13 +236,13 @@ export function PartnersSection({ locale, posts }: { locale: Locale; posts: Publ
 
 const peekLabels = (locale: Locale) => {
   const t = blogPageCopy[locale];
-  return { discover: t.discover, readFull: t.readFull, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next };
+  return { discover: t.discover, close: t.close, previous: homeCopy[locale].prev, next: homeCopy[locale].next };
 };
 
 function peekPosts(posts: PublicBlogPost[], locale: Locale) {
   return posts.map((post) => {
     const title = post.id === "ec145-helicopter" ? homeCopy[locale].aircraftPostTitle : post.title;
-    const opening = paragraphs(post.body).slice(0, 2).map((text) => companyVoice(text, locale));
+    const opening = paragraphs(post.body).map((text) => companyVoice(text, textLocale(locale)));
     const related = post.id === "ec145-helicopter"
       ? ["/img/ajet/ec145-hangar.webp", "/img/ajet/ec145-lake-allterrain.webp"]
       : post.id === "ec145-medical-flights"
@@ -245,13 +250,17 @@ function peekPosts(posts: PublicBlogPost[], locale: Locale) {
         // MIAT's own photo of its 787 (miat.com, used with MIAT's permission).
         : post.id === "partner-miat"
           ? ["/img/ajet/miat-787-sea.webp"]
-          : [];
+          // The SUV leads the panel; the window adds the van (client's photos, 23 December 2026).
+          : post.id === "guest-transfers"
+            ? ["/img/ajet/sprinter-helipad.webp"]
+            : [];
     const own = post.image ? [{ src: post.image.src, alt: post.image.alt, style: { objectPosition: post.image.objectPosition } }] : [];
-    const more = related.map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: homeCopy[locale].aircraftPhotoAlt }));
+    const relatedAlt = post.id === "guest-transfers" ? homeCopy[locale].transferVanAlt : homeCopy[locale].aircraftPhotoAlt;
+    const more = related.map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: relatedAlt }));
     // The hospital still is a 576px video frame, too small for a panel: the window keeps it, the panel leads with a rooftop landing.
     const images = (post.image?.src === smallHospitalStill ? [...more, ...own] : [...own, ...more])
       .filter((image, index, all) => all.findIndex((candidate) => candidate.src === image.src) === index);
-    return { id: post.id, title, href: `/${locale}/blog/${post.id}`, images, opening, partner: post.partner };
+    return { id: post.id, title, href: `#${post.id}`, images, opening, partner: post.partner };
   });
 }
 
@@ -273,7 +282,7 @@ export function Helipads({ locale, cms, sites, slots }: { locale: Locale; cms: S
           pads={sites.map((site, index) => {
             const photo = slotPhoto(slots, padSlots[index % padSlots.length]);
             return {
-              id: site.id, name: site[locale],
+              id: site.id, name: loc(site, locale),
               point: site.latitude != null && site.longitude != null ? { lat: site.latitude, lng: site.longitude } : landingAreas[site.id] ?? null,
               // A site's own photo (Routes screen) is not a shared slot, so the on-site editor leaves it alone.
               photo: site.photo

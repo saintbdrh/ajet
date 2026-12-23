@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import EmailComposer from "@/components/EmailComposer";
 import CompaniesAdmin from "@/components/CompaniesAdmin";
 import type { CompanySummary } from "@/lib/companies";
@@ -46,7 +46,7 @@ const words = {
 type Draft = { fullName: string; phone: string; email: string; organization: string; notes: string; tags: CustomerTag[]; companyId: string | null };
 const blank: Draft = { fullName: "", phone: "", email: "", organization: "", notes: "", tags: [], companyId: null };
 
-export default function CustomersAdmin({ locale, role }: { locale: Locale; role: "owner" | "dispatcher" | "content_editor" | "hr" }) {
+export default function CustomersAdmin({ locale, role }: { locale: TextLocale; role: "owner" | "dispatcher" | "content_editor" | "hr" }) {
   const w = words[locale];
   const [items, setItems] = useState<CustomerSummary[]>([]);
   const [query, setQuery] = useState("");

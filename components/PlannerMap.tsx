@@ -36,8 +36,10 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
   const map = useRef<import("leaflet").Map | null>(null), layer = useRef<import("leaflet").LayerGroup | null>(null), tiles = useRef<import("leaflet").TileLayer | null>(null);
   const events = useRef({onPick,onMove,onPlace});
   const resizeFit = useRef<() => void>(() => {});
-  const [ready,setReady] = useState(false), [failed,setFailed] = useState(false), [theme,setTheme] = useState<"satellite" | "map">("satellite"), [expanded,setExpanded] = useState(false);
-  const mn=locale === "mn", pt=plannerUiText[mn ? "mn" : "en"];
+  const [ready,setReady] = useState(false), [failed,setFailed] = useState(false), [expanded,setExpanded] = useState(false);
+  // Satellite only: the Satellite/Map switch was removed at the client's request (23 December 2026).
+  const theme: "satellite" | "map" = "satellite";
+  const mn=locale === "mn", pt=plannerUiText[locale];
   useEffect(()=>{ events.current={onPick,onMove,onPlace}; },[onPick,onMove,onPlace]);
   useEffect(()=>{
     let disposed=false; let resize:ResizeObserver|undefined;
@@ -108,7 +110,7 @@ export default function PlannerMap({ from, to, active, onPick, onMove, places, o
   return <div ref={wrapper} className={`atlas-map-shell atlas-map-shell--${theme}${expanded?" is-expanded":""}`}>
     <div ref={element} className="atlas-map" role="region" aria-label={label}/>
     <div className="atlas-map-shade" aria-hidden="true"/>
-    <div className="atlas-map-controls"><div role="group" aria-label={pt.map.mapStyle}><button type="button" aria-pressed={theme==="satellite"} onClick={()=>setTheme("satellite")}>{pt.map.satellite}</button><button type="button" aria-pressed={theme==="map"} onClick={()=>setTheme("map")}>{pt.map.map}</button></div><button type="button" onClick={fit} aria-label={pt.map.fitJourneyToMap} title={pt.map.fitJourneyToMap}>⌖</button><button type="button" onClick={()=>setExpanded(!expanded)} aria-label={expanded?pt.map.closeExpandedMap:pt.map.expandMap} aria-pressed={expanded}>{expanded?"×":"⤢"}</button></div>
+    <div className="atlas-map-controls"><button type="button" onClick={fit} aria-label={pt.map.fitJourneyToMap} title={pt.map.fitJourneyToMap}>⌖</button><button type="button" onClick={()=>setExpanded(!expanded)} aria-label={expanded?pt.map.closeExpandedMap:pt.map.expandMap} aria-pressed={expanded}>{expanded?"×":"⤢"}</button></div>
     <div className="atlas-map-instruction"><span className="atlas-map-target">{active==="from"?"A":"B"}</span><span>{pt.map.tapToPlaceYour} <b>{active==="from"?pt.map.departure:pt.map.destination}</b>{pt.map.chooseTail}</span><small>{pt.map.dragPinsToFine}</small></div>
     {!ready&&<p className="atlas-map-status" role="status">{failed?errorText:loading}</p>}
     {ready&&failed&&<p className="atlas-map-error" role="status">{errorText}</p>}

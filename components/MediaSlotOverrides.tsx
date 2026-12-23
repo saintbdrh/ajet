@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl, slotStill, type MediaSlot } from "@/lib/media";
 import { mediaKeyFromUrl, photoSlotKeyForImage } from "@/lib/photos";
+import { loc } from "@/lib/zh";
 
 type Props = { slots: readonly MediaSlot[]; locale: Locale };
 
@@ -32,7 +33,7 @@ export default function MediaSlotOverrides({ slots, locale }: Props) {
         if (element instanceof HTMLImageElement) {
           element.src = mediaUrl(slotStill(slot));
           element.removeAttribute("srcset");
-          element.alt = slot.alt[locale];
+          element.alt = loc(slot.alt, locale);
         } else {
           element.poster = mediaUrl(slotStill(slot));
         }

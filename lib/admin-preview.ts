@@ -1,10 +1,10 @@
 // Illustrative records for the development-only design preview. No live customer data.
 import type { AdminQuote } from "@/lib/admin-types";
 import type { CmsCopy } from "@/lib/cms-fields";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 /** Sample overrides so the Text screen shows edited, original and empty fields side by side. */
-export const previewCopy: Record<Locale, CmsCopy> = {
+export const previewCopy: Record<TextLocale, CmsCopy> = {
   mn: {
     homeTitle: "Жишээ гарчиг: Монголыг дээрээс нь харъя.",
     ctaButton: "Жишээ товч",

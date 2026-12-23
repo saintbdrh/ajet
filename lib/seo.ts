@@ -13,7 +13,7 @@ export const OG_IMAGE = {
   alt: "The A-JET EC145 helicopter on a rocky lakeshore in Mongolia",
 };
 
-export const ogLocale = (locale: Locale) => (locale === "mn" ? "mn_MN" : "en_US");
+export const ogLocale = (locale: Locale) => (locale === "mn" ? "mn_MN" : locale === "zh" ? "zh_CN" : "en_US");
 
 const localePath = (locale: Locale, path: string) => `/${locale}${path}`;
 
@@ -48,6 +48,7 @@ export async function withSeo(localeParam: string, path: string, page: Metadata 
       languages: {
         mn: localePath("mn", path),
         en: localePath("en", path),
+        "zh-Hans": localePath("zh", path),
         "x-default": localePath("mn", path),
       },
     },

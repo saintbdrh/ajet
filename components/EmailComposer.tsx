@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 
 type Kind = "quote" | "customer" | "application";
 type Filled = { subject: string; body: string; custom: boolean };
-type Template = { key: string; label: Record<Locale, string>; mn: Filled; en: Filled };
-type Sent = { id: string; locale: Locale; to_email: string; subject: string; body: string; sent_by: string; status: "sent" | "failed"; error: string; created_at: string };
-type Form = { to: { email: string; name: string; locale: Locale }; templates: Template[]; history: Sent[] };
+type Template = { key: string; label: Record<TextLocale, string>; mn: Filled; en: Filled };
+type Sent = { id: string; locale: TextLocale; to_email: string; subject: string; body: string; sent_by: string; status: "sent" | "failed"; error: string; created_at: string };
+type Form = { to: { email: string; name: string; locale: TextLocale }; templates: Template[]; history: Sent[] };
 
 const words = {
   mn: {
@@ -17,7 +17,7 @@ const words = {
     sent: "Илгээлээ.", history: "Илгээсэн имэйлүүд", none: "Одоогоор имэйл илгээгээгүй.", failed: "Илгээгдээгүй", by: "илгээсэн",
     loading: "Ачаалж байна…", edited: "Та загварыг өөрчилсөн. Өөр загвар сонговол таны бичсэн нь солигдоно.", custom: "өөрчилсөн",
     help: "Загварыг сонгоод, шаардлагатай бол засаад илгээнэ. Хариу бичвэл танд ирнэ.",
-    languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
+    languages: { mn: "Монгол", en: "English" } as Record<TextLocale, string>,
   },
   en: {
     open: "Write an email", close: "Close", to: "To", noEmail: "This person has no email address on file, so an email cannot be sent.",
@@ -25,7 +25,7 @@ const words = {
     sent: "Sent.", history: "Emails sent", none: "No emails sent yet.", failed: "Not delivered", by: "sent by",
     loading: "Loading…", edited: "You changed the text. Choosing another template replaces what you wrote.", custom: "edited",
     help: "Pick a template, change it if needed, and send. Replies come to you.",
-    languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
+    languages: { mn: "Монгол", en: "English" } as Record<TextLocale, string>,
   },
 };
 
@@ -33,12 +33,12 @@ const words = {
  * "Write an email" for a request, a customer or an applicant: pick a template, choose the language of the email (Mongolian or
  * English), edit the text and send. The address comes from the record on the server; what was sent is listed below.
  */
-export default function EmailComposer({ kind, id, locale, startOpen = false, onClose }: { kind: Kind; id: string; locale: Locale; startOpen?: boolean; onClose?: () => void }) {
+export default function EmailComposer({ kind, id, locale, startOpen = false, onClose }: { kind: Kind; id: string; locale: TextLocale; startOpen?: boolean; onClose?: () => void }) {
   const w = words[locale];
   const [open, setOpen] = useState(startOpen);
   const [form, setForm] = useState<Form | null>(null);
   const [key, setKey] = useState("");
-  const [mailLocale, setMailLocale] = useState<Locale>("mn");
+  const [mailLocale, setMailLocale] = useState<TextLocale>("mn");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [edited, setEdited] = useState(false);
@@ -65,7 +65,7 @@ export default function EmailComposer({ kind, id, locale, startOpen = false, onC
     return () => { cancelled = true; };
   }, [open, kind, id]);
 
-  function fill(nextKey: string, nextLocale: Locale) {
+  function fill(nextKey: string, nextLocale: TextLocale) {
     const template = form?.templates.find((item) => item.key === nextKey);
     if (!template) return;
     if (edited && !window.confirm(w.edited)) return;
@@ -104,8 +104,8 @@ export default function EmailComposer({ kind, id, locale, startOpen = false, onC
           <label>{w.template}<select value={key} onChange={(event) => fill(event.target.value, mailLocale)}>
             {form.templates.map((template) => <option key={template.key} value={template.key}>{template.label[locale]}{template[mailLocale].custom ? ` (${w.custom})` : ""}</option>)}
           </select></label>
-          <label>{w.language}<select value={mailLocale} onChange={(event) => fill(key, event.target.value as Locale)}>
-            {(["mn", "en"] as Locale[]).map((value) => <option key={value} value={value}>{w.languages[value]}</option>)}
+          <label>{w.language}<select value={mailLocale} onChange={(event) => fill(key, event.target.value as TextLocale)}>
+            {(["mn", "en"] as TextLocale[]).map((value) => <option key={value} value={value}>{w.languages[value]}</option>)}
           </select></label>
           <label>{w.subject}<input required maxLength={200} value={subject} onChange={(event) => { setSubject(event.target.value); setEdited(true); }} /></label>
           <label>{w.message}<textarea required rows={10} maxLength={4000} value={body} onChange={(event) => { setBody(event.target.value); setEdited(true); }} /></label>

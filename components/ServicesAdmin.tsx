@@ -5,7 +5,7 @@ import ImagePicker from "@/components/ImagePicker";
 import type { AdminService } from "@/lib/charter-services-store";
 import { charterGroups, type CharterGroupId, type ServiceContent } from "@/lib/charter-services";
 import { formatShortMoment } from "@/lib/format";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { isVideoKey, mediaUrl } from "@/lib/media";
 import { imageTypes, optimizedImage, uploadFile } from "@/lib/media-upload";
 
@@ -100,7 +100,7 @@ function Rows<T>({ w, items, onChange, make, addLabel, render, max }: {
   );
 }
 
-export default function ServicesAdmin({ locale }: { locale: Locale }) {
+export default function ServicesAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [items, setItems] = useState<AdminService[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);

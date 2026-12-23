@@ -79,15 +79,13 @@ Shown on: `/services/<id>` — `components/sections/CharterServicePage.tsx`
 | `servicePagePhotos` | Photo gallery · Subheading | Photos | charter-services.ts |
 | `servicePageMore` | Services · Subheading | Other services | charter-services.ts |
 
-### Fleet (25)
+### Fleet (9)
 
-Shown on: `/fleet` — `fleet/page.tsx`, `AircraftGallery`, `PassengerGuide`; the home page EC145 slideshow (`FleetShowcase`)
+Shown on: the home page EC145 slideshow (`FleetShowcase`). The separate Fleet page was removed on 23 December 2026.
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `fleetKicker` | Page introduction · Eyebrow | The fleet | i18n.ts |
 | `fleetTitle` | Page introduction · Heading | Your journey. The right aircraft. | i18n.ts |
-| `fleetIntro` | Page introduction · Introduction | Explore the aircraft, then tell us about your route, passengers and luggage. Our team will confirm the right aircraft and availability for your journey. | i18n.ts |
 | `fleetBookButton` | Aircraft · Button | Book now | i18n.ts |
 | `fleetEnginesLabel` | Aircraft · Caption 1 | Engines | section-copy.ts |
 | `fleetSeatsLabel` | Aircraft · Caption 2 | Passenger seats | section-copy.ts |
@@ -95,20 +93,6 @@ Shown on: `/fleet` — `fleet/page.tsx`, `AircraftGallery`, `PassengerGuide`; th
 | `fleetRangeLabel` | Aircraft · Caption 4 | Range | section-copy.ts |
 | `fleetCruiseLabel` | Aircraft · Caption 5 | Cruise speed | section-copy.ts |
 | `fleetPayloadLabel` | Aircraft · Caption 6 | Payload | section-copy.ts |
-| `fleetNoPhoto` | Aircraft · Caption | Photography to be supplied | i18n.ts |
-| `fleetEmpty` | Aircraft · Note | Fleet details are coming soon. | i18n.ts |
-| `fleetGalleryKicker` | Photo gallery · Eyebrow | A CLOSER LOOK | i18n.ts |
-| `fleetGalleryTitle` | Photo gallery · Heading | Every detail, considered. | i18n.ts |
-| `fleetGalleryHint` | Photo gallery · Note | Select a photograph to explore. | i18n.ts |
-| `guideKicker` | Before you fly · Eyebrow | BEFORE YOU FLY | i18n.ts |
-| `guideTitle` | Before you fly · Heading | A little preparation. ⏎ A more effortless journey. | i18n.ts |
-| `guideLink` | Before you fly · Link | Our approach to flight preparation | i18n.ts |
-| `guide1Question` | Tip 1 · Question | Tell us about your luggage | i18n.ts |
-| `guide1Answer` | Tip 1 · Answer | Share the number and size of bags and any specialist equipment. Allowances are confirmed for your party and route. | i18n.ts |
-| `guide2Question` | Tip 2 · Question | Make the journey personal | i18n.ts |
-| `guide2Answer` | Tip 2 · Answer | Discuss children travelling, mobility assistance and catering preferences with the team in advance. You do not need to include sensitive details in your first enquiry. | i18n.ts |
-| `guide3Question` | Tip 3 · Question | Leave room for the conditions | i18n.ts |
-| `guide3Answer` | Tip 3 · Answer | Weather, landing arrangements and aircraft readiness affect the final plan. Our team confirms your meeting time and location. | i18n.ts |
 
 ### About (4)
 
@@ -232,14 +216,13 @@ Shown on: `/quote`
 | `heroPhone` | Phone number label | Speak to us | i18n.ts |
 | `quoteReplyTime` | Note | We reply within 2 working hours, by the phone or email you gave us. (shown before sending and after) | i18n.ts |
 
-### Blog (3)
+### Blog (1)
 
-Shown on: `/blog`
+Shown on: the home page's News heading (the `/blog` pages were removed on 23 December 2026; `blogPageIntro` is retired)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `blogPageTitle` | Page introduction · Heading | Blog | section-copy.ts |
-| `blogPageIntro` | Page introduction · Introduction | News about A-Jet's flights, journeys and new services. | section-copy.ts |
 
 ### Merch shop (4)
 
@@ -256,7 +239,7 @@ Products (photo, price, stock, options, order, shown or hidden) are edited on th
 
 ### Call to action (5)
 
-Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/quote`
+Shown on: `/about`, `/safety`, `/helipads`, `/quote`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -266,14 +249,13 @@ Shown on: `/fleet`, `/about`, `/safety`, `/helipads`, `/quote`
 | `ctaButton` | Button | Request a quote | i18n.ts |
 | `moreLink` | Shared · Link | View all | i18n.ts |
 
-### Menu (9)
+### Menu (8)
 
 Shown on: every page — `SiteHeader`, `SiteFooter` (`navServices` is the header's Services link)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `navEstimate` | Link 1 | Plan your journey | i18n.ts |
-| `navFleet` | Link 2 | Fleet | i18n.ts |
 | `navServices` | Link 3 | Services | i18n.ts |
 | `navSafety` | Link 8 | Safety | i18n.ts |
 | `navAbout` | Link 9 | About | i18n.ts |

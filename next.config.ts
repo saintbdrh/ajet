@@ -18,7 +18,7 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders] },
-      { source: "/:locale(mn|en)/:path*", has: [
+      { source: "/:locale(mn|en|zh)/:path*", has: [
         { type: "query", key: "adminPreview", value: "1" },
         { type: "cookie", key: "ajet_edit", value: "1" },
       ], headers: editorPreviewHeaders },
@@ -28,20 +28,25 @@ const config: NextConfig = {
     return [
       { source: "/", destination: "/mn", permanent: false },
       // Tour itineraries and destinations now live on the journey planner page.
-      { source: "/:locale(mn|en)/destinations", destination: "/:locale/estimate#khagiin-khar", permanent: true },
+      // The separate Fleet page was removed at the client's request (23 December 2026); the helicopter lives on the home page.
+      { source: "/:locale(mn|en|zh)/fleet", destination: "/:locale#fleet", permanent: true },
+      // The blog pages (23 December 2026): posts open as pop-ups in the home page's News and Partners sections.
+      { source: "/:locale(mn|en|zh)/blog/:id(partner-.*|resort-.*)", destination: "/:locale#home-partners", permanent: true },
+      { source: "/:locale(mn|en|zh)/blog/:id*", destination: "/:locale#home-blog", permanent: true },
+      { source: "/:locale(mn|en|zh)/destinations", destination: "/:locale/estimate#khagiin-khar", permanent: true },
       // The lounge is a section of the home page and job openings are part of Work With Us (one page for each).
-      { source: "/:locale(mn|en)/lounges", destination: "/:locale/lounge", permanent: true },
-      { source: "/:locale(mn|en)/careers", destination: "/:locale/work", permanent: true },
+      { source: "/:locale(mn|en|zh)/lounges", destination: "/:locale/lounge", permanent: true },
+      { source: "/:locale(mn|en|zh)/careers", destination: "/:locale/work", permanent: true },
       // The shop shows details and prices only; its cart was removed (December 2026).
-      { source: "/:locale(mn|en)/shop/cart", destination: "/:locale/shop", permanent: true },
+      { source: "/:locale(mn|en|zh)/shop/cart", destination: "/:locale/shop", permanent: true },
       // The car service is offered on the request form only.
-      { source: "/:locale(mn|en)/services/guest-transfers", destination: "/:locale/quote?service=guest-transfers", permanent: false },
+      { source: "/:locale(mn|en|zh)/services/guest-transfers", destination: "/:locale/quote?extras=transfers", permanent: false },
       // The older services overview's four pages were replaced by one page per service (December 2026); each goes to the closest new
       // one. /services itself is a page again (the December 2026 design).
-      { source: "/:locale(mn|en)/services/charter", destination: "/:locale#charter", permanent: true },
-      { source: "/:locale(mn|en)/services/catering", destination: "/:locale/services/special-events", permanent: true },
-      { source: "/:locale(mn|en)/services/photography", destination: "/:locale/services/photo-film", permanent: true },
-      { source: "/:locale(mn|en)/services/transfers", destination: "/:locale/services/resort-transfers", permanent: true },
+      { source: "/:locale(mn|en|zh)/services/charter", destination: "/:locale#charter", permanent: true },
+      { source: "/:locale(mn|en|zh)/services/catering", destination: "/:locale/services/special-events", permanent: true },
+      { source: "/:locale(mn|en|zh)/services/photography", destination: "/:locale/services/photo-film", permanent: true },
+      { source: "/:locale(mn|en|zh)/services/transfers", destination: "/:locale/services/resort-transfers", permanent: true },
     ];
   },
 };

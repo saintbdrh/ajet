@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { pageName } from "@/lib/page-names";
 
 // Search titles and descriptions per page: what Google and link previews show. The page's current title and description
@@ -33,7 +33,7 @@ async function readLive(locale: string, path: string): Promise<Live> {
   return { title: doc.title, description: doc.querySelector('meta[name="description"]')?.getAttribute("content") ?? "" };
 }
 
-export default function SeoAdmin({ locale }: { locale: Locale }) {
+export default function SeoAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [paths, setPaths] = useState<string[]>([]);
   const [saved, setSaved] = useState<Saved[]>([]);

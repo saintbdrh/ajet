@@ -147,19 +147,19 @@ export default function SiteHeader({
   }, [open]);
 
   // The main sections of the one-page site, in page order. Merch sits inside the A-Jet Lounge section.
-  const primary: [string, string][] = [["home", pageText[mn ? "mn" : "en"].header.home]];
+  const primary: [string, string][] = [["home", pageText[locale].header.home]];
   // Pages of their own, after the home-section links: Plan Your Journey.
   const pages: [string, string][] = [
     [`/${locale}/estimate`, cms.navEstimate],
   ];
-  const contactLabel = pageText[mn ? "mn" : "en"].header.contact;
+  const contactLabel = pageText[locale].header.contact;
   // About Us: company profile, safety certificates and work with us. Fleet, Lounge and Social Media left this menu at the client's request
   // (December 2026); the fleet and the lounge are linked in the footer.
   const aboutLabel = cms.navAbout;
   const about: [string, string][] = [
-    [`/${locale}/about`, pageText[mn ? "mn" : "en"].header.companyProfile],
-    [`/${locale}/safety`, pageText[mn ? "mn" : "en"].header.safetyCertificates],
-    [`/${locale}/work`, pageText[mn ? "mn" : "en"].header.workWithUs],
+    [`/${locale}/about`, pageText[locale].header.companyProfile],
+    [`/${locale}/safety`, pageText[locale].header.safetyCertificates],
+    [`/${locale}/work`, pageText[locale].header.workWithUs],
   ];
   // `then`: where a click from the open menu leads (see follow); absent in the bar.
   const pageLink = ([href, label]: [string, string], className?: (on: boolean) => string | undefined, then?: string | true) =>
@@ -173,8 +173,8 @@ export default function SiteHeader({
   const sectionLink = (id: string, label: string, className?: string, then?: string | true) => (isHome
     ? <a key={id} href={`#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)} aria-current={active === id ? "location" : undefined}>{label}</a>
     : <Link key={id} href={`/${locale}#${id}`} className={className} onClick={then === undefined ? undefined : () => follow(then)}>{label}</Link>);
-  const bookNow = pageText[mn ? "mn" : "en"].header.bookNow;
-  const blogLabel = pageText[mn ? "mn" : "en"].header.blog;
+  const bookNow = pageText[locale].header.bookNow;
+  const blogLabel = pageText[locale].header.blog;
   const menuIndex = primary.length + pages.length + 1 + (hasBlog ? 1 : 0);
   // Book Now scrolls to the flight request form at the top of the home page.
   const bookHref = isHome ? "#booking" : `/${locale}#booking`;
@@ -219,7 +219,7 @@ export default function SiteHeader({
 
         {/* Desktop and larger tablets (800px and wider): the earlier header with the three main links and the request button. */}
         {/* No underline: the current page's link is in full white, the others dimmed until hovered (identity.css, "Motion" 11). */}
-        <nav className="hdr__nav fig-hdr__desktop" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation}>
+        <nav className="hdr__nav fig-hdr__desktop" aria-label={pageText[locale].header.mainNavigation}>
           {primary.map(([id, label]) => sectionLink(id, label, isHome && (active === id || active === "") ? "is-active" : undefined))}
           {sectionLink("charter", cms.navServices, (isHome && active === "charter") || isServicesRoute ? "is-active" : undefined)}
           {pages.map((page) => pageLink(page, (on) => (on ? "is-active" : undefined)))}
@@ -258,12 +258,12 @@ export default function SiteHeader({
               <path className="bar-top" d="M4 7h16" />
               <path className="bar-bottom" d="M4 17h16" />
             </svg>
-            <span>{open ? (pageText[mn ? "mn" : "en"].header.close) : (pageText[mn ? "mn" : "en"].header.menu)}</span>
+            <span>{open ? (pageText[locale].header.close) : (pageText[locale].header.menu)}</span>
           </button>
         </div>
       </div>
 
-      <nav id="site-menu" className="fig-hdr__panel" aria-label={pageText[mn ? "mn" : "en"].header.mainNavigation} hidden={!open}>
+      <nav id="site-menu" className="fig-hdr__panel" aria-label={pageText[locale].header.mainNavigation} hidden={!open}>
         <div className="fig-wrap fig-hdr__panel-inner">
           <ul className="fig-hdr__primary">
             {primary.map(([id, label], index) => <li key={id} style={row(index)}>{sectionLink(id, label, undefined, isHome ? id : true)}</li>)}

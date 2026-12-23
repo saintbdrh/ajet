@@ -64,20 +64,23 @@ export default async function RootLayout({ children, params }: { children: React
   const [cms, slots, banner, posts, services, uiCopy, styles] = await Promise.all([
     getSiteText(locale), getMediaSlots(), publicBanner(locale), getPublicBlogPosts(locale), getCharterServices(), getUiCopy(locale), getElementStyles(),
   ]);
+  // The website editor and the saved style rules work on the Mongolian and English pages only: they find an element by its stored
+  // wording, which a Chinese page does not show (lib/zh.ts).
+  const editLocale = locale === "zh" ? null : locale;
   const needsRecordFields = styles.some((rule) => rule.target.startsWith("text:db:"));
   const recordFieldsForStyles = await (async () => {
-    if (!needsRecordFields) return [];
+    if (!needsRecordFields || !editLocale) return [];
     const [fleet, destinations, db, cards] = await Promise.all([getFleet(), getDestinations(), getDatabase(), getHomeCards()]);
     const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
-    return editorRecordFields(locale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
+    return editorRecordFields(editLocale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
   })();
   // Visitors only need the fields that saved styles point at, plus any field showing the same words (they decide which key an
   // element binds to, so the occurrence numbers match the editor's). Sending every field made each page ~600 KB heavier.
   const styledKeys = new Set(styles.flatMap((rule) => /^text:(.+):\d+$/.exec(rule.target)?.slice(1) ?? []));
   const words = (value: string) => value.replace(/\s+/g, " ").trim();
   const styleFields = (() => {
-    if (!styledKeys.size) return [];
-    const all = [...editorFields(locale, cms), ...editorUiFields(locale, uiCopy), ...recordFieldsForStyles];
+    if (!styledKeys.size || !editLocale) return [];
+    const all = [...editorFields(editLocale, cms), ...editorUiFields(editLocale, uiCopy), ...recordFieldsForStyles];
     const styledWords = new Set(all.filter((field) => styledKeys.has(field.key)).map((field) => words(field.value)));
     return all.filter((field) => styledWords.has(words(field.value)));
   })();
@@ -100,7 +103,7 @@ export default async function RootLayout({ children, params }: { children: React
   // Reading the cookie is cheap; the Access check runs only when the cookie is present.
   let editor: ReactNode = null;
   let editorOwnsStyleBinding = false;
-  if ((await cookies()).get(EDIT_MODE_COOKIE)?.value === "1") {
+  if (editLocale && (await cookies()).get(EDIT_MODE_COOKIE)?.value === "1") {
     const authorization = await authorizeAdmin(await headers());
     if ("email" in authorization) {
       const canEdit = hasRole(authorization, "content_editor");
@@ -110,7 +113,7 @@ export default async function RootLayout({ children, params }: { children: React
           if (recordFieldsForStyles.length) return recordFieldsForStyles;
           const [fleet, destinations, db, cards] = await Promise.all([getFleet(), getDestinations(), getDatabase(), getHomeCards()]);
           const places = db ? (await listPlaces(db)).filter((place) => place.isPublished) : [];
-          return editorRecordFields(locale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
+          return editorRecordFields(editLocale, services, fleet, destinations, places, Object.values(cards).flat(), posts);
         })()
         : [];
       const savedHidden = canEdit ? await getSavedHidden() : {};
@@ -129,12 +132,12 @@ export default async function RootLayout({ children, params }: { children: React
       }));
       editor = (
         <SiteEditor
-          locale={locale}
+          locale={editLocale}
           email={authorization.email}
           readOnly={!canEdit}
-          fields={[...editorFields(locale, cms), ...editorUiFields(locale, uiCopy), ...recordFields]}
+          fields={[...editorFields(editLocale, cms), ...editorUiFields(editLocale, uiCopy), ...recordFields]}
           slots={editorSlots}
-          pages={editorPages(locale)}
+          pages={editorPages(editLocale)}
           pageGroups={editorPageGroups}
           styles={styles}
           savedHidden={savedHidden}
@@ -144,12 +147,12 @@ export default async function RootLayout({ children, params }: { children: React
   }
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className={`${textFace.variable} ${benzin.variable} ${figureSerif.variable}`}>
+    <html lang={locale === "zh" ? "zh-Hans" : locale} data-scroll-behavior="smooth" className={`${textFace.variable} ${benzin.variable} ${figureSerif.variable}`}>
       <body className="site">
         <UiTextScope locale={locale} copy={uiCopy}>
         <div id="top" />
         <JsonLd data={organizationJsonLd(locale, { phone: contactPhones(phone)[0]?.label, email })} />
-        <a className="skip-link" href="#main-content">{pageText[locale === "mn" ? "mn" : "en"].layout.skipToContent}</a>
+        <a className="skip-link" href="#main-content">{pageText[locale].layout.skipToContent}</a>
         <ScrollMotion />
         <SiteHeader
           locale={locale}
@@ -163,7 +166,7 @@ export default async function RootLayout({ children, params }: { children: React
         <SiteFooter locale={locale} brand={BRAND} d={d} cms={cms} phone={phone} email={email} credits={credits} />
         <MediaSlotOverrides slots={slots} locale={locale} />
         {!editorOwnsStyleBinding && styles.length > 0 && <ElementStyleScope locale={locale} fields={styleFields} pageGroups={editorPageGroups} rules={styles} />}
-        {banner && <SiteBanner {...banner} closeLabel={pageText[locale === "mn" ? "mn" : "en"].layout.close} />}
+        {banner && <SiteBanner {...banner} closeLabel={pageText[locale].layout.close} />}
         {features.plusMenu && <PlusMenu locale={locale} phone={phone} facebook={cms.socialFacebook} />}
         {editor}
         </UiTextScope>

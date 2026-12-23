@@ -75,6 +75,11 @@ const retiredKeys = [
   'serviceCharterName', 'serviceCateringName', 'servicePhotographyName',
   // The Careers link of the About page, removed with its four page links (the menu says "Work with us" from its own text; December 2026).
   'navCareers',
+  // The separate Fleet page and its footer link, removed at the client's request (23 December 2026).
+  // The /blog page's introduction, removed with the page (23 December 2026).
+  'blogPageIntro',
+  'navFleet', 'fleetKicker', 'fleetIntro', 'fleetNoPhoto', 'fleetEmpty', 'fleetGalleryKicker', 'fleetGalleryTitle', 'fleetGalleryHint',
+  'guideKicker', 'guideTitle', 'guideLink', 'guide1Question', 'guide1Answer', 'guide2Question', 'guide2Answer', 'guide3Question', 'guide3Answer',
 ];
 
 function walk(dir) {

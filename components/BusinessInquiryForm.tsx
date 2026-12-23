@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import RequestChallenge from "@/components/RequestChallenge";
 import SubmitButton, { submitState } from "@/components/SubmitButton";
 import { shake, SUCCESS_HOLD_MS } from "@/lib/motion";
-import type { Locale } from "@/lib/i18n";
+import { textLocale, type Locale } from "@/lib/i18n";
 import { requestFeedback } from "@/lib/request-feedback";
 import { requestId } from "@/lib/request-id";
 import { workText } from "@/lib/work-text";
@@ -34,7 +34,7 @@ export default function BusinessInquiryForm({ locale, kind, note }: { locale: Lo
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idempotencyKey: idempotencyKey.current ?? (idempotencyKey.current = requestId()),
-          kind, locale,
+          kind, locale: textLocale(locale),
           name: text("name"), organization: text("organization"), email: text("email"), phone: text("phone"),
           interest: text("interest"), message: text("message"), consent: form.get("consent") === "on",
           website: text("website"), token: form.get("cf-turnstile-response") ?? undefined,

@@ -55,7 +55,7 @@
   --ajet-type-display-m: clamp(1.55rem, 1.15rem + 1.4vw, 2.4rem); /* section headings */
   --ajet-type-display-s: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); /* small headings */
   --ajet-type-lede: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --ajet-type-label: 0.625rem;
+  --ajet-type-label: 0.75rem; /* 12px, the smallest text on the site (was 10px until 23 December 2026) */
   --ajet-type-action: 0.875rem;
 
   /* Three corner radii only: controls and inputs, panels and images, pills. */
@@ -69,4 +69,12 @@
   --ajet-dur-fast: 150ms; /* press, colour */
   --ajet-dur-base: 300ms; /* hover, underline */
   --ajet-dur-slow: 450ms; /* menus, page transitions */
+}
+
+/* Chinese pages (/zh): Benzin and Manrope have no Chinese characters, so Chinese is set in the device's own Chinese typeface, with
+   the Latin letters and figures still in Benzin and Manrope (client, 23 December 2026). */
+:root:lang(zh-Hans) {
+  --ajet-font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --ajet-font-body: var(--font-text), var(--ajet-font-zh);
+  --ajet-font-display: var(--font-benzin, var(--font-text)), var(--ajet-font-zh);
 }

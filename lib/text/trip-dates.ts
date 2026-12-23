@@ -1,7 +1,8 @@
 // The date picker of the booking forms (components/booking/TripDates.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const tripDatesText = {
+export const tripDatesText = withZh({
   mn: {
     dates: "Огноо", choose: "Огноо сонгох", returnQ: "буцах өдөр?", prev: "Өмнөх сар", next: "Дараагийн сар", clear: "Огноо арилгах", done: "Дуусгах",
     pickDep: "Нисэх өдрөө сонгоно уу", pickRet: "Буцах өдрөө сонгоно уу", today: "өнөөдөр",
@@ -18,7 +19,7 @@ export const tripDatesText = {
     mon: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], wdShort: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("tripDates", tripDatesText);

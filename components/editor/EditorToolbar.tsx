@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import type { EditorPage } from "@/lib/editor-fields";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { editorText } from "./strings";
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   email: string;
   /** Current path without the locale prefix, e.g. "/fleet". */
   path: string;
@@ -44,7 +44,7 @@ export default function EditorToolbar({
   onNavigate, onHighlight, onUndo, onRedo, onCompare, onReview, onDiscard, onPublish,
 }: Props) {
   const known = pages.some((page) => page.path === path);
-  const other: Locale = locale === "mn" ? "en" : "mn";
+  const other: TextLocale = locale === "mn" ? "en" : "mn";
   const showDraft = !readOnly && (count > 0 || canUndo || canRedo);
 
   return (

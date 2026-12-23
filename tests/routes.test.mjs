@@ -23,7 +23,7 @@ test('The built-in lake tour matches what was published before routes became edi
 });
 
 test('A tour shows the stops of the chosen version, in order', () => {
-  assert.deepEqual(tourStops(defaultLakeTour, 'en', 'city'), ['ZMUB (Ulaanbaatar)', 'Central Ulaanbaatar', 'Yestiin hot springs', 'Minj River area', 'Khagiin Khar Lake', 'Central Ulaanbaatar', 'ZMUB']);
+  assert.deepEqual(tourStops(defaultLakeTour, 'en', 'city'), ['ZMUB (Ulaanbaatar)', 'Central Ulaanbaatar', 'Yestiin hot springs', 'Kherkhluur', 'Minj River area', 'Khagiin Khar Lake', 'Central Ulaanbaatar', 'ZMUB']);
   const shuffled = { ...defaultLakeTour, stops: [...defaultLakeTour.stops].reverse() };
   assert.deepEqual(tourStops(shuffled, 'en', 'tuul'), tourStops(defaultLakeTour, 'en', 'tuul'), 'order follows the position, not the list');
 });

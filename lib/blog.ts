@@ -7,6 +7,7 @@ import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase, type Database } from "@/lib/db";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
+import { loc, zhBody } from "@/lib/zh";
 
 // Blog posts from Postgres (table blog_posts, migration 0034). The admin Blog screen reads every post; visitors get the published
 // ones, newest first, through the shared public-content cache (every admin save calls revalidatePublicContent()). Without a
@@ -57,13 +58,14 @@ const publishedPosts = unstable_cache(async (): Promise<BlogPost[]> => {
 export async function getPublicBlogPosts(locale: Locale): Promise<PublicBlogPost[]> {
   let posts: BlogPost[];
   try { posts = await publishedPosts(); } catch (error) { console.error("[blog] Posts unavailable", error); return []; }
-  const mn = locale === "mn";
   const badge = await getPartnerBadges();
+  // Chinese pages show the Chinese of the English post where lib/zh-phrases.ts has it (lib/zh.ts).
+  const text = (mn: string, en: string) => loc({ mn, en }, locale);
   return posts.map((post) => {
-    const title = mn ? post.titleMn : post.titleEn;
+    const title = text(post.titleMn, post.titleEn);
     return {
-      id: post.id, title, body: mn ? post.bodyMn : post.bodyEn, date: post.publishedAt,
-      image: post.imageKey ? { src: mediaUrl(post.imageKey), alt: (mn ? post.altMn : post.altEn) || title, objectPosition: `${post.focalX}% ${post.focalY}%` } : null,
+      id: post.id, title, body: zhBody(post.bodyMn, post.bodyEn, locale), date: post.publishedAt,
+      image: post.imageKey ? { src: mediaUrl(post.imageKey), alt: text(post.altMn, post.altEn) || title, objectPosition: `${post.focalX}% ${post.focalY}%` } : null,
       partner: badge(post.partnerId),
     };
   });

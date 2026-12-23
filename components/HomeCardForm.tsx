@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 import ImagePicker from "@/components/ImagePicker";
 import { adminText, type AdminCopyKey } from "@/lib/admin-dictionary";
 import { blankHomeCard, type DestinationCard, type HomeCardContent, type HomeCardList, type StatCard } from "@/lib/home-cards";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 // The form for a card staff add to the home page, in the website editor's Sections panel: a Popular Destinations panel (photo, title,
 // text, link) or a figure (number and caption). Saving and removing are done by the caller (components/WebsiteEditor.tsx).
 
 type Props<L extends HomeCardList> = {
-  locale: Locale; list: L; content: HomeCardContent[L] | null; busy: boolean;
+  locale: TextLocale; list: L; content: HomeCardContent[L] | null; busy: boolean;
   onSave: (content: HomeCardContent[L]) => void; onCancel: () => void; onRemove?: () => void;
 };
 

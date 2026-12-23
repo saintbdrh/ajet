@@ -1,7 +1,8 @@
 // The place picker with aimags and soums (components/booking/LocationPicker.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const locationPickerText = {
+export const locationPickerText = withZh({
   mn: {
     choose: "Байршил сонгох", search: "Аймаг, сум, дүүргээр хайх", soums: "Сумууд", districts: "Дүүргүүд", back: "Бүх аймаг",
     whole: "бүхэлдээ", custom: "Өөр байршил оруулах", customTitle: "Өөр байршил", name: "Байршлын нэр", namePh: "Жишээ: Хагийн Хар нуур",
@@ -22,7 +23,7 @@ export const locationPickerText = {
     mapUse: "Use this point", mapPoint: "Point on the map", needPoint: "Please choose a point on the map.",
     mapNote: "A point on the map is not an approved landing site. Our team checks where we can land.",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("locationPicker", locationPickerText);

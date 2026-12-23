@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 import { apiRequest } from "@/lib/api-client";
 
@@ -54,7 +54,7 @@ const words = {
   },
 };
 
-export default function NotificationsAdmin({ locale }: { locale: Locale }) {
+export default function NotificationsAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [recent, setRecent] = useState<Message[]>([]);

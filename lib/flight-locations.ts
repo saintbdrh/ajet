@@ -7,6 +7,7 @@
 import type { Locale } from "@/lib/i18n";
 import { mongoliaLocations, type LocationArea } from "@/lib/mongolia-locations";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { loc, withZh } from "@/lib/zh";
 
 export type FlightLocation = {
   /** A stable id for this entry in the form (not the place): reordering keeps it, so React and the request keep each stop's identity. */
@@ -63,7 +64,7 @@ export function internationalPlace(id: string, country: CountryId, city: string,
   const entry = internationalCountries.find((item) => item.id === country);
   if (!entry) return null;
   const town = city.replace(/\s+/g, " ").trim().slice(0, 80);
-  return { id, type: "custom", locationName: town ? `${town}, ${entry[locale]}` : entry[locale], region: entry[locale] };
+  return { id, type: "custom", locationName: town ? `${town}, ${loc(entry, locale)}` : loc(entry, locale), region: loc(entry, locale) };
 }
 
 /** Resorts and camps people fly to, offered as their own list in the place picker (the team confirms each landing). */
@@ -76,15 +77,17 @@ export const resortPlaces = [
 
 export const areaByCode = new Map(mongoliaLocations.map((area) => [area.code, area]));
 
-const unitWord = { mn: { aimag: "аймаг", sub: "сум", district: "дүүрэг" }, en: { aimag: "Province", sub: "Soum", district: "District" } } as const;
+const unitWord = withZh({ mn: { aimag: "аймаг", sub: "сум", district: "дүүрэг" }, en: { aimag: "Province", sub: "Soum", district: "District" } } as const);
 
 /** The readable name of an area or one of its soums/districts. */
 export function placeName(area: LocationArea, subCode: string | undefined, locale: Locale): string {
   const sub = subCode ? area.subs.find((item) => item.code === subCode) : undefined;
   const words = unitWord[locale];
-  if (!sub) return area.kind === "capital" ? area[locale] : `${area[locale]} ${words.aimag}`;
   const subWord = area.kind === "capital" ? words.district : words.sub;
-  return `${sub[locale]} ${subWord}, ${area[locale]}`;
+  // Chinese writes the larger place first and without spaces: 中央省 · 宗莫德苏木 → "中央省宗莫德苏木".
+  if (locale === "zh") return `${loc(area, locale)}${area.kind === "capital" ? "" : words.aimag}${sub ? `${loc(sub, locale)}${subWord}` : ""}`;
+  if (!sub) return area.kind === "capital" ? loc(area, locale) : `${loc(area, locale)} ${words.aimag}`;
+  return `${loc(sub, locale)} ${subWord}, ${loc(area, locale)}`;
 }
 
 /** An administrative place from its codes, or null when the codes are not in the list. */
@@ -131,7 +134,7 @@ function placeOptions(locale: Locale): SearchOption[] {
     options.push({ key: area.code, provinceCode: area.code, label: placeName(area, undefined, locale), hint: "", area: true, names: areaNames, within: [] });
     for (const sub of area.subs) {
       options.push({
-        key: sub.code, provinceCode: area.code, soumCode: sub.code, label: placeName(area, sub.code, locale), hint: area[locale], area: false,
+        key: sub.code, provinceCode: area.code, soumCode: sub.code, label: placeName(area, sub.code, locale), hint: loc(area, locale), area: false,
         names: [fold(sub.mn), fold(sub.en)], within: areaNames,
       });
     }

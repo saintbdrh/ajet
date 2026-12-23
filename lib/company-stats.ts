@@ -3,10 +3,11 @@
 // Each entry says where its figure comes from. Figures the owner edits live on the admin Text screen (key facts fact1–fact8) and
 // are shown only when filled in, so a missing figure is hidden, never shown as 0. The aircraft and its seats come from the Fleet data.
 import type { SiteText } from "@/lib/cms-fields";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { loc } from "@/lib/zh";
 
-type L = Record<Locale, string>;
+type L = Record<TextLocale, string>;
 // The figure (and, without `label`, its caption) from the Text screen.
 type StatSource = { kind: "fact"; value: keyof SiteText; label?: L };
 
@@ -38,14 +39,14 @@ export function companyStats(cms: SiteText, locale: Locale): { id: string; value
   const figures = shown.flatMap((id) => {
     const { source } = companyStatsConfig.find((entry) => entry.id === id)!;
     const value = String(cms[source.value] ?? "").trim();
-    const caption = source.label?.[locale] ?? String(cms[captionOf[source.value] ?? source.value] ?? "").trim();
+    const caption = loc(source.label, locale) ?? String(cms[captionOf[source.value] ?? source.value] ?? "").trim();
     return value && caption ? [{ id, value, label: caption }] : [];
   });
   return [
     ...figures,
-    { id: "seats", value: seatsFigure[locale], label: seatsCaption[locale], wide: true },
+    { id: "seats", value: loc(seatsFigure, locale), label: loc(seatsCaption, locale), wide: true },
     // "Airbus EC145" is other fields' wording too: name this one for the on-site editor (its key in "All other text").
-    { id: "aircraft", value: aircraftFigure[locale], label: aircraftCaption[locale], wide: true, field: "uiCompanyStatsAircraftAircraftFigure" },
+    { id: "aircraft", value: loc(aircraftFigure, locale), label: loc(aircraftCaption, locale), wide: true, field: "uiCompanyStatsAircraftAircraftFigure" },
   ];
 }
 

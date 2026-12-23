@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 import { apiRequest as call } from "@/lib/api-client";
 
@@ -61,7 +61,7 @@ const words = {
 };
 
 /** Owners' settings: company details, the connected services with test buttons, the sent-messages log and the audit log. */
-export default function SettingsAdmin({ locale }: { locale: Locale }) {
+export default function SettingsAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [view, setView] = useState<View>("company");
   const [error, setError] = useState("");
@@ -82,7 +82,7 @@ export default function SettingsAdmin({ locale }: { locale: Locale }) {
     let current = true;
     const fail = (cause: unknown) => { if (current) setError(cause instanceof Error ? cause.message : w.failed); };
     if (view === "company") {
-      call<{ values: Record<Locale, Record<string, string>> }>("/api/admin/content", undefined, { cache: "no-store" }).then((data) => {
+      call<{ values: Record<TextLocale, Record<string, string>> }>("/api/admin/content", undefined, { cache: "no-store" }).then((data) => {
         if (current) setCompany({ phone: data.values.mn.contactPhone ?? data.values.en.contactPhone ?? "", email: data.values.mn.contactEmail ?? data.values.en.contactEmail ?? "", addressMn: data.values.mn.footerAddress ?? "", addressEn: data.values.en.footerAddress ?? "" });
       }).catch(fail);
     } else if (view === "integrations") {

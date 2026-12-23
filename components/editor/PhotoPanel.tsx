@@ -4,7 +4,7 @@ import { photoLabels } from "@/lib/photo-slots";
 import { useRef, useState } from "react";
 import type { EditorSlot } from "@/lib/editor-fields";
 import type { ElementStyle } from "@/lib/element-styles";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { optimizedImage, uploadFile } from "@/lib/media-upload";
 import { editorText } from "./strings";
@@ -12,7 +12,7 @@ import StyleControls from "./StyleControls";
 import type { PhotoDraft } from "./types";
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   slot: EditorSlot;
   saving: boolean;
   error: string;

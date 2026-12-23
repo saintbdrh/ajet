@@ -10,13 +10,13 @@ import { PassengerWheel, TimeWheel } from "@/components/booking/WheelFields";
 import RequestChallenge from "@/components/RequestChallenge";
 import SubmitButton, { submitState } from "@/components/SubmitButton";
 import TileSlideshow from "@/components/sections/TileSlideshow";
-import { resortCards, shortSite, transferVehicles, type CharterService, type CharterServiceId } from "@/lib/charter-services";
+import { resortCards, shortSite, type CharterService, type CharterServiceId } from "@/lib/charter-services";
 import {
   administrativePlace, DEPARTURE_TIMES, internationalCountries, internationalPlace, MAX_PASSENGERS, MAX_STOPS, nightNote, placeKey,
   SEATS_PER_HELICOPTER, type CountryId, type FlightLocation, type FlightScope,
 } from "@/lib/flight-locations";
 import { growClose, growOpen } from "@/lib/grow-open";
-import type { Locale } from "@/lib/i18n";
+import { textLocale, type Locale } from "@/lib/i18n";
 import { flagInvalid, SUCCESS_HOLD_MS } from "@/lib/motion";
 import { partners, type PartnerId } from "@/lib/partners";
 import { requestFeedback } from "@/lib/request-feedback";
@@ -29,6 +29,7 @@ import { quickBookText } from "@/lib/text/quick-book";
 import { tripTimeText } from "@/lib/text/trip-time";
 import { pageText } from "@/lib/text/page-text";
 import { serviceRequestText } from "@/lib/text/service-request";
+import { loc } from "@/lib/zh";
 
 // The one flight request (approved 14 December 2026). The same form opens from the hero bar, "Book Now", every #booking link, each
 // service's Book button and the /quote page. On top the service; under it only the destination changes with the service (an airport
@@ -44,7 +45,7 @@ type Extra = (typeof EXTRAS)[number];
 // Each extra's card photo is the "choice-<id>" slot (admin Photos), so one upload changes every place it shows.
 type ExtraPhoto = { src: string; alt: string; style: CSSProperties; "data-slot": string };
 export type ExtraPhotos = Partial<Record<Extra, ExtraPhoto>>;
-const EXTRA_PARTNER: Partial<Record<Extra, string>> = { camper: "The Apollo", photography: "March Nine" };
+const EXTRA_PARTNER: Partial<Record<Extra, string>> = { catering: "The Apollo", camper: "The Apollo", photography: "March Nine" };
 
 export type RequestService = "charter" | CharterServiceId;
 /** What another part of the site can fill in: the service, chosen places (the hero bar), destinations by name (a tour, the planner, a
@@ -70,7 +71,7 @@ export function ServiceRequestButton({ serviceId, className, children }: { servi
 /** "Partner" with the partner's light logo straight on the dark ground, for a service run with a partner (several ids: one logo each). */
 export function PartnerBadge({ locale, id }: { locale: Locale; id: PartnerId | PartnerId[] }) {
   const ids = Array.isArray(id) ? id : [id];
-  const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
+  const words = pageText[locale].serviceRequest;
   return (
     <p className="partner-badge">
       <span className="partner-badge__label">{ids.length > 1 ? words.partners : words.partner}</span>
@@ -152,30 +153,21 @@ function Pills({ label, options, value, onChange, invalid, field }: {
   );
 }
 
-/** Photo cards for the resorts or the cars: one radio per card. */
-function PhotoChoice({ label, items, value, onChange, invalid, kind, field }: {
-  label: string; items: { id: string; name: string; small?: string; photos: string[] }[]; value: string; onChange: (name: string) => void;
-  invalid?: boolean; kind: "resort" | "vehicle"; field: string;
+/** Photo cards for the resorts: one radio per card. */
+function PhotoChoice({ label, items, value, onChange, invalid, field }: {
+  label: string; items: { id: string; name: string; photos: string[] }[]; value: string; onChange: (name: string) => void;
+  invalid?: boolean; field: string;
 }) {
   return (
     <div className="sr-field sr-wide" data-field={field} data-invalid={invalid || undefined}>
       <span className="sr-label">{label}</span>
-      <div className={`${kind}-cards`} role="radiogroup" aria-label={label}>
+      <div className="resort-cards" role="radiogroup" aria-label={label}>
         {items.map((item, index) => (
-          <button key={item.id} type="button" className={`${kind}-card`} role="radio" aria-checked={value === item.name} onClick={() => onChange(item.name)}>
-            {kind === "resort" ? (
-              <>
-                <span className="resort-card__media" aria-hidden="true">
-                  {item.photos.length > 0 && <TileSlideshow className="resort-card__photo" images={item.photos} alt="" intervalMs={3600} delayMs={index * 700} />}
-                </span>
-                <span className="resort-card__name">{item.name}</span>
-              </>
-            ) : (
-              <>
-                <img className="vehicle-card__photo" src={item.photos[0]} alt="" width="800" height="450" loading="lazy" />
-                <span className="vehicle-card__text"><span className="vehicle-card__name">{item.name}</span><small>{item.small}</small></span>
-              </>
-            )}
+          <button key={item.id} type="button" className="resort-card" role="radio" aria-checked={value === item.name} onClick={() => onChange(item.name)}>
+            <span className="resort-card__media" aria-hidden="true">
+              {item.photos.length > 0 && <TileSlideshow className="resort-card__photo" images={item.photos} alt="" intervalMs={3600} delayMs={index * 700} />}
+            </span>
+            <span className="resort-card__name">{item.name}</span>
           </button>
         ))}
       </div>
@@ -194,7 +186,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
   const t = charterFormText[locale];
   const s = serviceRequestText[locale];
   const closeLabel = locationPickerText[locale].close;
-  const words = pageText[locale === "mn" ? "mn" : "en"].serviceRequest;
+  const words = pageText[locale].serviceRequest;
   const ub = () => administrativePlace("from", "ulaanbaatar", undefined, locale);
   const first: RequestService = initial.service && (initial.service === "charter" || services.some((item) => item.id === initial.service)) ? initial.service : "charter";
 
@@ -245,18 +237,17 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
     setFrom(startsInUb(next) ? ub() : null); setStops([{ id: "stop-0", place: null }]);
     if (next === "air-ambulance") setCount(0);
     else if (service === "air-ambulance") setCount(1);
-    if (next === "guest-transfers") setExtras([]);
     if (next === "photo-film") setExtras((current) => current.filter((item) => item !== "photography"));
   };
 
   const svc = services.find((item) => item.id === service);
   const abroad = service === "charter" && scope === "international";
   const people = service === "air-ambulance" ? 1 + count : count;
-  const airportSites = svc?.groups?.[0]?.items.map((item) => item[locale]) ?? [];
-  const citySites = svc?.groups?.[1]?.items.map((item) => item[locale]) ?? [];
+  const airportSites = svc?.groups?.[0]?.items.map((item) => loc(item, locale)) ?? [];
+  const citySites = svc?.groups?.[1]?.items.map((item) => loc(item, locale)) ?? [];
   const toCity = choice.direction !== "toAirport";
   const withTerelj = choice.terelj !== "off";
-  const shownExtras = service === "guest-transfers" ? [] : EXTRAS.filter((id) => !(service === "photo-film" && id === "photography"));
+  const shownExtras = EXTRAS.filter((id) => !(service === "photo-film" && id === "photography"));
 
   /** Checks the answers and builds what /api/quote expects, or names every missing answer (all are marked at once). */
   function build(): { body: Record<string, unknown> } | { problem: string; fields: string[] } {
@@ -304,7 +295,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
         const start = ub();
         body = start && placeKey(start) !== placeKey(from)
           ? { service: "charter", departure: start, stops: [from], tripType: "round-trip" }
-          : { service: "charter", from: from.locationName, to: `${from.locationName} · ${svc?.title[locale] ?? ""}`.slice(0, 120), roundTrip: false };
+          : { service: "charter", from: from.locationName, to: `${from.locationName} · ${loc(svc?.title, locale) ?? ""}`.slice(0, 120), roundTrip: false };
         break;
       }
       case "scenic-tour":
@@ -316,15 +307,6 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
         if (!from || !choice.resort) break;
         body = { service: "charter", departure: from, stops: [named(choice.resort)], tripType: "one-way" };
         break;
-      case "guest-transfers": {
-        // A ground transfer by car: sent as the vehicle request with the transfers extra (lib/journey.ts).
-        const pickup = (choice.pickup ?? "").trim();
-        need(choice.vehicle, "vehicle", s.needVehicle); need(pickup.length >= 2, "pickup", s.needPickup); need(choice.drop, "drop");
-        if (!choice.vehicle || pickup.length < 2 || !choice.drop) break;
-        lines.push(`${s.vehicle}: ${choice.vehicle}`);
-        body = { service: "vehicle", extras: ["transfers"], from: pickup.slice(0, 120), to: choice.drop, roundTrip: false };
-        break;
-      }
       case "hunting":
         need(from, "from", s.needPlace); need(stops[0].place, "area", s.needPlace);
         if (!from || !stops[0].place) break;
@@ -336,10 +318,10 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
     need(/^[0-9+()\-\s]{6,30}$/.test(contact.phone.trim()), "phone", t.needPhone);
     need(!contact.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()), "email", t.needEmail);
     if (missing.length) return { problem: missing.length > 1 ? s.needAll : missing[0].problem, fields: missing.map((item) => item.field) };
-    const note = [svc?.title[locale], ...lines, notes.trim()].filter(Boolean).join("\n").slice(0, 1000);
+    const note = [loc(svc?.title, locale), ...lines, notes.trim()].filter(Boolean).join("\n").slice(0, 1000);
     return {
       body: {
-        ...body, extras: [...new Set([...((body.extras as string[] | undefined) ?? []), ...extras])], locale, date, time, pax: people,
+        ...body, extras: [...new Set([...((body.extras as string[] | undefined) ?? []), ...extras])], locale: textLocale(locale), date, time, pax: people,
         name: contact.name.trim(), phone: contact.phone.trim(), email: contact.email.trim(), notes: note,
       },
     };
@@ -400,9 +382,9 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
         options={(side === "airport" ? airportSites : citySites).map((site) => ({ value: site, label: shortSite(site), hint: shortSite(site) === site ? undefined : site }))} />
     </div>
   );
-  const countLabel = service === "air-ambulance" ? s.companions : service === "photo-film" ? s.crew : service === "special-events" || service === "guest-transfers" ? s.guests : t.pax;
+  const countLabel = service === "air-ambulance" ? s.companions : service === "photo-film" ? s.crew : service === "special-events" ? s.guests : t.pax;
   const notesLabel = service === "airport-express" ? s.flight : service === "air-ambulance" ? s.condition : service === "photo-film" ? s.brief
-    : service === "special-events" ? s.wishes : service === "guest-transfers" ? s.transferNote : service === "hunting" ? s.organiser : t.notes;
+    : service === "special-events" ? s.wishes : service === "hunting" ? s.organiser : t.notes;
 
   // Only this part changes with the service.
   let destination: ReactNode = null;
@@ -418,7 +400,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
           {abroad ? (
             <div className="sr-field" data-field="country">
               <OptionPicker label={t.to} value={country} placeholder={t.country} invalid={bad("country")} closeLabel={closeLabel}
-                options={internationalCountries.map((item) => ({ value: item.id, label: item[locale], hint: item.hint[locale], flag: `/img/flags/${item.id}.svg` }))}
+                options={internationalCountries.map((item) => ({ value: item.id, label: loc(item, locale), hint: loc(item.hint, locale), flag: `/img/flags/${item.id}.svg` }))}
                 onChange={(value) => { changed("country"); setCountry(value as CountryId); }} />
             </div>
           ) : stops.map((stop, index) => (
@@ -488,21 +470,8 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
       destination = (
         <>
           {fromField()}
-          <PhotoChoice kind="resort" field="resort" label={s.resort} value={choice.resort ?? ""} onChange={(value) => pick("resort", value)} invalid={bad("resort")}
-            items={resortCards.map((resort) => ({ id: resort.id, name: resort.name[locale], photos: resort.photos }))} />
-        </>
-      );
-      break;
-    case "guest-transfers":
-      destination = (
-        <>
-          <PhotoChoice kind="vehicle" field="vehicle" label={s.vehicle} value={choice.vehicle ?? ""} onChange={(value) => pick("vehicle", value)} invalid={bad("vehicle")}
-            items={transferVehicles.map((vehicle) => ({ id: vehicle.id, name: vehicle.name[locale], small: vehicle.kind[locale], photos: [vehicle.image] }))} />
-          <label className="bk-notes sr-wide" data-field="pickup" data-invalid={bad("pickup") || undefined}>{s.pickupPlace}
-            <input value={choice.pickup ?? ""} maxLength={120} placeholder={s.pickupPh} onChange={(event) => pick("pickup", event.target.value)} />
-          </label>
-          <Pills label={s.dropPlace} field="drop" value={choice.drop ?? ""} onChange={(value) => pick("drop", value)} invalid={bad("drop")}
-            options={(svc?.groups?.[0]?.items ?? []).map((item) => ({ id: item[locale], label: item[locale] }))} />
+          <PhotoChoice field="resort" label={s.resort} value={choice.resort ?? ""} onChange={(value) => pick("resort", value)} invalid={bad("resort")}
+            items={resortCards.map((resort) => ({ id: resort.id, name: loc(resort.name, locale), photos: resort.photos }))} />
         </>
       );
       break;
@@ -515,7 +484,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
     <form className="sr-form rq nf" onSubmit={submit} noValidate aria-label={t.title}>
       <div className="sr-field rq-service">
         <OptionPicker label={t.servicePrompt} value={service} closeLabel={closeLabel} onChange={(value) => chooseService(value as RequestService)}
-          options={[{ value: "charter", label: t.charter }, ...services.map((item) => ({ value: item.id, label: (t.serviceNames as Partial<Record<CharterServiceId, string>>)[item.id] ?? item.title[locale] }))]} />
+          options={[{ value: "charter", label: t.charter }, ...services.map((item) => ({ value: item.id, label: (t.serviceNames as Partial<Record<CharterServiceId, string>>)[item.id] ?? loc(item.title, locale) }))]} />
       </div>
 
       <div className="sr-grid">{destination}</div>
@@ -527,7 +496,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
         </div>
         <div className="sr-field">
           <TimeWheel locale={locale} label={t.time} flexible={t.flexible} times={DEPARTURE_TIMES} value={time}
-            note={nightNote[locale]} onChange={(next) => { changed(); setTime(next); }} />
+            note={loc(nightNote, locale)} onChange={(next) => { changed(); setTime(next); }} />
         </div>
         <div className="sr-field">
           <PassengerWheel label={countLabel} title={countLabel} note={countLabel === t.pax ? quickBookText[locale].paxMax.replace("{max}", String(MAX_PASSENGERS)) : undefined}
@@ -535,20 +504,18 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
             value={count} onChange={(next) => { changed(); setCount(next); }} />
         </div>
       </div>
-      {service !== "guest-transfers" && people > SEATS_PER_HELICOPTER && <p className="cf-notice">{t.both}</p>}
+      {people > SEATS_PER_HELICOPTER && <p className="cf-notice">{t.both}</p>}
 
       <div className="bk-fields">
         <label data-field="name" data-invalid={bad("name") || undefined}>{t.name}<input autoComplete="name" maxLength={80} value={contact.name} onChange={(event) => { changed("name"); setContact({ ...contact, name: event.target.value }); }} /></label>
         <label data-field="phone" data-invalid={bad("phone") || undefined}>{t.phone}<input type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="9911 2233" value={contact.phone} onChange={(event) => { changed("phone"); setContact({ ...contact, phone: event.target.value }); }} /></label>
         <label data-field="email" data-invalid={bad("email") || undefined}>{s.email}<input type="email" autoComplete="email" maxLength={120} placeholder="name@example.com" value={contact.email} onChange={(event) => { changed("email"); setContact({ ...contact, email: event.target.value }); }} /></label>
       </div>
-      {/* Starts open when the link that opened the form already chose an extra or wrote a note, so nothing chosen is hidden. */}
-      <details className="rq-more" open={!!(initial.extras?.length || initial.note)}>
-        <summary>{t.moreOptions}</summary>
+      {/* The extras and the note are always in view, with no heading or fold above them (client, 23 December 2026). */}
+      <div className="rq-more">
         <div className="rq-more__body">
           {shownExtras.length > 0 && (
-            <fieldset className="bk-addons cf-extras">
-              <legend>{t.extras}</legend>
+            <fieldset className="bk-addons cf-extras" aria-label={t.extras}>
               <div className="cf-extras__grid">
                 {shownExtras.map((id) => {
                   const photo = extraPhotos[id];
@@ -574,7 +541,7 @@ export default function RequestForm({ locale, replyTime, services, extraPhotos =
           <label className="bk-notes">{notesLabel}<textarea rows={3} maxLength={900} placeholder={service === "special-events" ? s.occasionPh : service === "charter" ? t.notesPh : undefined}
             value={notes} onChange={(event) => { changed(); setNotes(event.target.value); }} /></label>
         </div>
-      </details>
+      </div>
 
       {SITE_KEY && <RequestChallenge key={attempt} siteKey={SITE_KEY} />}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />

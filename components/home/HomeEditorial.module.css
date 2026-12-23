@@ -158,7 +158,7 @@
   margin: 20px 0 0;
   overflow: hidden;
   color: rgb(255 255 255 / 84%);
-  font-size: 1rem; /* body, 16px */
+  font-size: var(--nd-body, 1rem); /* body: 16px on phones, 18px at 1440 (identity.css, "Readable text") */
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -191,6 +191,23 @@
   margin-top: 0;
 }
 
+/* "Read more" in the same place on every story and partner panel, phone to desktop (23 December 2026): the words fill the panel's
+   height and the link sits at its foot, so a longer title or text no longer moves it. */
+.blogStoryList .destinationRow {
+  align-items: stretch;
+}
+
+.blogStoryList .destinationCopy {
+  display: flex;
+  flex-direction: column;
+}
+
+.blogStoryList .destinationCopy > .destinationLink {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
 /* Wider than a phone: the stories are the wide panels of the destinations, three in view, the rest a scroll down inside the
    section with a thin gold bar beside it (client, 22 December 2026). At either end the page carries on scrolling. */
 @media (min-width: 761px) {
@@ -209,21 +226,38 @@
     gap: var(--story-gap);
   }
 
+  /* A panel grows when its words need more room, so the label and "Read more" are never cut off (23 December 2026); with short
+     titles all three stay the same height. */
   .blogStoryList .destinationRow {
     min-height: var(--story-h);
-    height: var(--story-h);
     scroll-snap-align: start;
   }
 
   .blogStoryList .destinationCopy {
+    width: 48%;
     padding-block: 24px;
+  }
+
+  .blogStoryList .destinationEyebrow {
+    margin-bottom: 12px;
+  }
+
+  .blogStoryList .destinationCopy h3 {
+    font-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.75rem);
   }
 
   .blogStoryList .destinationDescription {
     display: -webkit-box;
+    margin-top: 12px;
     overflow: hidden;
+    line-height: 1.6;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .blogStoryList .destinationLink {
+    margin-top: 16px;
   }
 }
 
@@ -295,19 +329,12 @@
   line-height: 1.1;
 }
 
-.loungeCopy > p:not(.loungeEyebrow):not(.loungeStatus) {
+.loungeCopy > p:not(.loungeEyebrow) {
   max-width: 42ch;
   margin: 24px 0 0;
   color: rgb(255 255 255 / 84%);
-  font-size: 1rem; /* body, 16px */
+  font-size: var(--nd-body, 1rem); /* body: 16px on phones, 18px at 1440 (identity.css, "Readable text") */
   line-height: 1.7;
-}
-
-.loungeStatus {
-  margin: 18px 0 0;
-  color: rgb(255 255 255 / 64%);
-  font-size: .875rem; /* small print, 14px */
-  line-height: 1.55;
 }
 
 .loungeLink {

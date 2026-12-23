@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 // "How this works" under each admin screen's title: a few short steps for staff who are new to it. Closing it is remembered
 // in this browser per screen; the "?" button brings it back. Only describes what the admin itself does.
@@ -76,7 +76,7 @@ const KEY = "ajet-admin-help-closed";
 const readClosed = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]; } catch { return []; } };
 const writeClosed = (value: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* storage blocked */ } };
 
-export default function HelpTips({ screen, locale }: { screen: string; locale: Locale }) {
+export default function HelpTips({ screen, locale }: { screen: string; locale: TextLocale }) {
   const [closed, setClosed] = useState<string[] | null>(null);
   useEffect(() => { const timer = setTimeout(() => setClosed(readClosed()), 0); return () => clearTimeout(timer); }, []);
   const list = tips[screen]?.[locale];

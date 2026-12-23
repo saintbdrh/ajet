@@ -2,11 +2,11 @@
 
 import type { ElementStyle } from "@/lib/element-styles";
 import { normalizeElementStyle } from "@/lib/element-styles";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { editorText } from "./strings";
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   kind: "text" | "image";
   value: ElementStyle | null;
   onChange: (value: ElementStyle | null) => void;

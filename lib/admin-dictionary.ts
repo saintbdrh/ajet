@@ -1,5 +1,5 @@
 import type { CmsArea, CmsField, CmsGroup, CmsPart } from "@/lib/cms-fields";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 const adminDictionary = {
   mn: {
@@ -62,7 +62,7 @@ const adminDictionary = {
     noHistory: "Өөрчлөлтийн түүх алга.",
     history: "Өөрчлөлтийн түүх",
     restore: "Энэ хувилбарыг сэргээх",
-    sectionsIntro: "Хэсгийг чирж эсвэл сумаар зөөж дарааллыг өөрчилнө. Унтраасан хэсэг зочдод харагдахгүй, энд бүдэг харагдсаар байна.",
+    sectionsIntro: "Хэсгийг чирч эсвэл сумаар зөөж дарааллыг өөрчилнө. Унтраасан хэсэг зочдод харагдахгүй, энд бүдэг харагдсаар байна.",
     sectionsFixed: "Нүүр зураг, захиалгын мөр үргэлж хамгийн дээр байрлана.",
     sectionShow: "Сайтад харуулах",
     sectionEdit: "Засах",
@@ -534,11 +534,11 @@ const adminDictionary = {
 
 export type AdminCopyKey = Exclude<keyof typeof adminDictionary.en, "unknownMongolian">;
 
-export function adminText(locale: Locale, key: AdminCopyKey): string {
+export function adminText(locale: TextLocale, key: AdminCopyKey): string {
   return adminDictionary[locale][key];
 }
 
-export function adminStatusText(locale: Locale, status: string): string {
+export function adminStatusText(locale: TextLocale, status: string): string {
   const mn: Record<string, string> = {
     requested: "Шинэ хүсэлт", in_review: "Хянаж байна", quoted: "Үнийн санал илгээсэн",
     approved: "Зөвшөөрсөн", confirmed: "Баталгаажсан", completed: "Дууссан", declined: "Татгалзсан",
@@ -548,12 +548,12 @@ export function adminStatusText(locale: Locale, status: string): string {
   return locale === "mn" ? mn[status] ?? status : status.replaceAll("_", " ");
 }
 
-export function adminConfirm(locale: Locale, key: "hideConfirm" | "permanentConfirm", name: string): string {
+export function adminConfirm(locale: TextLocale, key: "hideConfirm" | "permanentConfirm", name: string): string {
   return adminText(locale, key).replace("{name}", name);
 }
 
 // Labels for the Text screen. Field definitions live in lib/cms-fields.ts.
-const cmsGroupNames: Record<Locale, Record<CmsGroup, string>> = {
+const cmsGroupNames: Record<TextLocale, Record<CmsGroup, string>> = {
   mn: {
     home: "Нүүр хуудас", services: "Үйлчилгээ", servicePages: "Үйлчилгээ тус бүрийн хуудас",
     fleet: "Нисэх парк", about: "Бидний тухай", safety: "Аюулгүй байдал", faq: "Түгээмэл асуулт",
@@ -572,7 +572,7 @@ const cmsGroupNames: Record<Locale, Record<CmsGroup, string>> = {
   },
 };
 
-const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
+const cmsGroupHelp: Record<TextLocale, Record<CmsGroup, string>> = {
   mn: {
     home: "Нүүр хуудас. Үйлчилгээний нэр, товч тайлбарыг «Үйлчилгээ» хэсэгт засна.",
     services: "Нүүр хуудасны «Бидний үйлчилгээ» хэсгийн гарчиг, бүлгийн нэрс. Үйлчилгээ тус бүрийг «Үйлчилгээ» цэснээс засна.",
@@ -585,7 +585,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     destinations: "Аялал маршрутын хуудас. Чиглэлийн хэсэг буух талбайн хуудсанд мөн харагдана. Чиглэлийн жагсаалтыг «Чиглэл» хэсэгт засна.",
     lounges: "Лоунж хуудас (/lounge), Мерч дотроо.",
     careers: "«Бидэнтэй хамтран ажиллах» (/work): гурван чиглэл, ажлын байрны хэсэг. Маягтын текстийг «Бусад бүх текст» хэсэгт засна.",
-    blog: "Блог хуудасны (/blog) эхлэл. Нийтлэлийг «Блог» цэснээс бичнэ.",
+    blog: "Нүүр хуудасны «Мэдээлэл» хэсгийн гарчиг. Нийтлэлийг «Блог» цэснээс бичнэ.",
     shop: "Мерч дэлгүүр (/shop), лоунж хуудас. Барааг «Дэлгүүр» цэснээс засна.",
     planner: "Аяллын төлөвлөгч (/estimate). Газрын зураг, сонголтын текстийг «Бусад бүх текст» хэсэгт засна.",
     request: "Үнийн санал хүсэх хуудас (/quote). Захиалгын мөр, маягтын текстийг «Бусад бүх текст» хэсэгт засна.",
@@ -607,7 +607,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
     destinations: "The tour itineraries page. The destination block also appears on the helipads page. Destinations themselves are edited on the Destinations screen.",
     lounges: "The Lounge page (/lounge), with Merch inside it.",
     careers: "Work With Us (/work): the three pathways and job openings. Form text is under “All other text”.",
-    blog: "The top of the blog page (/blog). Posts are written on the Blog screen.",
+    blog: "The heading of the home page's News section. Posts are written on the Blog screen.",
     shop: "The Merch shop (/shop) and the Lounge page. Products are edited on the Shop screen.",
     planner: "The journey planner (/estimate). Map and planner control text is under “All other text”.",
     request: "The request page (/quote). Booking bar and form text is under “All other text”.",
@@ -619,7 +619,7 @@ const cmsGroupHelp: Record<Locale, Record<CmsGroup, string>> = {
   },
 };
 
-const cmsAreaNames: Record<Locale, Record<CmsArea, string>> = {
+const cmsAreaNames: Record<TextLocale, Record<CmsArea, string>> = {
   mn: {
     opening: "Эхлэл", services: "Үйлчилгээ", routes: "Аяллын чиглэл", routeCard: "Чиглэлийн карт",
     why: "Яагаад бид", reason: "Шалтгаан", ways: "Зургаан үйлчилгээ", sites: "Буух газрууд", rental: "Машин түрээс",
@@ -661,7 +661,7 @@ const numberedAreas: ReadonlySet<CmsArea> = new Set<CmsArea>([
   "preparationCharter", "preparationCatering", "preparationPhotography", "preparationTransfers",
 ]);
 
-const cmsPartNames: Record<Locale, Record<CmsPart, string>> = {
+const cmsPartNames: Record<TextLocale, Record<CmsPart, string>> = {
   mn: {
     kicker: "Жижиг гарчиг", title: "Гарчиг", intro: "Танилцуулга", text: "Текст", button: "Товч", link: "Холбоос",
     name: "Нэр", detail: "Дэлгэрэнгүй тайлбар", question: "Асуулт", answer: "Хариулт", note: "Тайлбар",
@@ -678,15 +678,15 @@ const cmsPartNames: Record<Locale, Record<CmsPart, string>> = {
   },
 };
 
-export function cmsSectionText(locale: Locale, group: CmsGroup): string {
+export function cmsSectionText(locale: TextLocale, group: CmsGroup): string {
   return cmsGroupNames[locale][group];
 }
 
-export function cmsSectionHelp(locale: Locale, group: CmsGroup): string {
+export function cmsSectionHelp(locale: TextLocale, group: CmsGroup): string {
   return cmsGroupHelp[locale][group];
 }
 
-export function cmsFieldText(locale: Locale, field: Pick<CmsField, "area" | "n" | "part">): string {
+export function cmsFieldText(locale: TextLocale, field: Pick<CmsField, "area" | "n" | "part">): string {
   const part = cmsPartNames[locale][field.part];
   const number = field.n ? ` ${field.n}` : "";
   if (!field.area) return `${part}${number}`;

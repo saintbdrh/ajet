@@ -1,7 +1,8 @@
 // The client's offer page (components/QuoteResponse.tsx). Built-in wording; the admin Text screen can change every string here (lib/ui-dictionaries.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const quoteResponseText = {
+export const quoteResponseText = withZh({
   en: {
     eyebrow: "PRIVATE FLIGHT QUOTE",
     title: "Review your flight proposal",
@@ -54,7 +55,7 @@ export const quoteResponseText = {
     revision: "Хувилбар",
     return: "Буцах нислэгтэй",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("quoteResponse", quoteResponseText);

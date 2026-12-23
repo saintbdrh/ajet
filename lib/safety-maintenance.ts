@@ -8,10 +8,11 @@
 // - a description of the work MIAT Technics and Salus Aviation perform for A-JET
 // - maintenance schedules and inspection intervals; technical service descriptions; aircraft-specific (EC145) requirements
 // - the official safety statement
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-type L = Record<Locale, string>;
+type L = Record<TextLocale, string>;
 export type Status = "confirmed" | "pending";
 
 export type MaintenancePartner = {
@@ -47,7 +48,7 @@ export const maintenanceTypes: MaintenanceItem[] = [
   { id: "components", title: { mn: "Эд анги, системийн шалгалт", en: "Component and system checks" }, detail: null, status: "pending" },
 ];
 
-export const safetyMaintenanceText = {
+export const safetyMaintenanceText = withZh({
   mn: {
     maintenanceTitle: "Техникийн үйлчилгээ, хамтрагчид", partners: "Техникийн үйлчилгээний түнш", schedule: "Төлөвлөгөөт засвар үйлчилгээ, үзлэг", types: "Засвар үйлчилгээний төрөл",
     pending: "Баталгаажуулж байна", logoPending: "Албан ёсны лого удахгүй", unnamed: "Олон улсын техникийн үйлчилгээний түнш",
@@ -58,7 +59,7 @@ export const safetyMaintenanceText = {
     pending: "To be confirmed", logoPending: "Official logo to follow", unnamed: "International maintenance partner",
     pendingNote: "Details will be published once confirmed by the operator.",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("safetyMaintenance", safetyMaintenanceText);

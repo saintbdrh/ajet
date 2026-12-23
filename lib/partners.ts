@@ -5,7 +5,7 @@
 // and set `logo` below (for example "/img/partners/march-nine.svg"). Until then the partner's name is shown as plain text; the site never
 // draws an imitation of someone else's logo.
 import { z } from "zod";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
 import { STATIC_IMAGE_PATTERN, UPLOAD_KEY_PATTERN, mediaUrl } from "@/lib/media";
 import { registerUiText } from "@/lib/ui-text-registry";
 
@@ -13,7 +13,7 @@ export type PartnerId = "airbus" | "miat" | "march-nine" | "intermed" | "sos" | 
 /** `title`: the name written under the logo on the About page, in each language (proper names stay as the partner writes them). */
 /** `logoLight`: the logo for a dark ground with no white plate (white, or the partner's own light colours), as on the About page and in
  *  the service pop-ups (22 December 2026); without it the usual logo is shown. */
-export type Partner = { id: PartnerId; name: string; title: Record<Locale, string>; logo?: string; logoLight?: string; role: Record<Locale, string>; url?: string };
+export type Partner = { id: PartnerId; name: string; title: Record<TextLocale, string>; logo?: string; logoLight?: string; role: Record<TextLocale, string>; url?: string };
 
 export const partners: Record<PartnerId, Partner> = {
   airbus: { id: "airbus", name: "Airbus", title: { mn: "Airbus", en: "Airbus" }, role: { mn: "Нисдэг тэрэг үйлдвэрлэгч", en: "Helicopter manufacturer" } },
@@ -25,7 +25,7 @@ export const partners: Record<PartnerId, Partner> = {
   salus: { id: "salus", name: "Salus Aviation", title: { mn: "Salus Aviation", en: "Salus Aviation" }, logo: "/img/partners/salus.svg", logoLight: "/img/partners/salus-light.svg", role: { mn: "Нисдэг тэрэгний засвар үйлчилгээ", en: "Helicopter maintenance (MRO)" }, url: "https://www.salusaviation.com/" },
   "march-nine": { id: "march-nine", name: "March Nine", title: { mn: "March Nine Media", en: "March Nine Media" }, logo: "/img/partners/march-nine.png", logoLight: "/img/partners/march-nine-light.png", role: { mn: "Мэргэжлийн зураг авалт", en: "Professional photography" } },
   // Intermed and SOS Medica logos supplied by the client (December 2026) for the medical transport service.
-  intermed: { id: "intermed", name: "Intermed Hospital", title: { mn: "Интермед Эмнэлэг", en: "Intermed Hospital" }, logo: "/img/partners/intermed.png", logoLight: "/img/partners/intermed-light.png", role: { mn: "Эмнэлэг", en: "Hospital" } },
+  intermed: { id: "intermed", name: "Intermed Hospital", title: { mn: "Интермед эмнэлэг", en: "Intermed Hospital" }, logo: "/img/partners/intermed.png", logoLight: "/img/partners/intermed-light.png", role: { mn: "Эмнэлэг", en: "Hospital" } },
   sos: { id: "sos", name: "SOS Medica Mongolia", title: { mn: "SOS Медика Монгол", en: "SOS Medica Mongolia" }, logo: "/img/partners/sos-medica.png", logoLight: "/img/partners/sos-medica-light.png", role: { mn: "Эмнэлгийн тусламж", en: "Medical assistance" } },
   // Logo supplied by the client (December 2026). The catering partner of the resort transfers and celebrations (client, 4 December 2026).
   apollo: { id: "apollo", name: "The Apollo Restaurant & Lounge", title: { mn: "The Apollo Restaurant & Lounge", en: "The Apollo Restaurant & Lounge" }, logo: "/img/partners/apollo.png", logoLight: "/img/partners/apollo-light.png", role: { mn: "Ресторан, хоолны үйлчилгээ", en: "Restaurant and catering" } },
@@ -45,7 +45,7 @@ export const partners: Record<PartnerId, Partner> = {
  *  Airbus was taken off at the client's request (December 2026). */
 export const partnerStrip: PartnerId[] = ["miat", "salus", "intermed", "sos", "march-nine", "apollo", "mongol-tour"];
 
-/** The blog post about each partner (lib/blog-seed.ts, migration 0046): its page and pop-up show the partner's logo above the title.
+/** The blog post about each partner (lib/blog-seed.ts, migration 0046): its pop-up shows the partner's logo above the title.
  *  Migration 0058 copies this into blog_posts.partner_id, which the Blog screen then changes; this list is only used before that. */
 export const partnerPosts: Record<string, PartnerId> = { "partner-miat": "miat", "partner-salus": "salus", "partner-intermed": "intermed", "partner-sos-medica": "sos", "partner-march-nine": "march-nine", "partner-apollo": "apollo", "partner-mongol-tour": "mongol-tour", "resort-butele": "butele", "resort-baatarvan": "baatarvan", "resort-caravan": "caravan", "resort-toilogt": "toilogt" };
 

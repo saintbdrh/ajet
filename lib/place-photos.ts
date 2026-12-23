@@ -1,11 +1,11 @@
 // Licensed landscape photography from Wikimedia Commons, stored in public/img/places.
 // Every photo must keep its author, licence and source here, and the page that shows a photo credits it (LakeTour does).
-import type { Locale } from "./i18n";
+import type { Locale, TextLocale } from "./i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
 
 export type PlacePhoto = {
   src: string;
-  alt: Record<Locale, string>;
+  alt: Record<TextLocale, string>;
   author: string;
   license: string;
   source: string;

@@ -50,19 +50,19 @@ test('Worker settings override process settings, while blank bindings use the pr
 test('Every service of the Services section has its page in the sitemap', () => {
   // The ids come from the CharterServiceId type in lib/charter-services.ts; each one is a page at /services/<id>, except the car service (request form only).
   const union = source('lib/charter-services.ts').match(/export type CharterServiceId = ([^;]+);/)[1];
-  const ids = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => match[1]).filter((id) => id !== 'guest-transfers').map((id) => `/services/${id}`).sort();
+  const ids = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => match[1]).map((id) => `/services/${id}`).sort();
   assert.deepEqual([...charterServicePaths].sort(), ids);
 });
 
-test('Sitemap lists every public page in both languages and leaves the quote form out', () => {
+test('Sitemap lists every public page in all three languages and leaves the quote form out', () => {
   assert.deepEqual(sitemapEntries(null), []);
   const entries = sitemapEntries(new URL('https://ajet.example'));
-  assert.equal(entries.length, (sitemapPaths.length + extraSitemapPaths.length) * 2);
+  assert.equal(entries.length, (sitemapPaths.length + extraSitemapPaths.length) * 3);
   assert.ok(entries.some((entry) => entry.url === 'https://ajet.example/en/work') && entries.some((entry) => entry.url === 'https://ajet.example/mn/shop'));
   assert.ok(entries.some((entry) => entry.url === 'https://ajet.example/mn'));
   assert.ok(entries.every((entry) => !entry.url.includes('/quote') && !entry.url.includes('/admin')));
-  const fleet = entries.find((entry) => entry.url === 'https://ajet.example/en/fleet');
-  assert.deepEqual(fleet.alternates.languages, { mn: 'https://ajet.example/mn/fleet', en: 'https://ajet.example/en/fleet' });
+  const about = entries.find((entry) => entry.url === 'https://ajet.example/en/about');
+  assert.deepEqual(about.alternates.languages, { mn: 'https://ajet.example/mn/about', en: 'https://ajet.example/en/about', 'zh-Hans': 'https://ajet.example/zh/about' });
 });
 
 test('Every response forbids framing and content sniffing', () => {

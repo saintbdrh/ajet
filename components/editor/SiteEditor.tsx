@@ -11,7 +11,7 @@ import type { LayoutOrders } from "@/lib/layout-order";
 import type { EditorField, EditorPage, EditorSlot } from "@/lib/editor-fields";
 import { elementStyleKey, normalizeElementStyle, type ElementStyle, type ElementStyleRule } from "@/lib/element-styles";
 import { applyElementStyle, assignElementStyleTargets, pageStylePath, styleTargetSelector } from "@/lib/element-style-dom";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { isVideoKey, mediaUrl } from "@/lib/media";
 import { photoLabels } from "@/lib/photo-slots";
 import ChangesPanel, { type ChangeRow } from "./ChangesPanel";
@@ -33,7 +33,7 @@ type Panel =
   | null;
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   email: string;
   /** `false` for roles that may not change content; the editor then only explains itself. */
   readOnly: boolean;
@@ -51,7 +51,7 @@ const slotValue = (slot: EditorSlot): PhotoValue => ({ imageKey: slot.imageKey, 
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-function styleSummary(locale: Locale, style: ElementStyle | null): string {
+function styleSummary(locale: TextLocale, style: ElementStyle | null): string {
   if (!style) return editorText(locale, "defaultStyle");
   const parts: string[] = [];
   if (style.kind === "text") {

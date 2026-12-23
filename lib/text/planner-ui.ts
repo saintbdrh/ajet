@@ -1,8 +1,9 @@
 // The journey planner (components/FlightPlanner.tsx) and its map (components/PlannerMap.tsx). {seats} is filled in.
 // The admin Text screen can change every string here ("All other text", lib/ui-text-registry.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const plannerUiText = {
+export const plannerUiText = withZh({
   mn: {
     planner: {
       mapPoint: "Сонгосон цэг",
@@ -28,7 +29,6 @@ export const plannerUiText = {
       timeOnTheGround: "Очих газарт саатах хугацаа",
       timeOnTheGroundShort: "Саатах хугацаа",
       reviewYourJourney: "Аяллаа нягтлах",
-      mapSelectionsAreReference: "Газрын зураг дээр сонгосон цэгүүд нь байршлын баримжаа бөгөөд баталгаажсан буух талбай биш. Нислэгийн хугацаа, буух боломжийг манай баг нягтална.",
       yourOwnCornerOf: "Таны сонгосон аялал.",
       yourDeparture: "Хөөрөх цэг",
       yourDestination: "Очих газар",
@@ -51,19 +51,16 @@ export const plannerUiText = {
       upToGuests: "{seats} хүртэл зорчигч",
     },
     map: {
-      departureDragToMove: "Хөөрөх цэг · чирж зөөх",
-      destinationDragToMove: "Очих цэг · чирж зөөх",
+      departureDragToMove: "Хөөрөх цэг · чирч зөөх",
+      destinationDragToMove: "Очих цэг · чирч зөөх",
       yourSelectedPoint: "Таны сонгосон цэг",
-      mapStyle: "Газрын зургийн төрөл",
-      satellite: "Хиймэл дагуул",
-      map: "Газрын зураг",
       fitJourneyToMap: "Чиглэлээ бүхэлд нь харах",
       closeExpandedMap: "Томруулсан зургийг хаах",
       expandMap: "Зураг дэлгэх",
       tapToPlaceYour: "Зураг дээр дарж",
       departure: "хөөрөх цэгээ",
       destination: "очих цэгээ",
-      dragPinsToFine: "Цэгийг чирж байрлалыг нь засна",
+      dragPinsToFine: "Цэгийг чирч байрлалыг нь засаж болно",
       chooseTail: " сонгоно уу",
     },
   },
@@ -92,7 +89,6 @@ export const plannerUiText = {
       timeOnTheGround: "Time on the ground",
       timeOnTheGroundShort: "Ground time",
       reviewYourJourney: "Review your journey",
-      mapSelectionsAreReference: "Map selections are reference points, not approved landing sites. Our team will review the flight time and where we can land.",
       yourOwnCornerOf: "Your own corner of Mongolia.",
       yourDeparture: "Your departure",
       yourDestination: "Your destination",
@@ -118,9 +114,6 @@ export const plannerUiText = {
       departureDragToMove: "Departure · drag to move",
       destinationDragToMove: "Destination · drag to move",
       yourSelectedPoint: "Your selected point",
-      mapStyle: "Map style",
-      satellite: "Satellite",
-      map: "Map",
       fitJourneyToMap: "Fit journey to map",
       closeExpandedMap: "Close expanded map",
       expandMap: "Expand map",
@@ -131,6 +124,6 @@ export const plannerUiText = {
       chooseTail: "",
     },
   },
-} as const;
+} as const);
 
 registerUiText("plannerUi", plannerUiText);

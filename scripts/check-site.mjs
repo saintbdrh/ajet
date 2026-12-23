@@ -1,9 +1,9 @@
 // Read-only route checks. Never submit an enquiry or send notifications.
 import assert from 'node:assert/strict';
 const origin = process.env.CHECK_SITE_URL || 'http://localhost:3100';
-const paths = ['', '/fleet', '/estimate', '/work', '/safety', '/about', '/helipads', '/faq', '/privacy', '/quote', '/lounge', '/blog', '/services',
+const paths = ['', '/estimate', '/work', '/safety', '/about', '/helipads', '/faq', '/privacy', '/quote', '/lounge', '/services',
   '/services/airport-express', '/services/air-ambulance', '/services/photo-film', '/services/scenic-tour', '/services/special-events', '/services/resort-transfers', '/services/hunting'];
-for (const locale of ['mn', 'en']) {
+for (const locale of ['mn', 'en', 'zh']) {
   for (const path of paths) {
     const url = `${origin}/${locale}${path}`;
     const response = await fetch(url);
@@ -34,4 +34,4 @@ const home = await fetch(`${origin}/mn`);
 assert.match(home.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/, 'security headers are missing');
 assert.equal(home.headers.get('x-powered-by'), null, 'X-Powered-By is exposed');
 console.log('PASS security headers');
-console.log(`${paths.length * 2} public routes passed. This does not verify live database or email delivery.`);
+console.log(`${paths.length * 3} public routes passed. This does not verify live database or email delivery.`);

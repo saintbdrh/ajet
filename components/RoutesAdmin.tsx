@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import type { AdminPlace, AdminRoute } from "@/lib/routes";
 import { apiRequest as call } from "@/lib/api-client";
 import ImagePicker from "@/components/ImagePicker";
@@ -51,7 +51,7 @@ const blankRoute: RouteDraft = { kind: "standard", nameMn: "", nameEn: "", fromP
 
 const num = (value: string) => (value.trim() === "" ? null : Number(value));
 
-export default function RoutesAdmin({ locale }: { locale: Locale }) {
+export default function RoutesAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [view, setView] = useState<View>("places");
   const [places, setPlaces] = useState<AdminPlace[]>([]);

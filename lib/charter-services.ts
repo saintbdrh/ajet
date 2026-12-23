@@ -4,25 +4,23 @@
 // no claim about certification, equipment, staff or 24/7 availability. Those are confirmed with each enquiry.
 
 import { resortPlaces } from "@/lib/flight-locations";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
 import type { PartnerId } from "@/lib/partners";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
 /** A landing site's short name for the airport flight's route line ("ZMCK — Chinggis Khaan International Airport" → "Chinggis Khaan (ZMCK)",
  *  "Khiimori Helipad" → "Khiimori"). Sites come from the admin Routes screen; a name it cannot shorten stays whole. */
 export function shortSite(name: string) {
   const coded = name.match(/^([A-Z]{4})\s*[—–-]\s*(.+)$/);
   const base = coded ? coded[2] : name;
-  const short = base.replace(/\s+(олон улсын нисэх буудал|нисдэг тэрэгний буултын талбай|буух талбай|хэлипорт|International Airport|Airport|Helipad|Heliport)(?=\s*\(|$)/i, "").trim() || base;
+  const short = base.replace(/\s+(олон улсын нисэх буудал|нисдэг тэрэгний (?:буух|буултын) талбай|буух талбай|хэлипорт|International Airport|Airport|Helipad|Heliport)(?=\s*\(|$)/i, "").trim() || base;
   return coded ? `${short} (${coded[1]})` : short;
 }
 
-/** The car service is offered on the request form only (client, December 2026): no page, card or link of its own. */
-export const hasServicePage = (service: { id: string }) => service.id !== "guest-transfers";
+export type CharterServiceId = "airport-express" | "air-ambulance" | "photo-film" | "scenic-tour" | "special-events" | "resort-transfers" | "hunting";
 
-export type CharterServiceId = "airport-express" | "air-ambulance" | "photo-film" | "scenic-tour" | "special-events" | "resort-transfers" | "guest-transfers" | "hunting";
-
-type L = Record<Locale, string>;
+type L = Record<TextLocale, string>;
 
 /** The three groups the Services section shows its tiles in (client brief, December 2026), in page order. */
 export type CharterGroupId = "private" | "business" | "specialized";
@@ -74,18 +72,12 @@ const resorts: L[] = resortPlaces.map((place) => ({ mn: place.mn, en: place.en }
  *  a resort without any shows its name alone. Butele: client's winter set, December 2026. Toilogt, Baatarvan and Caravan: one photo
  *  each, supplied by the client on 14 December 2026. */
 const resortPhotos: Partial<Record<(typeof resortPlaces)[number]["id"], string[]>> = {
-  butele: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-lodge.webp", "/img/ajet/butele-winter-deck.webp"],
+  // One still of the camp, no helicopter and no slideshow (client, 23 December 2026).
+  butele: ["/img/ajet/butele-winter-aerial.webp"],
   toilogt: ["/img/ajet/toilogt-camp.webp"],
   baatarvan: ["/img/ajet/baatarvan-resort.webp"],
   caravan: ["/img/ajet/caravan-resort.webp"],
 };
-/** The A-JET cars a guest can choose for a pick-up or drop-off (Guest Pick-up and Drop-off form), shown as cards with the car cut out on
- *  white (public/img/ajet/vehicles). Seat counts are not shown until A-JET confirms them; the team confirms the car with each request. */
-export const transferVehicles: { id: "sprinter" | "suv"; name: L; kind: L; image: string }[] = [
-  { id: "sprinter", name: { mn: "Mercedes-Benz Sprinter", en: "Mercedes-Benz Sprinter" }, kind: { mn: "Микроавтобус", en: "Van" }, image: "/img/ajet/vehicles/sprinter.webp" },
-  { id: "suv", name: { mn: "BYD SUV", en: "BYD SUV" }, kind: { mn: "Жийп", en: "SUV" }, image: "/img/ajet/vehicles/byd-suv.webp" },
-];
-
 export const resortCards = resortPlaces.map((place) => ({ id: place.id, name: { mn: place.mn, en: place.en } as L, photos: resortPhotos[place.id] ?? [] }));
 
 export const charterServices: CharterService[] = [
@@ -114,8 +106,8 @@ export const charterServices: CharterService[] = [
       // Shown from the admin Routes screen's landing sites (getCharterServices); these built-in names match lib/experiences.ts expressSites.
       { label: { mn: "Хотын талд", en: "City side" }, items: [
         { mn: "Богд хан хэлипорт (ZMBK)", en: "Bogd Khan Heliport (ZMBK)" },
-        { mn: "Хийморь нисдэг тэрэгний буултын талбай", en: "Khiimori Helipad" },
-        { mn: "Бага тэнгэр нисдэг тэрэгний буултын талбай", en: "Baga Tenger Helipad" },
+        { mn: "Хийморь нисдэг тэрэгний буух талбай", en: "Khiimori Helipad" },
+        { mn: "Бага тэнгэр нисдэг тэрэгний буух талбай", en: "Baga Tenger Helipad" },
       ] },
     ],
     note: {
@@ -145,8 +137,8 @@ export const charterServices: CharterService[] = [
     providers: ["sos", "intermed"],
     logos: ["sos", "intermed"],
     note: {
-      mn: "Энэ нь яаралтай дуудлага биш. Амь нас эрсдэлд байвал яаралтай тусламжийн албанд шууд залгана уу. Баталгаажсан яаралтай утсыг энд нэмнэ.",
-      en: "This is an enquiry, not emergency dispatch. If a life is at risk, call the emergency services directly. A verified emergency contact will be shown here once confirmed.",
+      mn: "Энэ нь яаралтай дуудлагын үйлчилгээ биш. Амь нас эрсдэлд байвал 103 дугаарт шууд залгана уу.",
+      en: "This is an enquiry, not emergency dispatch. If a life is at risk, call 103 directly.",
     },
     request: { service: "charter" },
   },
@@ -178,12 +170,12 @@ export const charterServices: CharterService[] = [
     gallery: ["/img/ajet/ec145-rooftop-sun.webp", "/img/ajet/ec145-in-flight.webp"],
     title: { mn: "Улаанбаатарыг дээрээс", en: "Ulaanbaatar from Above" },
     body: {
-      mn: "Улаанбаатар болон Цонжин болдог дахь Чингис хааны хөшөөг агаараас үзэх хувийн нислэг. Хүсвэл Тэрэлжийг багтаана.",
+      mn: "Улаанбаатар болон Цонжин Болдог дахь Чингис хааны хөшөөг агаараас үзэх хувийн нислэг. Хүсвэл Тэрэлжийг багтаана.",
       en: "A private flight over Ulaanbaatar and the Chinggis Khaan statue at Tsonjin Boldog. Terelj can be included on request.",
     },
     facts: [
       { label: { mn: "Хугацаа", en: "Duration" }, value: { mn: "30 минут – 1 цаг", en: "30 minutes – 1 hour" } },
-      { label: { mn: "Чиглэл", en: "Route" }, value: { mn: "Улаанбаатар → Цонжин болдог (→ Тэрэлж)", en: "Ulaanbaatar → Tsonjin Boldog (→ Terelj)" } },
+      { label: { mn: "Чиглэл", en: "Route" }, value: { mn: "Улаанбаатар → Цонжин Болдог (→ Тэрэлж)", en: "Ulaanbaatar → Tsonjin Boldog (→ Terelj)" } },
       { label: { mn: "Үнэ", en: "Price" }, value: { mn: "Үнийг лавлана уу", en: "Price on request" } },
     ],
     note: {
@@ -217,7 +209,7 @@ export const charterServices: CharterService[] = [
     partner: "apollo",
     details: {
       partnerAbout: {
-        mn: "2024 онд үүсгэн байгуулагдсан Apollo ресторан нь Газар дундын тэнгисийн хоолны баялаг уламжлал, орчин үеийн хоолны урлагийг хослуулсан Mediterranean Fusion концепцтой танд хоол үйлчилгээний сервисийг санал болгож байна.",
+        mn: "2024 онд үүсгэн байгуулагдсан Apollo ресторан нь Газар дундын тэнгисийн хоолны баялаг уламжлал, орчин үеийн хоолны урлагийг хослуулсан Mediterranean Fusion концепцтой ресторан бөгөөд таны арга хэмжээнд хоолоор үйлчилнэ.",
         en: "Founded in 2024, The Apollo Restaurant brings the rich traditions of Mediterranean cooking together with modern culinary art in a Mediterranean Fusion concept, and offers you its catering service.",
       },
     },
@@ -254,33 +246,6 @@ export const charterServices: CharterService[] = [
     request: { service: "transfers" },
   },
   {
-    // Added at the client's request (December 2026): ground pick-up and drop-off in the company's Mercedes-Benz Sprinter.
-    // The client's own photos (public/img/ajet/sprinter-*), lightly graded and cropped for the web.
-    id: "guest-transfers",
-    group: "business",
-    tagline: { mn: "Нислэгийн өмнө тосож, дараа нь хүргэнэ.", en: "Ground transfers before and after your flight." },
-    image: "/img/ajet/sprinter-rear.webp",
-    imageAlt: { mn: "A-JET-ийн хар өнгийн Mercedes-Benz Sprinter", en: "The black A-JET Mercedes-Benz Sprinter" },
-    gallery: ["/img/ajet/sprinter-side-left.webp", "/img/ajet/sprinter-side-right.webp", "/img/ajet/ec145-ub-helipad.webp"],
-    imagePosition: "50% 55%",
-    title: { mn: "Зочин тосох, хүргэх үйлчилгээ", en: "Guest Pick-up and Drop-off" },
-    body: {
-      mn: "Mercedes-Benz Sprinter эсвэл BYD жийпээр нисдэг тэрэгний буух талбай, зочид буудал эсвэл тохиролцсон газарт хүргэнэ.",
-      en: "By Mercedes-Benz Sprinter or BYD SUV to the helipad, your hotel or an agreed location.",
-    },
-    facts: [],
-    groups: [{
-      label: { mn: "Хүргэх газар", en: "Drop-off" },
-      items: [
-        { mn: "Нисдэг тэрэгний буух талбай", en: "Helipad" },
-        { mn: "Зочид буудал", en: "Hotel" },
-        { mn: "Тохиролцсон байршил", en: "Agreed location" },
-      ],
-    }],
-    note: { mn: "Тосох цаг, байршлыг хүсэлт бүрээр баталгаажуулна.", en: "Pick-up time and place are confirmed for each request." },
-    request: { service: "transfers" },
-  },
-  {
     // Added at the client's request (December 2026), with Mongol Tour as the partner. The full wording is on its page (details).
     id: "hunting",
     group: "private",
@@ -299,7 +264,7 @@ export const charterServices: CharterService[] = [
     logos: ["mongol-tour"],
     // The client's own wording for the page (December 2026).
     details: {
-      heading: { mn: "Ан агнуурын аяллын нисдэг тэрэгний чартер", en: "Helicopter Charter for Hunting Trips" },
+      heading: { mn: "Ан агнуурын аяллын захиалгат нислэг", en: "Helicopter Charter for Hunting Trips" },
       paragraphs: [
         {
           mn: "Алслагдсан бүсийн зөвшөөрөгдсөн буух цэгт хүргэж, аяллын дараа урьдчилан тохиролцсон газраас тосох захиалгат нислэг.",
@@ -328,10 +293,10 @@ export const charterServices: CharterService[] = [
 
 /** Built-in wording of the section and the service pages. Editors change it on the admin Text screen (lib/cms-fields.ts, group
  *  "servicePages"); pages read it as cms.charter* / cms.servicePage*. */
-export const charterSectionText = {
-  mn: { title: "Түгээмэл захиалдаг нислэгүүд", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Гэрэл зураг", more: "Бусад үйлчилгээ" },
+export const charterSectionText = withZh({
+  mn: { title: "Манай үйлчилгээ", book: "Захиалах", facts: "Товч мэдээлэл", photos: "Гэрэл зураг", more: "Бусад үйлчилгээ" },
   en: { title: "Popular flight services", book: "Book now", facts: "At a glance", photos: "Photos", more: "Other services" },
-} as const;
+} as const);
 
 // ---- Editing (admin Services screen) ----------------------------------------------------------------------------------------
 //

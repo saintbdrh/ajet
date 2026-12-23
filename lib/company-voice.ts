@@ -1,9 +1,9 @@
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 // Some saved service and blog texts open with the company's name ("A-JET Aviation flies..."). The home page cards tell them in the
 // company's own voice instead ("We fly..."). Only these openings change; the saved text stays as it is.
 // No \b after a Mongolian word: in JavaScript it only knows Latin letters, so it would never match there.
-const openings: Record<Locale, [RegExp, string][]> = {
+const openings: Record<TextLocale, [RegExp, string][]> = {
   mn: [
     [/^A-JET Aviation нь(?=\s)/i, "Манай компани"],
     [/^A-JET-ийн нислэг бүрийг(?=\s)/i, "Нислэг бүрийг"],
@@ -18,6 +18,6 @@ const openings: Record<Locale, [RegExp, string][]> = {
   ],
 };
 
-export function companyVoice(text: string, locale: Locale): string {
+export function companyVoice(text: string, locale: TextLocale): string {
   return openings[locale].reduce((result, [opening, replacement]) => result.replace(opening, replacement), text);
 }

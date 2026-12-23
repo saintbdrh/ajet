@@ -29,7 +29,7 @@ if (existing > 0 && !flags.has("--replace")) {
   process.exit(1);
 }
 
-const args = ["--no-owner", "--single-transaction", "--exit-on-error", ...(existing > 0 ? ["--clean", "--if-exists"] : [])];
+const args = ["--no-owner", "--no-privileges", "--single-transaction", "--exit-on-error", ...(existing > 0 ? ["--clean", "--if-exists"] : [])];
 const child = pgCommand("pg_restore", args, url, { input: true });
 createReadStream(file).pipe(child.stdin);
 child.stdout.pipe(process.stdout);

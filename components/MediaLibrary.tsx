@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { COPIED_HOLD_MS, copyText } from "@/lib/motion";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { imageTypes, inspectVideo, optimizedImage, uploadFile, videoTypes } from "@/lib/media-upload";
 import { photoLabels } from "@/lib/photo-slots";
@@ -38,7 +38,7 @@ const words = {
 
 const megabytes = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export default function MediaLibrary({ locale }: { locale: Locale }) {
+export default function MediaLibrary({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [items, setItems] = useState<Item[] | null>(null);
   const [filter, setFilter] = useState<Filter>("all");

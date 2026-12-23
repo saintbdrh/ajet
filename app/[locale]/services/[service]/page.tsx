@@ -6,15 +6,16 @@ import { isLocale } from "@/lib/i18n";
 import { getMediaSlots, getSiteText } from "@/lib/content";
 import { BookingSection } from "@/components/home/HomeFeatures";
 import CharterServicePage from "@/components/sections/CharterServicePage";
-import { charterServices, hasServicePage } from "@/lib/charter-services";
+import { charterServices } from "@/lib/charter-services";
 import { getCharterServices } from "@/lib/charter-services-store";
+import { loc } from "@/lib/zh";
 
 // One page per service of the home page's Services section (/services/airport-express, /services/hunting, ...), with the wording
 // saved on the admin Services screen. A hidden service has no page. The older /services pages redirect (next.config.ts).
 type Props = { params: Promise<{ locale: string; service: string }> };
 
 export function generateStaticParams() {
-  return charterServices.filter(hasServicePage).map((item) => ({ service: item.id }));
+  return charterServices.map((item) => ({ service: item.id }));
 }
 
 const shown = async (id: string) => {
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, service: id } = await params;
   if (!isLocale(locale)) return {};
   const { service } = await shown(id);
-  const base: Metadata = service ? { title: service.details?.heading?.[locale] ?? service.title[locale], description: service.body[locale] } : {};
+  const base: Metadata = service ? { title: loc(service.details?.heading, locale) ?? loc(service.title, locale), description: loc(service.body, locale) } : {};
   return withSeo(locale, `/services/${id}`, base);
 }
 
@@ -37,8 +38,8 @@ export default async function Service({ params }: Props) {
   if (!service) notFound();
   return (
     <>
-      <JsonLd data={serviceJsonLd(locale, service.title[locale], service.body[locale])} />
-      <CharterServicePage locale={locale} service={service} services={services.filter(hasServicePage)} cms={cms} />
+      <JsonLd data={serviceJsonLd(locale, loc(service.title, locale), loc(service.body, locale))} />
+      <CharterServicePage locale={locale} service={service} services={services} cms={cms} />
       <BookingSection locale={locale} cms={cms} slots={slots} services={services} />
     </>
   );

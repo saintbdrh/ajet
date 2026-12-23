@@ -6,6 +6,7 @@ import { isLocale } from "@/lib/i18n";
 import { withSeo } from "@/lib/seo";
 import { getShopProduct } from "@/lib/shop";
 import { inStock, priceLabel, shopText } from "@/lib/shop-types";
+import { loc } from "@/lib/zh";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -13,7 +14,7 @@ async function baseMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const product = await getShopProduct(slug);
-  return product ? { title: product.name[locale], description: product.description[locale] } : {};
+  return product ? { title: loc(product.name, locale), description: loc(product.description, locale) } : {};
 }
 
 export default async function ShopProductPage({ params }: Props) {
@@ -33,10 +34,10 @@ export default async function ShopProductPage({ params }: Props) {
         <div className="wrap shop-product">
           <ProductImage product={product} locale={locale} className="shop-product__image" />
           <div className="shop-product__body">
-            <h1>{product.name[locale]}</h1>
+            <h1>{loc(product.name, locale)}</h1>
             <p className="shop-product__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</p>
-            {product.description[locale] && <p className="shop-product__text">{product.description[locale]}</p>}
-            {product.variants.length > 0 && <p className="shop-note">{product.variants.map((variant) => variant.label[locale]).join(" · ")}</p>}
+            {loc(product.description, locale) && <p className="shop-product__text">{loc(product.description, locale)}</p>}
+            {product.variants.length > 0 && <p className="shop-note">{product.variants.map((variant) => loc(variant.label, locale)).join(" · ")}</p>}
             {product.placeholder && <p className="note">{t.placeholderNote}</p>}
           </div>
         </div>

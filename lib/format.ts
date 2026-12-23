@@ -1,6 +1,7 @@
-// Dates and times as people read them, in Mongolian or English. Dependency-free and server-safe
+// Dates and times as people read them, in Mongolian, English or Chinese. Dependency-free and server-safe
 
-export type FormatLocale = "mn" | "en";
+export type FormatLocale = "mn" | "en" | "zh";
+const zhWeekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
 
 const mnWeekdays = ["Ням", "Даваа", "Мягмар", "Лхагва", "Пүрэв", "Баасан", "Бямба"];
 
@@ -11,6 +12,7 @@ export function formatDay(value: string, locale: FormatLocale): string {
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return value;
+  if (locale === "zh") return `${year}年${month}月${day}日 ${zhWeekdays[date.getUTCDay()]}`;
   return locale === "mn"
     ? `${year} оны ${month}-р сарын ${day}, ${mnWeekdays[date.getUTCDay()]}`
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(date);
@@ -30,6 +32,7 @@ export function formatMoment(value: string | Date, locale: FormatLocale): string
   );
   const time = `${parts.hour}:${parts.minute}`;
   if (locale === "mn") return `${parts.year} оны ${Number(parts.month)}-р сарын ${Number(parts.day)}, ${time} (Улаанбаатарын цагаар)`;
+  if (locale === "zh") return `${parts.year}年${Number(parts.month)}月${Number(parts.day)}日 ${time}（乌兰巴托时间）`;
   const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ulaanbaatar" }).format(date);
   return `${day}, ${time} (Ulaanbaatar time)`;
 }
@@ -56,6 +59,7 @@ export function formatShortDay(value: string | Date | null | undefined, locale: 
   if (!value) return "—";
   const p = dateParts(value);
   if (!p.valid) return String(value);
+  if (locale === "zh") return `${p.year}年${Number(p.month)}月${Number(p.day)}日`;
   return locale === "mn" ? `${p.year}.${p.month}.${p.day}` : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: p.zone }).format(p.date);
 }
 
@@ -64,6 +68,7 @@ export function formatShortMoment(value: string | Date | null | undefined, local
   if (!value) return "—";
   const p = dateParts(value);
   if (!p.valid) return String(value);
+  if (locale === "zh") return `${p.year}年${Number(p.month)}月${Number(p.day)}日 ${p.hour}:${p.minute}`;
   return locale === "mn" ? `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}` : new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }).format(p.date);
 }
 
@@ -71,11 +76,13 @@ export function formatShortMoment(value: string | Date | null | undefined, local
 export function formatShortWeekday(value: string, locale: FormatLocale): string {
   const p = dateParts(value);
   if (!p.valid) return value;
+  if (locale === "zh") return `${Number(p.month)}月${Number(p.day)}日 ${zhWeekdays[p.date.getUTCDay()] ?? ""}`.trim();
   return locale === "mn" ? `${mnShortWeekdays[p.weekday] ?? p.weekday} ${p.month}.${p.day}` : new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: p.zone }).format(p.date);
 }
 
 /** "2026 оны 11-р сар" / "November 2026"; `short`: "2026.11" / "Nov 2026". */
 export function formatMonthName(year: number, month: number, locale: FormatLocale, short = false): string {
   if (locale === "mn") return short ? `${year}.${String(month).padStart(2, "0")}` : `${year} оны ${month}-р сар`;
+  if (locale === "zh") return `${year}年${month}月`;
   return new Intl.DateTimeFormat("en-GB", { month: short ? "short" : "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }

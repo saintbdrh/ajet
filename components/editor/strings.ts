@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 /**
  * The on-site editor's own labels. Kept separate from lib/admin-dictionary.ts because the editor
@@ -133,7 +133,7 @@ const editorStrings = {
     photo: "Зураг",
     replace: "Зураг солих",
     upload: "Хуулж байна…",
-    focalHelp: "Зурган дээр чирж, хүрээнд үлдэх хэсгийг сонгоно уу.",
+    focalHelp: "Зурган дээр чирч, хүрээнд үлдэх хэсгийг сонгоно уу.",
     altMn: "Alt текст (монгол)",
     altEn: "Alt текст (англи)",
     saveFailed: "Хадгалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.",
@@ -219,16 +219,16 @@ const editorStrings = {
     cardBodyEn: "Текст (англи)",
     cardLink: "Цонхны товчны холбоос (заавал биш)",
   },
-} satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<TextLocale, Record<string, string>>;
 
 export type EditorStringKey = keyof (typeof editorStrings)["en"];
 
-export function editorText(locale: Locale, key: EditorStringKey): string {
+export function editorText(locale: TextLocale, key: EditorStringKey): string {
   return editorStrings[locale][key];
 }
 
 /** The name of an arrangeable list for the review drawer; an unknown scope is shown as it is. */
-export function listLabel(locale: Locale, scope: string): string {
+export function listLabel(locale: TextLocale, scope: string): string {
   const key = `list_${scope.replace(/\./g, "_")}`;
   return key in editorStrings[locale] ? editorStrings[locale][key as EditorStringKey] : scope;
 }

@@ -5,7 +5,8 @@
 // show a long text as separate paragraphs and the editor binds each one. lib/editor-fields.ts lists the paths for the editor;
 // app/api/admin/inline-text/route.ts writes them back with setLocalized().
 import { paragraphs } from "@/lib/blog-types";
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
+
 
 type L = { mn: string; en: string };
 
@@ -34,7 +35,7 @@ const isLocalized = (value: unknown): value is L =>
   typeof value === "object" && value !== null && typeof (value as L).mn === "string" && typeof (value as L).en === "string";
 
 /** A copy of `root` with the wording at `path` changed in one language; null when the path does not lead to a { mn, en } text. */
-export function setLocalized<T>(root: T, path: string, locale: Locale, value: string): T | null {
+export function setLocalized<T>(root: T, path: string, locale: TextLocale, value: string): T | null {
   const { segments, paragraph } = splitPath(path);
   const copy = structuredClone(root) as unknown;
   let parent: unknown = copy;

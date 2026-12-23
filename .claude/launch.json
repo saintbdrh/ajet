@@ -26,6 +26,21 @@
       "autoPort": false
     },
     {
+      "name": "ajet-home-sections",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/hitech/Documents/Workspace/ajet-home-sections",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3003"
+      ],
+      "port": 3003,
+      "autoPort": false
+    },
+    {
       "name": "bantan-tv-dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

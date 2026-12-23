@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { adminText } from "@/lib/admin-dictionary";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 type Props = {
   entityType: "copy" | "photo" | "price" | "aircraft" | "destination" | "layout" | "card" | "partner";
   /** "*": every change of this kind (cards and partners), so removed ones can be brought back. */
   entityId: string;
-  locale: Locale;
+  locale: TextLocale;
   onRestored: () => void;
   /** The link's text, where "History" alone would be unclear. */
   label?: string;

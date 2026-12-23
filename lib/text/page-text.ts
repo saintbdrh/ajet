@@ -1,8 +1,9 @@
 // Small pieces of wording ({n}, {label}: filled in by the page) that used to sit in the components themselves (menus, labels, notes), grouped by where they show.
 // The admin Text screen can change every string here ("All other text", lib/ui-text-registry.ts).
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-export const pageText = {
+export const pageText = withZh({
   mn: {
     header: {
       home: "Нүүр",
@@ -40,7 +41,6 @@ export const pageText = {
     home: {
       aJetInNumbers: "A-JET тоогоор",
       weatherTitle: "Цаг агаар",
-      weatherSource: "Нисэхийн цаг уурын төв",
       weatherMap: "Улаанбаатар хотыг төв болгосон Монгол орны салхины зураглал",
     },
     locationPicker: {
@@ -51,7 +51,7 @@ export const pageText = {
       partners: "Хамтрагчид",
       partner: "Хамтрагч",
       ulaanbaatar: "Улаанбаатар",
-      tsonjinBoldog: "Цонжин болдог",
+      tsonjinBoldog: "Цонжин Болдог",
     },
     homeSections: {
       theAJetEc145: "Нуурын эрэгт буусан A-JET EC145",
@@ -65,10 +65,9 @@ export const pageText = {
     },
     lakeTour: {
       totalFor: "{n} хүний нийт үнэ",
-      perPersonIn: "{n} хүнээр тооцвол нэг хүний",
+      perPersonIn: "{n} хүнээр тооцвол нэг хүнд",
       schematicNotTheActual: "Тойм зураг · нислэгийн бодит зам биш",
       tourPrice: "Аяллын үнэ",
-      photo: "Зураг",
     },
     value: {
       toBeConfirmed: "(баталгаажуулах шаардлагатай)",
@@ -151,7 +150,6 @@ export const pageText = {
     home: {
       aJetInNumbers: "A-JET in numbers",
       weatherTitle: "Weather",
-      weatherSource: "Aviation Meteorological Center",
       weatherMap: "Wind map across Mongolia, centered on Ulaanbaatar",
     },
     locationPicker: {
@@ -179,7 +177,6 @@ export const pageText = {
       perPersonIn: "Per person in a group of {n}",
       schematicNotTheActual: "Schematic · not the actual flight path",
       tourPrice: "Tour price",
-      photo: "Photo",
     },
     value: {
       toBeConfirmed: "(to be confirmed)",
@@ -220,6 +217,6 @@ export const pageText = {
       next: "Next photograph",
     },
   },
-} as const;
+} as const);
 
 registerUiText("pageText", pageText);

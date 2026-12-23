@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { apiRequest as call } from "@/lib/api-client";
 
 // The helicopter schedule (client brief 10.1): two weeks at a time, one row per helicopter and one for requests without a helicopter
@@ -50,7 +50,7 @@ const todayUb = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/U
 const addDays = (day: string, count: number) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
 const covers = (from: Span, until: Span, day: string) => from.day <= day && until.day >= day && !(until.day === day && until.time === "00:00" && from.day !== day);
 
-export default function FlightSchedule({ locale, onOpen }: { locale: Locale; onOpen: (id: string) => void }) {
+export default function FlightSchedule({ locale, onOpen }: { locale: TextLocale; onOpen: (id: string) => void }) {
   const w = words[locale];
   const [start, setStart] = useState(() => todayUb());
   const [data, setData] = useState<Data | null>(null);

@@ -30,7 +30,7 @@ export default function MerchPeek({ products, labels }: {
 
   return (
     <>
-      <ul className="nd-blog-cards nd-blog-cards--three">
+      <ul className="nd-blog-cards nd-merch-cards">
         {products.map((product) => (
           <li key={product.id} className="nd-blog-card">
             {product.image && <img src={product.image} alt="" loading="lazy" decoding="async" />}

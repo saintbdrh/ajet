@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase, type Database } from "@/lib/db";
 import type { Locale } from "@/lib/i18n";
+import { loc } from "@/lib/zh";
 
 /** The announcement banner (table site_banner, one row). Edited on the admin Banner screen. */
 export type SiteBanner = {
@@ -52,7 +53,7 @@ export async function publicBanner(locale: Locale): Promise<{ text: string; link
   if (!banner.active) return null;
   if (banner.startsAt && Date.parse(banner.startsAt) > now) return null;
   if (banner.endsAt && Date.parse(banner.endsAt) <= now) return null;
-  const text = locale === "mn" ? banner.textMn : banner.textEn;
+  const text = loc({ mn: banner.textMn, en: banner.textEn }, locale);
   if (!text) return null;
-  return { text, linkUrl: banner.linkUrl, linkLabel: (locale === "mn" ? banner.linkMn : banner.linkEn) || "", version: banner.updatedAt ?? "" };
+  return { text, linkUrl: banner.linkUrl, linkLabel: loc({ mn: banner.linkMn ?? "", en: banner.linkEn ?? "" }, locale), version: banner.updatedAt ?? "" };
 }

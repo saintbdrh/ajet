@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import ImagePicker from "@/components/ImagePicker";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { minorToMajor } from "@/lib/money";
 import { priceLabel, type ShopProduct } from "@/lib/shop-types";
@@ -62,7 +62,7 @@ const move = <T,>(list: T[], from: number, to: number): T[] => {
   return next;
 };
 
-export default function ShopAdmin({ locale }: { locale: Locale }) {
+export default function ShopAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [items, setItems] = useState<ShopProduct[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);

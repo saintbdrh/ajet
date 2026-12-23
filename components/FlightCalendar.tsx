@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { serviceName } from "@/lib/journey";
 import { formatMonthName } from "@/lib/format";
 
@@ -30,7 +30,7 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/
 const tone = (status: string) => (status === "confirmed" ? "confirmed" : status === "completed" ? "completed" : status === "approved" ? "approved" : "pending");
 
 /** A month of flights: confirmed ones solid, approved ones waiting for confirmation outlined, requests and offers dashed. */
-export default function FlightCalendar({ locale, onOpen }: { locale: Locale; onOpen: (id: string) => void }) {
+export default function FlightCalendar({ locale, onOpen }: { locale: TextLocale; onOpen: (id: string) => void }) {
   const w = words[locale];
   const [month, setMonth] = useState(() => todayIso().slice(0, 7));
   const [entries, setEntries] = useState<Entry[] | null>(null);

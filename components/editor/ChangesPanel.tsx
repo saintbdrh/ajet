@@ -1,6 +1,6 @@
 "use client";
 
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { editorText } from "./strings";
 
 /** One unpublished change, ready to show: what the site says now and what it will say. */
@@ -14,7 +14,7 @@ export type ChangeRow =
   | { kind: "hidden"; key: string; label: string; before: string[]; after: string[] };
 
 type Props = {
-  locale: Locale;
+  locale: TextLocale;
   rows: ChangeRow[];
   onJump: (row: ChangeRow) => void;
   onRevert: (row: ChangeRow) => void;

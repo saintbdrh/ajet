@@ -1,5 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
+import { loc } from "@/lib/zh";
 
 /** Only these public journey ideas can seed an enquiry; URL text is never trusted as copy. */
 export const journeyIdeas = {
@@ -11,10 +13,10 @@ export const journeyIdeas = {
 
 export function journeyEnquiry(value: unknown, locale: Locale): { notes: string } | undefined {
   if (typeof value !== "string" || !Object.hasOwn(journeyIdeas, value)) return undefined;
-  return { notes: journeyIdeas[value as keyof typeof journeyIdeas][locale] };
+  return { notes: loc(journeyIdeas[value as keyof typeof journeyIdeas], locale) };
 }
 
-const communicationCopy = {
+const communicationCopy = withZh({
   en: {
     commKicker: "TRAVEL YOUR WAY",
     commTitle: "A flight to suit your plans.",
@@ -83,7 +85,7 @@ const communicationCopy = {
     commClosingBody: "Аяллын мэдээллээ илгээнэ үү. Манай баг хүсэлтийг тань нягталж, үнийн саналаа бичгээр хүргэнэ.",
     commClosingLink: "Үнийн санал авах",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("communication", communicationCopy);

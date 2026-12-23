@@ -253,6 +253,29 @@ export const builtInBlogPosts: BlogPost[] = [
       alt: "Caravan Resort",
     },
   ),
+  // Ground transfers in the company's Sprinter (client, 23 December 2026): only what the Guest Pick-up service already states.
+  // Migration 0067 writes it into blog_posts.
+  post("guest-transfers", "2026-12-23T10:00:00.000Z", "/img/ajet/byd-suv-helipad.webp",
+    {
+      title: "Хувийн тээвэр: нислэгийн өмнө тосож, дараа нь хүргэнэ",
+      body: [
+        "A-JET нислэгийн өмнө зочдоо тосож, нислэгийн дараа хүргэж өгдөг.",
+        "Mercedes-Benz Sprinter эсвэл BYD жийпээр нисдэг тэрэгний буух талбай, зочид буудал эсвэл тохиролцсон газарт хүргэнэ.",
+        "Нислэгийн хүсэлт илгээхдээ «Хувийн тээвэр»-ийг сонгоорой. Тосох цаг, байршлыг хүсэлт бүрээр тантай баталгаажуулна.",
+      ].join("\n\n"),
+      alt: "A-JET-ийн тэмдэгтэй BYD жийп",
+    },
+    {
+      title: "Private transfers: to and from your flight",
+      body: [
+        "A-JET picks guests up before their flight and takes them on afterwards.",
+        "By Mercedes-Benz Sprinter or BYD SUV to the helipad, your hotel or an agreed location.",
+        "Choose “Private transfer” when you send a flight request. Pick-up time and place are confirmed with you for each request.",
+      ].join("\n\n"),
+      alt: "The BYD SUV in A-JET livery",
+    },
+    60,
+  ),
   post("ec145-helicopter", "2026-12-04T10:00:00.000Z", "/img/ajet/ec145-in-flight.webp",
     {
       title: "Airbus EC145: A-JET-ийн нисдэг тэрэг",

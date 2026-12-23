@@ -8,7 +8,6 @@ API responses are JSON. Most use `ok: boolean`; `/api/stats` is the specified pu
 flowchart LR
     subgraph public[Public — no login]
         P1["GET /, /mn, /en"]
-        P2["GET /{locale}/fleet"]
         P3["GET /{locale}/estimate"]
         P4["GET /{locale}/quote"]
         P5["GET /{locale}/quote/response#token"]
@@ -51,17 +50,15 @@ flowchart LR
 |---|---|---|---|
 | GET | `/` | public | Redirect to `/mn` |
 | GET | `/{locale}` | public | Home page (`locale` = `mn` or `en`) |
-| GET | `/{locale}/fleet` | public | Published aircraft |
 | GET | `/{locale}/estimate` | public | Journey planner map, tour itineraries. `/{locale}/destinations` permanently redirects to `/{locale}/estimate#tours` |
 | GET | `/{locale}/quote` | public | Flight request form |
 | GET | `/{locale}/quote/response#{token}` | client with link | Review and approve/decline a quote |
 | POST | `/api/quote` | public | Submit a flight request |
 | POST | `/api/quote/decision` | client with token | View, approve or decline a quote |
 | GET | `/api/availability?from=&to=&pax=` | public | Days (at most 100) that cannot be requested because too few helicopters are free for the group (`lib/availability.ts`): `pax` up to 8 needs one helicopter, 9–16 needs both (default 1). Dates only. The booking calendars grey them out; `POST /api/quote` refuses them with `date_unavailable` (409). `POST /api/quote` also takes `scope` (`domestic`/`international`) and a daylight `time` (07:00–19:00) |
-| GET | `/{locale}/blog` | public | Blog and news: every published post (admin Blog screen) as a photo card linking to its own page |
-| GET | `/{locale}/blog/{id}` | public | One published post (photo, title, text); an unknown or unpublished id is 404 |
-| GET | `/{locale}/services/{id}` | public | One page per service of the home page's Services section (`airport-express`, `air-ambulance`, `photo-film`, `scenic-tour`, `special-events`, `resort-transfers`, `hunting`), with the wording saved on the admin Services screen; a hidden service is 404. The car service (`guest-transfers`) is on the request form only; its old address redirects there. `/{locale}/services` lists the six main services as photo cards with a request button each, the additional services, medical partners and notice times (design of December 2026); the four older pages (`charter`, `catering`, `photography`, `transfers`) to the closest new one (next.config.ts) |
-| GET | `/{locale}` | public | The home page (design of December 2026), in this order: hero with the booking bar (Domestic / International tabs; its place picker lists the planner places, the capital and the 21 aimags with their soums and districts from `lib/place-points.ts`, and a point chosen on the map; places outside the planner list reach the team with their coordinates in the request note), the Airbus EC145 band (`#fleet`), company figures, Popular Flight Destinations (a slider with arrows, drag and a progress line), Popular flight services (`#charter`, a numbered list beside a large photo; links to `/{locale}/services/{id}`), Ulaanbaatar helipads (`#helipads`), the blog, the Lounge, Merch (`#merch`, the first three shop products) and the weather |
+| GET | `/{locale}/blog`, `/{locale}/blog/{id}` | public | Removed 23 December 2026: permanent redirect to the home page's News section (`#home-blog`), or for a partner or resort post to Partners (`#home-partners`). Posts open whole in a pop-up there |
+| GET | `/{locale}/services/{id}` | public | One page per service of the home page's Services section (`airport-express`, `air-ambulance`, `photo-film`, `scenic-tour`, `special-events`, `resort-transfers`, `hunting`), with the wording saved on the admin Services screen; a hidden service is 404. The car service (`guest-transfers`) was removed on 23 December 2026: a car is the request form's private transfer extra, and the old address opens the form with it chosen. `/{locale}/services` lists the six main services as photo cards with a request button each, the additional services, medical partners and notice times (design of December 2026); the four older pages (`charter`, `catering`, `photography`, `transfers`) to the closest new one (next.config.ts) |
+| GET | `/{locale}` | public | The home page (design of December 2026), in this order: hero with the booking bar (Domestic / International tabs; its place picker lists the planner places, the capital and the 21 aimags with their soums and districts from `lib/place-points.ts`, and a point chosen on the map; places outside the planner list reach the team with their coordinates in the request note), the Airbus EC145 band (`#fleet`), company figures, Popular Flight Destinations (a slider with arrows, drag and a progress line), Popular flight services (`#charter`, a numbered list beside a large photo; links to `/{locale}/services/{id}`), Ulaanbaatar helipads (`#helipads`), News and Partners (each post opens whole in a pop-up whose photos stay while the text scrolls), the Lounge, Merch (`#merch`, the first three shop products) and the weather |
 | GET | `/{locale}/work` | public | Work With Us page: Job Seekers (`#job-seekers`, `?job=<id>` preselects a position), Partners (`#partners`), Investors (`#investors`) |
 | GET | `/{locale}/shop`, `/{locale}/shop/{slug}` | public | Product list and product page: photo, details, sizes and price. There is no cart or order form; the old `/shop/cart` redirects to `/shop` |
 | POST | `/api/inquiry` | public | Send a partner or investor enquiry from Work With Us |

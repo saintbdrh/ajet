@@ -952,6 +952,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .rq-more[open] summary::after { content: "−"; }
 .site .rq-more__body { display: grid; gap: 20px; padding: 4px 0 20px; }
 .site .rq-more__body .bk-notes { margin: 0; }
+.site div.rq-more { border-bottom: 0; }
+.site div.rq-more > .rq-more__body { padding-top: 24px; }
 .site:not(:has(.flight-scene)) .quote__form { border-color: var(--ajet-line); border-radius: 8px; background: linear-gradient(180deg, var(--ajet-black), var(--ajet-space)); box-shadow: none; }
 .site .rq-stop { position: relative; }
 .site .rq-stop__remove { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgb(255 255 255 / 22%);
@@ -981,7 +983,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lp-trigger { width: 100%; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 10px 18px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 22%); background: rgb(0 0 0 / 28%); color: #fff; text-align: left; font: inherit; cursor: pointer; }
 .site .lp-trigger[data-invalid="true"] { border-color: var(--ajet-gold); }
 .site .lp-trigger:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-.site .lp-trigger__label { font-family: var(--ajet-font-display); font-weight: 700; font-size: 10px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ajet-gold); }
+.site .lp-trigger__label { font-family: var(--ajet-font-display); font-weight: 700; font-size: var(--ajet-type-label); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ajet-gold); }
 .site .lp-trigger__value { font-size: 1rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site .lp-trigger__value.is-empty { color: rgb(255 255 255 / 55%); font-weight: 500; }
 .site .lp-trigger__hint { font-size: 0.75rem; color: rgb(255 255 255 / 65%); }
@@ -1214,7 +1216,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .weather-band__map { margin-top: clamp(28px, 3.4vw, 48px); overflow: hidden; border-radius: 8px; background: var(--ajet-space); }
 .site .weather-band__map iframe { display: block; width: 100%; height: clamp(440px, 46vw, 620px); border: 0; }
 .site main .weather-band__note { max-width: 72ch; margin: 16px 0 0; color: var(--fig-muted); font-size: 0.875rem; line-height: 1.55; }
-@media (max-width: 760px) { .site .weather-band__map iframe { height: 420px; } }
+/* Phones: the map is laid out for a 20% narrower frame and drawn 25% larger, so Windy's own small print stays readable, and it is
+   taller, so the map above the forecast is more than a strip (client, 23 December 2026). */
+@media (max-width: 760px) {
+  .site .weather-band__map { height: 560px; }
+  .site .weather-band__map iframe { width: 80%; height: 448px; transform: scale(1.25); transform-origin: 0 0; }
+}
 
 /* Action links look and behave like buttons: an outlined pill with an arrow,
    44px tall. Links to the request page are the primary action, filled white. */
@@ -1343,6 +1350,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lake-stage {
   position: relative;
   overflow: hidden;
+  /* A set width, or the minimum height pulls the 2:1 map wider than its column on tablets (840px on a 768px screen). */
+  width: 100%;
   aspect-ratio: 16 / 8;
   min-height: 420px;
   border: 1px solid var(--ajet-line-dark);
@@ -1411,6 +1420,14 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .lake-pin--goal .lake-pin__label { background: var(--ajet-gold); color: var(--ajet-black); font-size: 0.9375rem; }
 .site .lake-pin--left { flex-direction: row-reverse; transform: translate(calc(-100% + 15px), -50%); }
 .site .lake-pin--goal { transform: translate(calc(-100% + 20px), -50%); }
+/* A label above its dot, where a stop sits too close to the next one for a label beside it. */
+.site .lake-pin--above { flex-direction: column-reverse; gap: 4px; transform: translate(-50%, calc(-100% + 15px)); }
+/* Tablets: the map is narrower than on a computer, so the three middle stops alternate their labels left and right instead of
+   stacking them above the dots (they touched at 768-820px). */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .site .lake-pin--phone-left { flex-direction: row-reverse; gap: 8px; transform: translate(calc(-100% + 15px), -50%); }
+  .site .lake-pin--phone-right { flex-direction: row; gap: 8px; transform: translate(-15px, -50%); }
+}
 
 .site .lake-stage__note {
   position: absolute;
@@ -1453,24 +1470,29 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .site .lake-stage { aspect-ratio: 4 / 5; min-height: 0; }
   .site .lake-tour .lake-board .lake-fare { position: static; width: auto; margin-top: 1rem; }
-  .site .lake-pin__label { font-size: 0.6875rem; padding: 0.2rem 0.5rem; }
-  .site .lake-pin__dot { width: 24px; height: 24px; font-size: 0.6875rem; }
+  .site .lake-pin__label { font-size: var(--ajet-type-label); padding: 0.2rem 0.5rem; }
+  .site .lake-pin__dot { width: 24px; height: 24px; font-size: var(--ajet-type-label); }
   .site .lake-pin { transform: translate(-12px, -50%); }
   .site .lake-pin--left { transform: translate(calc(-100% + 12px), -50%); }
   .site .lake-pin--goal { transform: translate(calc(-100% + 16px), -50%); }
+  .site .lake-pin--above { transform: translate(-50%, calc(-100% + 12px)); }
   .site .lake-pin--goal .lake-pin__dot { width: 32px; height: 32px; }
+  /* The map is tall and narrow here, so the middle stops put their labels beside the dot, on alternating sides. */
+  .site .lake-pin--phone-left { flex-direction: row-reverse; transform: translate(calc(-100% + 12px), -50%); }
+  .site .lake-pin--phone-right { flex-direction: row; transform: translate(-12px, -50%); }
 }
 
-/* Tablets: the price card sits below the map so it never covers a stop. */
-@media (max-width: 1024px) {
+/* Tablets and small laptops: the price card sits below the map so it never covers a stop (up to 1120px since Kherkhluur was
+   added, 23 December 2026). */
+@media (max-width: 1120px) {
   .site .lake-tour .lake-board .lake-fare { position: static; width: auto; margin-top: 1rem; }
 }
 
-/* Large screens (1600 to 2399px wide, for example a 1920 monitor) show the whole site at 80%, the size the client chose in December
-   2026. Laptops keep the design's own size, and from 2400px up the page is already in the same proportion to the screen.
-   `zoom` also shrinks vh and vw, so a rule that must fill the window uses --screen-h and --screen-w. Script: lib/page-scale.ts. */
+/* Large screens. Until 23 December 2026 windows 1600 to 2399px wide showed the whole site at 80%, which made buttons, menus and
+   small print smaller on a 1920 monitor than on a laptop. Now nothing is scaled: the page stops at 1440px wide (--fig-max) and the
+   headings at their Figma sizes, which keeps the look the client chose on a 1920 monitor with every text at its normal size.
+   --screen-h and --screen-w are the window's height and width (they stood in for vh and vw while the page was scaled). */
 :root { --screen-h: 100svh; --screen-w: 100vw; }
-@media (min-width: 1600px) and (max-width: 2399px) { :root { --screen-h: 125svh; --screen-w: 125vw; zoom: 0.8; } }
 
 /* ==========================================================================
    Figma design "Desktop - 10" (November 2026). Home page first; shared
@@ -1482,7 +1504,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   --fig-gutter: clamp(16px, 8.5vw, 122px);
   /* The content column: the design's 1196px at 1440, growing with wider screens at the same proportion (8.5% margins) up to
      1760px, so a large monitor does not show the page as a narrow strip between two wide empty sides. */
-  --fig-max: clamp(1196px, calc(0.83 * var(--screen-w)), 1760px);
+  --fig-max: clamp(1196px, calc(0.83 * var(--screen-w)), 1440px); /* the page's width stops at 1440px (23 December 2026) */
   --fig-gap: clamp(16px, 1.55vw, 22px);
   --fig-text: #e0e0e0;
   --fig-muted: rgb(224 224 224 / 60%);
@@ -1992,6 +2014,9 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   color: var(--fig-text);
 }
 
+/* The other two languages side by side (МН · EN · 中文, 23 December 2026), each its own cell of the box. */
+.site .lang-switch { display: inline-flex; align-items: stretch; gap: 8px; }
+.site .fig-hdr__box .lang-switch { gap: 0; }
 .site .fig-hdr__box .lang {
   display: grid;
   place-items: center;
@@ -2038,9 +2063,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .fig-hdr__primary a {
   color: var(--fig-text);
   font-family: var(--ajet-font-display);
-  font-size: clamp(2rem, 1rem + 3.4vw, 4rem);
+  /* About 20px on a phone, so the five links read as a menu rather than headlines (client, 23 December 2026). */
+  font-size: clamp(1.125rem, 0.4rem + 3.6vw, 4rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   text-decoration: none;
 }
 
@@ -2345,7 +2371,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .concierge-form label { font-size: 0.72rem; }
   .site :is(.concierge-form, .concierge-step-heading) .eyebrow { font-size: 0.72rem; }
   /* Journey planner */
-  .site .lake-stage__note { font-size: 11.5px; }
+  .site .lake-stage__note { font-size: var(--ajet-type-label); }
   .site .atlas-mobile-tabs button { font-size: 12px; }
 }
 
@@ -2412,7 +2438,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .choice-summary strong { font-size: 1rem; font-weight: 600; }
 
 /* "Bonus" tag on the add-on cards, so they read as extras next to the main services. */
-.site .choice__badge { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
+.site .choice__badge { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: var(--ajet-gold); color: var(--ajet-space); font-size: var(--ajet-type-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; }
 @media (max-width: 720px) { .site .choice__badge { top: 6px; left: 6px; } }
 
 /* Careers page: the open positions (written by HR in the admin). */
@@ -2725,7 +2751,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .hb-month { display: flex; flex-direction: column; align-items: center; }
 .site .hb-month > p { margin: 0 0 16px; height: 28px; line-height: 28px; font-size: 0.9375rem; font-weight: 600; }
 .site .hb-days { display: grid; grid-template-columns: repeat(7, 44px); row-gap: 2px; }
-.site .hb-wd { height: 28px; text-align: center; font-size: 0.6875rem; font-weight: 600; color: rgb(255 255 255 / 72%); }
+.site .hb-wd { height: 28px; text-align: center; font-size: var(--ajet-type-label); font-weight: 600; color: rgb(255 255 255 / 72%); }
 .site .hb-cell { display: block; width: 44px; height: 44px; }
 .site .hb-cell.is-range { background: rgb(228 184 155 / 16%); }
 .site .hb-cell.is-start { background: rgb(228 184 155 / 16%); border-radius: 999px 0 0 999px; }
@@ -2927,7 +2953,7 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .partner-mark { display: inline-flex; align-items: center; flex: none; }
 .site .partner-mark img { display: block; width: auto; height: 22px; }
 .site .partner-mark--md img { height: 32px; }
-.site .partner-mark__name { padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; opacity: 0.8; }
+.site .partner-mark__name { padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; font-size: var(--ajet-type-label); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; opacity: 0.8; }
 .site .partner-mark--md .partner-mark__name { padding: 5px 12px; font-size: 0.8125rem; }
 
 /* Hunting trip charter (client request, December 2026): "Partner" with the partner's logo on a white plate (the logo is drawn for a
@@ -3050,21 +3076,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   border-radius: var(--ajet-radius-pill); background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.875rem; font-weight: 700; }
 .site .sr-field[data-invalid] .resort-card { border-color: rgb(228 184 155 / 70%); }
 @media (max-width: 420px) { .site .resort-card { aspect-ratio: 4 / 3; padding: 10px; } .site .resort-card__name { font-size: 0.8125rem; } }
-/* Guest pick-up car choice: each car cut out on white (like a product shot), its name and type below. */
-.site .vehicle-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.site .vehicle-card { position: relative; display: grid; gap: 6px; padding: 10px 14px 14px; overflow: hidden; border: 1px solid var(--ajet-line-light);
-  border-radius: 16px; background: var(--ajet-white); color: var(--ajet-space); text-align: left; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
-.site .vehicle-card__photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
-.site .vehicle-card__text { display: grid; gap: 2px; }
-.site .vehicle-card__name { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
-.site .vehicle-card small { color: var(--ajet-ink-70); font-size: 0.8125rem; }
-.site .vehicle-card:hover { border-color: var(--ajet-gold); }
-.site .vehicle-card:focus-visible { outline: 2px solid var(--ajet-gold); outline-offset: 2px; }
-.site .vehicle-card[aria-checked="true"] { border-color: var(--ajet-gold); box-shadow: inset 0 0 0 2px var(--ajet-gold); }
-.site .vehicle-card[aria-checked="true"]::after { content: "✓"; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px;
-  border-radius: var(--ajet-radius-pill); background: var(--ajet-gold); color: var(--ajet-space); font-size: 0.875rem; font-weight: 700; }
-.site .sr-field[data-invalid] .vehicle-card { border-color: var(--ajet-gold); }
-@media (max-width: 420px) { .site .vehicle-card { padding: 8px 10px 10px; } .site .vehicle-card__name { font-size: 0.8125rem; } }
 
 /* Resort and other group labels in the place list, as the template's hb-group. */
 .site .lp-heading { margin: 16px 0 6px 12px; padding: 0; font-size: 0.75rem; font-weight: 600; color: rgb(255 255 255 / 72%); list-style: none; }
@@ -3081,8 +3092,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .hdr__nav .hdr-about__menu a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--fig-text); font-size: 0.875rem; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 .site .hdr__nav .hdr-about__menu a::after { display: none; }
 .site .hdr__nav .hdr-about__menu a:hover, .site .hdr__nav .hdr-about__menu a[aria-current="page"] { background: rgb(255 255 255 / 8%); color: #fff; }
-.site .fig-hdr__group { margin: clamp(20px, 3vw, 36px) 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fig-muted); }
-.site .fig-hdr__group + .fig-hdr__about { padding-top: 12px; border-top: 0; }
+.site .fig-hdr__group { margin: clamp(20px, 3vw, 36px) 0 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fig-muted); }
+.site .fig-hdr__group + .fig-hdr__about { padding-top: 4px; border-top: 0; }
+/* The menu's last buttons clear the phone's home bar and browser toolbar. */
+.site .fig-hdr__panel-inner { padding-bottom: calc(clamp(32px, 6vw, 80px) + env(safe-area-inset-bottom, 0px)); }
 
 /* Merch inside the A-Jet Lounge section. */
 .site .lounge-merch { margin-top: clamp(40px, 5vw, 72px); padding-top: clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--fig-line); }
@@ -3379,18 +3392,6 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   --nd-section: clamp(64px, 8.9vw, 128px);
   background: var(--ajet-page);
 }
-/* Wider than 1600px: the type grows with the column (the 1440 sizes times the screen's width / 1440), capped, so a large
-   monitor shows the design larger rather than the same page with more empty space. 1440 and below are unchanged. */
-@media (min-width: 1600px) {
-  .site {
-    --nd-display-xl: min(calc(0.06389 * var(--screen-w)), 7.2rem);
-    --nd-display-l: min(calc(0.03611 * var(--screen-w)), 4.06rem);
-    --nd-display-m: min(calc(0.03333 * var(--screen-w)), 3.75rem);
-    --nd-lede: min(calc(0.01667 * var(--screen-w)), 1.875rem);
-    --nd-card-title: min(calc(0.01944 * var(--screen-w)), 2.19rem);
-    --nd-section: min(calc(0.08889 * var(--screen-w)), 160px);
-  }
-}
 .site main, .site main:not(:has(.fig-home)) { background: var(--ajet-page); }
 .site .nd-home, .site .nd-home #charter { background: none; }
 .site .nd-home #charter { padding-bottom: 0; }
@@ -3413,6 +3414,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-bar-title::before { content: ""; flex: 0 0 2px; margin-block: 0.08em; background: currentColor; }
 /* Doubled class: the inner pages' heading colour (.site main:not(:has(.fig-home)) h2) would otherwise turn it grey. */
 .site .nd-bar-title.nd-bar-title--gold { color: var(--ajet-gold); }
+/* Every home section heading in the style of "Эрэлттэй чиглэлүүд" (23 December 2026): gold, with the thin bar in front. Before
+   the photo CTA rule below, which keeps its heading white. */
+.site .fig-home .nd-title { display: flex; align-items: stretch; gap: clamp(20px, 2.8vw, 40px); color: var(--ajet-gold); }
+.site .fig-home .nd-title::before { content: ""; flex: 0 0 2px; margin-block: 0.08em; background: currentColor; }
 .site .nd-section { padding-block: var(--nd-section) 0; }
 .site .nd-section:last-child { padding-bottom: var(--nd-section); }
 /* Home: each section sits in its own wrapper (the order editors choose, app/[locale]/page.tsx), so only the last wrapper's section is the page's last. */
@@ -3557,6 +3562,29 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-rule img { right: calc(var(--x) - 30px); bottom: 60px; width: 60px; }
   .site .nd-rule::after { background: linear-gradient(180deg, var(--line) calc(100% - 124px), transparent 0); }
 }
+/* The home sections' divider (23 December 2026): the aircraft band's rule (.nd-rule above), drawn faint in the space above each
+   section: the A-JET mark at the right edge of the content, with a hairline running out from it on all four sides and a clear gap
+   around it. The mark grows with the headings (a little over one and a half times their size), so it keeps to them on every
+   screen. Not on the band itself, nor on the section right after it, which the band's own rule already closes. The sections can
+   be reordered, so this follows the band wherever it is. */
+.site .fig-home__part + .fig-home__part:not(:has(> .nd-aircraft)):not(.fig-home__part:has(> .nd-aircraft) + .fig-home__part) {
+  --x: calc(max(var(--fig-gutter), (100% - var(--fig-max)) / 2) + 13px); --line: rgb(255 255 255 / 70%);
+  --mark: calc(var(--nd-display-l) * 1.6); --gap-x: calc(var(--mark) * 0.85); --gap-y: calc(var(--mark) * 0.6);
+  position: relative; padding-top: 40px;
+}
+.site .fig-home__part + .fig-home__part:not(:has(> .nd-aircraft)):not(.fig-home__part:has(> .nd-aircraft) + .fig-home__part)::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: calc(40px + var(--nd-section)); pointer-events: none; opacity: 0.45;
+  background:
+    linear-gradient(90deg, var(--line) calc(100% - var(--x) - var(--gap-x)), transparent 0 calc(100% - var(--x) + var(--gap-x)), var(--line) 0) 0 50% / 100% 1px no-repeat,
+    linear-gradient(180deg, var(--line) calc(50% - var(--gap-y)), transparent 0 calc(50% + var(--gap-y)), var(--line) 0) right var(--x) top / 1px 100% no-repeat;
+}
+.site .fig-home__part + .fig-home__part:not(:has(> .nd-aircraft)):not(.fig-home__part:has(> .nd-aircraft) + .fig-home__part)::after {
+  /* The mark is its own box, centred on the upright line: as a background its offset would be measured from the width less its
+     own size, and it slid off the line on screens wider than the content. */
+  content: ""; position: absolute; top: calc((40px + var(--nd-section)) / 2); right: calc(var(--x) - var(--mark) / 2);
+  width: var(--mark); aspect-ratio: 170 / 114; transform: translateY(-50%); opacity: 0.45; pointer-events: none;
+  background: url("/img/brand/ajet-symbol.svg") center / contain no-repeat;
+}
 /* Keep desktop zoom from switching the aircraft frame to the shorter mobile height when the CSS viewport narrows. */
 @media (max-width: 760px) and (hover: none) and (pointer: coarse) {
   .site .nd-aircraft { height: 520px; min-height: 520px; }
@@ -3612,6 +3640,12 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-pad h3 { margin: 0; color: var(--ajet-grey); font-size: var(--nd-card-title); font-weight: 600; line-height: 1.25; }
 .site .nd-pad .nd-stretch::after { top: calc(-1 * var(--photo)); }
 @media (max-width: 1024px) { .site .nd-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Tablets: no landing site left alone on its row (the number of sites comes from the admin Routes screen). Three, six or nine sites
+   go three to a row; any other odd number gives the last card the whole row. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .site .nd-pads:has(> li:last-child:nth-child(3n)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .site .nd-pads:not(:has(> li:last-child:nth-child(3n))) > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 @media (max-width: 640px) { .site .nd-pads { grid-template-columns: 1fr; } }
 
 /* ---- Footer: the logo on a hairline ending in the mark, three columns, the copyright and social icons. */
@@ -3769,6 +3803,11 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site main .nd-blog-card h3 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
 .site .nd-blog-card h3 a { color: inherit; text-decoration: none; }
 .site .nd-blog-cards--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Merch: the product photos are landscape (about 4:3), so the cards take that shape and show the whole photo, two to a row on
+   wider screens, one on phones (client, 23 December 2026). */
+.site .nd-merch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site .nd-service-peek .nd-merch-cards > .nd-blog-card { min-height: 0; aspect-ratio: 4 / 3; }
+@media (max-width: 700px) { .site .nd-merch-cards { grid-template-columns: 1fr; } }
 @media (min-width: 701px) {
   .site .nd-blog-cards--three:not(:has(> li:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .nd-blog-cards--three:not(:has(> li:nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
@@ -3781,6 +3820,16 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (min-width: 641px) { .site .blog-peek:has(.merch-photo) { width: min(860px, 88dvh, calc(100vw - 32px)); } }
 .site .blog-peek__text { display: grid; gap: 1em; margin: 0 0 28px; color: var(--ajet-mist); line-height: 1.6; }
 .site .blog-peek__text p { margin: 0; }
+/* A post's pop-up (News, Partners) holds the whole post: the photos stay at the top and only the text below them scrolls. The close
+   button sits over the photo's corner so it stays in reach. (23 December 2026, with the post pages removed.) */
+.site .blog-peek--post[open] { display: flex; flex-direction: column; overflow: hidden; }
+.site .blog-peek--post .booking-dialog__inner { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding-bottom: 0; }
+.site .blog-peek--post .service-dialog__photo { flex: none; margin-bottom: 0; }
+.site .blog-peek__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px 0 0; }
+.site .blog-peek--post .blog-peek__text { margin-bottom: clamp(20px, 3vw, 36px); }
+.site .blog-peek--post .booking-dialog__head { padding-right: 52px; }
+.site .blog-peek__close { position: absolute; z-index: 2; top: 12px; right: 12px; background: rgb(0 0 0 / 45%); border-color: rgb(255 255 255 / 30%); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 ::view-transition-group(ajet-grow) { animation-duration: var(--ajet-dur-slow); animation-timing-function: var(--ajet-ease); }
 ::view-transition-image-pair(ajet-grow) { overflow: hidden; border-radius: 8px; }
 ::view-transition-old(ajet-grow), ::view-transition-new(ajet-grow) { height: 100%; object-fit: cover; animation-duration: var(--ajet-dur-slow); }
@@ -3906,12 +3955,19 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
    now shows one or two months, so without the arrows a phone or tablet could not pick a later date. */
 .site .td-pop .hb-ghost { display: flex; }
 
+/* Tablets get the same smallest label size as phones (the older stylesheets set them at 8-10px). The label above the phone
+   number on the request page was 8.8px at every width. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .site :is(.eyebrow, .lp-trigger__label, .pad__index, .cert__label, .partner-badge__label) { font-size: var(--ajet-type-label); }
+}
+.site .quote__phone span { font-size: var(--ajet-type-label); }
+
 /* Phones (December 2026 pass). */
 @media (max-width: 760px) {
   /* iOS zooms the page in when a field with text under 16px gets focus, and leaves it zoomed. */
   .site :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
   /* Labels the older stylesheets set at 8-10px. */
-  .site :is(.eyebrow, .lp-trigger__label, .pad__index, .cert__label, .partner-badge__label) { font-size: 11px; }
+  .site :is(.eyebrow, .lp-trigger__label, .pad__index, .cert__label, .partner-badge__label) { font-size: var(--ajet-type-label); }
   .site .quote__aside span { font-size: max(11px, 1em); }
 
   /* Fleet band: the figures stay on one row above the helicopter instead of running over it. */
@@ -4181,11 +4237,11 @@ html:has(.fp:modal) { overflow: hidden; }
 .site .nf .rq-more summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 8px; border: solid var(--ajet-mist); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; }
 .site .nf .rq-more[open] summary::after { rotate: 225deg; translate: 0 2px; }
 .site .nf .cf-extras > .cf-extras__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.site .nf :is(.cf-extra, .resort-card, .vehicle-card) { border-radius: 8px; font-family: inherit; }
+.site .nf :is(.cf-extra, .resort-card) { border-radius: 8px; font-family: inherit; }
 .site .nf .cf-extra { border-color: var(--ajet-slate); background: none; }
 .site .nf .cf-extra[aria-pressed="true"] { border-color: var(--ajet-sky); background: none; box-shadow: inset 0 0 0 1px var(--ajet-sky); }
 .site .nf .cf-extra[aria-pressed="true"] .cf-extra__check { border-color: var(--ajet-sky); background: var(--ajet-sky); color: #fff; }
-.site .nf :is(.resort-card, .vehicle-card)[aria-checked="true"] { border-color: var(--ajet-sky); box-shadow: 0 0 0 2px var(--ajet-sky); }
+.site .nf .resort-card[aria-checked="true"] { border-color: var(--ajet-sky); box-shadow: 0 0 0 2px var(--ajet-sky); }
 .site .nf .bk-send { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0; border: 0; }
 .site .nf .bk-send .bk-muted { max-width: none; color: var(--ajet-muted); }
 .site .nf .rq-send { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 24px; border: 1px solid var(--ajet-grey); border-radius: 8px; background: none; color: var(--ajet-white); font: inherit; font-size: 1.125rem; font-weight: 500; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer;
@@ -4248,8 +4304,9 @@ html:has(.fp:modal) { overflow: hidden; }
   .site .nf .bk-fields { grid-template-columns: minmax(0, 1fr); }
   .site .nf .rq-when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .nf .rq-when > :first-child { grid-column: 1 / -1; }
-  .site .nf .rq-when .lp-trigger { padding-inline: 14px 32px; }
-  .site .nf .rq-when .lp-trigger::after { right: 16px; }
+  /* The arrow sits closer, so "Choose time" fits beside it on a 360px phone. */
+  .site .nf .rq-when .lp-trigger { padding-inline: 12px 26px; }
+  .site .nf .rq-when .lp-trigger::after { right: 12px; }
 }
 
 /* Standard text sizes (22 December 2026). Text that legacy stylesheets set off the scale: small print 14px, links 18px, intros
@@ -4268,3 +4325,20 @@ html:has(.fp:modal) { overflow: hidden; }
 .site .btn:not(.sm) span { font-size: inherit; }
 .site main:not(:has(.fig-home)) :is(.link-arrow, .signature-link, .site-pathways__link) { font-size: 1.125rem; }
 .site .home-faq-page summary { font-size: var(--nd-lede); }
+
+/* Readable text (23 December 2026, after "why is it so hard for the eye").
+   - Running text grows with the screen: 16px on phones and tablets, 18px from a 1440 laptop up.
+   - Nothing is smaller than 12px: --ajet-type-label in tokens.css.
+   - Paragraphs and list items stop at about 70 characters a line, so the eye does not travel across the whole screen. */
+.site { --nd-body: clamp(1rem, 0.75rem + 0.42vw, 1.125rem); }
+/* Not the planner's controls, a menu (the privacy page's contents) or text kept for screen readers. */
+.site main :is(p, li):not([class]):not(:where(nav *, .atlas-workspace *, .sr-only *)),
+.site main .work-option__intro {
+  max-width: 70ch;
+  font-size: var(--nd-body);
+}
+/* The planner map's own labels, set at 8-9px in planner.css (card numbers, "A little inspiration", the map notes). The map's
+   scale bar and copyright line keep Leaflet's size. */
+.site :is(.atlas-destination-art > span, .atlas-destination small, .atlas-discover-heading p, .atlas-discover-heading > span, .atlas-afterword > span, .atlas-map-actions > span, .atlas-map-error, .atlas-map-target, .atlas-map-heading > p) { font-size: var(--ajet-type-label); }
+/* The tick before each item of a check list (Safety page) matches the label size. */
+.site .checks li > span[aria-hidden] { font-size: max(var(--ajet-type-label), 0.8em); }

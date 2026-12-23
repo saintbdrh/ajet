@@ -2,6 +2,7 @@
 // (admin: Routes), with the published Khagiin Khar tour as the built-in fallback when there is no database.
 import type { Locale } from "@/lib/i18n";
 import { minorToMajor } from "@/lib/money";
+import { loc } from "@/lib/zh";
 
 export type TourStop = { position: number; variant: string | null; mn: string; en: string };
 export type TourData = {
@@ -11,7 +12,7 @@ export type TourData = {
   stops: TourStop[];
 };
 
-/** The Khagiin Khar Lake tour as published before routes became editable (same as migration 0015's seed). */
+/** The Khagiin Khar Lake tour as published before routes became editable (migration 0015's seed, plus Kherkhluur from migration 0063). */
 export const defaultLakeTour: TourData = {
   id: "khagiin-khar", priceMinor: 1050000, currency: "USD", party: 8,
   stops: [
@@ -19,11 +20,12 @@ export const defaultLakeTour: TourData = {
     { position: 2, variant: "tuul", mn: "Туул голын орчим", en: "Tuul River area" },
     { position: 2, variant: "city", mn: "Улаанбаатар хотын төв", en: "Central Ulaanbaatar" },
     { position: 3, variant: null, mn: "Естийн рашаан", en: "Yestiin hot springs" },
-    { position: 4, variant: null, mn: "Минж голын орчим", en: "Minj River area" },
-    { position: 5, variant: null, mn: "Хагийн Хар нуур", en: "Khagiin Khar Lake" },
-    { position: 6, variant: "tuul", mn: "Туул голын орчим", en: "Tuul River area" },
-    { position: 6, variant: "city", mn: "Улаанбаатар хотын төв", en: "Central Ulaanbaatar" },
-    { position: 7, variant: null, mn: "ZMUB", en: "ZMUB" },
+    { position: 4, variant: null, mn: "Хэрхлүүр", en: "Kherkhluur" },
+    { position: 5, variant: null, mn: "Минж голын орчим", en: "Minj River area" },
+    { position: 6, variant: null, mn: "Хагийн Хар нуур", en: "Khagiin Khar Lake" },
+    { position: 7, variant: "tuul", mn: "Туул голын орчим", en: "Tuul River area" },
+    { position: 7, variant: "city", mn: "Улаанбаатар хотын төв", en: "Central Ulaanbaatar" },
+    { position: 8, variant: null, mn: "ZMUB", en: "ZMUB" },
   ],
 };
 
@@ -34,7 +36,7 @@ export function tourVariants(tour: TourData): string[] {
 
 /** The name of a version, taken from its first stop (for example "Tuul River area"). */
 export function tourVariantName(tour: TourData, locale: Locale, variant: string): string {
-  return tour.stops.find((stop) => stop.variant === variant)?.[locale] ?? variant;
+  return loc(tour.stops.find((stop) => stop.variant === variant), locale) ?? variant;
 }
 
 /** The stop names in order for one version: stops with no variant, plus the ones for this variant. */
@@ -42,7 +44,7 @@ export function tourStops(tour: TourData, locale: Locale, variant: string | null
   return tour.stops
     .filter((stop) => stop.variant === null || stop.variant === variant)
     .sort((a, b) => a.position - b.position)
-    .map((stop) => stop[locale]);
+    .map((stop) => loc(stop, locale));
 }
 
 /**
@@ -66,7 +68,7 @@ export function tourPrice(tour: TourData): { total: number; perPerson: number; p
 /** "10,500 USD · 8 people", or "" when the tour has no published price. */
 export function tourPriceLabel(tour: TourData, locale: Locale): string {
   const price = tourPrice(tour);
-  return price ? `${price.total.toLocaleString("en-US")} ${price.currency} · ${price.party} ${locale === "mn" ? "хүн" : "people"}` : "";
+  return price ? `${price.total.toLocaleString("en-US")} ${price.currency} · ${price.party} ${locale === "mn" ? "хүн" : locale === "zh" ? "人" : "people"}` : "";
 }
 
 /** What the request form is prefilled with when someone books the tour: from, to, a return flight, and the stops as notes. */

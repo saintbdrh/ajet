@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import EmailComposer from "@/components/EmailComposer";
 import type { Application, Job, StaffMember } from "@/lib/hr";
 import { applicationStatuses, daysUntil, employmentTypes, jobStatuses, licenceNeedsAttention } from "@/lib/hr-shared";
@@ -57,7 +57,7 @@ const blankJob: JobDraft = { titleMn: "", titleEn: "", departmentMn: "", departm
 type StaffDraft = { id?: string; fullName: string; roleTitle: string; phone: string; email: string; startedOn: string; endedOn: string; licenceName: string; licenceExpiresOn: string; notes: string };
 const blankStaff: StaffDraft = { fullName: "", roleTitle: "", phone: "", email: "", startedOn: "", endedOn: "", licenceName: "", licenceExpiresOn: "", notes: "" };
 
-export default function HrAdmin({ locale }: { locale: Locale }) {
+export default function HrAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [view, setView] = useState<View>("applications");
   const [error, setError] = useState("");

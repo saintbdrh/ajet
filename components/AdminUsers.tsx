@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 import { apiRequest } from "@/lib/api-client";
 
 type Role = "owner" | "dispatcher" | "content_editor" | "hr";
-type Account = { email: string; role: Role; extraRoles: Role[]; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: Locale };
+type Account = { email: string; role: Role; extraRoles: Role[]; active: boolean; source: "settings" | "admin"; updatedBy: string | null; updatedAt: string | null; name: string; phone: string; locale: TextLocale };
 type Event = { email: string; action: string; role: Role; extra_roles?: Role[]; actor: string; created_at: string };
-type Draft = { name: string; email: string; phone: string; role: Role; extraRoles: Role[]; locale: Locale; welcome: boolean };
+type Draft = { name: string; email: string; phone: string; role: Role; extraRoles: Role[]; locale: TextLocale; welcome: boolean };
 
-const blank = (role: Role, locale: Locale): Draft => ({ name: "", email: "", phone: "", role, extraRoles: [], locale, welcome: true });
+const blank = (role: Role, locale: TextLocale): Draft => ({ name: "", email: "", phone: "", role, extraRoles: [], locale, welcome: true });
 /** Roles that can be added on top of a main role (never owner; an owner already has everything). */
 const extraChoices: Role[] = ["dispatcher", "content_editor", "hr"];
 const extrasFor = (role: Role) => role === "owner" ? [] : extraChoices.filter((extra) => extra !== role);
@@ -31,7 +31,7 @@ const words = {
     roles: { owner: "Эзэмшигч", dispatcher: "Диспетчер", content_editor: "Контент засварлагч", hr: "Хүний нөөц" } as Record<Role, string>,
     also: "Мөн хийж болно", alsoHelp: "Үндсэн эрх дээр нэмэх эрх (жишээ нь диспетчер + контент засварлагч).",
     actions: { added: "нэмсэн", role_changed: "эрх өөрчилсөн", deactivated: "идэвхгүй болгосон", reactivated: "идэвхжүүлсэн" } as Record<string, string>,
-    languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
+    languages: { mn: "Монгол", en: "English" } as Record<TextLocale, string>,
   },
   en: {
     title: "Users", intro: "Choose who can use the admin and with which role. After adding someone you can send them a welcome email.",
@@ -48,11 +48,11 @@ const words = {
     roles: { owner: "Owner", dispatcher: "Dispatcher", content_editor: "Content editor", hr: "Human resources" } as Record<Role, string>,
     also: "Also allowed", alsoHelp: "Roles added on top of the main one (for example dispatcher + content editor).",
     actions: { added: "added", role_changed: "changed the role of", deactivated: "deactivated", reactivated: "reactivated" } as Record<string, string>,
-    languages: { mn: "Монгол", en: "English" } as Record<Locale, string>,
+    languages: { mn: "Монгол", en: "English" } as Record<TextLocale, string>,
   },
 };
 
-export default function AdminUsers({ locale }: { locale: Locale }) {
+export default function AdminUsers({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -78,7 +78,7 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
   }
   useEffect(() => { void load(); }, []);
 
-  async function save(change: { email: string; role: Role; active: boolean; extraRoles?: Role[]; profile?: { name: string; phone: string; locale: Locale }; welcome?: boolean }) {
+  async function save(change: { email: string; role: Role; active: boolean; extraRoles?: Role[]; profile?: { name: string; phone: string; locale: TextLocale }; welcome?: boolean }) {
     setBusy(true); setError(""); setNotice(""); setReminder("");
     try {
       const result = await apiRequest<{ action: string | null; welcome?: "sent" | "failed" | "skipped" }>("/api/admin/users", { method: "PUT", body: JSON.stringify(change) });
@@ -125,8 +125,8 @@ export default function AdminUsers({ locale }: { locale: Locale }) {
         <label>{w.name}<input required maxLength={120} autoComplete="off" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
         {!editing && <label>{w.email}<input type="email" required maxLength={254} autoComplete="off" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} /></label>}
         <label>{w.phone} <small>({w.optional}, {w.phoneHelp})</small><input type="tel" inputMode="tel" maxLength={40} autoComplete="off" value={draft.phone} onChange={(event) => setDraft({ ...draft, phone: event.target.value })} /></label>
-        <label>{w.language}<select value={draft.locale} onChange={(event) => setDraft({ ...draft, locale: event.target.value as Locale })}>
-          {(["mn", "en"] as Locale[]).map((value) => <option key={value} value={value}>{w.languages[value]}</option>)}
+        <label>{w.language}<select value={draft.locale} onChange={(event) => setDraft({ ...draft, locale: event.target.value as TextLocale })}>
+          {(["mn", "en"] as TextLocale[]).map((value) => <option key={value} value={value}>{w.languages[value]}</option>)}
         </select></label>
         {!editing && <label>{w.role}<select value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value as Role })}>
           {(Object.keys(w.roles) as Role[]).map((role) => <option key={role} value={role}>{w.roles[role]} — {w.roleHelp[role]}</option>)}

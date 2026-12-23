@@ -31,13 +31,13 @@ export default function QuoteResponse({ locale }: { locale: Locale }) {
   const baseText = copy[locale];
   const [quote, setQuote] = useState<Quote | null>(null);
   const text = quote?.service && quote.service !== "charter" ? { ...baseText,
-    eyebrow: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.privateServiceQuote,
-    title: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.reviewYourServiceProposal,
-    passengers: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.guestsParticipants,
-    itinerary: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.locationBrief,
-    date: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.date, time: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.time,
-    approved: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.quoteApprovedOurService,
-    confirmed: pageText[locale === "mn" ? "mn" : "en"].quoteResponse.yourServiceBookingHas,
+    eyebrow: pageText[locale].quoteResponse.privateServiceQuote,
+    title: pageText[locale].quoteResponse.reviewYourServiceProposal,
+    passengers: pageText[locale].quoteResponse.guestsParticipants,
+    itinerary: pageText[locale].quoteResponse.locationBrief,
+    date: pageText[locale].quoteResponse.date, time: pageText[locale].quoteResponse.time,
+    approved: pageText[locale].quoteResponse.quoteApprovedOurService,
+    confirmed: pageText[locale].quoteResponse.yourServiceBookingHas,
   } : baseText;
   const [token, setToken] = useState("");
   const linkToken = useRef<string | null>(null);

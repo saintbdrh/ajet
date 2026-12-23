@@ -3,6 +3,7 @@ import MediaView from "@/components/MediaView";
 import { charterGroups, servicePath, type CharterService } from "@/lib/charter-services";
 import type { Locale } from "@/lib/i18n";
 import { mediaUrl, photoSrcSet } from "@/lib/media";
+import { loc } from "@/lib/zh";
 
 /**
  * One service tile, the same everywhere (home page, "Other services" on each service page): the photo, the name, a short tagline
@@ -16,13 +17,13 @@ export function CharterTile({ service, locale, sizes, heading: Heading = "h3" }:
     <article className="charter-tile" id={service.id} data-group={service.group} aria-labelledby={`${service.id}-title`}>
       <MediaView className="charter-tile__image" src={mediaUrl(service.video ?? service.image)} video={!!service.video} poster={service.video ? mediaUrl(service.image) : undefined}
         hoverPlay={service.video ? ".charter-tile" : undefined} srcSet={service.video ? undefined : photoSrcSet(service.image)} sizes={sizes}
-        alt={service.imageAlt[locale]} style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />
+        alt={loc(service.imageAlt, locale)} style={service.imagePosition ? { objectPosition: service.imagePosition } : undefined} />
       <span className="charter-tile__arrow" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </span>
       <div className="charter-tile__body">
-        <Heading id={`${service.id}-title`}><Link className="charter-tile__link" href={servicePath(locale, service.id)}>{service.title[locale]}</Link></Heading>
-        <p className="charter-tile__tagline">{service.tagline[locale]}</p>
+        <Heading id={`${service.id}-title`}><Link className="charter-tile__link" href={servicePath(locale, service.id)}>{loc(service.title, locale)}</Link></Heading>
+        <p className="charter-tile__tagline">{loc(service.tagline, locale)}</p>
       </div>
     </article>
   );

@@ -12,9 +12,6 @@ export default function WeatherBand({ locale }: { locale: Locale }) {
       <div className="fig-wrap">
         <div className="section-head weather-band__head">
           <h2 id="weather-title" className="nd-title">{copy.weatherTitle}</h2>
-          <a className="link-arrow" href="https://amc.namem.gov.mn/" target="_blank" rel="noopener noreferrer">
-            {copy.weatherSource}
-          </a>
         </div>
         <div className="weather-band__map">
           <iframe

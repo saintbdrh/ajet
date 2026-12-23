@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatMinorAmount } from "@/lib/money";
 import { formatMonthName } from "@/lib/format";
 
@@ -41,7 +41,7 @@ const words = {
 
 const percent = (part: number, whole: number) => whole ? `${Math.round((part / whole) * 100)}%` : "—";
 
-export default function ReportsAdmin({ locale }: { locale: Locale }) {
+export default function ReportsAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [months, setMonths] = useState(12);
   const [report, setReport] = useState<Report | null>(null);

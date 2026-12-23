@@ -58,7 +58,7 @@ test('placeholders such as {n} exist in both languages', () => {
 const allowed = [/оны \$\{/, /-р сар/, /^МН$/];
 const publicCode = ['components/home', 'components/booking', 'components/sections', 'app/[locale]',
   'components/SiteHeader.tsx', 'components/SiteFooter.tsx', 'components/LangSwitch.tsx', 'components/QuoteResponse.tsx',
-  'components/LakeTour.tsx', 'components/FlightPlanner.tsx', 'components/PlannerMap.tsx', 'components/AircraftGallery.tsx',
+  'components/LakeTour.tsx', 'components/FlightPlanner.tsx', 'components/PlannerMap.tsx',
   'components/shop/ShopCarousel.tsx', 'components/Value.tsx'];
 const files = (path) => (statSync(path).isDirectory() ? readdirSync(path).flatMap((name) => files(join(path, name))) : /\.tsx?$/.test(path) ? [path] : []);
 

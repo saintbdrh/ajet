@@ -1,10 +1,11 @@
 // Email templates staff use from the admin (browser-safe, no database imports). Built-in wording in both languages; owners can
 // change it on the admin Email templates screen (table `email_templates`), and a saved version wins over the built-in one.
 // The built-in wording makes no promises about prices, times or availability: staff add those when they write to the person.
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
+import { loc } from "@/lib/zh";
 
 export type MailKind = "quote" | "customer" | "application";
-export type Localized = Record<Locale, string>;
+export type Localized = Record<TextLocale, string>;
 export type MailTemplate = { key: string; kind: MailKind; label: Localized; subject: Localized; body: Localized };
 export type MailVars = { name?: string; reference?: string; route?: string; date?: string; staff?: string };
 
@@ -119,5 +120,5 @@ export function unknownPlaceholders(text: string): string[] {
 
 /** The text a template shows for a language: the saved version when there is one, else the built-in one. */
 export function resolveTemplate(template: MailTemplate, locale: Locale, saved?: { subject: string; body: string } | null) {
-  return { subject: saved?.subject ?? template.subject[locale], body: saved?.body ?? template.body[locale], custom: Boolean(saved) };
+  return { subject: saved?.subject ?? loc(template.subject, locale), body: saved?.body ?? loc(template.body, locale), custom: Boolean(saved) };
 }

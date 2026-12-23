@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
-type Me = { email: string; role: string; name: string; phone: string; locale: Locale };
+type Me = { email: string; role: string; name: string; phone: string; locale: TextLocale };
 
 const words = {
   mn: {
@@ -20,12 +20,12 @@ const words = {
   },
 };
 
-export default function MyProfile({ locale }: { locale: Locale }) {
+export default function MyProfile({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [me, setMe] = useState<Me | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [language, setLanguage] = useState<Locale>("mn");
+  const [language, setLanguage] = useState<TextLocale>("mn");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -69,7 +69,7 @@ export default function MyProfile({ locale }: { locale: Locale }) {
           <label>{w.email} <small>({w.emailHelp})</small><input value={me.email} readOnly /></label>
           <label>{w.name}<input required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} /></label>
           <label>{w.phone} <small>({w.optional}, {w.phoneHelp})</small><input type="tel" inputMode="tel" maxLength={40} value={phone} onChange={(event) => setPhone(event.target.value)} /></label>
-          <label>{w.language}<select value={language} onChange={(event) => setLanguage(event.target.value as Locale)}><option value="mn">Монгол</option><option value="en">English</option></select></label>
+          <label>{w.language}<select value={language} onChange={(event) => setLanguage(event.target.value as TextLocale)}><option value="mn">Монгол</option><option value="en">English</option></select></label>
           <div className="admin-form-actions"><button className="btn" type="submit" disabled={busy}>{busy ? w.saving : w.save}</button></div>
         </form>
       )}

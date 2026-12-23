@@ -1,7 +1,8 @@
 // Short interface words for buttons, menus and status feedback (the motion pass, December 2026). Part of the i18n dictionary
 // (lib/i18n.ts reads it as t(locale).ui); kept in its own small module so client components can import it without the whole dictionary.
 import { registerUiText } from "@/lib/ui-text-registry";
-export const uiText = {
+import { withZh } from "@/lib/zh";
+export const uiText = withZh({
   mn: {
     openMenu: "Цэс нээх", closeMenu: "Цэс хаах", menu: "Цэс",
     sending: "Илгээж байна…", sent: "Илгээгдлээ", copied: "Хууллаа",
@@ -14,7 +15,7 @@ export const uiText = {
     slideToApprove: "Slide right to approve", approveOffer: "Approve offer",
     contact: "Contact", closeContact: "Close contact menu", call: "Call", messenger: "Messenger", requestQuote: "Request a quote",
   },
-} as const;
+} as const);
 
 export type UiText = { [K in keyof (typeof uiText)["mn"]]: string };
 

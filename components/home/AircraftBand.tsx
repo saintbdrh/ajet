@@ -9,8 +9,8 @@ export type AircraftSpec = { label: string; value: string };
 export type AircraftHighlight = AircraftSpec & { id: string };
 
 /**
- * The aircraft band under the home hero (design of December 2026, "Home - Section 02"): a full-width photograph with two panels the
- * arrows move between, the aircraft's name and one line, then its details as label and value rows. Both end in "Book this aircraft".
+ * The aircraft band under the home hero (design of December 2026, "Home - Section 02"): a full-width photograph the arrows move
+ * through. The first photo carries the aircraft's name and one line, the others its details as label and value rows. Both end in "Book this aircraft".
  * A thin vertical line and the A-JET mark sit at the right edge, as in the design. Arrow keys and a swipe also move it.
  * It replaced the photo slideshow (FleetSlideshow) in December 2026.
  */
@@ -21,7 +21,8 @@ export default function AircraftBand({ title, name, intro, specs, highlights, ph
 }) {
   const [index, setIndex] = useState(0);
   const touchX = useRef<number | null>(null);
-  const count = 2;
+  // One step per photo (at least the two panels); the first photo has the intro panel, the others the details.
+  const count = Math.max(2, photos.length);
   const move = (step: number) => setIndex((value) => (value + step + count) % count);
   const shown = index % photos.length;
 

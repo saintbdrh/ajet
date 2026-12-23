@@ -25,8 +25,11 @@ export const siteSlotDefaults: MediaSlot[] = [
 
   // Home page: the aircraft band, the destination cards, the six services and the helipad cards (December 2026). Each starts as the
   // picture the page showed before; the service rows and the resort card follow the Services screen's photo until a slot is saved.
-  slot({ key: "home-fleet-1", image: "/img/ajet/ec145-steppe-storm.webp", mn: "Шуурганы өмнөх тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe under a storm sky" }),
-  slot({ key: "home-fleet-2", image: "/img/ajet/ec145-lakeshore-rocks.webp", mn: "Нуурын хадан эрэгт буусан A-JET EC145", en: "The A-JET EC145 on a rocky lakeshore" }),
+  // The aircraft band opens on the lake photo, then the cabin and close views of the helicopter (23 December 2026).
+  slot({ key: "home-fleet-1", image: "/img/ajet/ec145-lakeshore-rocks.webp", mn: "Нуурын хадан эрэгт буусан A-JET EC145", en: "The A-JET EC145 on a rocky lakeshore" }),
+  slot({ key: "home-fleet-2", image: "/img/ajet/ec145-cabin-seats.webp", y: 25, mn: "A-JET-ийн тэмдэгтэй цагаан арьсан суудалтай EC145-ийн бүхээг", en: "The A-JET EC145 cabin with white leather seats bearing the A-JET mark" }),
+  slot({ key: "home-fleet-4", image: "/img/ajet/ec145-apron-portrait.webp", y: 56, mn: "Зогсоол дээрх A-JET EC145", en: "The A-JET EC145 on the apron" }),
+  slot({ key: "home-fleet-5", image: "/img/ajet/ec145-steppe-storm.webp", mn: "Шуурганы өмнөх тал нутагт буусан A-JET EC145", en: "The A-JET EC145 on the steppe under a storm sky" }),
   slot({ key: "home-dest-lake", image: "/img/ajet/ec145-alpine-lake.webp", mn: "Нуурын эрэгт буусан A-JET EC145", en: "The A-JET EC145 landed on a lakeshore" }),
   slot({ key: "home-dest-scenic", image: "/img/ajet/ec145-rooftop-clouds.webp", mn: "Улаанбаатарын дээврийн буух талбай дахь A-JET EC145", en: "The A-JET EC145 on a rooftop helipad in Ulaanbaatar" }),
   slot({ key: "home-dest-resort", image: "/img/ajet/butele-winter-ec145.webp", mn: "Өвлийн амралтын байшингуудын өмнө буусан A-JET EC145", en: "The A-JET EC145 in the snow in front of resort cabins" }),
@@ -51,6 +54,13 @@ export const siteSlotDefaults: MediaSlot[] = [
   slot({ key: "cta-band", image: "/img/ajet/ec145-river-valley.webp", y: 10, mn: "Голын хөндийд буусан A-JET EC145", en: "The A-JET EC145 in a river valley" }),
   slot({ key: "quote-side", image: "/img/ajet/ec145-cabin.webp", mn: "A-JET EC145-ийн бүхээг", en: "Inside the A-JET EC145" }),
   slot({ key: "lounge-1", image: "/img/brand/lounge-concept.webp", mn: "Лоунжийн санаа", en: "Lounge concept" }),
+  // The Lounge pop-up's other pictures: the A-JET items from the client's design files (23 December 2026).
+  slot({ key: "lounge-2", image: "/img/ajet/lounge-catering.webp", mn: "A-JET-ийн хоолны сав", en: "A-JET meal box" }),
+  slot({ key: "lounge-3", image: "/img/ajet/lounge-blanket.webp", mn: "A-JET-ийн хөнжил", en: "A-JET blanket" }),
+  slot({ key: "lounge-4", image: "/img/ajet/lounge-blanket-roll.webp", mn: "Арьсан бүстэй, ороосон A-JET хөнжил", en: "The A-JET blanket rolled with a leather strap" }),
+  slot({ key: "lounge-5", image: "/img/ajet/lounge-notebook.webp", mn: "A-JET-ийн дэвтэр", en: "A-JET notebook" }),
+  slot({ key: "lounge-6", image: "/img/ajet/lounge-sugar.webp", mn: "A-JET-ийн элсэн чихэр", en: "A-JET sugar stick" }),
+  slot({ key: "lounge-7", image: "/img/ajet/lounge-wipes.webp", mn: "A-JET-ийн нойтон салфетка", en: "A-JET wet wipe" }),
   // Fleet gallery: real photographs of the company's EC145 (JU5598), shown on the Fleet page and under the home Fleet section.
   slot({ key: "fleet-gallery-1", image: "/img/ajet/ec145-rooftop-clouds.webp", mn: "EC145 · Хотын дээврийн буух талбай", en: "EC145 · City rooftop helipad" }),
   slot({ key: "fleet-gallery-2", image: "/img/ajet/ec145-cabin.webp", mn: "Бүхээг · Бодит зураг", en: "The cabin · Actual aircraft" }),
@@ -67,8 +77,8 @@ export const siteSlotDefaults: MediaSlot[] = [
   slot({ key: "choice-catering", image: "/img/ajet/addon-catering.webp", mn: "Кейтеринг үйлчилгээ", en: "Catering" }),
   slot({ key: "choice-photography", image: "/img/ajet/addon-photography.webp", mn: "Гэрэл зураг, видео бичлэг", en: "Photography and video" }),
   slot({ key: "choice-vehicle", image: "/img/design/vehicle.webp", mn: "Машин түрээс", en: "Vehicle rental" }),
-  slot({ key: "choice-transfers", image: "/img/ajet/sprinter-side-left.webp", mn: "Хувийн тээвэр", en: "Private transfer" }),
-  slot({ key: "choice-camper", image: "/img/ajet/addon-camper.webp", mn: "Явуулын кампер", en: "Mobile camper" }),
+  slot({ key: "choice-transfers", image: "/img/ajet/sprinter-helipad.webp", mn: "Хувийн тээвэр", en: "Private transfer" }),
+  slot({ key: "choice-camper", image: "/img/ajet/addon-camper.webp", mn: "Зөөврийн гал тогоо", en: "Mobile camper" }),
 ];
 
 /** Plain names for the editor (which photo is this?), keyed by slot key. Slots not listed show their key. */
@@ -76,6 +86,8 @@ export const photoLabels: Record<string, { mn: string; en: string }> = {
   corporate: { mn: "Бидний тухай: зураг", en: "About: photo" },
   "home-fleet-1": { mn: "Нүүр, нисэх парк: зураг 1", en: "Home, fleet: photo 1" },
   "home-fleet-2": { mn: "Нүүр, нисэх парк: зураг 2", en: "Home, fleet: photo 2" },
+  "home-fleet-4": { mn: "Нүүр, нисэх парк: зураг 4", en: "Home, fleet: photo 4" },
+  "home-fleet-5": { mn: "Нүүр, нисэх парк: зураг 5", en: "Home, fleet: photo 5" },
   "home-dest-lake": { mn: "Нүүр, чиглэл: Хагийн Хар нуур", en: "Home, destinations: Khagiin Khar Lake" },
   "home-dest-scenic": { mn: "Нүүр, чиглэл: Улаанбаатарыг дээрээс", en: "Home, destinations: scenic tour" },
   "home-dest-resort": { mn: "Нүүр, чиглэл: амралтын газар", en: "Home, destinations: resorts" },
@@ -95,6 +107,12 @@ export const photoLabels: Record<string, { mn: string; en: string }> = {
   "cta-band": { mn: "Хуудасны төгсгөл: «Хаашаа нисэхийг…» зураг", en: "Page end: \"Tell us where…\" photo" },
   "quote-side": { mn: "Хүсэлт: хажуугийн зураг", en: "Request form: side photo" },
   "lounge-1": { mn: "Лоунж: 1-р зураг", en: "Lounge: photo 1" },
+  "lounge-2": { mn: "Лоунж: 2-р зураг", en: "Lounge: photo 2" },
+  "lounge-3": { mn: "Лоунж: 3-р зураг", en: "Lounge: photo 3" },
+  "lounge-4": { mn: "Лоунж: 4-р зураг", en: "Lounge: photo 4" },
+  "lounge-5": { mn: "Лоунж: 5-р зураг", en: "Lounge: photo 5" },
+  "lounge-6": { mn: "Лоунж: 6-р зураг", en: "Lounge: photo 6" },
+  "lounge-7": { mn: "Лоунж: 7-р зураг", en: "Lounge: photo 7" },
   "fleet-gallery-1": { mn: "Нисэх парк: галерей 1", en: "Fleet: gallery photo 1" },
   "fleet-gallery-2": { mn: "Нисэх парк: галерей 2", en: "Fleet: gallery photo 2" },
   "fleet-gallery-3": { mn: "Нисэх парк: галерей 3", en: "Fleet: gallery photo 3" },

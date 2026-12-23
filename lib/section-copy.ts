@@ -1,27 +1,28 @@
 // Built-in wording of home page sections and small pages that editors change on the admin Text screen (lib/cms-fields.ts).
 // Browser-safe. Pages read the live value as cms.<key>; these are only the defaults.
 import { registerUiText } from "@/lib/ui-text-registry";
+import { withZh } from "@/lib/zh";
 
-/** The /blog page title and intro on the admin Text screen. */
-export const blogCopy = {
-  mn: { title: "Мэдээлэл", intro: "A-Jet-ийн нислэг, аялал, шинэ үйлчилгээний талаарх мэдээ." },
-  en: { title: "Blog", intro: "News about A-Jet's flights, journeys and new services." },
-} as const;
+/** The home page's News heading on the admin Text screen (the /blog page was removed on 23 December 2026). */
+export const blogCopy = withZh({
+  mn: { title: "Мэдээлэл" },
+  en: { title: "Blog" },
+} as const);
 
 /** The Khagiin Khar Lake card of Popular Flight Destinations (components/home/HomeSections.tsx). */
-export const homeLakeCopy = {
+export const homeLakeCopy = withZh({
   mn: {
     title: "Хагийн Хар нуурын нислэг",
-    body: "Естийн рашаан, Минж голын орчмыг дайран, уулсын дундах Хагийн Хар нуурын эрэгт газардана.",
+    body: "Хэрхлүүр, Минж голын орчмыг дайран, уулсын дундах Хагийн Хар нуурын эрэгт газардана.",
   },
   en: {
     title: "Khagiin Khar Lake Charter",
     body: "Over the Yestiin hot springs and the Minj River area, landing beside Khagiin Khar Lake among the mountains.",
   },
-} as const;
+} as const);
 
 /** Fleet labels (the Text screen fields fleet*Label default to these). */
-export const fleetCopy = {
+export const fleetCopy = withZh({
   mn: {
     engines: "Хөдөлгүүр", seats: "Зорчигчийн суудал", fleet: "нисдэг тэрэг",
     range: "Нислэгийн зай", cruise: "Аяллын хурд", payload: "Ашигт даац",
@@ -32,7 +33,7 @@ export const fleetCopy = {
     range: "Range", cruise: "Cruise speed", payload: "Payload",
     label: "Photographs of the EC145", prev: "Previous photograph", next: "Next photograph",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("blog", blogCopy);

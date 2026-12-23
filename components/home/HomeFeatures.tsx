@@ -6,6 +6,7 @@ import type { SiteText } from "@/lib/cms-fields";
 import { t, type Locale } from "@/lib/i18n";
 import { maintenancePartners, maintenanceSchedule, maintenanceTypes, safetyMaintenanceText, type MaintenanceItem } from "@/lib/safety-maintenance";
 import RollLabel from "@/components/RollLabel";
+import { loc } from "@/lib/zh";
 
 // The parts of the Home section below the hero: the flight request pop-ups, and Safety &
 // Maintenance (taken off About Us in December 2026, as /safety covers it; kept for the maintenance details still to be confirmed).
@@ -29,7 +30,7 @@ export function SafetyMaintenance({ locale, cms }: { locale: Locale; cms: SiteTe
   const schedule = confirmed(maintenanceSchedule);
   const types = confirmed(maintenanceTypes);
   const list = (items: MaintenanceItem[]) => items.map((item) => (
-    <li key={item.id}><span>{item.title[locale]}</span><small>{item.detail?.[locale]}</small></li>
+    <li key={item.id}><span>{loc(item.title, locale)}</span><small>{loc(item.detail, locale)}</small></li>
   ));
   return (
     <section id="safety" className="fig-section safety-band" aria-labelledby="safety-title">
@@ -51,9 +52,9 @@ export function SafetyMaintenance({ locale, cms }: { locale: Locale; cms: SiteTe
               {partners.map((partner) => (
                 <li className="safety-partner" key={partner.id}>
                   {partner.logo && partner.name
-                    ? <img className="safety-partner__logo" src={partner.logo} alt={partner.name[locale]} loading="lazy" />
-                    : <span className="safety-partner__name">{partner.name?.[locale]}</span>}
-                  {partner.status === "confirmed" && partner.description && <p>{partner.description[locale]}</p>}
+                    ? <img className="safety-partner__logo" src={partner.logo} alt={loc(partner.name, locale)} loading="lazy" />
+                    : <span className="safety-partner__name">{loc(partner.name, locale)}</span>}
+                  {partner.status === "confirmed" && partner.description && <p>{loc(partner.description, locale)}</p>}
                 </li>
               ))}
             </ul>

@@ -3,7 +3,8 @@
 // the browser is added or removed, update the matching section here.
 // Still to come from the client: the company's registered legal name (`controller`) and a privacy contact; until then the page
 // shows the contact phone and email from the Text screen.
-import type { Locale } from "@/lib/i18n";
+import type { Locale, TextLocale } from "@/lib/i18n";
+import { withZh } from "@/lib/zh";
 import { registerUiText } from "@/lib/ui-text-registry";
 
 export const PRIVACY_UPDATED = "2026-11-30";
@@ -16,7 +17,7 @@ type PrivacyText = {
   sections: PrivacySection[];
 };
 
-export const privacyText: Record<Locale, PrivacyText> = {
+export const privacyText: Record<Locale, PrivacyText> = withZh({
   mn: {
     kicker: "НУУЦЛАЛЫН БОДЛОГО",
     title: "Таны мэдээлэл ба күүки",
@@ -203,7 +204,7 @@ export const privacyText: Record<Locale, PrivacyText> = {
       },
     ],
   },
-};
+} satisfies Record<TextLocale, PrivacyText>);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("privacy", privacyText);

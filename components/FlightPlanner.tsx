@@ -31,7 +31,7 @@ export type PlannerRoute = { id: string; name: string; from: string; to: string;
 /** `titled`: the page shows the planner's title above it (design of December 2026), so the panel is headed "Flight details". */
 export default function FlightPlanner({ locale, places, aircraft, initialJourney, cms, routes = [], titled = false }: { locale: Locale; places: PlannerPoint[]; aircraft: AircraftOption[]; initialJourney?: PlannerJourney; cms: PlannerText; routes?: PlannerRoute[]; titled?: boolean }) {
   const d = plannerCopy[locale], mn = locale === "mn";
-  const pt = plannerUiText[mn ? "mn" : "en"];
+  const pt = plannerUiText[locale];
   const [from, setFrom] = useState(initialJourney?.from ?? places[0]);
   const [to, setTo] = useState<PlannerPoint | null>(initialJourney?.to ?? null);
   const [active, setActive] = useState<"from" | "to">("to");
@@ -244,7 +244,6 @@ export default function FlightPlanner({ locale, places, aircraft, initialJourney
           {reason && !valid && <p className="bk-error">{reason}</p>}
           <span className="sr-only" aria-live="polite">{reason && !valid ? reason : ""}</span>
           {(notice || (to && distance < .1)) && <p className="bk-error" role="status">{notice || d.same}</p>}
-          <p className="bk-muted">{pt.planner.mapSelectionsAreReference}</p>
         </div>
       </aside>
       <div className="atlas-map-panel">

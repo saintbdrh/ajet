@@ -9,8 +9,8 @@ import styles from "@/components/home/HomeEditorial.module.css";
 
 // The home page's Lounge panel. Pressing it grows it into a window over the blurred page, as the destinations and blog stories do
 // (lib/grow-open.ts). A modified click or a no-script visit still opens the Lounge page.
-export default function LoungePeek({ href, title, kicker, intro, status, note, photo, labels }: {
-  href: string; title: string; kicker: string; intro: string; status: string; note: string; photo: SlideshowImage;
+export default function LoungePeek({ href, title, kicker, intro, photo, gallery, labels }: {
+  href: string; title: string; kicker: string; intro: string; photo: SlideshowImage; gallery: SlideshowImage[];
   labels: { open: string; more: string; close: string; previous: string; next: string };
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -35,7 +35,6 @@ export default function LoungePeek({ href, title, kicker, intro, status, note, p
           <p className={styles.loungeEyebrow}>{kicker}</p>
           <h2 id="home-lounge-title">{title}</h2>
           <p>{intro}</p>
-          {status && <p className={styles.loungeStatus}>{status}</p>}
           <Link href={href} className={styles.loungeLink} data-ajet-open="" onClick={peek}>{labels.open}</Link>
         </div>
       </div>
@@ -43,13 +42,12 @@ export default function LoungePeek({ href, title, kicker, intro, status, note, p
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="booking-dialog__inner">
           <ImageSlideshow className={`service-dialog__photo ${styles.dialogSlideshow}`} imageClassName={styles.destinationSlideImage}
-            images={[photo]} labels={{ previous: labels.previous, next: labels.next }} />
+            images={[photo, ...gallery]} labels={{ previous: labels.previous, next: labels.next }} />
           <div className="booking-dialog__head">
             <h2 id="lounge-peek-title">{title}</h2>
             <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>
           </div>
-          {status && <p className="sr-facts">{status}</p>}
-          <div className="blog-peek__text"><p>{intro}</p><p>{note}</p></div>
+          <div className="blog-peek__text"><p>{intro}</p></div>
           <Link className="nd-button nd-button--small" href={href}>{labels.more}</Link>
         </div>
       </dialog>

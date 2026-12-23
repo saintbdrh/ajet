@@ -10,6 +10,7 @@ import { referencePlaces } from "@/lib/planner";
 import { locationPickerText as text } from "@/lib/text/location-picker";
 import { pageText } from "@/lib/text/page-text";
 import { onlyWhenTapped, touchFirst } from "@/lib/touch";
+import { loc } from "@/lib/zh";
 
 // One departure or destination field of the booking form: a button showing the chosen place, which opens a searchable list of
 // the resorts (one row at the top that opens to the camps, like an aimag opens to its soums), Ulaanbaatar, the 21 aimags and their
@@ -47,7 +48,7 @@ export default function LocationPicker({ locale, label, value, onChange, entryId
   const [active, setActive] = useState(0);
   const [custom, setCustom] = useState<null | { name: string; region: string; landing: string; notes: string; error: boolean }>(null);
   const [mapMode, setMapMode] = useState<null | { point: MapPoint | null; name: string; error: boolean }>(null);
-  const knownPlaces = useMemo(() => referencePlaces.map((place) => ({ name: place[locale], lat: place.lat, lng: place.lng })), [locale]);
+  const knownPlaces = useMemo(() => referencePlaces.map((place) => ({ name: loc(place, locale), lat: place.lat, lng: place.lng })), [locale]);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -57,7 +58,7 @@ export default function LocationPicker({ locale, label, value, onChange, entryId
     const mapRow: Row = { kind: "map", key: "map" };
     const resortRows = (match: (name: string) => boolean): Row[] => resortPlaces
       .filter((resort) => match(fold(resort.mn)) || match(fold(resort.en)))
-      .map((resort): Row => ({ kind: "resort", key: `resort-${resort.id}`, label: resort[locale] }));
+      .map((resort): Row => ({ kind: "resort", key: `resort-${resort.id}`, label: loc(resort, locale) }));
     if (query.trim()) {
       const needle = fold(query.trim());
       return [...resortRows((name) => name.includes(needle)), ...searchPlaces(query, locale).map((option): Row => ({ kind: "place", key: option.key, provinceCode: option.provinceCode, soumCode: option.soumCode, label: option.label, hint: option.hint, drill: false })), mapRow, customRow];
@@ -66,18 +67,18 @@ export default function LocationPicker({ locale, label, value, onChange, entryId
     if (area === RESORTS) return [{ kind: "back", key: "back" }, ...resortRows(() => true), customRow];
     const current = area ? areaByCode.get(area) : undefined;
     if (current) {
-      const subWord = current.kind === "capital" ? (pageText[locale === "mn" ? "mn" : "en"].locationPicker.district) : (pageText[locale === "mn" ? "mn" : "en"].locationPicker.soum);
+      const subWord = current.kind === "capital" ? (pageText[locale].locationPicker.district) : (pageText[locale].locationPicker.soum);
       return [
         { kind: "back", key: "back" },
         { kind: "place", key: current.code, provinceCode: current.code, label: `${placeName(current, undefined, locale)} ${t.whole}`, hint: "", drill: false },
-        ...current.subs.map((sub): Row => ({ kind: "place", key: sub.code, provinceCode: current.code, soumCode: sub.code, label: `${sub[locale]} ${subWord}`, hint: current[locale], drill: false })),
+        ...current.subs.map((sub): Row => ({ kind: "place", key: sub.code, provinceCode: current.code, soumCode: sub.code, label: `${loc(sub, locale)} ${subWord}`, hint: loc(current, locale), drill: false })),
         customRow,
       ];
     }
     if (popular && area !== REGIONS) {
       return [
         { kind: "heading", key: "h-popular", label: t.popular },
-        ...popularPlaces.map((place): Row => ({ kind: "popular", key: `popular-${place.id}`, label: place[locale], lat: place.lat, lng: place.lng })),
+        ...popularPlaces.map((place): Row => ({ kind: "popular", key: `popular-${place.id}`, label: loc(place, locale), lat: place.lat, lng: place.lng })),
         { kind: "browse", key: "browse" },
       ];
     }

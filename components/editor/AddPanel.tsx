@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { blankHomeCard, type DestinationCard, type HomeCardList, type StatCard } from "@/lib/home-cards";
 import { mediaUrl } from "@/lib/media";
 import { optimizedImage, uploadFile } from "@/lib/media-upload";
 import { listLabel, editorText } from "./strings";
 
-type Props = { locale: Locale; list: HomeCardList; scope: string; onClose: () => void; onAdded: () => void };
+type Props = { locale: TextLocale; list: HomeCardList; scope: string; onClose: () => void; onAdded: () => void };
 
 /**
  * Adds a card to a home page list from the on-site editor: a figure (figures band, aircraft band) or a Popular Destinations panel.

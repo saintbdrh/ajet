@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import type { SiteBanner } from "@/lib/site-banner";
 import { formatShortMoment } from "@/lib/format";
 
@@ -35,7 +35,7 @@ const fromLocalInput = (value: string) => value ? new Date(value).toISOString() 
 
 type Draft = Omit<SiteBanner, "startsAt" | "endsAt" | "updatedBy" | "updatedAt"> & { startsAt: string; endsAt: string };
 
-export default function BannerAdmin({ locale }: { locale: Locale }) {
+export default function BannerAdmin({ locale }: { locale: TextLocale }) {
   const w = words[locale];
   const [saved, setSaved] = useState<SiteBanner | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);

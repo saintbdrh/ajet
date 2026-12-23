@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import AdminIcon from "@/components/AdminIcon";
 import { adminStatusText } from "@/lib/admin-dictionary";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { formatShortMoment } from "@/lib/format";
 
 export type TopTarget = { tab: string; requestId?: string };
@@ -37,7 +37,7 @@ const readSeen = (): string => { try { return localStorage.getItem(SEEN_KEY) ?? 
 const writeSeen = (value: string) => { try { localStorage.setItem(SEEN_KEY, value); } catch { /* private window: the count just stays */ } };
 
 /** The admin header's search box and notification bell. */
-export default function AdminTopTools({ locale, screens, onOpen }: { locale: Locale; screens: { id: string; label: string }[]; onOpen: (target: TopTarget) => void }) {
+export default function AdminTopTools({ locale, screens, onOpen }: { locale: TextLocale; screens: { id: string; label: string }[]; onOpen: (target: TopTarget) => void }) {
   const w = words[locale];
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);

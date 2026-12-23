@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 
 // Built-in text dictionaries that the admin Text screen can change string by string ("All other text"). Browser-safe and tiny: it
 // imports no dictionary itself. Each dictionary module calls registerUiText() right after defining its dictionary, so the defaults
@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/i18n";
 
 type Holder = Record<string | number, unknown>;
 type Ref = { holder: Holder; key: string | number };
-export type UiLeaf = { key: string; source: string; path: string[]; refs: Partial<Record<Locale, Ref>>; defaults: Record<Locale, string> };
+export type UiLeaf = { key: string; source: string; path: string[]; refs: Partial<Record<TextLocale, Ref>>; defaults: Record<TextLocale, string> };
 
 const isObject = (value: unknown): value is Holder => typeof value === "object" && value !== null;
 // Paths that hold links, file names, codes or numbers rather than wording. ("phone" and "email" are often field labels, "Утас",
@@ -60,9 +60,9 @@ function claimed(ref: Ref, source: string) {
   keys.set(ref.key, source);
   return true;
 }
-const saved: Partial<Record<Locale, Record<string, string>>> = {};
+const saved: Partial<Record<TextLocale, Record<string, string>>> = {};
 
-function write(leaves: UiLeaf[], locale: Locale, copy: Record<string, string>) {
+function write(leaves: UiLeaf[], locale: TextLocale, copy: Record<string, string>) {
   for (const leaf of leaves) {
     const ref = leaf.refs[locale];
     if (!ref) continue;
@@ -83,7 +83,7 @@ export function registerUiText(source: string, dictionary: object) {
 }
 
 /** Puts the saved wording for a locale into every registered dictionary (and defaults back where nothing is saved). */
-export function applyUiText(locale: Locale, copy: Record<string, string>) {
+export function applyUiText(locale: TextLocale, copy: Record<string, string>) {
   saved[locale] = copy;
   for (const leaves of sources.values()) write(leaves, locale, copy);
 }

@@ -24,6 +24,7 @@ import { getLayout } from "@/lib/layout";
 import { getHomeCards } from "@/lib/home-cards-store";
 import { applyOrder, type HomeSectionId } from "@/lib/layout-order";
 import type { ReactNode } from "react";
+import { loc } from "@/lib/zh";
 
 // Home page, built from the December 2026 design ("Home - Domestic Flights", "Home - International Flights", "Home - Section 02"):
 // the hero with the booking bar, the aircraft band, the figures, Popular Flight Destinations, the six services in an expandable photo
@@ -42,12 +43,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const builtInStats = companyStats(cms, locale);
   const stats = applyOrder([
     ...builtInStats.filter((stat) => !stat.wide),
-    ...cards.stats.map(({ id, content }) => ({ id, value: content.value, label: content.label[locale] })),
+    ...cards.stats.map(({ id, content }) => ({ id, value: content.value, label: loc(content.label, locale) })),
     ...builtInStats.filter((stat) => stat.wide),
   ], layout.orders["home.stats"], (stat) => stat.id, layout.hidden["home.stats"]);
 
   const sections: { id: HomeSectionId; node: ReactNode }[] = [
-    { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[mn ? "mn" : "en"].home.aJetInNumbers} stats={stats} list="home.stats" /> },
+    { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[locale].home.aJetInNumbers} stats={stats} list="home.stats" /> },
     { id: "fleet", node: <FleetShowcase locale={locale} /> },
     { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} added={cards.destinations}
       order={layout.orders["home.destinations"]} hidden={layout.hidden["home.destinations"]} /> },
@@ -68,7 +69,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {/* The client's film (December 2026), or a photo if staff put one in the slot. The drawn clouds belong to a photo only. */}
         {isVideoKey(hero.imageKey) ? (
           <MediaView className="fig-hero__photo" video src={mediaUrl(hero.imageKey)} sources={videoSources(hero.imageKey)} poster={mediaUrl(slotStill(hero))}
-            alt={hero.alt[locale]} loading="eager" style={heroPhoto.style}
+            alt={loc(hero.alt, locale)} loading="eager" style={heroPhoto.style}
             slotAttrs={{ "data-slot": heroPhoto["data-slot"], "data-image-key": heroPhoto["data-image-key"], "data-alt-mn": heroPhoto["data-alt-mn"], "data-alt-en": heroPhoto["data-alt-en"], "data-focal-x": heroPhoto["data-focal-x"], "data-focal-y": heroPhoto["data-focal-y"] }} />
         ) : (
           <>

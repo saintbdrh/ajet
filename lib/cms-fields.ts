@@ -15,7 +15,8 @@ import { experienceCopy } from "@/lib/experiences";
 import { blogCopy, fleetCopy, homeLakeCopy } from "@/lib/section-copy";
 import { shopText } from "@/lib/shop-types";
 import { workText } from "@/lib/work-text";
-import { t, type Locale } from "@/lib/i18n";
+import { t, type Locale, type TextLocale } from "@/lib/i18n";
+import { zhField } from "@/lib/zh";
 import { journeyCopy } from "@/lib/journey";
 import { lakeTour } from "@/lib/lake-tour";
 import { smsTemplateDefaults } from "@/lib/notification-templates";
@@ -52,10 +53,10 @@ export type CmsField = {
   part: CmsPart;
   multiline?: boolean;
   input?: "email" | "tel";
-  defaults: Record<Locale, string>;
+  defaults: Record<TextLocale, string>;
 };
 
-type Get = (locale: Locale) => string;
+type Get = (locale: TextLocale) => string;
 type Options = { area?: CmsArea; n?: number; multiline?: boolean; input?: "email" | "tel" };
 
 function field<const K extends string>(key: K, group: CmsGroup, part: CmsPart, get: Get, options: Options = {}) {
@@ -63,8 +64,8 @@ function field<const K extends string>(key: K, group: CmsGroup, part: CmsPart, g
 }
 const ml = (options: Omit<Options, "multiline"> = {}): Options => ({ ...options, multiline: true });
 const d = t;
-const j = (locale: Locale) => journeyCopy[locale];
-const x = (locale: Locale) => experienceCopy[locale];
+const j = (locale: TextLocale) => journeyCopy[locale];
+const x = (locale: TextLocale) => experienceCopy[locale];
 
 export const cmsFields = [
   // Home page: the company statistics (lib/company-stats.ts reads these; its captions for facts 1, 2 and 4 are fixed there). Facts 1–4
@@ -101,9 +102,8 @@ export const cmsFields = [
   field("requestsTitle", "request", "kicker", (l) => j(l).requestsTitle, { area: "requests" }),
   field("requestsBody", "request", "note", (l) => j(l).requestsBody, ml({ area: "requests" })),
 
-  // The blog page (/blog). Posts are written on the admin Blog screen.
+  // The home page's News heading (the /blog page itself was removed on 23 December 2026). Posts are written on the admin Blog screen.
   field("blogPageTitle", "blog", "title", (l) => blogCopy[l].title, { area: "intro" }),
-  field("blogPageIntro", "blog", "intro", (l) => blogCopy[l].intro, ml({ area: "intro" })),
 
   // The Merch shop (/shop and the Lounge page). Products are edited on the admin Shop screen.
   field("shopKicker", "shop", "kicker", (l) => shopText[l].kicker, { area: "intro" }),
@@ -112,9 +112,7 @@ export const cmsFields = [
   field("shopBuyButton", "shop", "button", (l) => shopText[l].buy, { area: "shopSection" }),
 
   // Fleet page
-  field("fleetKicker", "fleet", "kicker", (l) => d(l).fleet.kicker, { area: "intro" }),
   field("fleetTitle", "fleet", "title", (l) => d(l).fleet.title, { area: "intro" }),
-  field("fleetIntro", "fleet", "intro", (l) => d(l).fleet.intro, ml({ area: "intro" })),
   field("fleetBookButton", "fleet", "button", (l) => d(l).fleet.book, { area: "aircraft" }),
   // The facts on the home page's EC145 slideshow. Range, cruise speed and payload show only once verified on the Aircraft screen.
   field("fleetEnginesLabel", "fleet", "caption", (l) => fleetCopy[l].engines, { area: "aircraft", n: 1 }),
@@ -123,20 +121,6 @@ export const cmsFields = [
   field("fleetRangeLabel", "fleet", "caption", (l) => fleetCopy[l].range, { area: "aircraft", n: 4 }),
   field("fleetCruiseLabel", "fleet", "caption", (l) => fleetCopy[l].cruise, { area: "aircraft", n: 5 }),
   field("fleetPayloadLabel", "fleet", "caption", (l) => fleetCopy[l].payload, { area: "aircraft", n: 6 }),
-  field("fleetNoPhoto", "fleet", "caption", (l) => d(l).fleet.noPhoto, { area: "aircraft" }),
-  field("fleetEmpty", "fleet", "note", (l) => d(l).fleet.empty, { area: "aircraft" }),
-  field("fleetGalleryKicker", "fleet", "kicker", (l) => d(l).aircraftGallery.eyebrow, { area: "gallery" }),
-  field("fleetGalleryTitle", "fleet", "title", (l) => d(l).aircraftGallery.title, { area: "gallery" }),
-  field("fleetGalleryHint", "fleet", "note", (l) => d(l).aircraftGallery.hint, { area: "gallery" }),
-  field("guideKicker", "fleet", "kicker", (l) => d(l).passengerGuide.eyebrow, { area: "guide" }),
-  field("guideTitle", "fleet", "title", (l) => d(l).passengerGuide.title, ml({ area: "guide" })),
-  field("guideLink", "fleet", "link", (l) => d(l).passengerGuide.link, { area: "guide" }),
-  field("guide1Question", "fleet", "question", (l) => d(l).passengerGuide.items[0][0], { area: "guideItem", n: 1 }),
-  field("guide1Answer", "fleet", "answer", (l) => d(l).passengerGuide.items[0][1], ml({ area: "guideItem", n: 1 })),
-  field("guide2Question", "fleet", "question", (l) => d(l).passengerGuide.items[1][0], { area: "guideItem", n: 2 }),
-  field("guide2Answer", "fleet", "answer", (l) => d(l).passengerGuide.items[1][1], ml({ area: "guideItem", n: 2 })),
-  field("guide3Question", "fleet", "question", (l) => d(l).passengerGuide.items[2][0], { area: "guideItem", n: 3 }),
-  field("guide3Answer", "fleet", "answer", (l) => d(l).passengerGuide.items[2][1], ml({ area: "guideItem", n: 3 })),
 
   // About page
   field("aboutTitle", "about", "title", (l) => d(l).about.title),
@@ -228,7 +212,6 @@ export const cmsFields = [
 
   // Header and footer menus
   field("navEstimate", "navigation", "link", (l) => d(l).nav.estimate, { n: 1 }),
-  field("navFleet", "navigation", "link", (l) => d(l).nav.fleet, { n: 2 }),
   field("navServices", "navigation", "link", (l) => d(l).nav.services, { n: 3 }),
   field("navSafety", "navigation", "link", (l) => d(l).nav.safety, { n: 8 }),
   field("navAbout", "navigation", "link", (l) => d(l).nav.about, { n: 9 }),
@@ -273,7 +256,9 @@ export function siteText(locale: Locale, overrides: CmsCopy = {}): SiteText {
   const text = {} as SiteText;
   for (const item of cmsFields) {
     const value = overrides[item.key];
-    text[item.key] = value !== undefined && value.trim() !== "" ? value : item.defaults[locale];
+    const saved = value !== undefined && value.trim() !== "" ? value : undefined;
+    // Chinese: the Chinese of the saved English wording, else of the built-in English, else the English itself (lib/zh.ts).
+    text[item.key] = locale === "zh" ? zhField(saved, item.defaults.en) : saved ?? item.defaults[locale];
   }
   return text;
 }

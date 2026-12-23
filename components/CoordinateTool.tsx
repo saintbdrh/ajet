@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import MapPicker, { formatPoint, mapsLink, type KnownPlace, type MapPoint } from "@/components/MapPicker";
 import type { AdminQuote } from "@/lib/admin-types";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { referencePlaces } from "@/lib/planner";
 
 // The admin Coordinates screen (client brief 10.2): search a place or coordinates on the map, look at it, pick the exact point and
@@ -29,7 +29,7 @@ const pointOf = (quote: AdminQuote | undefined): MapPoint | null =>
   quote && quote.landing_lat != null && quote.landing_lng != null ? { lat: quote.landing_lat, lng: quote.landing_lng } : null;
 
 export default function CoordinateTool({ locale, quotes, initialId = "", busy, onSave }: {
-  locale: Locale; quotes: AdminQuote[]; initialId?: string; busy: boolean;
+  locale: TextLocale; quotes: AdminQuote[]; initialId?: string; busy: boolean;
   onSave: (id: string, point: MapPoint | null, label: string) => Promise<void>;
 }) {
   const t = text[locale];

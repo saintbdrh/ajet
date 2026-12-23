@@ -5,7 +5,7 @@ import AdminHistory from "@/components/AdminHistory";
 import ImagePicker from "@/components/ImagePicker";
 import { adminText } from "@/lib/admin-dictionary";
 import { apiRequest } from "@/lib/api-client";
-import type { Locale } from "@/lib/i18n";
+import type { TextLocale } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import type { CustomPartner, PartnerBadge, PartnerContent } from "@/lib/partners";
 
@@ -28,7 +28,7 @@ export function usePartners() {
   return { list, setList, error, reload, choices };
 }
 
-export default function PartnersAdmin({ locale, partners }: { locale: Locale; partners: ReturnType<typeof usePartners> }) {
+export default function PartnersAdmin({ locale, partners }: { locale: TextLocale; partners: ReturnType<typeof usePartners> }) {
   const t = (key: Parameters<typeof adminText>[1]) => adminText(locale, key);
   const { list, setList, error: loadError } = partners;
   // null: no form open; "new": adding; otherwise the id being changed.

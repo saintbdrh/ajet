@@ -6,7 +6,7 @@ import { applyUiText } from "@/lib/ui-text-registry";
 import { CONTENT_CACHE_SECONDS, PUBLIC_CONTENT_TAG } from "@/lib/content-cache";
 import { getDatabase } from "@/lib/db";
 import { elementStyleSchema, type ElementStyleRule } from "@/lib/element-styles";
-import type { Locale } from "@/lib/i18n";
+import { textLocale, type Locale } from "@/lib/i18n";
 import { defaultMediaSlots, type Localized, type MediaSlot } from "@/lib/media";
 import { SLOT_KEY_PATTERN } from "@/lib/photo-slots";
 
@@ -180,18 +180,20 @@ const getCopyRows = unstable_cache(async (locale: Locale): Promise<Record<string
 /** Saved overrides of the named fields only (rows with retired or unknown keys are skipped). */
 async function getSiteCopy(locale: Locale): Promise<CmsCopy> {
   const copy: CmsCopy = {};
-  for (const [key, value] of Object.entries(await getCopyRows(locale))) if (isCmsCopyKey(key)) copy[key] = value;
+  for (const [key, value] of Object.entries(await getCopyRows(textLocale(locale)))) if (isCmsCopyKey(key)) copy[key] = value;
   return copy;
 }
 
 /** Saved wording of the dictionary strings ("All other text" on the admin Text screen), for components/UiTextScope.tsx. */
 export async function getUiCopy(locale: Locale): Promise<Record<string, string>> {
+  // Chinese pages keep the built-in Chinese of the dictionaries: saved wording is Mongolian or English (lib/zh.ts).
+  if (locale === "zh") return {};
   return Object.fromEntries(Object.entries(await getCopyRows(locale)).filter(([key]) => isUiTextKey(key)));
 }
 
 /** Every editable string for a locale: saved override, otherwise the built-in default. Also writes the saved dictionary strings into
  * the built-in dictionaries (lib/ui-text-registry.ts), so server components that read them show the saved wording. */
 export const getSiteText = cache(async (locale: Locale): Promise<SiteText> => {
-  applyUiText(locale, await getUiCopy(locale));
+  if (locale !== "zh") applyUiText(locale, await getUiCopy(locale));
   return siteText(locale, await getSiteCopy(locale));
 });

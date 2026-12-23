@@ -2,7 +2,8 @@
 
 import type { PartnerId } from "@/lib/partners";
 import { registerUiText } from "@/lib/ui-text-registry";
-export const serviceRequestText = {
+import { withZh } from "@/lib/zh";
+export const serviceRequestText = withZh({
   mn: {
     request: "Хүсэлт илгээх", close: "Хаах", contact: "Холбоо барих мэдээлэл", name: "Овог, нэр", phone: "Утас", email: "И-мэйл (заавал биш)",
     send: "Хүсэлт илгээх", sending: "Илгээж байна…", notConfirmed: "Хүсэлт илгээснээр захиалга баталгаажихгүй.",
@@ -35,8 +36,6 @@ export const serviceRequestText = {
     duration: "Нислэгийн хугацаа", durations: ["30 минут", "1 цаг"], terelj: "Тэрэлж", tereljOptions: ["Тэрэлжийг багтаах", "Тэрэлжгүй"], removeTerelj: "Тэрэлжийг хасах",
     huntArea: "Агнуурын бүс (буух цэг)", huntTrip: "Нислэг", dropOnly: "Зөвхөн хүргэх", dropAndCollect: "Хүргэж, тосож авах",
     organiser: "Аялал зохион байгуулагч болон зөвшөөрлийн мэдээлэл (заавал биш)",
-    pickupPlace: "Тосох газар", pickupPh: "Жишээ: зочид буудал, нисэх буудал, гэрийн хаяг", dropPlace: "Хүргэх газар", guestsCount: "Зочдын тоо",
-    transferNote: "Нислэгийн цаг, хаяг, ачаа тээш (заавал биш)", needPickup: "Тосох газраа бичнэ үү.", vehicle: "Автомашин", needVehicle: "Автомашинаа сонгоно уу.",
   },
   en: {
     request: "Request", close: "Close", contact: "Contact details", name: "Full name", phone: "Phone", email: "Email (optional)",
@@ -70,10 +69,8 @@ export const serviceRequestText = {
     duration: "Flight time", durations: ["30 minutes", "1 hour"], terelj: "Terelj", tereljOptions: ["Include Terelj", "Without Terelj"], removeTerelj: "Remove Terelj",
     huntArea: "Hunting area (landing point)", huntTrip: "Flight", dropOnly: "Drop-off only", dropAndCollect: "Drop-off and pick-up",
     organiser: "Trip organiser and permit details (optional)",
-    pickupPlace: "Pick-up place", pickupPh: "For example: hotel, airport, home address", dropPlace: "Drop-off", guestsCount: "Guests",
-    transferNote: "Flight time, address, luggage (optional)", needPickup: "Please enter the pick-up place.", vehicle: "Car", needVehicle: "Please choose a car.",
   },
-} as const;
+} as const);
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("serviceRequest", serviceRequestText);

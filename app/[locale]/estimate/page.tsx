@@ -12,7 +12,7 @@ import { pageText } from "@/lib/text/page-text";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return { title: pageText[locale === "mn" ? "mn" : "en"].estimate.planYourJourney, description: isLocale(locale) ? plannerCopy[locale].intro : "" };
+  return isLocale(locale) ? { title: pageText[locale].estimate.planYourJourney, description: plannerCopy[locale].intro } : {};
 }
 export default async function Estimate({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   const { locale } = await params;

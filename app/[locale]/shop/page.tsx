@@ -7,6 +7,7 @@ import { withSeo } from "@/lib/seo";
 import { getSiteText } from "@/lib/content";
 import { getShopProducts } from "@/lib/shop";
 import { inStock, priceLabel, shopText } from "@/lib/shop-types";
+import { loc } from "@/lib/zh";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -38,7 +39,7 @@ export default async function Shop({ params }: { params: Promise<{ locale: strin
                   <Link className="shop-card" href={`/${locale}/shop/${product.slug}`}>
                     <ProductImage product={product} locale={locale} />
                     <span className="shop-card__body">
-                      <span className="shop-card__name">{product.name[locale]}</span>
+                      <span className="shop-card__name">{loc(product.name, locale)}</span>
                       <span className="shop-card__price">{inStock(product) ? priceLabel(product, locale) : t.outOfStock}</span>
                     </span>
                   </Link>

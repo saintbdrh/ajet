@@ -7,6 +7,7 @@ import { getSiteText } from "@/lib/content";
 import { isLocale } from "@/lib/i18n";
 import { getLandingSites } from "@/lib/routes";
 import RollLabel from "@/components/RollLabel";
+import { loc } from "@/lib/zh";
 
 async function baseMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -36,7 +37,7 @@ export default async function Helipads({ params }: { params: Promise<{ locale: s
             {sites.map((site, index) => (
               <article className="pad pad--full rv" key={site.id}>
                 <span className="pad__index">{String(index + 1).padStart(2, "0")}</span>
-                <h2>{site[locale]}</h2>
+                <h2>{loc(site, locale)}</h2>
               </article>
             ))}
           </div>
