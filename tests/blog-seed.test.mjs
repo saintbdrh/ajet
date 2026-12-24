@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 const seed = await readFile(new URL("../lib/blog-seed.ts", import.meta.url), "utf8");
 // The posts are written by 0036 (helicopter posts), 0045 (the first partners post),
 // 0046 (one post per partner and resort), 0047 (the partners' own photos) and 0054 (no photo shown twice).
-const sql = (await Promise.all(["0036_blog_helicopter_posts.sql", "0045_blog_partners_post.sql", "0046_blog_partner_posts.sql", "0047_blog_partner_photos.sql", "0054_no_repeated_photos.sql", "0056_baatarvan_name.sql", "0059_partner_posts_miat_technics_salus.sql", "0067_blog_guest_transfers.sql", "0068_blog_guest_transfers_photo.sql", "0069_blog_guest_transfers_real_photo.sql", "0070_blog_guest_transfers_helipad_photo.sql", "0071_blog_guest_transfers_suv_photo.sql"]
+const sql = (await Promise.all(["0036_blog_helicopter_posts.sql", "0045_blog_partners_post.sql", "0046_blog_partner_posts.sql", "0047_blog_partner_photos.sql", "0054_no_repeated_photos.sql", "0056_baatarvan_name.sql", "0059_partner_posts_miat_technics_salus.sql", "0067_blog_guest_transfers.sql", "0068_blog_guest_transfers_photo.sql", "0069_blog_guest_transfers_real_photo.sql", "0070_blog_guest_transfers_helipad_photo.sql", "0071_blog_guest_transfers_suv_photo.sql", "0072_partner_posts_zula_wording.sql"]
   .map((file) => readFile(new URL(`../migrations/${file}`, import.meta.url), "utf8")))).join("\n");
 
 test("every built-in blog post is in a blog migration with the same id, titles and photo", () => {

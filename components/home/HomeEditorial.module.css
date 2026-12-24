@@ -459,3 +459,19 @@
     transition: none;
   }
 }
+
+/* News and partners (24 December 2026): each keeps its own scroll box (above), and inside it the panels stack as it scrolls. Each
+   sticks a little below the one before (--i), and the one being covered shrinks and dims (BlogPeek sets --cover). */
+@media (min-width: 761px) {
+  .blogScroll {
+    scroll-snap-type: none;
+  }
+
+  .blogStoryList .destinationRow {
+    position: sticky;
+    top: calc(var(--i, 0) * 18px);
+    transform-origin: 50% 0;
+    scale: calc(1 - var(--cover, 0) * .06);
+    filter: brightness(calc(1 - var(--cover, 0) * .5));
+  }
+}

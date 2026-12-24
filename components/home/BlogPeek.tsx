@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { growClose, growOpen } from "@/lib/grow-open";
 import { useSwipeClose } from "@/lib/swipe-close";
@@ -32,6 +32,33 @@ export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOU
   useSwipeClose(dialog, "close");
   const [shown, setShown] = useState<PeekPost | null>(null);
   const close = () => growClose(dialog.current);
+  const list = useRef<HTMLOListElement>(null);
+
+  // Wider than a phone the panels stack inside the section's own scroll box (24 December 2026): each sticks a little below the one
+  // before, and a panel the next one covers shrinks and dims a little (--cover, 0 to 1). Off for reduced motion.
+  useEffect(() => {
+    const rows = [...(list.current?.children ?? [])] as HTMLElement[];
+    const wide = window.matchMedia("(min-width: 761px)");
+    if (rows.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      rows.forEach((row, index) => {
+        const next = rows[index + 1];
+        if (!wide.matches || !next) { row.style.removeProperty("--cover"); return; }
+        const box = row.getBoundingClientRect();
+        const cover = Math.min(1, Math.max(0, (box.bottom - next.getBoundingClientRect().top) / box.height));
+        row.style.setProperty("--cover", cover.toFixed(3));
+      });
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // The section's own scroll box moves the panels; the page's scroll does not change how they overlap.
+    const box = list.current?.parentElement;
+    update();
+    box?.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => { box?.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); cancelAnimationFrame(frame); };
+  }, [posts.length]);
 
   function peek(post: PeekPost, event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -43,9 +70,9 @@ export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOU
     <>
       <div className="fig-wrap nd-rail__head">{heading}</div>
       <div className={styles.blogScroll} role="region" aria-label={label}>
-        <ol className={`${styles.destinationList} ${styles.blogStoryList}`}>
+        <ol ref={list} className={`${styles.destinationList} ${styles.blogStoryList}`}>
           {posts.map((post, index) => (
-            <li key={post.id} id={post.id} className={`${styles.destinationRow}${index % 2 === 0 ? ` ${styles.photoRight}` : ""}`}>
+            <li key={post.id} id={post.id} style={{ "--i": index } as CSSProperties} className={`${styles.destinationRow}${index % 2 === 0 ? ` ${styles.photoRight}` : ""}`}>
               {post.images.length > 0
                 ? <Link className={styles.destinationPhoto} href={post.href} aria-label={post.title} onClick={(event) => peek(post, event)}>
                     <img src={post.images[0].src} srcSet={post.images[0].srcSet} sizes="(max-width: 760px) 82vw, 68vw"
