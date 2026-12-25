@@ -55,10 +55,12 @@ export const siteSlotDefaults: MediaSlot[] = [
   slot({ key: "quote-side", image: "/img/ajet/ec145-cabin.webp", mn: "A-JET EC145-ийн бүхээг", en: "Inside the A-JET EC145" }),
   slot({ key: "lounge-1", image: "/img/brand/lounge-concept.webp", mn: "Лоунжийн санаа", en: "Lounge concept" }),
   // The Lounge pop-up's other pictures: the A-JET items from the client's design files (23 December 2026).
-  slot({ key: "lounge-2", image: "/img/ajet/lounge-catering.webp", mn: "A-JET-ийн хоолны сав", en: "A-JET meal box" }),
+  // Its catering picture is the client's photograph of juice poured into an A-JET can (25 December 2026).
+  slot({ key: "lounge-2", image: "/img/ajet/lounge-catering-can.webp", y: 60, mn: "A-JET-ийн лаазанд жүүс хийж буй гар", en: "Juice poured into an A-JET can" }),
   slot({ key: "lounge-3", image: "/img/ajet/lounge-blanket.webp", mn: "A-JET-ийн хөнжил", en: "A-JET blanket" }),
   slot({ key: "lounge-4", image: "/img/ajet/lounge-blanket-roll.webp", mn: "Арьсан бүстэй, ороосон A-JET хөнжил", en: "The A-JET blanket rolled with a leather strap" }),
-  slot({ key: "lounge-5", image: "/img/ajet/lounge-notebook.webp", mn: "A-JET-ийн дэвтэр", en: "A-JET notebook" }),
+  // The notebook was taken out and The Apollo's meal box added after the juice (client, 25 December 2026).
+  slot({ key: "lounge-8", image: "/img/ajet/addon-catering-apollo.webp", y: 74, mn: "The Apollo-ийн хоолны сав, кофе", en: "A meal box and coffee from The Apollo" }),
   slot({ key: "lounge-6", image: "/img/ajet/lounge-sugar.webp", mn: "A-JET-ийн элсэн чихэр", en: "A-JET sugar stick" }),
   slot({ key: "lounge-7", image: "/img/ajet/lounge-wipes.webp", mn: "A-JET-ийн нойтон салфетка", en: "A-JET wet wipe" }),
   // Fleet gallery: real photographs of the company's EC145 (JU5598), shown on the Fleet page and under the home Fleet section.
@@ -74,11 +76,12 @@ export const siteSlotDefaults: MediaSlot[] = [
 
   // Request form: the cards for choosing a service or a bonus add-on
   slot({ key: "choice-charter", image: "/img/ajet/ec145-rooftop.webp", mn: "Захиалгат нислэг", en: "Helicopter charter" }),
-  slot({ key: "choice-catering", image: "/img/ajet/addon-catering.webp", mn: "Кейтеринг үйлчилгээ", en: "Catering" }),
-  slot({ key: "choice-photography", image: "/img/ajet/addon-photography.webp", mn: "Гэрэл зураг, видео бичлэг", en: "Photography and video" }),
+  // The catering, photography and mobile kitchen cards show the client's own photographs (25 December 2026).
+  slot({ key: "choice-catering", image: "/img/ajet/addon-catering-apollo.webp", y: 62, mn: "The Apollo-ийн хоолны сав, кофе", en: "A meal box and coffee from The Apollo" }),
+  slot({ key: "choice-photography", image: "/img/ajet/addon-photography-ec145.webp", y: 45, mn: "Цэнхэр тэнгэрт нисэж буй A-JET EC145", en: "The A-JET EC145 in a blue sky" }),
   slot({ key: "choice-vehicle", image: "/img/design/vehicle.webp", mn: "Машин түрээс", en: "Vehicle rental" }),
   slot({ key: "choice-transfers", image: "/img/ajet/sprinter-helipad.webp", mn: "Хувийн тээвэр", en: "Private transfer" }),
-  slot({ key: "choice-camper", image: "/img/ajet/addon-camper.webp", mn: "Зөөврийн гал тогоо", en: "Mobile camper" }),
+  slot({ key: "choice-camper", image: "/img/ajet/addon-kitchen-apollo.webp", y: 58, mn: "The Apollo-ийн круассан, A-JET лааз", en: "A croissant from The Apollo with an A-JET can" }),
 ];
 
 /** Plain names for the editor (which photo is this?), keyed by slot key. Slots not listed show their key. */
@@ -110,9 +113,9 @@ export const photoLabels: Record<string, { mn: string; en: string }> = {
   "lounge-2": { mn: "Лоунж: 2-р зураг", en: "Lounge: photo 2" },
   "lounge-3": { mn: "Лоунж: 3-р зураг", en: "Lounge: photo 3" },
   "lounge-4": { mn: "Лоунж: 4-р зураг", en: "Lounge: photo 4" },
-  "lounge-5": { mn: "Лоунж: 5-р зураг", en: "Lounge: photo 5" },
   "lounge-6": { mn: "Лоунж: 6-р зураг", en: "Lounge: photo 6" },
   "lounge-7": { mn: "Лоунж: 7-р зураг", en: "Lounge: photo 7" },
+  "lounge-8": { mn: "Лоунж: хоолны сав", en: "Lounge: meal box" },
   "fleet-gallery-1": { mn: "Нисэх парк: галерей 1", en: "Fleet: gallery photo 1" },
   "fleet-gallery-2": { mn: "Нисэх парк: галерей 2", en: "Fleet: gallery photo 2" },
   "fleet-gallery-3": { mn: "Нисэх парк: галерей 3", en: "Fleet: gallery photo 3" },

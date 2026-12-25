@@ -50,9 +50,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const sections: { id: HomeSectionId; node: ReactNode }[] = [
     { id: "stats", node: <AnimatedStats id="stats" className="nd-stats" label={pageText[locale].home.aJetInNumbers} stats={stats} list="home.stats" /> },
     { id: "fleet", node: <FleetShowcase locale={locale} /> },
-    { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} added={cards.destinations}
+    { id: "destinations", node: <Destinations locale={locale} cms={cms} services={services} slots={slots} posts={posts} added={cards.destinations}
       order={layout.orders["home.destinations"]} hidden={layout.hidden["home.destinations"]} /> },
-    { id: "services", node: <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} /> },
+    { id: "services", node: <ServiceTiles locale={locale} cms={cms} services={services} slots={slots} posts={posts} /> },
     { id: "helipads", node: <Helipads locale={locale} cms={cms} sites={sites} slots={slots} /> },
     { id: "blog", node: <BlogSection locale={locale} cms={cms} posts={posts} /> },
     { id: "partners", node: <PartnersSection locale={locale} posts={posts} /> },

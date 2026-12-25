@@ -4,13 +4,13 @@ import { registerUiText } from "@/lib/ui-text-registry";
 import { withZh } from "@/lib/zh";
 export const uiText = withZh({
   mn: {
-    openMenu: "Цэс нээх", closeMenu: "Цэс хаах", menu: "Цэс",
+    openMenu: "Цэс нээх", closeMenu: "Цэс хаах", menu: "Цэс", language: "Хэл",
     sending: "Илгээж байна…", sent: "Илгээгдлээ", copied: "Хууллаа",
     slideToApprove: "Зөвшөөрөхийн тулд баруун тийш гулсуулна уу", approveOffer: "Үнийн саналыг зөвшөөрөх",
     contact: "Холбоо барих", closeContact: "Холбоо барих цэсийг хаах", call: "Залгах", messenger: "Messenger", requestQuote: "Үнийн санал авах",
   },
   en: {
-    openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu",
+    openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu", language: "Language",
     sending: "Sending…", sent: "Sent", copied: "Copied",
     slideToApprove: "Slide right to approve", approveOffer: "Approve offer",
     contact: "Contact", closeContact: "Close contact menu", call: "Call", messenger: "Messenger", requestQuote: "Request a quote",

@@ -2014,9 +2014,18 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   color: var(--fig-text);
 }
 
-/* The other two languages side by side (МН · EN · 中文, 23 December 2026), each its own cell of the box. */
-.site .lang-switch { display: inline-flex; align-items: stretch; gap: 8px; }
-.site .fig-hdr__box .lang-switch { gap: 0; }
+/* One language button (the current language and an arrow); pressed, a small menu lists МН, EN and 中文 (24 December 2026). */
+.site .lang-switch { position: relative; display: inline-flex; align-items: stretch; }
+.site .lang-switch > button.lang { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.site .lang-switch > button.lang svg { transition: transform var(--ajet-dur-fast) var(--ajet-ease); }
+.site .lang-switch.is-open > button.lang svg { transform: rotate(180deg); }
+.site .lang-switch__menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; min-width: 120px; margin: 0; padding: 6px; list-style: none; border-radius: 12px; border: 1px solid var(--fig-line); background: var(--ajet-space); box-shadow: 0 18px 40px rgb(0 0 0 / 35%); }
+.site .lang-switch__menu[hidden] { display: none; }
+.site .lang-switch__menu a { display: block; padding: 10px 14px; border-radius: 8px; color: var(--fig-text); font-size: 0.9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.site .lang-switch__menu a:hover, .site .lang-switch__menu a:focus-visible { background: rgb(255 255 255 / 8%); color: #fff; }
+.site .lang-switch__menu a[aria-current] { color: var(--ajet-gold); font-weight: 700; }
+.site .fig-hdr__box .lang-switch { border-right: 2px solid var(--fig-text); }
+.site .fig-hdr__box .lang-switch > button.lang { border-right: 0; }
 .site .fig-hdr__box .lang {
   display: grid;
   place-items: center;
@@ -3045,7 +3054,8 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .service-peek__partners { margin: 24px 0; padding-top: 20px; border-top: 1px solid var(--fig-line); }
 .site .service-peek__partners .partner-badge__label { margin: 0 0 14px; color: var(--ajet-gold); }
 .site .service-peek__partners ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.site .service-peek__partners li { display: flex; align-items: center; gap: 16px; }
+.site .service-peek__partners li { display: flex; align-items: flex-start; gap: 16px; }
+.site .service-peek__partners li > div { display: grid; gap: 8px; }
 .site .service-peek__partners .partner-mark--md { flex: none; width: 140px; height: 56px; }
 .site .service-peek__partners .partner-mark--md img { width: 140px; height: 56px; object-fit: contain; object-position: left center; }
 .site .service-peek__partners li p { margin: 0; color: var(--ajet-grey); font-size: 1rem; line-height: 1.5; }

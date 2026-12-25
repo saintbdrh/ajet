@@ -39,14 +39,15 @@ export function BarHeading({ id, children, gold = false }: { id: string; childre
 /** Popular destinations as panels in the Lounge feature's style, the photo side alternating. Each image remains editable in the site photo editor. */
 /** Popular Destinations: the four built-in panels and the ones staff added (website editor), in the editor's order without the ones
  *  it hid (`order`, `hidden`: layout scope home.destinations). */
-export function Destinations({ locale, cms, services, slots, added = [], order, hidden }: {
-  locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[];
+export function Destinations({ locale, cms, services, slots, posts, added = [], order, hidden }: {
+  locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[]; posts?: PublicBlogPost[];
   added?: HomeCard<"destinations">[]; order?: readonly string[]; hidden?: readonly string[];
 }) {
   const t = homeCopy[locale];
+  const about = partnerDescriptions(posts ?? [], locale);
   const trip = (id: CharterServiceId, slot: string, image?: string): PeekService[] => {
     const service = services.find((item) => item.id === id);
-    return service ? [peekService(service, locale, slots, { key: slot, image })] : [];
+    return service ? [peekService(service, locale, slots, { key: slot, image }, about)] : [];
   };
   const lake = slotPhoto(slots, "home-dest-lake");
   const cards: PeekService[] = [
@@ -110,10 +111,12 @@ export function LoungeWeatherFeature({ locale, cms, slots }: { locale: Locale; c
   const t = homeCopy[locale];
   const photo = slotPhoto(slots, "lounge-1");
   // The pop-up's slideshow: the Lounge photo, then the A-JET items (slots lounge-2 to lounge-7; the pilot suit was kept back for the About page and the tote bag is in the merch), shown whole on white since most
-  // are product shots on a white ground.
-  const gallery = ["lounge-2", "lounge-3", "lounge-4", "lounge-5", "lounge-6", "lounge-7"].map((key) => {
+  // are product shots on a white ground. The food photographs (the juice, then The Apollo's meal box; 25 December 2026) fill the frame instead.
+  const photographs = ["lounge-2", "lounge-8"];
+  const gallery = [...photographs, "lounge-3", "lounge-4", "lounge-6", "lounge-7"].map((key) => {
     const item = slotPhoto(slots, key);
-    return { src: item.src, srcSet: photoSrcSet(item.image), alt: loc(item.alt, locale), style: { ...item.style, objectFit: "contain" as const, backgroundColor: "var(--ajet-white)" }, slot: item["data-slot"] };
+    const fit = photographs.includes(key) ? { objectFit: "cover" as const } : { objectFit: "contain" as const, backgroundColor: "var(--ajet-white)" };
+    return { src: item.src, srcSet: photoSrcSet(item.image), alt: loc(item.alt, locale), style: { ...item.style, ...fit }, slot: item["data-slot"] };
   });
   return (
     <section className={`fig-section ${styles.loungeSection}`} aria-labelledby="home-lounge-title">
@@ -150,12 +153,23 @@ const SHOWN_SERVICES = new Set<CharterServiceId>(["airport-express", "air-ambula
 
 /** Their cards, in the order and with the shown/hidden choice of the admin Services screen (getCharterServices() sorts and leaves out
  *  hidden ones). `slots` (home page): each card's photo can be replaced on its own. */
-export const serviceCards = (services: CharterService[], locale: Locale, slots?: readonly MediaSlot[]) =>
-  services.filter((service) => SHOWN_SERVICES.has(service.id)).map((service) => peekService(service, locale, slots));
+export const serviceCards = (services: CharterService[], locale: Locale, slots?: readonly MediaSlot[], posts?: PublicBlogPost[]) => {
+  const about = partnerDescriptions(posts ?? [], locale);
+  return services.filter((service) => SHOWN_SERVICES.has(service.id)).map((service) => peekService(service, locale, slots, undefined, about));
+};
+
+/** Each partner's description for the service pop-ups: the text of its post in the Partners section (24 December 2026). */
+function partnerDescriptions(posts: PublicBlogPost[], locale: Locale) {
+  const about = new Map<string, string[]>();
+  for (const post of posts) {
+    if (post.partner && !about.has(post.partner.id)) about.set(post.partner.id, paragraphs(post.body).map((text) => companyVoice(text, textLocale(locale))));
+  }
+  return about;
+}
 
 /** A service as ServicePeek shows it: the card photo (with `slots`, a home photo slot: home-service-<id>, or `card` for another
  *  slot and its photo), the text, facts and the service's other photos. */
-function peekService(service: CharterService, locale: Locale, slots?: readonly MediaSlot[], card?: { key: string; image?: string }): PeekService {
+function peekService(service: CharterService, locale: Locale, slots?: readonly MediaSlot[], card?: { key: string; image?: string }, about?: Map<string, string[]>): PeekService {
   const still = card?.image ?? ((service.video && service.gallery?.[0]) || service.image);
   const slot = slots ? slotPhoto(slots, card?.key ?? `home-service-${service.id}`, still) : null;
   const image = slot?.image ?? still;
@@ -171,13 +185,13 @@ function peekService(service: CharterService, locale: Locale, slots?: readonly M
     lists,
     facts: service.facts.map((fact) => loc(fact.value, locale)),
     gallery: (service.gallery ?? []).filter((src) => src !== image).map((src) => ({ src: mediaUrl(src), srcSet: photoSrcSet(src), alt: "" })),
-    partners: peekPartners(service, locale),
+    partners: peekPartners(service, locale, about),
   };
 }
 
-/** The service's partners for its pop-up, each with a line about it: the medical partners' and resorts' own lines, or the service's
- *  text about its partner, or what the partner does. */
-function peekPartners(service: CharterService, locale: Locale): PeekService["partners"] {
+/** The service's partners for its pop-up, each with its description: the text of its post in the Partners section (`posts`), or
+ *  else the medical partners' and resorts' own lines, the service's text about its partner, or what the partner does. */
+function peekPartners(service: CharterService, locale: Locale, posts?: Map<string, string[]>): PeekService["partners"] {
   const ids = [...new Set([...(service.providers ?? service.logos ?? []), ...(service.partner ? [service.partner] : [])])];
   if (!ids.length) return undefined;
   const words = pageText[locale].serviceRequest;
@@ -185,11 +199,11 @@ function peekPartners(service: CharterService, locale: Locale): PeekService["par
   const about = loc(service.details?.partnerAbout, locale)?.trim();
   return {
     label: ids.length > 1 ? words.partners : words.partner,
-    items: ids.map((id) => ({ id, about: info[id] ?? (id === service.partner && about ? about : loc(partners[id].role, locale)) })),
+    items: ids.map((id) => ({ id, about: posts?.get(id) ?? [info[id] ?? (id === service.partner && about ? about : loc(partners[id].role, locale))] })),
   };
 }
 
-export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[] }) {
+export function ServiceTiles({ locale, cms, services, slots, posts }: { locale: Locale; cms: SiteText; services: CharterService[]; slots: readonly MediaSlot[]; posts?: PublicBlogPost[] }) {
   return (
     <section id="charter" className="nd-section onepage-section" aria-labelledby="charter-title">
       <div className="fig-wrap">
@@ -198,7 +212,7 @@ export function ServiceTiles({ locale, cms, services, slots }: { locale: Locale;
           <p className="nd-lede">{homeCopy[locale].servicesIntro}</p>
         </div>
       </div>
-      <ServicePeek services={serviceCards(services, locale, slots)}
+      <ServicePeek services={serviceCards(services, locale, slots, posts)}
         labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook, more: homeCopy[locale].discover,
           previous: homeCopy[locale].prev, next: homeCopy[locale].next }} />
     </section>

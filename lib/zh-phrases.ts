@@ -3,6 +3,13 @@
 // tests/zh-phrases.test.mjs fails when built-in wording is missing. Mongolian soum names stay in Latin letters on purpose.
 
 export const zhPhrases: Record<string, string> = {
+  "The A-JET EC145 on a rooftop helipad, snowy mountains behind": "屋顶停机坪上的A-JET EC145，背后是雪山",
+  "The EC145 flying away into a blue sky": "飞向蓝天的EC145",
+  "Lounge: meal box": "贵宾室：餐盒",
+  "Juice poured into an A-JET can": "倒入A-JET罐中的果汁",
+  "A meal box and coffee from The Apollo": "The Apollo的餐盒和咖啡",
+  "The A-JET EC145 in a blue sky": "蓝天中的A-JET EC145",
+  "A croissant from The Apollo with an A-JET can": "The Apollo的可颂与A-JET饮料罐",
   "(to be confirmed)": "（待确认）",
   "(whole area)": "（整个区域）",
   "+ Add a stop": "+ 添加经停点",
@@ -59,6 +66,7 @@ export const zhPhrases: Record<string, string> = {
   "A team with 25 years of helicopter operations in Mongolia.": "一支在蒙古国拥有25年直升机运营经验的团队。",
   "A titanium whistle for emergency signalling. Full details coming soon.": "用于紧急求救的钛合金哨子。详细信息即将公布。",
   "A white canvas tote bag with the A-JET mark. Full details coming soon.": "印有A-JET标志的白色帆布袋。详细信息即将公布。",
+  "A navy umbrella with the A-JET mark. Full details coming soon.": "印有A-JET标志的藏青色雨伞。详细信息即将公布。",
   "A-JET": "A-JET",
   "A-JET EC145 helicopter on a rooftop helipad": "屋顶停机坪上的A-JET EC145直升机",
   "A-JET Lounge": "A-JET贵宾室",
@@ -583,6 +591,7 @@ export const zhPhrases: Record<string, string> = {
   "Landing at the place you choose and flying back can take up to 1 hour in total. Confirmed according to the date, passengers and weather.": "在您选择的地点降落并返回，总共最多约1小时。将根据日期、乘客人数和天气确认。",
   "Landing site description (optional)": "降落点描述（选填）",
   "Landing sites": "降落点",
+  "Language": "语言",
   "Larch forest on the shore of Lake Khövsgöl": "库苏古尔湖畔的落叶松林",
   "Last updated": "最后更新",
   "Latitude": "纬度",
@@ -1121,6 +1130,7 @@ export const zhPhrases: Record<string, string> = {
   "Total flight hours": "累计飞行小时",
   "Total for {n} people": "{n}人总价",
   "Tote bag": "帆布袋",
+  "Umbrella": "雨伞",
   "Tour itineraries": "行程路线",
   "Tour price": "行程价格",
   "Travel date": "出行日期",

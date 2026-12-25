@@ -85,9 +85,11 @@ export const charterServices: CharterService[] = [
     id: "airport-express",
     group: "business",
     tagline: { mn: "Нисэх буудлаас хотод 13–15 минутад.", en: "Airport to city in 13–15 minutes." },
-    image: "/img/ajet/service-airport-express.webp",
-    imageAlt: { mn: "Нар жаргах үеэр нисэх буудлын талбайд зогсож буй A-JET EC145, бүхээг рүү алхаж буй зорчигчид", en: "The A-JET EC145 on the airport apron at sunset, passengers walking to the cabin" },
-    gallery: ["/img/ajet/ec145-apron-portrait.webp", "/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-rooftop-snow.webp"],
+    // The rooftop helipad photo is the card's face, and the client's photograph of the EC145 with its door open joins the pop-up (25 December 2026).
+    image: "/img/ajet/ec145-rooftop-snow.webp",
+    imageAlt: { mn: "Ард нь цастай уулс харагдах дээврийн буух талбай дээрх A-JET EC145", en: "The A-JET EC145 on a rooftop helipad, snowy mountains behind" },
+    imagePosition: "88% 50%",
+    gallery: ["/img/ajet/ec145-apron-portrait.webp", "/img/ajet/ec145-ub-helipad.webp", "/img/ajet/ec145-door-open-autumn.webp"],
     title: { mn: "Нисэх буудлын шуурхай нислэг", en: "Airport Express" },
     body: {
       mn: "Чингис хаан олон улсын нисэх буудал болон хотын буух талбайн хооронд, хоёр чиглэлд нислэг үйлдэнэ.",
@@ -101,7 +103,7 @@ export const charterServices: CharterService[] = [
     groups: [
       { label: { mn: "Нисэх буудлын талд", en: "Airport side" }, items: [
         { mn: "ZMCK — Чингис хаан олон улсын нисэх буудал", en: "ZMCK — Chinggis Khaan International Airport" },
-        { mn: "Мөдөн хаан буух талбай", en: "Moduun Khaan Helipad" },
+        { mn: "Модун хаан буух талбай", en: "Moduun Khaan Helipad" },
       ] },
       // Shown from the admin Routes screen's landing sites (getCharterServices); these built-in names match lib/experiences.ts expressSites.
       { label: { mn: "Хотын талд", en: "City side" }, items: [
@@ -165,8 +167,10 @@ export const charterServices: CharterService[] = [
     id: "scenic-tour",
     group: "private",
     tagline: { mn: "Хот, тал, уулс. Нэг нислэгээр.", en: "City, steppe and mountains in a single flight." },
-    image: "/img/ajet/service-scenic-tour.webp",
-    imageAlt: { mn: "Нар жаргах үеэр Улаанбаатар хотын дээгүүр нисэж буй A-JET EC145", en: "The A-JET EC145 flying over Ulaanbaatar at sunset" },
+    // The client's own photograph of the EC145 replaces the drafted picture (25 December 2026).
+    image: "/img/ajet/ec145-flying-away.webp",
+    imageAlt: { mn: "Цэнхэр тэнгэрт нисэн одож буй EC145", en: "The EC145 flying away into a blue sky" },
+    imagePosition: "50% 58%",
     gallery: ["/img/ajet/ec145-rooftop-sun.webp", "/img/ajet/ec145-in-flight.webp"],
     title: { mn: "Улаанбаатарыг дээрээс", en: "Ulaanbaatar from Above" },
     body: {
@@ -190,7 +194,8 @@ export const charterServices: CharterService[] = [
     tagline: { mn: "Онцгой өдрөө тэнгэрт тэмдэглээрэй.", en: "Mark the occasion in the air." },
     image: "/img/ajet/service-special-events.webp",
     imageAlt: { mn: "Уулын оройд лааны гэрэлтэй ширээний дэргэд зогсох хос, ард нь буусан A-JET EC145", en: "A couple beside a candlelit table on a mountain ridge, the A-JET EC145 landed behind them" },
-    gallery: ["/img/ajet/ec145-forest-pad.webp", "/img/ajet/ec145-cabin.webp"],
+    // The forest helipad and cabin pictures were taken out of this pop-up (client, 25 December 2026).
+    gallery: [],
     title: { mn: "Онцгой мөчүүд", en: "Celebrations" },
     body: {
       mn: "Гэрлэх санал, хурим, ойн баяр. Нислэг, цаг, хоолны үйлчилгээг таны төлөвлөгөөнд нийцүүлнэ.",
@@ -220,12 +225,12 @@ export const charterServices: CharterService[] = [
     id: "resort-transfers",
     group: "private",
     tagline: { mn: "Амралт тань хөөрөх мөчөөс эхэлнэ.", en: "Your holiday begins at take-off." },
-    // The main photo is not of a partner resort: theirs already show on the resort posts and in the gallery below (22 December 2026).
-    image: "/img/ajet/service-resort-transfers.webp",
-    imageAlt: { mn: "Уулын дундах гэр баазад буусан A-JET EC145, бааз руу алхаж буй зочид", en: "The A-JET EC145 landed at a ger camp in the mountains, guests walking to the lodge" },
-    imagePosition: "30% 50%",
-    // Butele Resort in winter (supplied by the client, December 2026), then Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
-    gallery: ["/img/ajet/butele-winter-ec145.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-deck.webp",
+    // The card shows the EC145 at Butele Resort in winter, and the client's photograph of the EC145 on a forest meadow opens the gallery (client, 25 December 2026).
+    image: "/img/ajet/butele-winter-ec145.webp",
+    imageAlt: { mn: "Өвлийн амралтын байшингуудын өмнө буусан A-JET EC145", en: "The A-JET EC145 in the snow in front of resort cabins" },
+    imagePosition: "60% 60%",
+    // Then Butele Resort in winter (supplied by the client, December 2026), Toilogt Camp, Baatarvan Resort and Caravan Resort, in the order the client gave them (14 December 2026).
+    gallery: ["/img/ajet/ec145-forest-storm.webp", "/img/ajet/butele-winter-aerial.webp", "/img/ajet/butele-winter-deck.webp",
       "/img/ajet/toilogt-camp.webp", "/img/ajet/baatarvan-resort.webp", "/img/ajet/caravan-resort.webp"],
     // The partner resorts; The Apollo was taken off this service at the client's request (22 December 2026).
     logos: ["butele", "baatarvan", "caravan"],

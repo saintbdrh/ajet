@@ -7,6 +7,7 @@ import { BarHeading, CtaBand, ServiceIcon, serviceCards } from "@/components/hom
 import ServicePeek from "@/components/home/ServicePeek";
 import { getCharterServices } from "@/lib/charter-services-store";
 import { getMediaSlots, getSiteText } from "@/lib/content";
+import { getPublicBlogPosts } from "@/lib/blog";
 import { blogPageCopy, homeCopy, servicesPageCopy } from "@/lib/home-copy";
 import { isLocale } from "@/lib/i18n";
 import { partners } from "@/lib/partners";
@@ -32,7 +33,7 @@ const clock = <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
 export default async function Services({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const [cms, services, slots] = await Promise.all([getSiteText(locale), getCharterServices(), getMediaSlots()]);
+  const [cms, services, slots, posts] = await Promise.all([getSiteText(locale), getCharterServices(), getMediaSlots(), getPublicBlogPosts(locale)]);
   const t = servicesPageCopy[locale];
   const medical = services.find((service) => service.id === "air-ambulance");
 
@@ -44,7 +45,7 @@ export default async function Services({ params }: { params: Promise<{ locale: s
       </header>
 
       <section aria-label={cms.navServices}>
-        <ServicePeek services={serviceCards(services, locale)} labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook,
+        <ServicePeek services={serviceCards(services, locale, undefined, posts)} labels={{ close: blogPageCopy[locale].close, book: cms.servicePageBook,
           more: homeCopy[locale].discover, previous: homeCopy[locale].prev, next: homeCopy[locale].next }} />
       </section>
 

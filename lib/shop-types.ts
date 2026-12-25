@@ -24,20 +24,20 @@ export type ShopProduct = {
   sortOrder: number;
 };
 
-/** The starter products, used when no database is configured (kept equal to the ones migrations 0021 and 0066 add). */
+/** The starter products, used when no database is configured (kept equal to the ones migrations 0021, 0066 and 0074 add). */
 export const defaultProducts: ShopProduct[] = [
   {
-    id: "default-cashmere-hat", slug: "cashmere-hat", imageKey: "/img/shop/caps-wool.jpg", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 10,
+    id: "default-cashmere-hat", slug: "cashmere-hat", imageKey: "/img/shop/cap-tan.webp", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 10,
     name: { mn: "Дөрвөн улирлын ноолууран малгай", en: "Four-season cashmere hat" },
     description: { mn: "Дөрвөн улиралд өмсөх ноолууран малгай. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A cashmere hat for all four seasons. Full details coming soon." },
   },
   {
-    id: "default-summer-cap", slug: "summer-cap", imageKey: "/img/shop/cap-navy.jpg", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 20,
+    id: "default-summer-cap", slug: "summer-cap", imageKey: "/img/shop/cap-black.webp", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 20,
     name: { mn: "Зуны саравчтай малгай", en: "Summer visor / baseball cap" },
     description: { mn: "Зуны улиралд зориулсан саравчтай малгай. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A light cap for summer. Full details coming soon." },
   },
   {
-    id: "default-signal-whistle", slug: "signal-whistle", imageKey: "/img/shop/whistle.jpg", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 30,
+    id: "default-signal-whistle", slug: "signal-whistle", imageKey: "/img/shop/whistle-titanium.webp", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 30,
     name: { mn: "Титан шүгэл", en: "Titanium whistle" },
     description: { mn: "Яаралтай үед дохио өгөх титан шүгэл. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A titanium whistle for emergency signalling. Full details coming soon." },
   },
@@ -45,6 +45,11 @@ export const defaultProducts: ShopProduct[] = [
     id: "default-tote-bag", slug: "tote-bag", imageKey: "/img/shop/totebag.webp", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 40,
     name: { mn: "Даавуун цүнх", en: "Tote bag" },
     description: { mn: "A-JET-ийн тэмдэгтэй цагаан даавуун цүнх. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A white canvas tote bag with the A-JET mark. Full details coming soon." },
+  },
+  {
+    id: "default-umbrella", slug: "umbrella", imageKey: "/img/shop/umbrella.webp", priceMinor: null, currency: "MNT", stock: null, variants: [], published: true, placeholder: true, sortOrder: 50,
+    name: { mn: "Шүхэр", en: "Umbrella" },
+    description: { mn: "A-JET-ийн тэмдэгтэй хар хөх шүхэр. Дэлгэрэнгүй мэдээллийг удахгүй нэмнэ.", en: "A navy umbrella with the A-JET mark. Full details coming soon." },
   },
 ];
 

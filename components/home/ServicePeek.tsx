@@ -26,8 +26,8 @@ export type PeekService = {
   paragraphs: string[]; lists: { title?: string; items: string[] }[]; facts: string[]; gallery: Photo[];
   /** No button in the window (a card staff added without a link). */
   noButton?: boolean;
-  /** The partners the service is run with: each logo with a line about it under "Partner(s)". */
-  partners?: { label: string; items: { id: PartnerId; about: string }[] };
+  /** The partners the service is run with: each logo with its description (one or more paragraphs) under "Partner(s)". */
+  partners?: { label: string; items: { id: PartnerId; about: string[] }[] };
 };
 
 const CardPhoto = ({ photo, title, sizes }: { photo: Photo; title: string; sizes: string }) => (
@@ -107,7 +107,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
               <h2 id={titleId}>{shown.title}</h2>
               <button type="button" className="booking-dialog__close" aria-label={labels.close} onClick={close}>×</button>
             </div>
-            {shown.facts.length > 0 && <p className="sr-facts">{shown.facts.join(" · ")}</p>}
+            {/* No facts line (price, time, route) in the pop-up (client, 24 December 2026). */}
             <div className="blog-peek__text">
               {shown.paragraphs.map((text) => <p key={text}>{text}</p>)}
               {shown.lists.map((list, index) => (
@@ -124,7 +124,7 @@ export default function ServicePeek({ services, labels, rail, editorial = false,
                   {shown.partners.items.map((partner) => (
                     <li key={partner.id}>
                       <PartnerMark id={partner.id} size="md" light />
-                      <p>{partner.about}</p>
+                      <div>{partner.about.map((text) => <p key={text}>{text}</p>)}</div>
                     </li>
                   ))}
                 </ul>
