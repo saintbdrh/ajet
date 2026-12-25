@@ -228,7 +228,7 @@ export function BlogSection({ locale, cms, posts }: { locale: Locale; cms: SiteT
   if (own.length === 0) return null;
   return (
     <section id="home-blog" className="nd-section" aria-labelledby="home-blog-title">
-      <BlogPeek heading={<h2 id="home-blog-title" className="nd-title nd-rail__title">{cms.blogPageTitle}</h2>}
+      <BlogPeek eyebrow={pageText[locale].homeSections.blogLabel} heading={<h2 id="home-blog-title" className="nd-title nd-rail__title">{cms.blogPageTitle}</h2>}
         label={cms.blogPageTitle} labels={peekLabels(locale)} posts={peekPosts(own, locale)} />
     </section>
   );
@@ -242,7 +242,7 @@ export function PartnersSection({ locale, posts }: { locale: Locale; posts: Publ
   const title = pageText[locale].homeSections.partnersTitle;
   return (
     <section id="home-partners" className="nd-section" aria-labelledby="home-partners-title">
-      <BlogPeek eyebrow="PARTNER" heading={<h2 id="home-partners-title" className="nd-title nd-rail__title">{title}</h2>}
+      <BlogPeek eyebrow={pageText[locale].homeSections.partnerLabel} heading={<h2 id="home-partners-title" className="nd-title nd-rail__title">{title}</h2>}
         label={title} labels={peekLabels(locale)} posts={peekPosts(about, locale)} />
     </section>
   );

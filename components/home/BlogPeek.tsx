@@ -14,18 +14,18 @@ import styles from "@/components/home/HomeEditorial.module.css";
 // (on a phone, a row that swipes). Pressing a story grows it
 // into a window over the blurred page (lib/grow-open.ts) with the whole post: the photos stay at the top while the text scrolls.
 // There are no post pages (removed 23 December 2026); without script a link jumps to its panel.
-// The Partners section under the blog uses the same panels with `eyebrow="PARTNER"`, the partner's logo in the photo's top corner.
+// The Partners section under the blog uses the same panels with the partner label as `eyebrow`, the partner's logo in the photo's top corner.
 
 /** `images`: the first is the panel's photo; the window shows them all. `opening`: every paragraph (the panel shows the first). */
 /** `partner`: a post about a partner shows its logo (when it has one) above the title in the window. */
 export type PeekPost = { id: string; title: string; href: string; opening: string[]; images: SlideshowImage[]; partner?: PartnerBadge };
 
-export default function BlogPeek({ posts, labels, heading, label, eyebrow = "JOURNAL" }: {
+export default function BlogPeek({ posts, labels, heading, label, eyebrow }: {
   posts: PeekPost[];
   labels: { discover: string; close: string; previous: string; next: string };
   heading: ReactNode;
   label: string;
-  eyebrow?: string;
+  eyebrow: string;
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);

@@ -3565,12 +3565,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .site .nd-aircraft__inner { padding-block: 40px 130px; }
   .site .nd-aircraft__shade { background: linear-gradient(180deg, rgb(0 0 0 / 80%) 0%, rgb(0 0 0 / 40%) 60%, rgb(0 0 0 / 70%) 100%); }
   .site .nd-aircraft__arrow { top: auto; bottom: 16px; }
-  /* Phones: the text stays left of the vertical line, the mark is smaller so it fits on screen, and the line stops at the mark
-     so it does not run through the arrows. */
-  .site .nd-aircraft__panel { width: calc(100% - 56px); }
+  /* Phones: no rule. Its lines crossed the photo and the mark sat cut off at the edge, so the text takes the full width (25 December 2026). */
+  .site .nd-rule { display: none; }
+  .site .nd-aircraft__panel { width: 100%; }
   .site .nd-aircraft__highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
-  .site .nd-rule img { right: calc(var(--x) - 30px); bottom: 60px; width: 60px; }
-  .site .nd-rule::after { background: linear-gradient(180deg, var(--line) calc(100% - 124px), transparent 0); }
 }
 /* The home sections' divider (23 December 2026): the aircraft band's rule (.nd-rule above), drawn faint in the space above each
    section: the A-JET mark at the right edge of the content, with a hairline running out from it on all four sides and a clear gap
@@ -3611,6 +3609,10 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .site .nd-stats .fig-facts__grid > div { flex-basis: 50%; }
   .site .nd-stats .fig-facts__grid > .is-wide { flex-basis: 100%; }
+  /* Three figures share one row on a phone, smaller, rather than two and one left alone (25 December 2026). */
+  .site .nd-stats .fig-facts__grid:not(:has(> :nth-child(4))) > div { flex-basis: 33.333%; padding-inline: 4px; }
+  .site .nd-stats .fig-facts__grid:not(:has(> :nth-child(4))) dt { font-size: 1.125rem; }
+  .site .nd-stats .fig-facts__grid:not(:has(> :nth-child(4))) dd { font-size: 0.875rem; }
 }
 .site .nd-stats .fig-facts__grid > div { display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
 .site .nd-stats dt { color: #fff; font-size: var(--nd-display-m); }
@@ -3809,6 +3811,15 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 .site .nd-blog-card { transition: transform var(--ajet-dur-slow) var(--ajet-ease), box-shadow var(--ajet-dur-slow) var(--ajet-ease), border-color var(--ajet-dur-base) ease; }
 @media (hover: hover) {
   .site .nd-blog-card:hover { transform: translateY(-6px) scale(1.012); border-color: rgb(255 255 255 / 18%); box-shadow: 0 28px 56px rgb(0 0 0 / 55%); }
+}
+/* Touch screens have no hover, so a card answers the finger instead: it sinks a little and darkens while pressed, then springs back
+   (25 December 2026). The trip, blog and partner panels do the same in HomeEditorial.module.css. */
+@media (hover: none) {
+  .site :is(.nd-blog-card, .nd-pad) { -webkit-tap-highlight-color: transparent; transition: transform var(--ajet-dur-base) var(--ajet-ease), filter var(--ajet-dur-base) ease; }
+  .site :is(.nd-blog-card, .nd-pad):active { transform: scale(0.98); filter: brightness(0.85); transition-duration: var(--ajet-dur-fast); }
+}
+@media (hover: none) and (prefers-reduced-motion: reduce) {
+  .site :is(.nd-blog-card, .nd-pad):active { transform: none; }
 }
 .site main .nd-blog-card h3 { margin: 0; color: #fff; font-family: var(--ajet-font-body); font-size: var(--nd-card-title); font-weight: 600; letter-spacing: 0; line-height: 1.25; }
 .site .nd-blog-card h3 a { color: inherit; text-decoration: none; }

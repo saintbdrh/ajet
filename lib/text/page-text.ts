@@ -56,6 +56,9 @@ export const pageText = withZh({
     homeSections: {
       theAJetEc145: "Нуурын эрэгт буусан A-JET EC145",
       partnersTitle: "Хамтрагчид",
+      // The small label above each blog and partner card on the home page (it was English on every language, 25 December 2026).
+      blogLabel: "Мэдээ",
+      partnerLabel: "Хамтрагч",
     },
     fleet: {
       theAJetEc145: "Ойн дундах буух талбайд зогсож буй A-JET EC145 (JU5598)",
@@ -165,6 +168,8 @@ export const pageText = withZh({
     homeSections: {
       theAJetEc145: "The A-JET EC145 landed on a lakeshore",
       partnersTitle: "Partners",
+      blogLabel: "Journal",
+      partnerLabel: "Partner",
     },
     fleet: {
       theAJetEc145: "The A-JET EC145 (JU5598) on a helipad among the forest",

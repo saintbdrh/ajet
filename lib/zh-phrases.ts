@@ -749,6 +749,7 @@ export const zhPhrases: Record<string, string> = {
   "Page end: \"Tell us where…\" photo": "页面底部：“告诉我们您想去哪里…”照片",
   "Part-time": "兼职",
   "Partner": "合作伙伴",
+  "Journal": "资讯",
   "Partners": "合作伙伴",
   "Partnerships": "合作",
   "Party size and luggage requirements": "团体人数与行李需求",
