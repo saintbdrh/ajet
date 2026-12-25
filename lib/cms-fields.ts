@@ -150,16 +150,12 @@ export const cmsFields = [
   field("faq4Question", "faq", "question", (l) => d(l).faq.items[3][0], { area: "question", n: 4 }),
   field("faq4Answer", "faq", "answer", (l) => d(l).faq.items[3][1], ml({ area: "question", n: 4 })),
 
-  // Helipads page (individual landing sites are not editable here)
-  field("padsKicker", "helipads", "kicker", (l) => d(l).pads.kicker),
+  // Landing sites section of the home page (individual landing sites are not editable here). The separate /helipads page and the
+  // fields only it showed were retired on 25 December 2026.
   field("padsTitle", "helipads", "title", (l) => d(l).pads.title),
   field("padsIntro", "helipads", "intro", (l) => d(l).pads.intro, ml()),
-  field("padsNote", "helipads", "note", (l) => d(l).pads.note, ml()),
 
-  // Tour itineraries page (/destinations); the destination block also closes the helipads page
-  field("destKicker", "destinations", "kicker", (l) => d(l).dest.kicker, { area: "intro" }),
-  field("destIntro", "destinations", "intro", (l) => d(l).dest.intro, ml({ area: "intro" })),
-  field("destTitle", "destinations", "heading", (l) => d(l).dest.title, { area: "intro" }),
+  // Khagiin Khar lake tour
   field("lakeTitle", "destinations", "title", (l) => lakeTour[l].title, { area: "lakeTour" }),
   field("lakeLegend", "destinations", "heading", (l) => d(l).lake.legend, { area: "lakeTour" }),
   field("lakeNotice", "destinations", "note", (l) => lakeTour[l].notice, ml({ area: "lakeTour" })),
@@ -203,12 +199,10 @@ export const cmsFields = [
   field("heroPhone", "request", "phoneLabel", (l) => d(l).hero.phone),
   field("quoteReplyTime", "request", "note", (l) => d(l).form.replyTime, ml()),
 
-  // Shared call to action at the end of the fleet, about, safety, helipads and tour pages
+  // Shared call to action (its button and "more" link were retired with the /helipads page, 25 December 2026)
   field("ctaKicker", "callToAction", "kicker", (l) => d(l).cta.kicker),
   field("ctaTitle", "callToAction", "title", (l) => d(l).cta.title),
   field("ctaSub", "callToAction", "text", (l) => d(l).cta.sub, ml()),
-  field("ctaButton", "callToAction", "button", (l) => d(l).cta.btn),
-  field("moreLink", "callToAction", "link", (l) => d(l).more, { area: "shared" }),
 
   // Header and footer menus
   field("navEstimate", "navigation", "link", (l) => d(l).nav.estimate, { n: 1 }),

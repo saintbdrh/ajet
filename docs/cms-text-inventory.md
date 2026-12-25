@@ -4,7 +4,7 @@ Every user-visible string on the public pages (`app/[locale]/**` and the compone
 
 ## How editable text works
 
-- `lib/cms-fields.ts` lists the 162 editable fields (December 2026). Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
+- `lib/cms-fields.ts` lists the 155 editable fields (25 December 2026). Each has a key, a page group, an admin label (translated in `lib/admin-dictionary.ts`) and a Mongolian and English default.
 - The defaults are not written in `cms-fields.ts`; it reads them from the dictionaries: `lib/i18n.ts` (most strings, including everything moved out of JSX), `lib/journey.ts` (services, cabin, missions), `lib/experiences.ts` (lounges, careers) `lib/lake-tour.ts` and `lib/communication.ts`.
 - Pages call `getSiteText(locale)` (`lib/content.ts`) and render `cms.<key>`: the `site_copy` override for that locale if one is saved and not blank, otherwise the default. Without a database every field shows its default, so the site looks exactly as before.
 - Client components (header, cabin, gallery, lake tour, planner) receive only the keys they render, via `pickText()`.
@@ -59,7 +59,7 @@ Shown on: `/` — `app/[locale]/page.tsx`, `components/home/*` (design of Decemb
 
 Shown on: `/` (Services section) and every service page — `CharterSection`, `CharterServicePage`
 
-The eight services themselves (name, short line, text, photo or film, gallery, facts, lists, page text, order, shown or hidden) are edited on the admin **Services** screen (`charter_services`, migration 0037), not here. The older `/services` overview and its four pages were retired in December 2026; their fields are retired keys.
+The eight services themselves (name, short line, text, photo or film, gallery, facts, lists, page text, order, shown or hidden) are edited on the admin **Services** screen (`charter_services`, migration 0037), not here. The older `/services` overview and its four pages were retired in December 2026, and the later `/services` page on 25 December 2026 (it now goes to the home page's Services section); their fields are retired keys.
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
@@ -132,26 +132,21 @@ Shown on: `/faq` (and FAQ JSON-LD)
 | `faq4Question` | Question 4 · Question | Does an online request confirm my flight? | i18n.ts |
 | `faq4Answer` | Question 4 · Answer | No. A-JET reviews your itinerary and sends availability, service details and a written quotation. A booking is confirmed separately with the team. | i18n.ts |
 
-### Helipads (4)
+### Landing sites (2)
 
-Shown on: `/helipads`
+Shown on: `/` — the home page's landing sites section (the separate `/helipads` page was removed on 25 December 2026)
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `padsKicker` | Eyebrow | Landing sites | i18n.ts |
 | `padsTitle` | Heading | Where we can set you down in Ulaanbaatar. | i18n.ts |
 | `padsIntro` | Introduction | Choose the landing point closest to your destination. Landing permission and availability will be confirmed by our flight team. | i18n.ts |
-| `padsNote` | Note | You can also request flights to locations outside the city. Our team will review landing conditions, permissions and whether an additional site survey is needed. | i18n.ts |
 
-### Tour itineraries (7)
+### Tour itineraries (4)
 
-Shown on: `/estimate`, `/helipads` — `LakeTour`
+Shown on: `/estimate` — `LakeTour`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
-| `destKicker` | Page introduction · Eyebrow | Destinations | i18n.ts |
-| `destIntro` | Page introduction · Introduction | Send us your proposed route. Our team will review the distance, landing sites, refuelling needs and permissions before suggesting an itinerary. | i18n.ts |
-| `destTitle` | Page introduction · Subheading | Explore Mongolia by helicopter. | i18n.ts |
 | `lakeTitle` | Khagiin Khar Lake tour · Heading | Khagiin Khar Lake helicopter tour | lake-tour.ts |
 | `lakeLegend` | Khagiin Khar Lake tour · Subheading | Choose your route | i18n.ts |
 | `lakeNotice` | Khagiin Khar Lake tour · Note | Please confirm your booking 2–3 days before the tour begins. | lake-tour.ts |
@@ -237,17 +232,15 @@ Products (photo, price, stock, options, order, shown or hidden) are edited on th
 | `shopIntro` | Page introduction · Introduction | Keep a little of the sky with you. Caps and keepsakes, made with the same care as our flights. Call our team to order. | shop-types.ts |
 | `shopBuyButton` | Merch on the Lounge page · Button | View the merch | shop-types.ts |
 
-### Call to action (5)
+### Call to action (3)
 
-Shown on: `/about`, `/safety`, `/helipads`, `/quote`
+Shown on: `/about`, `/safety`, `/quote`
 
 | Key | Admin label | Default (English) | Default lives in |
 | --- | --- | --- | --- |
 | `ctaKicker` | Eyebrow | Ready when you are | i18n.ts |
 | `ctaTitle` | Heading | Tell us where you'd like to go. | i18n.ts |
 | `ctaSub` | Text | Share your route, dates and service preferences. Our team will review availability and return a written quotation, including any catering, photography and ground arrangements. | i18n.ts |
-| `ctaButton` | Button | Request a quote | i18n.ts |
-| `moreLink` | Shared · Link | View all | i18n.ts |
 
 ### Menu (8)
 

@@ -78,6 +78,8 @@ const retiredKeys = [
   // The separate Fleet page and its footer link, removed at the client's request (23 December 2026).
   // The /blog page's introduction, removed with the page (23 December 2026).
   'blogPageIntro',
+  // The /helipads page, removed on 25 December 2026 (nothing linked to it; the home page has its landing sites section).
+  'padsKicker', 'padsNote', 'destKicker', 'destIntro', 'destTitle', 'ctaButton', 'moreLink',
   'navFleet', 'fleetKicker', 'fleetIntro', 'fleetNoPhoto', 'fleetEmpty', 'fleetGalleryKicker', 'fleetGalleryTitle', 'fleetGalleryHint',
   'guideKicker', 'guideTitle', 'guideLink', 'guide1Question', 'guide1Answer', 'guide2Question', 'guide2Answer', 'guide3Question', 'guide3Answer',
 ];

@@ -68,7 +68,6 @@ export type EditorSlot = {
  */
 export const editorPageGroups: Record<string, CmsGroup> = {
   "": "home",
-  "/helipads": "helipads",
   "/work": "careers",
   "/lounge": "lounges",
   "/about": "about",

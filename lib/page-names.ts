@@ -5,13 +5,13 @@ import { withZh } from "@/lib/zh";
 const pageNames = withZh({
   mn: {
     "": "Нүүр",
-    "/helipads": "Буух талбай", "/work": "Бидэнтэй хамтран ажиллах",
+    "/work": "Бидэнтэй хамтран ажиллах",
     "/about": "Бидний тухай", "/safety": "Аюулгүй ажиллагаа", "/privacy": "Нууцлал", "/estimate": "Аялал төлөвлөх",
     "/faq": "Түгээмэл асуулт", "/quote": "Хүсэлт илгээх", "/lounge": "Лоунж",
   },
   en: {
     "": "Home",
-    "/helipads": "Helipads", "/work": "Work With Us", "/about": "About", "/safety": "Safety", "/privacy": "Privacy",
+    "/work": "Work With Us", "/about": "About", "/safety": "Safety", "/privacy": "Privacy",
     "/estimate": "Plan a trip", "/faq": "FAQ", "/quote": "Request a flight", "/lounge": "Lounge",
   },
 } satisfies Record<TextLocale, Record<string, string>>);

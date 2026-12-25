@@ -48,7 +48,6 @@ export const uiTextSections: Record<string, L> = {
   site: { mn: "Сайтын ерөнхий текст (цэс, хуудаснууд, маягт)", en: "Site-wide text (menus, pages, forms)" },
   buttons: { mn: "Товч, туслах текст", en: "Buttons and helper text" },
   home: { mn: "Нүүр хуудасны хэсгүүд", en: "Home page sections" },
-  servicesPage: { mn: "Үйлчилгээний хуудас", en: "Services page" },
   plan: { mn: "Аялал төлөвлөх", en: "Plan your journey" },
   blogPage: { mn: "Мэдээллийн хуудас", en: "News page" },
   blog: { mn: "Мэдээлэл", en: "News" },

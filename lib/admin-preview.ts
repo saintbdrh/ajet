@@ -7,7 +7,6 @@ import type { TextLocale } from "@/lib/i18n";
 export const previewCopy: Record<TextLocale, CmsCopy> = {
   mn: {
     homeTitle: "Жишээ гарчиг: Монголыг дээрээс нь харъя.",
-    ctaButton: "Жишээ товч",
     faq1Question: "Жишээ асуулт: Хэдэн хоногийн өмнө захиалах вэ?",
   },
   en: {

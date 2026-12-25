@@ -1,7 +1,7 @@
 // Read-only route checks. Never submit an enquiry or send notifications.
 import assert from 'node:assert/strict';
 const origin = process.env.CHECK_SITE_URL || 'http://localhost:3100';
-const paths = ['', '/estimate', '/work', '/safety', '/about', '/helipads', '/faq', '/privacy', '/quote', '/lounge', '/services',
+const paths = ['', '/estimate', '/work', '/safety', '/about', '/faq', '/privacy', '/quote', '/lounge',
   '/services/airport-express', '/services/air-ambulance', '/services/photo-film', '/services/scenic-tour', '/services/special-events', '/services/resort-transfers', '/services/hunting'];
 for (const locale of ['mn', 'en', 'zh']) {
   for (const path of paths) {

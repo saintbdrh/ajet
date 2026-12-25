@@ -42,7 +42,10 @@ const config: NextConfig = {
       // The car service is offered on the request form only.
       { source: "/:locale(mn|en|zh)/services/guest-transfers", destination: "/:locale/quote?extras=transfers", permanent: false },
       // The older services overview's four pages were replaced by one page per service (December 2026); each goes to the closest new
-      // one. /services itself is a page again (the December 2026 design).
+      // one. The /services overview and the /helipads page were removed on 25 December 2026: nothing linked to them and the home page
+      // has the same sections, so they go there.
+      { source: "/:locale(mn|en|zh)/services", destination: "/:locale#charter", permanent: true },
+      { source: "/:locale(mn|en|zh)/helipads", destination: "/:locale#helipads", permanent: true },
       { source: "/:locale(mn|en|zh)/services/charter", destination: "/:locale#charter", permanent: true },
       { source: "/:locale(mn|en|zh)/services/catering", destination: "/:locale/services/special-events", permanent: true },
       { source: "/:locale(mn|en|zh)/services/photography", destination: "/:locale/services/photo-film", permanent: true },

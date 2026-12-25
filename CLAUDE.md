@@ -20,7 +20,7 @@ node --test tests/quote-state.test.mjs # one test file
 node --test --test-name-pattern="saved order" tests/layout-order.test.mjs # one test by name
 npm run lint         # ESLint + jsx-a11y; fails above 16 warnings
 npm audit --audit-level=high # report all findings; fail CI on high or critical issues
-npm run check:site   # read-only check of 54 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
+npm run check:site   # read-only check of 48 routes on http://localhost:3100 (start `next dev -p 3100` first; CHECK_SEO=1 adds SEO checks)
 npm run build        # next build
 npm run cf:preview   # build + run in local Workers runtime (closest to production)
 npm run cf:deploy    # deploy to Cloudflare

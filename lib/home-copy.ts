@@ -36,46 +36,6 @@ export const homeCopy = withZh({
   },
 } satisfies Record<TextLocale, Record<string, string>>);
 
-/** The services page (/services). */
-export const servicesPageCopy = withZh({
-  mn: {
-    title: "Түгээмэл захиалдаг нислэгүүд",
-    intro: "Ажил хэргийн болон аяллын нислэг, эмнэлгийн тээврийг таны хэрэгцээнд нийцүүлэн зохион байгуулна.",
-    discover: "Дэлгэрэнгүй", onRequest: "Хүсэлтээр", priceOnRequest: "Үнэ хүсэлтээр",
-    additionalTitle: "Нэмэлт үйлчилгээ",
-    additional: [
-      { id: "catering", title: "Хоол, ундаа", body: "Таны сонголтоор шинэхэн бэлтгэсэн хоол, хөнгөн зууш, ундаа." },
-      { id: "photography", title: "Гэрэл зураг", body: "March Nine багийн мэргэжлийн зураг авалт, хөөрөхийн өмнө болон газардсаны дараа." },
-      { id: "camper", title: "Зөөврийн гал тогоо", body: "Очих газарт тань, задгай агаарт Apollo рестораны хувийн зоог." },
-    ],
-    medicalTitle: "Эмнэлгийн болон яаралтай тээвэр",
-    medicalIntro: "Мэргэжлийн эмнэлгийн байгууллагуудтай хамтран зохион байгуулна.",
-    sendRequest: "Хүсэлт илгээх",
-    partners: { sos: "Эмнэлгийн яаралтай тусламж, өвчтөнийг шуурхай тээвэрлэх.", intermed: "Өвчтөн шилжүүлэх, эмнэлгийн нарийн мэргэжлийн тусламж." },
-    duration: "Хугацаа", cta: "Үнийн санал авах",
-    airportNotice: ["Нисэх буудлаас тосох, нисэх буудалд хүргэх нислэгийг дор хаяж ", "3 цагийн", " өмнө захиална."],
-    emergencyNotice: ["Яаралтай болон түргэн тусламжийн нислэгийг дор хаяж ", "30 минутын", " өмнө захиална."],
-  },
-  en: {
-    title: "Popular flight services",
-    intro: "From business travel and scenic flights to medical transport, we arrange each journey around your needs.",
-    discover: "Discover More", onRequest: "On Request", priceOnRequest: "Price on Request",
-    additionalTitle: "Additional services",
-    additional: [
-      { id: "catering", title: "Catering", body: "Freshly prepared meals, light refreshments and drinks, to your preference." },
-      { id: "photography", title: "Photography", body: "Professional photography by March Nine, before take-off and after landing." },
-      { id: "camper", title: "Mobile Camper Kitchen", body: "Private outdoor dining by The Apollo Restaurant, at your destination." },
-    ],
-    medicalTitle: "Medical & Urgent Transport",
-    medicalIntro: "Arranged together with professional medical partners.",
-    sendRequest: "Send Request",
-    partners: { sos: "Emergency medical support and rapid patient transport.", intermed: "Coordinated patient transfers and specialised medical care." },
-    duration: "Duration", cta: "Request a quote",
-    airportNotice: ["Airport transfer services require at least ", "3 hours'", " advance notice."],
-    emergencyNotice: ["Emergency and ambulance services should be requested at least ", "30 minutes", " in advance."],
-  },
-} as const);
-
 /** The journey planner page (/estimate): the line under its title. */
 export const planCopy = withZh({
   mn: { intro: "Очих газраа сонгож, үнийн санал авна уу." },
@@ -90,6 +50,5 @@ export const blogPageCopy = withZh({
 
 // The admin Text screen can change these strings (lib/ui-text-registry.ts).
 registerUiText("home", homeCopy);
-registerUiText("servicesPage", servicesPageCopy);
 registerUiText("plan", planCopy);
 registerUiText("blogPage", blogPageCopy);
